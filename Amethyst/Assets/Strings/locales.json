@@ -1,0 +1,65 @@
+{
+  "en": {
+    "en": "English",
+    "fr": "French",
+    "de": "German",
+    "ru": "Russian",
+    "it": "Italian",
+    "es": "Spanish",
+    "zh": "Chinese"
+  },
+  "fr": {
+    "en": "Anglais",
+    "fr": "Français",
+    "de": "Allemand",
+    "ru": "Russe",
+    "it": "Italien",
+    "es": "Espagnol",
+    "zh": "Chinois"
+  },
+  "de": {
+    "en": "Englisch",
+    "fr": "Französisch",
+    "de": "Deutsch",
+    "ru": "Russisch",
+    "it": "Italienisch",
+    "es": "Spanisch",
+    "zh": "Chinesisch"
+  },
+  "ru": {
+    "en": "Английский",
+    "fr": "Французский",
+    "de": "Немецкий",
+    "ru": "Русский",
+    "it": "Итальянский",
+    "es": "Испанский",
+    "zh": "Китайский"
+  },
+  "it": {
+    "en": "Inglese",
+    "fr": "Francese",
+    "de": "Tedesco",
+    "ru": "Russo",
+    "it": "Italiano",
+    "es": "Spagnolo",
+    "zh": "Cinese"
+  },
+  "es": {
+    "en": "Inglés",
+    "fr": "Francés",
+    "de": "Alemán",
+    "ru": "Ruso",
+    "es": "Español",
+    "it": "Italiano",
+    "zh": "Chino"
+  },
+  "zh": {
+    "en": "英语",
+    "fr": "法语",
+    "de": "德语",
+    "ru": "俄语",
+    "it": "意大利语",
+    "es": "西班牙语",
+    "zh": "简体中文"
+  }
+}

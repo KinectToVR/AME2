@@ -1,0 +1,6 @@
+﻿<linker>
+    <!-- Can be removed if CompiledBinding and no reflection are used -->
+    <assembly fullname="Amethyst" preserve="All"/>
+    <assembly fullname="Amethyst.Desktop" preserve="All"/>
+    <assembly fullname="Avalonia.Themes.Fluent" preserve="All"/>
+</linker>

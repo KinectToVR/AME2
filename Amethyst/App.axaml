@@ -1,0 +1,143 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sty="using:FluentAvalonia.Styling"
+             x:Class="Amethyst.App">
+    <Application.Resources>
+        <ResourceDictionary>
+
+            <!-- Other app resources here -->
+            <SolidColorBrush x:Key="WindowCaptionBackground">Transparent</SolidColorBrush>
+            <SolidColorBrush x:Key="WindowCaptionBackgroundDisabled">Transparent</SolidColorBrush>
+            <SolidColorBrush x:Key="WindowCaptionForegroundDisabled">LightGray</SolidColorBrush>
+
+            <SolidColorBrush x:Key="AttentionBrush_Dark" Color="{ThemeResource SystemAccentColorLight2}" />
+            <SolidColorBrush x:Key="AttentionBrush_Light" Color="{ThemeResource SystemAccentColor}" />
+
+            <SolidColorBrush x:Key="NeutralBrush_Dark" Color="#8BFFFFFF" />
+            <SolidColorBrush x:Key="NeutralBrush_Light" Color="#72000000" />
+
+            <!--Resource overrides-->
+            <x:Double x:Key="TeachingTipMinHeight">20</x:Double>
+            <x:Double x:Key="TeachingTipMaxHeight">800</x:Double>
+            <x:Double x:Key="TeachingTipMinWidth">480</x:Double>
+            <x:Double x:Key="TeachingTipMaxWidth">480</x:Double>
+
+            <Thickness x:Key="TeachingTipRightButtonMargin">6,12,0,0</Thickness>
+            <Thickness x:Key="TeachingTipLeftButtonMargin">0,12,6,0</Thickness>
+
+            <!-- <Style x:Key="BigTeachingTipStyle" TargetType="TeachingTip"> -->
+            <!--     <Setter Property="ActionButtonStyle"> -->
+            <!--         <Setter.Value> -->
+            <!--             <Style TargetType="Button"> -->
+            <!--                 <Setter Property="Height" Value="50" /> -->
+            <!--                 <Setter Property="CornerRadius" Value="4" /> -->
+            <!--             </Style> -->
+            <!--         </Setter.Value> -->
+            <!--     </Setter> -->
+            <!--     <Setter Property="CloseButtonStyle"> -->
+            <!--         <Setter.Value> -->
+            <!--             <Style TargetType="Button"> -->
+            <!--                 <Setter Property="Height" Value="50" /> -->
+            <!--                 <Setter Property="CornerRadius" Value="4" /> -->
+            <!--             </Style> -->
+            <!--         </Setter.Value> -->
+            <!--     </Setter> -->
+            <!-- </Style> -->
+
+            <Style x:Key="CardTopStyle">
+                <Setter Property="CornerRadius" Value="4,4,0,0" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            </Style>
+
+            <Style x:Key="CardMiddleStyle">
+                <Setter Property="CornerRadius" Value="0,0,0,0" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="BorderThickness" Value="1,0,1,1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="CardBottomStyle">
+                <Setter Property="CornerRadius" Value="0,0,4,4" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="BorderThickness" Value="1,0,1,1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="CardSingleStyle">
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="GridCardSingleStyle">
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="GridCardBottomStyle">
+                <Setter Property="CornerRadius" Value="0,0,4,4" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="BorderThickness" Value="1,0,1,1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            </Style>
+
+            <!--From WinUI-Gallery-->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <!-- <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" -->
+                    <!--               TintOpacity="0.1" TintLuminosityOpacity="0.1" -->
+                    <!--               TintColor="#FF000000" FallbackColor="#20000000" /> -->
+
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="White" />
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="Black" />
+
+                    <StaticResource x:Key="ControlDisplayBackgroundBrush"
+                                    ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="ControlDisplayTextBrush" ResourceKey="SystemFillColorNeutralBrush" />
+                    <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <!-- <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" -->
+                    <!--               TintOpacity="0.1" TintLuminosityOpacity="0.2" -->
+                    <!--               TintColor="#FF000000" FallbackColor="#33000000" /> -->
+
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="Black" />
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="White" />
+
+                    <StaticResource x:Key="ControlDisplayBackgroundBrush"
+                                    ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="ControlDisplayTextBrush" ResourceKey="SystemFillColorNeutralBrush" />
+                    <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <!-- <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" -->
+                    <!--               TintOpacity="0.1" TintLuminosityOpacity="0.2" -->
+                    <!--               TintColor="#FF000000" FallbackColor="#55000000" /> -->
+
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="Black" />
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="White" />
+
+                    <SolidColorBrush x:Key="ControlDisplayBackgroundBrush"
+                                     Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="ControlDisplayTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="True" />
+    </Application.Styles>
+</Application>

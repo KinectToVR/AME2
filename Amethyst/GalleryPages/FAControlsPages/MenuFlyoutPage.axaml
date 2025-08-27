@@ -7,13 +7,15 @@
              xmlns:vm="using:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="3000"
              x:Class="Amethyst.Pages.MenuFlyoutPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:MenuFlyoutPage"
              x:DataType="vm:MenuFlyoutPageViewModel">
     <UserControl.DataTemplates>
         <DataTemplate DataType="{x:Type vm:TempMenuItem}">
             <ui:MenuFlyoutItem Text="{Binding Text}" IconSource="{Binding Icon}" />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:TempMenuSeparator}">
-            <ui:MenuFlyoutSeparator />
+            <ui:Separator />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:TempToggleMenuItem}">
             <ui:ToggleMenuFlyoutItem IsChecked="{Binding IsChecked, Mode=TwoWay}"
@@ -52,22 +54,22 @@ Note: these revamped items will not work in default menus of Avalonia, and are o
         </Expander>
         
         <ctrls:ControlExample Header="A Simple MenuFlyout attached to a Button"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/MenuFlyout.xaml.txt">
+                              XamlSource="avares://Amethyst/Pages/SampleCode/MenuFlyout.axaml.txt">
 
             <Button Content="Click me for flyout!">
                 <Button.Flyout>
                     <ui:FAMenuFlyout Placement="Bottom">
                         <ui:MenuFlyoutItem Text="Item 1" IconSource="Copy" />
                         <ui:MenuFlyoutItem Text="Item 2" IconSource="Paste" />
-                        <ui:MenuFlyoutSeparator />
+                        <ui:Separator />
                         <ui:MenuFlyoutSubItem Text="SubMenu">
                             <ui:MenuFlyoutItem Text="Subitem 1" />
                             <ui:MenuFlyoutItem Text="Subitem 2" />
                             <ui:MenuFlyoutItem Text="Subitem 3" />
                         </ui:MenuFlyoutSubItem>
-                        <ui:MenuFlyoutSeparator />
+                        <ui:Separator />
                         <ui:ToggleMenuFlyoutItem Text="Toggle Item" IconSource="Bold" />
-                        <ui:MenuFlyoutSeparator />
+                        <ui:Separator />
                         <ui:RadioMenuFlyoutItem Text="Radio Menu Item" IsChecked="True"
                                                 GroupName="Test Group"
                                                 IconSource="Games"/>
@@ -80,7 +82,7 @@ Note: these revamped items will not work in default menus of Avalonia, and are o
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="MenuFlyout Binding"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/MenuFlyout2.xaml.txt">
+                              XamlSource="avares://Amethyst/Pages/SampleCode/MenuFlyout2.axaml.txt">
 
             <Button Content="Click me for flyout!">
                 <Button.Flyout>
@@ -142,8 +144,8 @@ Note: these revamped items will not work in default menus of Avalonia, and are o
         </ctrls:ControlExample>
 
 
-        <ctrls:ControlExample Header="MenuFlyoutSeparator"
-                              TargetType="ui:MenuFlyoutSeparator"
+        <ctrls:ControlExample Header="Separator"
+                              TargetType="ui:Separator"
                               EnableShowDefinitionLink="True">
 
             <TextBlock Text="Represents a horizontal line that separates items in an MenuFlyout." TextWrapping="Wrap" />
@@ -151,7 +153,7 @@ Note: these revamped items will not work in default menus of Avalonia, and are o
             <ctrls:ControlExample.XamlSource>
                 <x:String xml:space="preserve">
 &lt;ui:FAMenuFlyout&gt;
-    &lt;ui:MenuFlyoutSeparator /&gt;
+    &lt;ui:Separator /&gt;
 &lt;/ui:FAMenuFlyout&gt;
                 </x:String>
             </ctrls:ControlExample.XamlSource>

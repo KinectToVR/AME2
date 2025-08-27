@@ -771,6 +771,8 @@ public class AppTracker : INotifyPropertyChanged
     {
         return guid == ManagingDeviceGuid;
     }
+
+    public double IsOverriddenOpacity => BoolToOpacity(IsOverridden);
 }
 
 [JsonArray]

@@ -5,7 +5,9 @@
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:ctrls="using:Amethyst.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1450"
-             x:Class="Amethyst.Pages.DesignPages.ColorsPage">
+             x:Class="Amethyst.Pages.DesignPages.ColorsPage"
+    xmlns:local="using:Amethyst.Pages.DesignPages"
+    x:DataType="local:ColorsPage">
 
     <UserControl.Resources>
         <ControlTheme x:Key="Tab"
@@ -43,35 +45,35 @@
             <Style Selector="^.left /template/ Border#LayoutRoot">
                 <Setter Property="CornerRadius" Value="4 0 0 4" />
                 <Setter Property="BorderThickness" Value="1 1 0 1" />
-            </Style>
+            </ControlTheme>
             <Style Selector="^.right /template/ Border#LayoutRoot">
                 <Setter Property="CornerRadius" Value="0 4 4 0" />
                 <Setter Property="BorderThickness" Value="0 1 1 1" />
-            </Style>
+            </ControlTheme>
 
             <Style Selector="^:pointerover /template/ Border#LayoutRoot">
                 <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
-            </Style>
+            </ControlTheme>
             <Style Selector="^:pressed /template/ Border#LayoutRoot">
                 <Setter Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
-            </Style>
+            </ControlTheme>
 
             <Style Selector="^:selected">
                 <Style Selector="^ /template/ Border#LayoutRoot">
                     <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                     <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorOnAccentDefaultBrush}" />
                     <Setter Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                </Style>
+                </ControlTheme>
 
                 <Style Selector="^:pointerover /template/ Border#LayoutRoot">
                     <Setter Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}" />
-                </Style>
+                </ControlTheme>
                 <Style Selector="^:pressed /template/ Border#LayoutRoot">
                     <Setter Property="Background" Value="{DynamicResource AccentFillColorTertiaryBrush}" />
                     <Setter Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentFillColorSecondaryBrush}" />
-                </Style>
-            </Style>
+                </ControlTheme>
+            </ControlTheme>
         </ControlTheme>
     </UserControl.Resources>
 
@@ -80,7 +82,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="BorderBrush" Value="Transparent" />
-        </Style>
+        </ControlTheme>
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,Auto,Auto,*">

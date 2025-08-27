@@ -8,6 +8,8 @@
              xmlns:local="using:Amethyst.Controls"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Amethyst.Views.MainView"
+    xmlns:local="using:Amethyst.Views"
+    x:DataType="local:MainView"
              x:DataType="vm:MainViewViewModel"
              x:CompileBindings="True">
    

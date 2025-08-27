@@ -8,6 +8,8 @@
              xmlns:conv="using:Amethyst.Converters"
              mc:Ignorable="d" d:DesignWidth="800"
              x:Class="Amethyst.Pages.CoreControlsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:CoreControlsPage"
              x:DataType="vm:CoreControlsPageViewModel"
              x:CompileBindings="True">
 

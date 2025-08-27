@@ -5,8 +5,8 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Amethyst.Classes;
 using Amethyst.Utils;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
+using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
 using WinUI.Fluent.Icons;
 
 namespace Amethyst.Installer.ViewModels;

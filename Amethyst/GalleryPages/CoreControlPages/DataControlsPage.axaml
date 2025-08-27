@@ -6,7 +6,9 @@
              xmlns:pg="using:Amethyst.Pages"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="Amethyst.Pages.DataControlsPage">
+             x:Class="Amethyst.Pages.DataControlsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:DataControlsPage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="DataGrid"
                               TargetType="DataGrid"

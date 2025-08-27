@@ -8,6 +8,8 @@
              xmlns:conv="using:Amethyst.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Amethyst.Pages.FAControlsOverviewPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:FAControlsOverviewPage"
              x:DataType="vm:FAControlsOverviewPageViewModel"
              x:CompileBindings="True">
 
@@ -20,39 +22,39 @@
             <Style Selector="^:selected">
                 <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                     <Setter Property="Background" Value="{DynamicResource ListViewItemBackground}" />
-                </Style> 
+                </ControlTheme> 
                 <Style Selector="^ /template/ ContentPresenter">
                     <Setter Property="Foreground" Value="{DynamicResource ListViewItemForeground}" />
-                </Style>
+                </ControlTheme>
                 <Style Selector="^ /template/ Rectangle#SelectionIndicator">
                     <Setter Property="IsVisible" Value="False" />
-                </Style>
+                </ControlTheme>
                 <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
                     <Setter Property="Background" Value="{DynamicResource ListViewItemBackground}" />
-                </Style>
+                </ControlTheme>
                 <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
                     <Setter Property="Foreground" Value="{DynamicResource ListViewItemForeground}" />
-                </Style>
+                </ControlTheme>
 
 
                 <Style Selector="^:pointerover">
                     <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                         <Setter Property="Background" Value="{DynamicResource ListViewItemBackgroundPointerOver}" />
-                    </Style>
+                    </ControlTheme>
                     <Style Selector="^ /template/ ContentPresenter">
                         <Setter Property="Foreground" Value="{DynamicResource ListViewItemForegroundPointerOver}" />
-                    </Style>
-                </Style>
+                    </ControlTheme>
+                </ControlTheme>
 
                 <Style Selector="^:pressed">
                     <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                         <Setter Property="Background" Value="{DynamicResource ListViewItemBackgroundPressed}" />
-                    </Style>
+                    </ControlTheme>
                     <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                         <Setter Property="Foreground" Value="{DynamicResource ListViewItemForegroundPressed}" />
-                    </Style>
-                </Style>
-            </Style>
+                    </ControlTheme>
+                </ControlTheme>
+            </ControlTheme>
         </ControlTheme>
 
         <ControlTheme TargetType="ListBox"

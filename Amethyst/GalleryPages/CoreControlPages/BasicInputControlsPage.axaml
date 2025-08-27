@@ -5,7 +5,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1800"
-             x:Class="Amethyst.Pages.BasicInputControlsPage">
+             x:Class="Amethyst.Pages.BasicInputControlsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:BasicInputControlsPage">
 
     <UserControl.Resources>
 

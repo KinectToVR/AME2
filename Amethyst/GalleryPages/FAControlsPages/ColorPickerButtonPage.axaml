@@ -6,7 +6,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:uiconv="using:FluentAvalonia.Converters"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
-             x:Class="Amethyst.Pages.ColorPickerButtonPage">
+             x:Class="Amethyst.Pages.ColorPickerButtonPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:ColorPickerButtonPage">
     <UserControl.Resources>
         <uiconv:ColorToBrushConv x:Key="ColorToBrushConv" />
     </UserControl.Resources>

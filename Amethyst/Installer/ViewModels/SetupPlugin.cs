@@ -13,8 +13,8 @@ using Amethyst.Classes;
 using Amethyst.MVVM;
 using Amethyst.Contract;
 using Amethyst.Utils;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
+using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
 
 namespace Amethyst.Installer.ViewModels;
 
@@ -548,9 +548,9 @@ public class SetupPlugin : INotifyPropertyChanged
         return v ? 1.0 : 0.5;
     }
 
-    public Visibility InvertVisibility(bool v)
+    public IsVisible InvertVisibility(bool v)
     {
-        return v ? Visibility.Collapsed : Visibility.Visible;
+        return v ? IsVisible.Collapsed : IsVisible.Visible;
     }
 
     public void OnPropertyChanged(string propertyName = null)

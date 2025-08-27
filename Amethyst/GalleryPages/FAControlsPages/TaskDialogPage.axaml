@@ -8,12 +8,14 @@
              xmlns:vm="using:Amethyst.ViewModels"
              xmlns:core="using:FluentAvalonia.Core"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="3000"
-             x:Class="Amethyst.Pages.TaskDialogPage">
+             x:Class="Amethyst.Pages.TaskDialogPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:TaskDialogPage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample TargetType="ui:TaskDialog"
                               Name="FirstExample"
                               Header="A TaskDialog API in Action"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/TaskDialog1.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/TaskDialog1.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/TaskDialog1.cs.txt">
             <StackPanel>
                 <TextBlock Text="Preview" />
@@ -114,7 +116,7 @@
                     </Expander>
                     <Expander Header="Footer">
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Footer Visibility" />
+                            <TextBlock Text="Footer IsVisible" />
                             <ComboBox Name="FooterVisCB" MinWidth="125"
                                       SelectedIndex="2">
                                 <ComboBoxItem Content="{x:Static ui:TaskDialogFooterVisibility.Never}" />

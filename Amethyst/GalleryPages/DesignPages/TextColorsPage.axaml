@@ -5,7 +5,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1950"
-             x:Class="Amethyst.Pages.DesignPages.TextColorsPage">
+             x:Class="Amethyst.Pages.DesignPages.TextColorsPage"
+    xmlns:local="using:Amethyst.Pages.DesignPages"
+    x:DataType="local:TextColorsPage">
 
     <StackPanel Spacing="12">
         <ctrls:DesignColorSection Header="Text"

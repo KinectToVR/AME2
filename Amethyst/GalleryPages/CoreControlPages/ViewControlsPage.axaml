@@ -5,7 +5,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1400"
-             x:Class="Amethyst.Pages.ViewControlsPage">
+             x:Class="Amethyst.Pages.ViewControlsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:ViewControlsPage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="TabControl"
                               TargetType="TabControl"

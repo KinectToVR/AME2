@@ -7,6 +7,8 @@
              xmlns:vm="using:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
              x:Class="Amethyst.Pages.ColorPickerPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:ColorPickerPage"
              x:DataType="vm:ColorPickerPageViewModel">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="Standard ColorPicker">

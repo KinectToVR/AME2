@@ -7,12 +7,14 @@
              xmlns:pg="using:Amethyst.Pages"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="1200"
              x:Class="Amethyst.Pages.FramePage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:FramePage"
              x:DataType="pg:FramePage">
 
     <StackPanel Spacing="8">
         <ctrls:ControlExample TargetType="ui:Frame"
                               Header="Frame API in Action"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/Frame.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/Frame.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/Frame.cs.txt">
 
             <StackPanel>

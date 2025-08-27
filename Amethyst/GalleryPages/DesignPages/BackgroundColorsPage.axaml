@@ -5,7 +5,9 @@
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:ctrls="using:Amethyst.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="4550"
-             x:Class="Amethyst.Pages.DesignPages.BackgroundColorsPage">
+             x:Class="Amethyst.Pages.DesignPages.BackgroundColorsPage"
+    xmlns:local="using:Amethyst.Pages.DesignPages"
+    x:DataType="local:BackgroundColorsPage">
     <StackPanel Spacing="12">
         <ctrls:DesignColorSection Header="Card Background"
                                   Description="Used to create 'cards' - content blocks that live on page and layer backgrounds">

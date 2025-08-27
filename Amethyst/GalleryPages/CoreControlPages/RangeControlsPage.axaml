@@ -5,7 +5,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1250"
-             x:Class="Amethyst.Pages.RangeControlsPage">
+             x:Class="Amethyst.Pages.RangeControlsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:RangeControlsPage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="ButtonSpinner"
                               TargetType="ButtonSpinner"

@@ -4,7 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="Amethyst.Pages.DesignPage">
+             x:Class="Amethyst.Pages.DesignPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:DesignPage">
 
     <UserControl.Resources>
         <ControlTheme x:Key="TabItemStyle"
@@ -54,18 +56,18 @@
             <Style Selector="^:pointerover /template/ Rectangle#PART_SelectedPipe">
                 <Setter Property="Opacity" Value="0.2" />
                 <Setter Property="Fill" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
-            </Style>
+            </ControlTheme>
 
             <Style Selector="^:selected">
                 <Style Selector="^ /template/ Rectangle#PART_SelectedPipe">
                     <Setter Property="Opacity" Value="1" />                    
-                </Style>
+                </ControlTheme>
 
                 <Style Selector="^:pointerover /template/ Rectangle#PART_SelectedPipe">
                     <Setter Property="Opacity" Value="0.75" />
                     <Setter Property="Fill" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                </Style>
-            </Style>
+                </ControlTheme>
+            </ControlTheme>
         </ControlTheme>
         
         <ItemsPanelTemplate x:Key="DefaultPanel">

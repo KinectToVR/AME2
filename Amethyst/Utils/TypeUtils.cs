@@ -9,6 +9,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Diagnostics;
 using System.Security.Cryptography;
+using Avalonia.Data.Converters;
 using Avalonia.Platform.Storage;
 
 namespace Amethyst.Utils;
@@ -470,26 +471,20 @@ public static class SortedDictionaryExtensions
     public static Vector3 ValueOr(this SortedDictionary<string, Vector3> dictionary,
         string key, Vector3? fallbackValue = null)
     {
-        return dictionary is not null && dictionary.TryGetValue(key, out var value)
-            ? value
-            : fallbackValue ?? Vector3.Zero;
+        return dictionary is not null && dictionary.TryGetValue(key, out var value) ? value : fallbackValue ?? Vector3.Zero;
     }
 
     public static Quaternion ValueOr(this SortedDictionary<string, Quaternion> dictionary,
         string key, Quaternion? fallbackValue = null)
     {
-        return dictionary is not null && dictionary.TryGetValue(key, out var value)
-            ? value
-            : fallbackValue ?? Quaternion.Identity;
+        return dictionary is not null && dictionary.TryGetValue(key, out var value) ? value : fallbackValue ?? Quaternion.Identity;
     }
 
     public static (Vector3 Position, Quaternion Orientation) ValueOr(
         this SortedDictionary<string, (Vector3 Position, Quaternion Orientation)> dictionary,
         string key, (Vector3 Position, Quaternion Orientation)? fallbackValue = null)
     {
-        return dictionary is not null && dictionary.TryGetValue(key, out var value)
-            ? value
-            : fallbackValue ?? (Vector3.Zero, Quaternion.Identity);
+        return dictionary is not null && dictionary.TryGetValue(key, out var value) ? value : fallbackValue ?? (Vector3.Zero, Quaternion.Identity);
     }
 }
 
@@ -628,7 +623,7 @@ public static class StorageExtensions
             newPath.CopyTo(newPath.FullName.Replace(source.FullName, destination), overwrite);
         }
     }
-    
+
     public static async Task<IStorageFile> CopyAsync(
         this IStorageFile file,
         IStorageFolder destinationFolder,
@@ -675,11 +670,7 @@ public static class UriExtensions
             // If we've found who asked
             if (File.Exists(Interfacing.ProgramLocation.FullName))
             {
-                var info = new ProcessStartInfo
-                {
-                    FileName = Interfacing.ProgramLocation.FullName.Replace(".dll", ".exe"),
-                    Arguments = uri
-                };
+                var info = new ProcessStartInfo { FileName = Interfacing.ProgramLocation.FullName.Replace(".dll", ".exe"), Arguments = uri };
 
                 try
                 {
@@ -722,5 +713,22 @@ public static class StreamExtensions
             await destination.WriteAsync(buffer, 0, amtRead);
             progress?.Invoke(total);
         } while (amtRead == bufferSize);
+    }
+}
+
+public class InverseBoolConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool b)
+            return !b;
+        return Avalonia.Data.BindingOperations.DoNothing;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool b)
+            return !b;
+        return Avalonia.Data.BindingOperations.DoNothing;
     }
 }

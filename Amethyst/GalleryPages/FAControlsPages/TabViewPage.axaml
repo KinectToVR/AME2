@@ -8,6 +8,8 @@
              xmlns:vm="using:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="3000"
              x:Class="Amethyst.Pages.TabViewPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:TabViewPage"
              x:DataType="vm:TabViewPageViewModel">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Name="FirstExample"
@@ -52,7 +54,7 @@ private void TabView_TabCloseRequested(TabView sender, TabViewTabCloseRequestedE
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="A TabView Bound to a Collection of Items"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/TabView1.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/TabView1.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/TabView1.cs.txt">
 
             <ui:TabView AddTabButtonCommand="{Binding AddDocumentCommand}"
@@ -70,7 +72,7 @@ private void TabView_TabCloseRequested(TabView sender, TabViewTabCloseRequestedE
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="A TabView with Keyboarding Support"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/TabView2.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/TabView2.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/TabView2.cs.txt">
 
             <StackPanel Spacing="4">
@@ -122,7 +124,7 @@ private void TabView_TabCloseRequested(TabView sender, TabViewTabCloseRequestedE
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="TabView API in Action"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/TabView3.xaml.txt">
+                              XamlSource="avares://Amethyst/Pages/SampleCode/TabView3.axaml.txt">
 
             <ui:TabView AddTabButtonClick="TabView_AddButtonClick"
                         TabCloseRequested="TabView_TabCloseRequested"

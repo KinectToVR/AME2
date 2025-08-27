@@ -9,6 +9,8 @@
              xmlns:sys="using:System"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="1200"
              x:Class="Amethyst.Pages.SettingsExpanderPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:SettingsExpanderPage"
              x:DataType="vm:SettingsExpanderPageViewModel"
              x:CompileBindings="True">
 
@@ -77,7 +79,7 @@
         </ctrls:ControlExample>
         
         <ctrls:ControlExample Header="A SettingsExpander with footer content"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/SettingsExpander1.xaml.txt">
+                              XamlSource="avares://Amethyst/Pages/SampleCode/SettingsExpander1.axaml.txt">
             <ui:SettingsExpander Header="Volume"
                                  Name="SettingsExpander2">
                 <ui:SettingsExpander.Footer>
@@ -88,7 +90,7 @@
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="A SettingsExpander with items"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/SettingsExpander2.xaml.txt">
+                              XamlSource="avares://Amethyst/Pages/SampleCode/SettingsExpander2.axaml.txt">
 
             <ui:SettingsExpander Header="Choose a device for speaking or recording"
                                  IconSource="Microphone"
@@ -111,7 +113,7 @@
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="A SettingsExpander with bound Items"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/SettingsExpander3.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/SettingsExpander3.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/SettingsExpander3.cs.txt">
             <ui:SettingsExpander Header="Personalize your background"
                                  IconSource="Image"

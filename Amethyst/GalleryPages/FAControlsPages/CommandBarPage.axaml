@@ -5,7 +5,9 @@
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:ctrls="using:Amethyst.Controls"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="3500"
-             x:Class="Amethyst.Pages.CommandBarPage">
+             x:Class="Amethyst.Pages.CommandBarPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:CommandBarPage">
 
     <StackPanel Spacing="8">
 
@@ -23,7 +25,7 @@ Some notes:
         </Expander>
         
         <ctrls:ControlExample Header="Default CommandBar"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/CommandBar1.xaml.txt">
+                              XamlSource="avares://Amethyst/Pages/SampleCode/CommandBar1.axaml.txt">
             <ui:CommandBar>
                 <ui:CommandBar.PrimaryCommands>
                     <ui:CommandBarButton IconSource="Save" Label="Save" />
@@ -42,7 +44,7 @@ Some notes:
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="CommandBar with Label on Right Style"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/CommandBar2.xaml.txt">
+                              XamlSource="avares://Amethyst/Pages/SampleCode/CommandBar2.axaml.txt">
             <ui:CommandBar DefaultLabelPosition="Right">
                 <ui:CommandBar.PrimaryCommands>
                     <ui:CommandBarButton IconSource="Save" Label="Save" />
@@ -61,7 +63,7 @@ Some notes:
         </ctrls:ControlExample>
     
         <ctrls:ControlExample Header="CommandBar with Label and Toggle Items in SecondaryCommands"
-                                  XamlSource="avares://Amethyst/Pages/SampleCode/CommandBar3.xaml.txt">
+                                  XamlSource="avares://Amethyst/Pages/SampleCode/CommandBar3.axaml.txt">
             <ui:CommandBar DefaultLabelPosition="Right">
                 <ui:CommandBar.PrimaryCommands>
                     <ui:CommandBarButton IconSource="Save" Label="Save" />

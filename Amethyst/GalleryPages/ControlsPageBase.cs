@@ -166,8 +166,8 @@ public class ControlsPageBase : UserControl
         _xamlSourceItem = e.NameScope.Find<MenuFlyoutItem>("XamlSourceItem");
         _cSharpSourceItem = e.NameScope.Find<MenuFlyoutItem>("CSharpSourceItem");
         _showDefItem = e.NameScope.Find<MenuFlyoutItem>("ShowDefItem");
-        _sep1 = e.NameScope.Find<MenuFlyoutSeparator>("Sep1");
-        _sep2 = e.NameScope.Find<MenuFlyoutSeparator>("Sep2");
+        _sep1 = e.NameScope.Find<Separator>("Sep1");
+        _sep2 = e.NameScope.Find<Separator>("Sep2");
 
         var winUIDocs = WinUIDocsLink;
         var winUIGuidelines = WinUIGuidelinesLink;
@@ -397,5 +397,5 @@ public class ControlsPageBase : UserControl
     private MenuFlyoutItem _xamlSourceItem;
     private MenuFlyoutItem _cSharpSourceItem;
     private MenuFlyoutItem _showDefItem;
-    private MenuFlyoutSeparator _sep1, _sep2;
+    private Separator _sep1, _sep2;
 }

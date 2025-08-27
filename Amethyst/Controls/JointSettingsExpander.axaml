@@ -1,0 +1,394 @@
+<UserControl
+    x:Class="Amethyst.Controls.JointSettingsExpander"
+    xmlns:local="using:Amethyst.Controls"
+    x:DataType="local:JointSettingsExpander"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:utils="clr-namespace:Amethyst.Utils"
+    xmlns:mvvm="using:Amethyst.MVVM"
+    xmlns:classes="using:Amethyst.Classes"
+    xmlns:pages="using:Amethyst.Pages"
+    xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    IsVisible="{Binding Show}"
+    mc:Ignorable="d">
+
+    <Grid>
+        <Grid Margin="20,15,60,0" VerticalAlignment="Top" Canvas.ZIndex="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock FontWeight="SemiBold" Text="{Binding Header}"
+                       FontSize="14" Margin="0,-3,0,0"
+                       Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+            <TextBlock
+                Text="{utils:Translate '/SharedStrings/Joints/NotSupported/Flag'}"
+
+
+                FontWeight="SemiBold" FontSize="14" Margin="0,-3,47,0" Opacity="0.25"
+                IsVisible="{Binding IsSupported, Converter={StaticResource InverseBoolConverter}}"
+                Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+            <ToggleSwitch IsChecked="{Binding IsActiveEnabled, Mode=TwoWay}"
+                          IsEnabled="{Binding IsSupported}"
+                          IsCheckedChanged="TrackerToggleSwitch_Toggled"
+                          Grid.Column="1" Margin="0,0,-125,0" OnContent="" OffContent=""
+                          VerticalAlignment="Center" HorizontalAlignment="Right" DataContext="{Binding}" />
+        </Grid>
+
+        <Expander Margin="0,10,0,0"
+                  Expanding="TrackerExpander_Expanding"
+                  Collapsed="TrackerExpander_Collapsed"
+                  IsEnabled="{Binding IsActive}"
+                  IsExpanded="{Binding IsTrackerExpanderOpen, Mode=TwoWay}"
+                  ExpandDirection="Down" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch">
+
+            <Expander.Content>
+                <StackPanel Orientation="Vertical" Padding="0,-5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="5*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="80" />
+                            <RowDefinition Height="80" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
+                                   Text="{utils:Translate '/SettingsPage/Captions/Filters/Position'}"
+                                   Margin="0,0,20,0" Grid.Column="0" Grid.Row="0" />
+
+                        <ComboBox HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  DataContext="{Binding}" x:Name="PositionFilterComboBox"
+                                  SelectedIndex="{Binding PositionTrackingDisplayOption, Mode=TwoWay}"
+                                  Height="65" MinWidth="350" FontSize="15" FontWeight="SemiBold"
+                                  PlaceholderText="{Binding ManagingDevicePlaceholder}"
+                                  IsEnabled="{Binding NoPositionFilteringRequested, Converter={StaticResource InverseBoolConverter}}"
+                                  SelectionChanged="PositionFilterComboBox_SelectionChanged"
+                                  DropDownOpened="TrackerCombo_OnDropDownOpened"
+                                  DropDownClosed="TrackerCombo_OnDropDownClosed"
+                                  Grid.Column="1" Grid.Row="0" Margin="0,0,0,0">
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Position/LERP'}" />
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Position/LowPass'}" />
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Position/Kalman'}" />
+                            <ComboBoxItem IsVisible="False"
+                                          Content="{utils:Translate '/SettingsPage/Filters/Position/Prediction'}" />
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Position/Off'}" />
+                        </ComboBox>
+
+                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Text="{utils:Translate '/SettingsPage/Captions/Filters/Orientation'}"
+                                   Margin="0,0,20,0" Grid.Column="0" Grid.Row="1" />
+
+                        <ComboBox HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  DataContext="{Binding}" x:Name="OrientationOptionComboBox"
+                                  Height="65" MinWidth="350" FontSize="15" FontWeight="SemiBold"
+                                  PlaceholderText="{Binding ManagingDevicePlaceholder}"
+                                  SelectedIndex="{Binding OrientationTrackingDisplayOption, Mode=TwoWay}"
+                                  SelectionChanged="OrientationOptionComboBox_SelectionChanged"
+                                  DropDownOpened="TrackerCombo_OnDropDownOpened"
+                                  DropDownClosed="TrackerCombo_OnDropDownClosed"
+                                  Grid.Column="1" Grid.Row="1" Margin="0,0,0,0">
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Orientation/Device'}" />
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Orientation/MathBased'}"
+                                IsVisible="{Binding AppOrientationSupported}" />
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Orientation/MathBasedV2'}"
+                                IsVisible="{Binding AppOrientationSupported}" />
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Orientation/HMD'}" />
+                            <ComboBoxItem
+                                Content="{utils:Translate '/SettingsPage/Filters/Orientation/Off'}" />
+                        </ComboBox>
+                    </Grid>
+
+                    <controls:ItemsRepeater ItemsSource="{Binding Trackers}"
+                                            IsVisible="{Binding ShowBindingsSection}">
+
+                        <controls:ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="classes:AppTracker">
+
+                                <StackPanel Orientation="Vertical">
+                                    <Separator Margin="-12,8" />
+
+                                    <controls:ItemsRepeater ItemsSource="{Binding InputActionBindingEntries}">
+                                        <controls:ItemsRepeater.ItemTemplate>
+                                            <DataTemplate x:DataType="mvvm:InputActionBindingEntry">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="2*" />
+                                                        <ColumnDefinition Width="5*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="80" />
+                                                    </Grid.RowDefinitions>
+
+                                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                               FontWeight="SemiBold"
+                                                               Text="{Binding ActionNameFormatted}"
+
+                                                               Margin="0,0,20,0" Grid.Column="0" Grid.Row="0" />
+
+                                                    <Button Grid.Column="1" Height="65" Width="350"
+
+                                                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                            HorizontalContentAlignment="Stretch">
+                                                        <Button.Content>
+                                                            <Grid ColumnDefinitions="*,Auto"
+                                                                  HorizontalAlignment="Stretch">
+                                                                <TextBlock Grid.Column="0" Text="{Binding SourceName}"
+                                                                           Foreground="Red" FontSize="15"
+                                                                           FontWeight="SemiBold"
+                                                                           IsVisible="{Binding IsInvalid}" />
+                                                                <TextBlock Grid.Column="0" Text="{Binding SourceName}"
+                                                                           FontSize="15" FontWeight="SemiBold"
+                                                                           IsVisible="{Binding IsValid}" />
+                                                                <!-- <icons:FluentSymbolIcon Grid.Column="1" Symbol="ChevronDown12" Margin="0,0,1,0" /> -->
+                                                            </Grid>
+                                                        </Button.Content>
+
+                                                        <Button.Flyout>
+                                                            <Flyout Placement="Center"
+                                                                    Opening="ButtonFlyout_Opening"
+                                                                    Closing="ButtonFlyout_Closing">
+
+                                                                <Flyout.FlyoutPresenterTheme>
+                                                                    <ControlTheme TargetType="FlyoutPresenter">
+                                                                        <Setter Property="MaxHeight" Value="500" />
+                                                                        <Setter Property="MaxWidth" Value="820" />
+                                                                        <Setter Property="MinWidth" Value="820" />
+                                                                        <Setter Property="Margin" Value="30,15,0,0" />
+                                                                        <Setter Property="CornerRadius" Value="8" />
+                                                                        <Setter Property="Background"
+                                                                            Value="{DynamicResource ThemeControlLowBrush}" />
+                                                                    </ControlTheme>
+                                                                </Flyout.FlyoutPresenterTheme>
+
+                                                                <!--Outer grid-->
+                                                                <Grid VerticalAlignment="Stretch"
+                                                                      HorizontalAlignment="Stretch"
+                                                                      MaxWidth="790" MinWidth="790" MaxHeight="475"
+                                                                      MinHeight="475"
+                                                                      DataContext="{Binding}">
+
+                                                                    <!--Inner grid-->
+                                                                    <Grid VerticalAlignment="Stretch" MaxWidth="790"
+                                                                          MinWidth="790"
+                                                                          MaxHeight="475" MinHeight="475"
+                                                                          ColumnDefinitions="170,40,*"
+                                                                          DataContext="{Binding}">
+
+                                                                        <!--The selector part-->
+                                                                        <Grid Grid.Column="0" RowDefinitions="*,Auto"
+                                                                              Margin="-20">
+
+                                                                            <ScrollViewer HorizontalAlignment="Stretch"
+                                                                                VerticalAlignment="Stretch"
+                                                                                VerticalScrollBarVisibility="Visible"
+                                                                                Grid.Row="0"
+                                                                                Padding="20,0, 13, 0"
+                                                                                Margin="-20,0, -15, 0">
+                                                                                <TreeView SelectionMode="Single">
+                                                                                    <TreeView.ItemTemplate>
+                                                                                        <TreeDataTemplate x:DataType="local:TreeViewNode" ItemsSource="{Binding Children}">
+                                                                                            <TextBlock Text="{Binding Content}" />
+                                                                                        </TreeDataTemplate>
+                                                                                    </TreeView.ItemTemplate>
+                                                                                </TreeView>
+                                                                            </ScrollViewer>
+
+                                                                            <StackPanel Orientation="Vertical"
+                                                                                Grid.Row="1">
+                                                                                <controls:MenuFlyoutItem
+                                                                                    Text="{utils:Translate '/InputActions/Picker/Options/Hidden'}"
+                                                                                    DataContext="{Binding}"
+                                                                                    pages:AttachedString.AttachedString="DISABLE"
+                                                                                    Click="BindingFlyoutItem_OnClick" />
+                                                                                <controls:MenuFlyoutItem
+                                                                                    Text="{utils:Translate '/InputActions/Picker/Options/Disabled'}"
+                                                                                    DataContext="{Binding}"
+                                                                                    pages:AttachedString.AttachedString="HIDE"
+                                                                                    Click="BindingFlyoutItem_OnClick" />
+                                                                            </StackPanel>
+                                                                        </Grid>
+
+                                                                        <!--The preview part-->
+                                                                        <Grid Grid.Column="2"
+                                                                              RowDefinitions="Auto,Auto,*">
+                                                                            <TextBlock FontWeight="SemiBold"
+                                                                                Text="{Binding SelectedActionName}"
+                                                                                VerticalAlignment="Top"
+                                                                                HorizontalAlignment="Left"
+                                                                                FontSize="26" Margin="0,-7,0,0" />
+
+                                                                            <ToggleSplitButton
+                                                                                IsEnabled="{Binding SelectedActionValid}"
+                                                                                Foreground="{ThemeResource AccentButtonForeground}"
+                                                                                Background="{ThemeResource AccentButtonBackground}"
+                                                                                BackgroundSizing="OuterBorderEdge"
+                                                                                BorderBrush="{ThemeResource AccentButtonBorderBrush}"
+                                                                                CornerRadius="{ThemeResource ControlCornerRadius}"
+                                                                                Content="{utils:Translate '/InputActions/Picker/Use'}"
+                                                                                IsChecked="{Binding SelectedActionValid}"
+                                                                                Click="SplitButton_OnClick"
+                                                                                HorizontalAlignment="Right"
+                                                                                VerticalAlignment="Top"
+                                                                                local:AttachedObject.AttachedObject="{Binding}"
+                                                                                Grid.Row="0" Margin="0,-2,0,0">
+                                                                                <ToggleSplitButton.Flyout>
+                                                                                    <Flyout
+                                                                                        Placement="BottomEdgeAlignedRight">
+                                                                                        <Grid>
+                                                                                            <StackPanel
+                                                                                                Orientation="Horizontal">
+                                                                                                <TextBlock
+                                                                                                    HorizontalAlignment="Left"
+                                                                                                    VerticalAlignment="Center"
+                                                                                                    FontWeight="SemiBold"
+                                                                                                    Text="{utils:Translate '/GeneralPage/Captions/Device/Status'}"
+                                                                                                    Margin="0,0,0,0"
+                                                                                                    Foreground="{ThemeResource SystemFillColorNeutralBrush}" />
+                                                                                                <TextBlock
+                                                                                                    HorizontalAlignment="Left"
+                                                                                                    VerticalAlignment="Center"
+                                                                                                    FontWeight="SemiBold"
+                                                                                                    Text="{Binding TestingValue}"
+                                                                                                    Margin="5,0,0,0" />
+                                                                                            </StackPanel>
+                                                                                        </Grid>
+                                                                                    </Flyout>
+                                                                                </ToggleSplitButton.Flyout>
+                                                                            </ToggleSplitButton>
+
+                                                                            <!--"Select to preview" grid-->
+                                                                            <Grid Grid.Row="2" Opacity="0.75"
+                                                                                IsVisible="{Binding SelectedActionInvalid}">
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="*" />
+                                                                                    <ColumnDefinition Width="8*"
+                                                                                        MinWidth="250" MaxWidth="500" />
+                                                                                    <ColumnDefinition Width="*" />
+                                                                                </Grid.ColumnDefinitions>
+                                                                                <StackPanel Grid.Column="1"
+                                                                                    Orientation="Vertical"
+                                                                                    VerticalAlignment="Center"
+                                                                                    HorizontalAlignment="Center"
+                                                                                    Margin="0,-35,0,0">
+                                                                                    <controls:FontIcon FontSize="120"
+                                                                                        Margin="0,0,0,25"
+                                                                                        Glyph="&#xE707;" />
+                                                                                    <TextBlock
+                                                                                        HorizontalAlignment="Center"
+                                                                                        TextWrapping="Wrap"
+                                                                                        FontSize="14"
+                                                                                        TextAlignment="Center"
+                                                                                        TextTrimming="CharacterEllipsis"
+                                                                                        Text="{utils:Translate '/InputActions/Picker/NoSelection'}" />
+                                                                                </StackPanel>
+                                                                            </Grid>
+
+                                                                            <!--Actual preview data-->
+                                                                            <Grid Grid.Row="2"
+                                                                                RowDefinitions="Auto, *, Auto"
+                                                                                IsVisible="{Binding SelectedActionValid}">
+
+                                                                                <TextBlock HorizontalAlignment="Left"
+                                                                                    TextWrapping="Wrap"
+                                                                                    FontSize="14" Grid.Row="0"
+                                                                                    TextAlignment="Left"
+                                                                                    Text="{Binding SelectedActionDescription}"
+                                                                                    Opacity="0.75" />
+
+                                                                                <ContentPresenter
+                                                                                    IsVisible="{Binding SelectedActionImageValid}"
+                                                                                    Content="{Binding SelectedActionImage}"
+                                                                                    Grid.Row="2" Margin="10,15,10,10" />
+
+                                                                                <Grid Grid.Row="2" Opacity="0.75"
+                                                                                    IsVisible="{Binding SelectedActionImageInvalid}">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                        <ColumnDefinition Width="8*"
+                                                                                            MinWidth="250"
+                                                                                            MaxWidth="500" />
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                    </Grid.ColumnDefinitions>
+                                                                                    <StackPanel Grid.Column="1"
+                                                                                        Orientation="Vertical"
+                                                                                        VerticalAlignment="Center"
+                                                                                        HorizontalAlignment="Center"
+                                                                                        Margin="0,-35,0,0">
+                                                                                        <controls:FontIcon
+                                                                                            FontSize="100"
+                                                                                            Margin="0,0,0,25"
+                                                                                            Glyph="&#xE9CE;" />
+                                                                                        <TextBlock
+                                                                                            HorizontalAlignment="Center"
+                                                                                            TextWrapping="Wrap"
+                                                                                            FontSize="14"
+                                                                                            TextAlignment="Center"
+                                                                                            TextTrimming="CharacterEllipsis"
+                                                                                            Text="{utils:Translate '/InputActions/Picker/NoImage'}" />
+                                                                                    </StackPanel>
+                                                                                </Grid>
+                                                                            </Grid>
+                                                                        </Grid>
+                                                                    </Grid>
+                                                                </Grid>
+                                                            </Flyout>
+                                                        </Button.Flyout>
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </controls:ItemsRepeater.ItemTemplate>
+                                    </controls:ItemsRepeater>
+
+                                    <Button x:Name="ActionConfigButton" VerticalAlignment="Top"
+                                            Margin="-5,3,0,0"
+                                            Background="Transparent" BorderBrush="Transparent"
+                                            Width="37" Height="40" Click="ActionConfigButton_OnClick">
+                                        <Button.Content>
+                                            <!-- <icons:FluentSymbolIcon Symbol="Add16" /> -->
+                                        </Button.Content>
+                                        <Button.Flyout>
+                                            <Flyout x:Name="ToggleTrackersFlyout">
+                                                <StackPanel Orientation="Vertical">
+                                                    <controls:ItemsRepeater ItemsSource="{Binding InputActionEntries}"
+                                                                            local:AttachedObject.AttachedObject="{Binding}">
+                                                        <controls:ItemsRepeater.ItemTemplate>
+                                                            <DataTemplate x:DataType="mvvm:InputActionEntry">
+                                                                <controls:ToggleMenuFlyoutItem Text="{Binding Name}"
+                                                                    DataContext="{Binding}"
+                                                                    IsChecked="{Binding IsEnabled}"
+                                                                    Click="InputActionToggle_OnClick" />
+                                                            </DataTemplate>
+                                                        </controls:ItemsRepeater.ItemTemplate>
+                                                    </controls:ItemsRepeater>
+                                                </StackPanel>
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </controls:ItemsRepeater.ItemTemplate>
+                    </controls:ItemsRepeater>
+                </StackPanel>
+            </Expander.Content>
+        </Expander>
+    </Grid>
+</UserControl>

@@ -7,6 +7,8 @@
              xmlns:pg="using:Amethyst.Pages"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="2000"
              x:Class="Amethyst.Pages.NumberBoxPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:NumberBoxPage"
              x:DataType="pg:NumberBoxPage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="A NumberBox that evaluates expressions">
@@ -84,7 +86,7 @@
             </ctrls:ControlExample.XamlSource>
 
             <ctrls:ControlExample.Substitutions>
-                <ctrls:ControlExampleSubstitution Key="Value" Value="{Binding #NumBox2.Value, Mode=OneWay}" />
+                <ctrls:ControlExampleSubstitution Key="Value" Value="{Binding #NumBox2.Value}" />
             </ctrls:ControlExample.Substitutions>
         </ctrls:ControlExample>
     </StackPanel>

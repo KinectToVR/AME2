@@ -4,7 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ctrls="using:Amethyst.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="5450"
-             x:Class="Amethyst.Pages.DesignPages.FillColorsPage">
+             x:Class="Amethyst.Pages.DesignPages.FillColorsPage"
+    xmlns:local="using:Amethyst.Pages.DesignPages"
+    x:DataType="local:FillColorsPage">
     <StackPanel Spacing="12">
         <ctrls:DesignColorSection Header="Control Fill"
                                   Description="Fill used for standard controls">

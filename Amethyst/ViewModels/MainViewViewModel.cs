@@ -205,7 +205,7 @@ public class NavigationFactory : INavigationPageFactory
         { "FAColorPicker", () => new ColorPickerPage() },
         { "ColorPickerButton", () => new ColorPickerButtonPage() },
         { "InfoBar", () => new InfoBarPage() },
-        { "InfoBadge", () => new InfoBadgePage() },
+        { "controls1:InfoBadge", () => new InfoBadgePage() },
         { "SettingsExpander", () => new SettingsExpanderPage() },
         { "RangeSlider", () => new RangeSliderPage() },
         { "ProgressRing", () => new ProgressRingPage() },

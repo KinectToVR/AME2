@@ -1,8 +1,12 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sty="using:FluentAvalonia.Styling"
-             x:Class="Amethyst.App">
+             x:Class="Amethyst.App"
+             xmlns:local="using:Amethyst"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             x:DataType="local:App">
     <Application.Resources>
+        <utils:InverseBoolConverter x:Key="InverseBoolConverter" />
         <ResourceDictionary>
 
             <!-- Other app resources here -->

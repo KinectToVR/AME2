@@ -7,6 +7,8 @@
              xmlns:vm="using:Amethyst.ViewModels.DesignPages"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1450"
              x:Class="Amethyst.Pages.DesignPages.DesignIconsPage"
+    xmlns:local="using:Amethyst.Pages.DesignPages"
+    x:DataType="local:DesignIconsPage"
              x:DataType="vm:DesignIconsPageViewModel"
              x:CompileBindings="False"
              ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -56,7 +58,7 @@
 
             <Style Selector="^:selected /template/ Border">
                 <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            </Style>
+            </ControlTheme>
         </ControlTheme>
 
         <ControlTheme x:Key="CopyTextBlock"

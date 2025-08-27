@@ -5,6 +5,8 @@
         xmlns:ui="using:FluentAvalonia.UI.Controls"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Amethyst.Pages.TabViewWindowingSample"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:TabViewWindowingSample"
         Title="TabViewWindowingSample">
 
     <!-- 

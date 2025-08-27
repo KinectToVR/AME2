@@ -4,7 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ctrls="using:Amethyst.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1200"
-             x:Class="Amethyst.Pages.MiscControlsPage">
+             x:Class="Amethyst.Pages.MiscControlsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:MiscControlsPage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="Flyout"
                               TargetType="Flyout"

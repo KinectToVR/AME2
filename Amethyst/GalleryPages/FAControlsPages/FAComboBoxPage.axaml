@@ -7,6 +7,8 @@
              xmlns:vm="using:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="1420"
              x:Class="Amethyst.Pages.FAComboBoxPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:FAComboBoxPage"
              x:DataType="vm:FAComboBoxPageViewModel"
              x:CompileBindings="True">
     

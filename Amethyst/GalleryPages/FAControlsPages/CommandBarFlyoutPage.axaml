@@ -7,6 +7,8 @@
              xmlns:vm="using:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="1500"
              x:Class="Amethyst.Pages.CommandBarFlyoutPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:CommandBarFlyoutPage"
              x:DataType="vm:CommandBarFlyoutPageViewModel">
 
     <UserControl.Resources>
@@ -26,7 +28,7 @@
     <StackPanel Spacing="8">
 
         <ctrls:ControlExample Header="Default CommandBarFlyout"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/CommandBarFlyout.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/CommandBarFlyout.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/CommandBarFlyout.cs.txt">
 
             <DockPanel>

@@ -4,7 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              Background="#202020"
-             x:Class="Amethyst.Views.MainAppSplashContent">
+             x:Class="Amethyst.Views.MainAppSplashContent"
+    xmlns:local="using:Amethyst.Views"
+    x:DataType="local:MainAppSplashContent">
 
     <Panel Width="512" Height="512">
         <Path Opacity="0" Name="APPS_TOPLEFT" Data="M 83.688761,40.166 C 74.275825,40.166 66.697902,47.743923 66.697902,57.156859 V 193.08373 C 66.697902,202.49667 74.275825,210.07459 83.688761,210.07459 H 219.61563 C 229.02857,210.07459 236.60649,202.49667 236.60649,193.08373 V 57.156859 C 236.60649,47.743923 229.02857,40.166 219.61563,40.166 Z">

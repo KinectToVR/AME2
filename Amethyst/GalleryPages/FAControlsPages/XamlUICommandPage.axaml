@@ -8,6 +8,8 @@
              xmlns:vm="using:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Amethyst.Pages.XamlUICommandPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:XamlUICommandPage"
              x:DataType="vm:StandardUICommandPageViewModel">
     <UserControl.Resources>
         <input:XamlUICommand x:Key="CustomXamlUICommand"
@@ -26,7 +28,7 @@
         <TabItem Header="XamlUICommand">
             <StackPanel Spacing="8">
                 <ctrls:ControlExample Header="Creating a Reusable Command with XamlUICommand"
-                                      XamlSource="avares://Amethyst/Pages/SampleCode/XamlUICommand.xaml.txt"
+                                      XamlSource="avares://Amethyst/Pages/SampleCode/XamlUICommand.axaml.txt"
                                       CSharpSource="avares://Amethyst/Pages/SampleCode/XamlUICommand.cs.txt"
                                       UsageNotes="avares://Amethyst/Pages/SampleCode/XamlUICommandUsageNotes.txt">
                     <DockPanel>
@@ -61,7 +63,7 @@
                 </Expander>
 
                 <ctrls:ControlExample Header="Creating a Reusable Command with XamlUICommand"
-                                      XamlSource="avares://Amethyst/Pages/SampleCode/StandardUICommand.xaml.txt"
+                                      XamlSource="avares://Amethyst/Pages/SampleCode/StandardUICommand.axaml.txt"
                                       CSharpSource="avares://Amethyst/Pages/SampleCode/StandardUICommand.cs.txt"
                                       UsageNotes="avares://Amethyst/Pages/SampleCode/StandardUICommandUsageNotes.txt">
                     <StackPanel>

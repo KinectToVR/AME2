@@ -6,7 +6,9 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              Padding="0, 10"
              x:DataType="vm:CustomContentDialogViewModel"
-             x:Class="Amethyst.Pages.SamplePageAssets.ContentDialogInputExample">
+             x:Class="Amethyst.Pages.SamplePageAssets.ContentDialogInputExample"
+    xmlns:local="using:Amethyst.Pages.SamplePageAssets"
+    x:DataType="local:ContentDialogInputExample">
     <StackPanel Spacing="10" MinWidth="400">
         <TextBlock>Try out some magic keywords</TextBlock>
         <AutoCompleteBox FilterMode="StartsWithOrdinal"

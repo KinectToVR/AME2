@@ -1,0 +1,108 @@
+<UserControl
+    x:Class="Amethyst.Controls.JointSelectorExpander"
+    xmlns:local="using:Amethyst.Controls"
+    x:DataType="local:JointSelectorExpander"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsVisible="{Binding IsAnyTrackerEnabled}"
+    xmlns:classes="using:Amethyst.Classes"
+    xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:utils="clr-namespace:Amethyst.Utils">
+
+    <Expander Margin="40,17,30,0"
+              IsExpanded="False" ExpandDirection="Down" x:Name="JointsItemsExpander"
+              HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch"
+              Expanding="JointsItemsExpander_Expanding"
+              Collapsed="JointsItemsExpander_Collapsed">
+        <Expander.Header>
+            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" />
+        </Expander.Header>
+
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" MinWidth="80" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="3*" MinWidth="150" />
+                </Grid.ColumnDefinitions>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="30" />
+                    <RowDefinition Height="20" />
+                </Grid.RowDefinitions>
+
+                <Separator Grid.Column="0" Grid.Row="1" Margin="4,0" />
+                <Separator Grid.Column="1" Grid.Row="1" Margin="4,0" />
+                <Separator Grid.Column="2" Grid.Row="1" Margin="4,0" />
+
+                <TextBlock Grid.Column="0" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Text="{utils:Translate '/DevicesPage/Titles/Set/Tracker'}" />
+                <TextBlock Grid.Column="2" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Text="{utils:Translate '/DevicesPage/Titles/Set/TrackedJoint'}" />
+            </Grid>
+
+            <controls1:ItemsRepeater x:Name="JointsItemsRepeater" ItemsSource="{Binding Trackers}"
+                                     Loaded="JointsItemsRepeater_Loaded">
+                <controls1:ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="classes:AppTracker">
+                        <Grid IsVisible="{Binding IsManuallyManaged}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*" MinWidth="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="3*" MinWidth="150" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="50" />
+                            </Grid.RowDefinitions>
+
+                            <!--Title Container-->
+                            <Grid Grid.Column="0" HorizontalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="20" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock FontWeight="SemiBold" FontSize="15"
+                                           Margin="0,-3,0,0" Grid.Column="1"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextAlignment="Center"
+                                           Text="{Binding TrackerName}" />
+
+                                <controls1:InfoBadge Grid.Column="2"
+                                           Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           Margin="3,0,0,-10" Width="17" Height="17"
+                                           Opacity="{Binding IsOverriddenOpacity}">
+                                    <controls1:InfoBadge.IconSource>
+                                        <controls1:FontIconSource
+                                            Foreground="{ThemeResource NoThemeColorSolidColorBrush}"
+                                            Glyph="&#xEDB1;" />
+                                    </controls1:InfoBadge.IconSource>
+                                </controls1:InfoBadge>
+                            </Grid>
+
+                            <!--Tracker Combo-->
+                            <ComboBox Grid.Column="2" x:Name="JointTrackerCombo"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Height="45" MinWidth="150"
+                                      FontSize="15" FontWeight="SemiBold"
+                                      DropDownOpened="JointTrackerCombo_OnDropDownOpened"
+                                      DropDownClosed="JointTrackerCombo_OnDropDownClosed"
+                                      SelectionChanged="JointsSelectorComboBox_SelectionChanged"
+                                      PlaceholderText="{utils:Translate '/DevicesPage/Placeholders/Joints/Disabled/PlaceholderText'}"
+                                      ItemsSource="{Binding BaseDeviceJointsList}"
+                                      IsEnabled="{Binding IsActive}"
+                                      SelectedIndex="{Binding SelectedBaseTrackedJointId}" />
+                        </Grid>
+                    </DataTemplate>
+                </controls1:ItemsRepeater.ItemTemplate>
+            </controls1:ItemsRepeater>
+        </StackPanel>
+    </Expander>
+</UserControl>

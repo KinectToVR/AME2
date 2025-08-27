@@ -5,8 +5,8 @@ using Windows.System;
 using Amethyst.Classes;
 using Amethyst.Installer.Controls;
 using Amethyst.Utils;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
+using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
 
 namespace Amethyst.Installer.ViewModels;
 

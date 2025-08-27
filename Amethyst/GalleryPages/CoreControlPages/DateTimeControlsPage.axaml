@@ -5,7 +5,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="1000"
-             x:Class="Amethyst.Pages.DateTimeControlsPage">
+             x:Class="Amethyst.Pages.DateTimeControlsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:DateTimeControlsPage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="Calendar"
                               TargetType="Calendar"

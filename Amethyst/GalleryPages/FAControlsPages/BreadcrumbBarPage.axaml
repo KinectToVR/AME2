@@ -7,6 +7,8 @@
              xmlns:pg="using:Amethyst.Pages"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="1200"
              x:Class="Amethyst.Pages.BreadcrumbBarPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:BreadcrumbBarPage"
              x:DataType="pg:BreadcrumbBarPage">
 
     <UserControl.Resources>
@@ -34,7 +36,7 @@ BreadcrumbBar1.ItemsSource = new string[] { "Home", "Documents", "Design", "Nort
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="BreadcrumbBar With Custom DataTemplate"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/Breadcrumb2.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/Breadcrumb2.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/Breadcrumb2.cs.txt">
             <ui:BreadcrumbBar Name="BreadcrumbBar2">
                 <ui:BreadcrumbBar.ItemTemplate>

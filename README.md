@@ -32,6 +32,11 @@ Don't get your hopes too high up...
             4.1.1.2. Each defined step may call either for full pose, position, or orientation
             4.1.1.3. Timing- and stability-based capture mode will be selectable, but not overridable
 
+### 5. Joint-based offsets
+    5.0. Similar to how owoTrackVR works internally, anchoring virtual its joint to the HMD position
+    5.1. Ability to set a tracker’s (joint’s) pose to be reported relatively to an other, given one
+        5.1.1 Head-based reference anchor may also be used, in case the selected tracking service supports HMD pose reporting
+
 Want to add something? Well, go on; it's not like we're going to implement it anyway!
 
 Anyway, thanks for still being here... ❤
@@ -53,3 +58,11 @@ Functional namespaces:
     - Amethyst.Views*
 
     *Copied from FAControlsGallery for reference, will be removed.  
+
+*For help with the translator, bindings, and converter, please see the following:*  
+
+Functional controls:
+
+    - Amethyst.Controls.JointSelectorExpander
+    - Amethyst.Controls.JointSettingsExpander
+

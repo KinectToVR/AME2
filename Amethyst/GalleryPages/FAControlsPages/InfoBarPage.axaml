@@ -8,6 +8,8 @@
              xmlns:pg="clr-namespace:Amethyst.Pages;assembly=Amethyst"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="2500"
              x:Class="Amethyst.Pages.InfoBarPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:InfoBarPage"
              x:DataType="vm:InfoBarPageViewModel">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="A Closable InfoBar with Options to Change its Severity">

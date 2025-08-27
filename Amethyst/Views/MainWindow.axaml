@@ -5,6 +5,8 @@
         xmlns:views="using:Amethyst.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Amethyst.MainWindow"
+    xmlns:local="using:Amethyst"
+    x:DataType="local:MainWindow"
         Title="Amethyst">
     <views:MainView />
 </Window>

@@ -6,7 +6,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:pg="using:Amethyst.Pages"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="650"
-             x:Class="Amethyst.Pages.ProgressRingPage">
+             x:Class="Amethyst.Pages.ProgressRingPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:ProgressRingPage">
     <StackPanel Spacing="8">
         
         <ctrls:ControlExample Header="An indeterminate progress ring">

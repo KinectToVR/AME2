@@ -8,6 +8,8 @@
              xmlns:data="using:FluentAvalonia.UI.Data"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="1200"
              x:Class="Amethyst.Pages.IconsPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:IconsPage"
              x:DataType="vm:IconElementPageViewModel">
     <UserControl.Resources>
         <ui:SymbolIconSource x:Key="SaveIcon" Symbol="Save" FontSize="18" />

@@ -2,10 +2,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:util="using:Amethyst.Utils"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
              xmlns:popups="using:Amethyst.Popups"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="1200"
              x:Class="Amethyst.Popups.Report"
+    xmlns:local="using:Amethyst.Popups"
+    x:DataType="local:Report"
+    xmlns:local="using:Amethyst.Popups"
+    x:DataType="local:Report"
              x:CompileBindings="True"
              Loaded="Page_Loaded">
 
@@ -60,9 +64,9 @@
 
                     <StackPanel Orientation="Vertical">
                         <TextBlock Margin="0,15,0,0" TextWrapping="Wrap"
-                                   Text="{x:Bind util:Translator.Get.String('/ReportPage/Titles/Captured'), Mode=OneWay}" />
+                                   Text="{utils:Translate '/ReportPage/Titles/Captured'}" />
                         <TextBlock Margin="0,8" TextWrapping="Wrap"
-                                   Text="{x:Bind util:Translator.Get.String('/ReportPage/Contents/Captured'), Mode=OneWay}" />
+                                   Text="{utils:Translate '/ReportPage/Contents/Captured'}" />
 
                         <Grid HorizontalAlignment="Stretch" Style="{ThemeResource GridCardSingleStyle}"
                               Padding="20" Margin="0,8">
@@ -74,15 +78,15 @@
                             <Grid Background="{ThemeResource CardBackgroundFillColorDefault}"
                                   HorizontalAlignment="Center" CornerRadius="4" BorderThickness="1"
                                   CanDrag="true" BorderBrush="{ThemeResource SystemAccentColor}"
-                                  DragStarting="FilesGrid_DragStarting" Opacity="{x:Bind DragGridOpacity, Mode=OneWay}">
+                                  DragStarting="FilesGrid_DragStarting" Opacity="{Binding DragGridOpacity}">
 
-                                <GridView IsEnabled="{x:Bind IsNotElevated, Mode=OneWay}"
-                                          ItemsSource="{x:Bind CollectedFiles, Mode=OneWay}"
+                                <GridView IsEnabled="{Binding IsNotElevated}"
+                                          ItemsSource="{Binding CollectedFiles}"
                                           SelectionMode="None" CanDragItems="False" IsHitTestVisible="False">
                                     <GridView.ItemContainerStyle>
                                         <Style TargetType="GridViewItem">
                                             <Setter Property="Margin" Value="10" />
-                                        </Style>
+                                        </ControlTheme>
                                     </GridView.ItemContainerStyle>
 
                                     <GridView.ItemsPanel>
@@ -95,8 +99,8 @@
 
                                     <GridView.ItemTemplate>
                                         <DataTemplate x:DataType="popups:AppDataFile">
-                                            <Grid ToolTipService.ToolTip="{x:Bind Name}">
-                                                <icons:FluentIconElement Symbol="{x:Bind Icon}" />
+                                            <Grid >
+                                                <icons:FluentIconElement Symbol="{Binding Icon}" />
                                             </Grid>
                                         </DataTemplate>
                                     </GridView.ItemTemplate>
@@ -104,12 +108,12 @@
                             </Grid>
 
                             <TextBlock Margin="0,20,0,0" TextWrapping="Wrap"
-                                       Grid.Row="1" Opacity="0.8" Text="{x:Bind DragCaption}" />
+                                       Grid.Row="1" Opacity="0.8" Text="{Binding DragCaption}" />
                         </Grid>
                     </StackPanel>
 
                     <TextBlock Margin="0,15" Opacity="0.5" TextWrapping="Wrap" Grid.Row="2"
-                               Text="{x:Bind util:Translator.Get.String('/ReportPage/Captions/Clipboard'), Mode=OneWay}" />
+                               Text="{utils:Translate '/ReportPage/Captions/Clipboard'}" />
                 </Grid>
             </ScrollViewer>
         </Grid>
@@ -123,7 +127,7 @@
             <Button HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     Click="CopyFilesButton_Click"
-                    Content="{x:Bind util:Translator.Get.String('/ReportPage/Contents/Clipboard'), Mode=OneWay}" />
+                    Content="{utils:Translate '/ReportPage/Contents/Clipboard'}" />
 
             <Button Grid.Column="1" Margin="5,0,0,0">
                 <FontIcon Glyph="&#xF2B7;" />

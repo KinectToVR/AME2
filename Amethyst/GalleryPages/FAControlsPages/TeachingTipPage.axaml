@@ -6,11 +6,13 @@
              xmlns:ctrls="using:Amethyst.Controls"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="2450"
              x:Class="Amethyst.Pages.TeachingTipPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:TeachingTipPage"
              x:CompileBindings="True">
 
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="Show a targeted TeachingTip"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/TeachingTip1.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/TeachingTip1.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/TeachingTip1.cs.txt">
             <Panel>
                 <Button Name="Button1" Content="Show TeachingTip" />
@@ -24,7 +26,7 @@
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="Show an untargeted TeachingTip with buttons"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/TeachingTip2.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/TeachingTip2.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/TeachingTip2.cs.txt">
             <Panel>
                 <Button Name="Button2" Content="Show TeachingTip" />
@@ -38,7 +40,7 @@
         </ctrls:ControlExample>
 
         <ctrls:ControlExample Header="Show a targeted TeachingTip with hero content"
-                              XamlSource="avares://Amethyst/Pages/SampleCode/TeachingTip3.xaml.txt"
+                              XamlSource="avares://Amethyst/Pages/SampleCode/TeachingTip3.axaml.txt"
                               CSharpSource="avares://Amethyst/Pages/SampleCode/TeachingTip3.cs.txt">
             <Panel>
                 <Button Name="Button3" Content="Show TeachingTip" />

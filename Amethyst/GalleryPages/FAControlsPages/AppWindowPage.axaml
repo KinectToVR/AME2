@@ -7,7 +7,9 @@
              xmlns:vm="using:Amethyst.ViewModels"
              xmlns:wnd="using:FluentAvalonia.UI.Windowing"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="2400"
-             x:Class="Amethyst.Pages.AppWindowPage">
+             x:Class="Amethyst.Pages.AppWindowPage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:AppWindowPage">
     
     <ScrollViewer Padding="{StaticResource SampleAppPageMargin}">
         <StackPanel Spacing="8">

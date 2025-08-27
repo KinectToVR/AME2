@@ -1,6 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using Amethyst.Classes;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
+using Avalonia.Markup.Xaml;
 using Newtonsoft.Json;
 
 namespace Amethyst.Utils;
@@ -15,6 +19,10 @@ public class Translator : INotifyPropertyChanged
     {
         return Interfacing.LocalizedJsonString(key);
     }
+
+    public string this[string key] => String(key);
+
+    public string Culture => AppData.Settings.AppLanguage;
 
     public void OnPropertyChanged(string propName = null)
     {
@@ -33,4 +41,40 @@ public class LocalizedMessage
     [JsonProperty("translatorComment")] public string Comment = string.Empty;
     [JsonProperty("id")] public string Id = string.Empty;
     [JsonProperty("translation")] public string Translation = string.Empty;
+}
+
+public class TranslateExtension(string key) : MarkupExtension
+{
+    public string Key { get; } = key;
+    public IBinding[] Arguments { get; set; } = [];
+
+    public override object ProvideValue(IServiceProvider serviceProvider)
+    {
+        var multi = new MultiBinding
+        {
+            Converter = new TranslateConverter(Key)
+        };
+
+        multi.Bindings.Add(new Binding
+        {
+            Source = Translator.Get,
+            Path = nameof(Translator.Culture),
+            Mode = BindingMode.OneWay
+        });
+
+        foreach (var arg in Arguments)
+            multi.Bindings.Add(arg);
+
+        return multi;
+    }
+}
+
+public class TranslateConverter(string key) : IMultiValueConverter
+{
+    public object Convert(IList<object> values, Type targetType, object parameter, CultureInfo culture)
+    {
+        var args = values.Skip(1).ToArray();
+        var raw = Translator.Get.String(key);
+        return args.Length > 0 ? raw.Format(args) : raw;
+    }
 }

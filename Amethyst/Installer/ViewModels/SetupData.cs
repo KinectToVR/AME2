@@ -1,9 +1,9 @@
 ﻿using System;
 using Windows.Foundation;
 using Amethyst.Classes;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
+using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
+using Avalonia.Interactivity;
 using Microsoft.UI.Xaml.Data;
 
 namespace Amethyst.Installer.ViewModels;
@@ -70,8 +70,8 @@ public class InversionVisibilityConverter : IValueConverter
         object parameter, string language)
     {
         return value as bool? ?? false
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+            ? IsVisible.Collapsed
+            : IsVisible.Visible;
     }
 
     // ConvertBack is not implemented for a OneWay binding.

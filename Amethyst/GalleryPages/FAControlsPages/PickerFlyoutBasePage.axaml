@@ -6,7 +6,9 @@
              xmlns:ctrls="using:Amethyst.Controls"
              xmlns:vm="using:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="900"
-             x:Class="Amethyst.Pages.PickerFlyoutBasePage">
+             x:Class="Amethyst.Pages.PickerFlyoutBasePage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:PickerFlyoutBasePage">
     <StackPanel Spacing="8">
         <ctrls:ControlExample Header="PickerFlyoutBase">
             <TextBlock Text="PickerFlyoutBase is the base implementation for providing a Flyout that the user can select an option and confirm or dismiss the selection. The ColorPickerButton uses this, see its source for how to implement your own."

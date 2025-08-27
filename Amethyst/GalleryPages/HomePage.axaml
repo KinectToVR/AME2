@@ -8,6 +8,8 @@
              xmlns:conv="using:Amethyst.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="700"
              x:Class="Amethyst.Pages.HomePage"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:HomePage"
              x:DataType="vm:HomePageViewModel"
              x:CompileBindings="True">
     <UserControl.Resources>
@@ -23,7 +25,7 @@
 
             <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="ClipToBounds" Value="True" />
-            </Style>
+            </ControlTheme>
         </ControlTheme>
 
         <conv:StringToBitmapConverter x:Key="StringBmpConv" />

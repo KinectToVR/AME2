@@ -1,0 +1,747 @@
+﻿<!-- Copyright (c) Microsoft Corporation and Contributors. -->
+<!-- Licensed under the MIT License. -->
+
+<Page
+    x:Class="Amethyst.Pages.Plugins"
+    xmlns:local="using:Amethyst.Pages"
+    x:DataType="local:Plugins"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mvvm="using:Amethyst.MVVM"
+    xmlns:utils="clr-namespace:Amethyst.Utils"
+    xmlns:classes="using:Amethyst.Classes"
+    xmlns:controls="using:Amethyst.Controls"
+    Loaded="Page_Loaded" NavigationCacheMode="Required"
+    mc:Ignorable="d" Background="Transparent">
+
+    <Grid Background="Transparent">
+        <Grid SizeChanged="Grid_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <SplitView x:Name="MainSplitView" PaneBackground="Transparent"
+                       HorizontalAlignment="Stretch" IsPaneOpen="True" DisplayMode="Inline">
+                <SplitView.Pane>
+                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="60" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid HorizontalAlignment="Stretch"
+                              Margin="40,20,0,0" Grid.Row="0">
+                            <TextBlock FontWeight="SemiBold" FontSize="25" TextTrimming="CharacterEllipsis"
+                                       Text="{utils:Translate '/DevicesPage/Devices/Manager/Title'}" />
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="45, 10, 20, 0" x:Name="SearcherGrid"
+                              AllowDrop="True" DragEnter="SearcherGrid_DragEnter" Drop="SearcherGrid_Drop">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    Header="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Search'}"
+                                    PlaceholderText="{utils:Translate '/SharedStrings/Plugins/Store/Contents/Search'}"
+                                    IsSpellCheckEnabled="False"
+                                    TextChanged="SearchTextBox_TextChanged"
+                                    x:Name="SearchTextBox" KeyDown="SearchTextBox_KeyDown" />
+                                <Button VerticalAlignment="Bottom" Grid.Column="1"
+                                        x:Name="SearchButton" Click="SearchButton_Click">
+                                    <Button.Content>
+                                        <Grid>
+                                            <FontIcon Glyph="&#xE721;" />
+                                        </Grid>
+                                    </Button.Content>
+                                </Button>
+                            </Grid>
+
+                            <Grid Grid.Row="1" VerticalAlignment="Stretch">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <ProgressRing
+                                    IsVisible="{Binding LoadingData}"
+                                    Opacity="{Binding BoolToOpacity(LoadingData)}"
+                                    Width="50" Height="50" Margin="30"
+                                    HorizontalAlignment="Center">
+                                    <ProgressRing.OpacityTransition>
+                                        <ScalarTransition />
+                                    </ProgressRing.OpacityTransition>
+                                </ProgressRing>
+
+                                <Grid Grid.Row="0"
+                                      IsVisible="{Binding FinishedLoadingData}"
+                                      Opacity="{Binding BoolToOpacity(FinishedLoadingData)}">
+                                    <Grid.OpacityTransition>
+                                        <ScalarTransition />
+                                    </Grid.OpacityTransition>
+
+                                    <Grid.Resources>
+                                        <TeachingTip x:Name="PluginsStoreTeachingTip"
+                                                     Target="{Binding ElementName=PluginStoreTipDummyContextDummy}"
+                                                     Title="{utils:Translate '/NUX/Tip13/Title'}"
+                                                     Subtitle="{utils:Translate '/NUX/Tip13/Content'}"
+                                                     CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                                     ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                                     PreferredPlacement="Bottom"
+                                                     IsLightDismissEnabled="False"
+                                                     Style="{ThemeResource BigTeachingTipStyle}"
+                                                     ActionButtonClick="PluginsStoreTeachingTip_ActionButtonClick"
+                                                     CloseButtonClick="PluginsStoreTeachingTip_CloseButtonClick" />
+                                    </Grid.Resources>
+
+                                    <TextBlock FontWeight="SemiBold" x:Name="PluginStoreTipDummyContextDummy"
+                                               Text="Devices"
+                                               HorizontalAlignment="Center" VerticalAlignment="Top"
+                                               Opacity="0.0" FontSize="25" Margin="-20,130,0,0" Grid.Row="0" />
+
+                                    <Grid Grid.Row="0" Opacity="1.0" x:Name="SearchPlaceholderGrid">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8*" MinWidth="250" MaxWidth="500" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center" Margin="0,-35,0,0">
+                                            <FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xE721;" />
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       FontSize="14"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/SearchTip/Search'}" />
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       FontSize="14"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/SearchTip/Drag'}" />
+
+                                        </StackPanel>
+                                        <Grid.OpacityTransition>
+                                            <ScalarTransition />
+                                        </Grid.OpacityTransition>
+                                    </Grid>
+
+                                    <Grid Grid.Row="0" Opacity="0.0" x:Name="SearchErrorGrid">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8*" MinWidth="250" MaxWidth="500" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center" Margin="0,-35,0,0">
+                                            <FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xEA92;" />
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       FontSize="14"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/ErrorTip/Content'}" />
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       FontSize="14"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/ErrorTip/Drag'}" />
+
+                                        </StackPanel>
+                                        <Grid.OpacityTransition>
+                                            <ScalarTransition />
+                                        </Grid.OpacityTransition>
+                                    </Grid>
+
+                                    <Grid Grid.Row="0" Opacity="0.0" x:Name="NoResultsGrid">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8*" MinWidth="250" MaxWidth="500" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center" Margin="0,-35,0,0">
+                                            <FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xF6FA;" />
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       FontSize="14"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/NoResults'}" />
+                                        </StackPanel>
+                                        <Grid.OpacityTransition>
+                                            <ScalarTransition />
+                                        </Grid.OpacityTransition>
+                                    </Grid>
+
+                                    <Grid Grid.Row="0" Opacity="0.0" x:Name="DeviceCodeGrid">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8*" MinWidth="250" MaxWidth="500" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center" Margin="0,-55,0,0">
+                                            <TextBlock FontSize="90" Margin="0,0,0,15"
+                                                       TextWrapping="Wrap" x:Name="DeviceCodeTextBlock"
+                                                       Foreground="{ThemeResource SystemFillColorAttentionBrush}"
+                                                       FontFamily="Consolas" IsTextSelectionEnabled="True" />
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       FontSize="14"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Login/Instructions'}" />
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       FontSize="14"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Login/Message'}" />
+
+                                        </StackPanel>
+                                        <Grid.OpacityTransition>
+                                            <ScalarTransition />
+                                        </Grid.OpacityTransition>
+                                    </Grid>
+
+                                    <Grid Grid.Row="0" Opacity="0.0" x:Name="DropInstallerGrid">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8*" MinWidth="250" MaxWidth="500" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center" Margin="0,-15,0,0">
+                                            <Grid HorizontalAlignment="Center">
+                                                <ProgressRing Opacity="0.0" IsIndeterminate="True"
+                                                              x:Name="DropInstallerProgressRing" Value="100"
+                                                              Margin="-8,-8,0,25" Height="120" Width="120">
+                                                    <ProgressRing.OpacityTransition>
+                                                        <ScalarTransition />
+                                                    </ProgressRing.OpacityTransition>
+                                                </ProgressRing>
+                                                <FontIcon Opacity="0.0" x:Name="DropInstallerErrorIcon" FontSize="120"
+                                                          Margin="0,0,0,25" Glyph="&#xE783;">
+                                                    <FontIcon.OpacityTransition>
+                                                        <ScalarTransition />
+                                                    </FontIcon.OpacityTransition>
+                                                </FontIcon>
+                                            </Grid>
+
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       x:Name="DropInstallerHeaderTextBlock"
+                                                       Style="{ThemeResource TitleTextBlockStyle}"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Drop/Headers/Validating'}" />
+
+                                            <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       x:Name="DropInstallerMessageTextBlock"
+                                                       FontSize="14" Opacity="0.0"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{utils:Translate '/SharedStrings/Plugins/Drop/Headers/Validating'}">
+                                                <TextBlock.OpacityTransition>
+                                                    <ScalarTransition />
+                                                </TextBlock.OpacityTransition>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Grid.OpacityTransition>
+                                            <ScalarTransition />
+                                        </Grid.OpacityTransition>
+                                    </Grid>
+
+                                    <Grid Grid.Row="0" Opacity="0.0" x:Name="SearchResultsGrid">
+                                        <ScrollViewer Margin="0,20,-8,20" Padding="0,-20,8,-20"
+                                                      HorizontalAlignment="Stretch">
+                                            <controls:ItemsRepeater HorizontalAlignment="Stretch" AllowDrop="False"
+                                                           Margin="0,0,0,20"
+                                                           ItemsSource="{Binding FoundStorePluginsList}">
+
+                                                <controls:ItemsRepeater.ItemTemplate>
+                                                    <DataTemplate x:DataType="mvvm:StorePlugin">
+                                                        <Grid>
+                                                            <Grid.Transitions>
+                                                                <TransitionCollection>
+                                                                    <RepositionThemeTransition />
+                                                                </TransitionCollection>
+                                                            </Grid.Transitions>
+
+                                                            <Grid Margin="20,25,60,0"
+                                                                  VerticalAlignment="Top" Canvas.ZIndex="1">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <StackPanel Grid.Column="0" Margin="-5,-3,0,0"
+                                                                            Orientation="Horizontal">
+
+                                                                    <controls1:InfoBadge
+                                                                        Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                                                        HorizontalAlignment="Left"
+                                                                        VerticalAlignment="Top"
+                                                                        IsVisible="{Binding Official}"
+                                                                        Margin="0,5,10,0" Width="17" Height="17"
+                                                                        >
+                                                                        <controls1:InfoBadge.IconSource>
+                                                                            <FontIconSource Glyph="&#xE73E;"
+                                                                                Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                                                        </controls1:InfoBadge.IconSource>
+                                                                    </controls1:InfoBadge>
+
+                                                                    <TextBlock FontWeight="SemiBold" FontSize="14"
+                                                                               Margin="0,2,0,0"
+                                                                               Text="{Binding TrimString(Name, 45)}"
+                                                                               
+                                                                               HorizontalAlignment="Left"
+                                                                               VerticalAlignment="Center" />
+                                                                </StackPanel>
+
+                                                                <FontIcon Grid.Column="1" FontSize="16"
+                                                                          Glyph="&#xE71B;"
+                                                                          Tapped="{Binding OpenPluginWebsite}"
+                                                                          IsVisible="{Binding WebsiteValid}"
+                                                                          Margin="0,3,-8,0" HorizontalAlignment="Right" />
+                                                            </Grid>
+
+                                                            <Expander Margin="0,12,0,0" Padding="0"
+                                                                      Expanding="{Binding FetchPluginData}"
+                                                                      Collapsed="{Binding PlayCollapsingSound}"
+                                                                      IsExpanded="{Binding PluginExpanderExpanded, Mode=TwoWay}"
+                                                                      ExpandDirection="Down"
+                                                                      HorizontalAlignment="Stretch"
+                                                                      HorizontalContentAlignment="Stretch">
+
+                                                                <Expander.Content>
+                                                                    <StackPanel Orientation="Vertical"
+                                                                        Padding="0,8,0,10">
+                                                                        <Grid Margin="0,-10,0,5">
+                                                                            <InfoBar
+                                                                                Severity="Informational"
+                                                                                Opacity="{Binding BoolToOpacity(Uninstalling)}"
+                                                                                IsOpen="{Binding Uninstalling}"
+                                                                                Title="{Binding FormatResourceString('/PluginStore/Titles/Uninstalling/Notice')}"
+                                                                                Message="{utils:Translate '/PluginStore/Captions/Uninstalling/Notice'}"
+                                                                                IsClosable="false" CornerRadius="0"
+                                                                                BorderThickness="0,0,0,1">
+                                                                                <InfoBar.OpacityTransition>
+                                                                                    <ScalarTransition />
+                                                                                </InfoBar.OpacityTransition>
+                                                                                <InfoBar.ActionButton>
+                                                                                    <Button HorizontalAlignment="Right"
+                                                                                        Margin="0,0,-8,0"
+                                                                                        Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
+                                                                                        Click="{Binding CancelPluginUninstall}" />
+                                                                                </InfoBar.ActionButton>
+                                                                            </InfoBar>
+
+                                                                            <InfoBar
+                                                                                Severity="Informational"
+                                                                                Opacity="{Binding BoolToOpacity(InstallQueued)}"
+                                                                                IsOpen="{Binding InstallQueued}"
+                                                                                Title="{Binding FormatResourceString('/PluginStore/Titles/Installing/Setup')}"
+                                                                                Message="{utils:Translate '/PluginStore/Captions/Installing/Setup'}"
+                                                                                IsClosable="False" CornerRadius="0"
+                                                                                BorderThickness="0,0,0,1">
+                                                                                <InfoBar.OpacityTransition>
+                                                                                    <ScalarTransition />
+                                                                                </InfoBar.OpacityTransition>
+                                                                                <InfoBar.ActionButton>
+                                                                                    <Button HorizontalAlignment="Right"
+                                                                                        Margin="0,0,-8,0"
+                                                                                        Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
+                                                                                        Click="{Binding CancelPluginInstall}" />
+                                                                                </InfoBar.ActionButton>
+                                                                            </InfoBar>
+                                                                        </Grid>
+
+                                                                        <ProgressRing
+                                                                            IsVisible="{Binding LoadingData}"
+                                                                            Opacity="{Binding BoolToOpacity(LoadingData)}"
+                                                                            Width="50" Height="50" Margin="30"
+                                                                            HorizontalAlignment="Center">
+                                                                            <ProgressRing.OpacityTransition>
+                                                                                <ScalarTransition />
+                                                                            </ProgressRing.OpacityTransition>
+                                                                        </ProgressRing>
+
+                                                                        <StackPanel Orientation="Vertical"
+                                                                            IsVisible="{Binding FinishedLoadingData}"
+                                                                            Opacity="{Binding BoolToOpacity(FinishedLoadingData)}">
+                                                                            <StackPanel.OpacityTransition>
+                                                                                <ScalarTransition />
+                                                                            </StackPanel.OpacityTransition>
+                                                                            <StackPanel.Transitions>
+                                                                                <TransitionCollection>
+                                                                                    <RepositionThemeTransition />
+                                                                                </TransitionCollection>
+                                                                            </StackPanel.Transitions>
+
+                                                                            <!--#region Release Title-->
+                                                                            <StackPanel Orientation="Vertical"
+                                                                                IsVisible="{Binding HasRelease}">
+
+                                                                                <Grid ColumnSpacing="7"
+                                                                                    Margin="15,5,15,5">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="Auto" />
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <TextBlock
+                                                                                        VerticalAlignment="Center"
+                                                                                        Grid.Column="0" FontSize="22"
+                                                                                        FontWeight="SemiBold"
+                                                                                        TextTrimming="CharacterEllipsis"
+                                                                                        Text="{Binding LatestRelease.DisplayName}" />
+
+                                                                                    <TextBlock
+                                                                                        VerticalAlignment="Center"
+                                                                                        Grid.Column="1" FontSize="22"
+                                                                                        FontWeight="SemiBold"
+                                                                                        TextTrimming="CharacterEllipsis"
+                                                                                        Text="{Binding LatestRelease.Version}" />
+                                                                                </Grid>
+                                                                            </StackPanel>
+                                                                            <!--#endregion-->
+
+                                                                            <Grid ColumnSpacing="7" Margin="15,5"
+                                                                                IsVisible="{Binding DescriptionValid}">
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="Auto" />
+                                                                                    <ColumnDefinition Width="*" />
+                                                                                </Grid.ColumnDefinitions>
+
+                                                                                <TextBlock VerticalAlignment="Top"
+                                                                                    Grid.Column="0"
+                                                                                    FontWeight="SemiBold" Opacity="0.5"
+                                                                                    Text="{utils:Translate '/SharedStrings/Plugins/Store/Labels/Description'}" />
+
+                                                                                <TextBlock VerticalAlignment="Top"
+                                                                                    Grid.Column="1"
+                                                                                    FontWeight="SemiBold"
+                                                                                    TextWrapping="Wrap"
+                                                                                    Text="{Binding Repository.Description}" />
+                                                                            </Grid>
+
+                                                                            <!--#region No Releases-->
+                                                                            <Grid
+                                                                                IsVisible="{Binding NoReleases}"
+                                                                                HorizontalAlignment="Center"
+                                                                                Margin="15,25">
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="Auto" />
+                                                                                    <ColumnDefinition Width="*" />
+                                                                                </Grid.ColumnDefinitions>
+
+                                                                                <FontIcon FontSize="38"
+                                                                                    Margin="0,3,10,0"
+                                                                                    Glyph="&#xE7BA;"
+                                                                                    VerticalAlignment="Center" />
+
+                                                                                <TextBlock Grid.Column="1"
+                                                                                    HorizontalAlignment="Left"
+                                                                                    TextWrapping="Wrap"
+                                                                                    TextTrimming="CharacterEllipsis"
+                                                                                    Text="{utils:Translate '/SharedStrings/Plugins/Store/Labels/NoReleases'}" />
+                                                                                <Grid.OpacityTransition>
+                                                                                    <ScalarTransition />
+                                                                                </Grid.OpacityTransition>
+                                                                            </Grid>
+                                                                            <!--#endregion-->
+
+                                                                            <!--#region Release Metadata-->
+                                                                            <StackPanel Orientation="Vertical"
+                                                                                IsVisible="{Binding HasRelease}">
+                                                                                <Grid ColumnSpacing="7" Margin="15,0">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="Auto" />
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <TextBlock
+                                                                                        VerticalAlignment="Center"
+                                                                                        Grid.Column="0"
+                                                                                        FontWeight="SemiBold"
+                                                                                        Opacity="0.5"
+                                                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Labels/Title'}" />
+
+                                                                                    <TextBlock
+                                                                                        VerticalAlignment="Center"
+                                                                                        Grid.Column="1"
+                                                                                        FontWeight="SemiBold"
+                                                                                        TextTrimming="CharacterEllipsis"
+                                                                                        Text="{Binding LatestRelease.Title}" />
+                                                                                </Grid>
+
+                                                                                <Grid ColumnSpacing="7" Margin="15,0">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="Auto" />
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <TextBlock
+                                                                                        VerticalAlignment="Center"
+                                                                                        Grid.Column="0"
+                                                                                        FontWeight="SemiBold"
+                                                                                        Opacity="0.5"
+                                                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Labels/Date'}" />
+
+                                                                                    <TextBlock
+                                                                                        VerticalAlignment="Center"
+                                                                                        Grid.Column="1"
+                                                                                        FontWeight="SemiBold"
+                                                                                        TextTrimming="CharacterEllipsis"
+                                                                                        Text="{Binding LatestRelease.Date}" />
+                                                                                </Grid>
+
+                                                                                <Grid ColumnSpacing="7"
+                                                                                    Margin="15,0,0,15">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="Auto" />
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <TextBlock VerticalAlignment="Top"
+                                                                                        Grid.Column="0"
+                                                                                        FontWeight="SemiBold"
+                                                                                        Opacity="0.5"
+                                                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Labels/Changelog'}" />
+
+                                                                                    <TextBlock VerticalAlignment="Top"
+                                                                                        Grid.Column="1"
+                                                                                        FontWeight="SemiBold"
+                                                                                        TextWrapping="Wrap"
+                                                                                        Text="{Binding LatestRelease.Changelog}" />
+                                                                                </Grid>
+                                                                            </StackPanel>
+                                                                            <!--#endregion-->
+
+                                                                            <!--#region Contributors-->
+                                                                            <controls:ItemsRepeater Margin="0,0,0,0"
+                                                                                ItemsSource="{Binding Contributors}">
+
+                                                                                <controls:ItemsRepeater.ItemTemplate>
+                                                                                    <DataTemplate
+                                                                                        x:DataType="mvvm:StorePluginContributor">
+                                                                                        <Grid ColumnSpacing="7"
+                                                                                            Height="32"
+                                                                                            Margin="15,5">
+                                                                                            <Grid.ColumnDefinitions>
+                                                                                                <ColumnDefinition
+                                                                                                    Width="Auto" />
+                                                                                                <ColumnDefinition
+                                                                                                    Width="*" />
+                                                                                            </Grid.ColumnDefinitions>
+
+                                                                                            <PersonPicture Width="32"
+                                                                                                DisplayName="{Binding Name}">
+                                                                                                <PersonPicture.ProfilePicture>
+                                                                                                    <BitmapImage
+                                                                                                        UriSource="{Binding Avatar}" />
+                                                                                                </PersonPicture.ProfilePicture>
+                                                                                            </PersonPicture>
+
+                                                                                            <TextBlock
+                                                                                                Margin="0,0,15,0"
+                                                                                                VerticalAlignment="Center"
+                                                                                                Grid.Column="1"
+                                                                                                FontWeight="SemiBold"
+                                                                                                TextWrapping="Wrap"
+                                                                                                Text="{Binding Name}" />
+
+                                                                                            <FontIcon Grid.Column="1"
+                                                                                                FontSize="16"
+                                                                                                Glyph="&#xE71B;"
+                                                                                                Tapped="{Binding OpenContributorWebsite}"
+                                                                                                Margin="0,3,3,0"
+                                                                                                VerticalAlignment="Center"
+                                                                                                HorizontalAlignment="Right" />
+                                                                                        </Grid>
+                                                                                    </DataTemplate>
+                                                                                </ItemsRepeater.ItemTemplate>
+                                                                            </ItemsRepeater>
+                                                                            <!--#endregion-->
+
+                                                                            <!--#region Deleter-->
+                                                                            <Grid
+                                                                                IsVisible="{Binding CanUninstall}"
+                                                                                HorizontalAlignment="Stretch">
+                                                                                <Grid.RowDefinitions>
+                                                                                    <RowDefinition Height="Auto" />
+                                                                                    <RowDefinition Height="*" />
+                                                                                </Grid.RowDefinitions>
+
+                                                                                <Separator Grid.Row="0"
+                                                                                    Margin="0,10"
+                                                                                    Width="1000" />
+
+                                                                                <Grid Grid.Row="1"
+                                                                                    HorizontalAlignment="Stretch">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                        <ColumnDefinition Width="Auto" />
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <TextBlock Grid.Column="0"
+                                                                                        Margin="15,-3,0,0"
+                                                                                        HorizontalAlignment="Left"
+                                                                                        VerticalAlignment="Center"
+                                                                                        Opacity="0.7" FontSize="15"
+                                                                                        TextWrapping="Wrap"
+                                                                                        TextTrimming="CharacterEllipsis"
+                                                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Tips/AlreadyInstalled'}" />
+
+                                                                                    <Button Grid.Column="1"
+                                                                                        Content="Remove"
+                                                                                        Margin="15,0"
+                                                                                        Click="{Binding SchedulePluginUninstall}" />
+                                                                                </Grid>
+                                                                            </Grid>
+                                                                            <!--#endregion-->
+
+                                                                            <!--#region Installer-->
+                                                                            <Grid
+                                                                                IsVisible="{Binding CanInstall}"
+                                                                                HorizontalAlignment="Stretch">
+                                                                                <Grid.RowDefinitions>
+                                                                                    <RowDefinition Height="Auto" />
+                                                                                    <RowDefinition Height="*" />
+                                                                                </Grid.RowDefinitions>
+
+                                                                                <Separator Grid.Row="0"
+                                                                                    Margin="0,10"
+                                                                                    HorizontalAlignment="Stretch" />
+
+                                                                                <Grid Grid.Row="1"
+                                                                                    HorizontalAlignment="Stretch">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                        <ColumnDefinition Width="Auto" />
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <TextBlock Grid.Column="0"
+                                                                                        Margin="15,-3,0,0"
+                                                                                        HorizontalAlignment="Left"
+                                                                                        VerticalAlignment="Center"
+                                                                                        Opacity="0.7" FontSize="15"
+                                                                                        TextWrapping="Wrap"
+                                                                                        TextTrimming="CharacterEllipsis"
+                                                                                        Text="{Binding FormatReleaseString('/PluginStore/Titles/Install')}" />
+
+                                                                                    <Button Grid.Column="1"
+                                                                                        Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
+                                                                                        Margin="15,0"
+                                                                                        Style="{ThemeResource AccentButtonStyle}"
+                                                                                        Click="{Binding SchedulePluginInstall}" />
+                                                                                </Grid>
+                                                                            </Grid>
+                                                                            <!--#endregion-->
+                                                                        </StackPanel>
+                                                                    </StackPanel>
+                                                                </Expander.Content>
+                                                            </Expander>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsRepeater.ItemTemplate>
+                                            </ItemsRepeater>
+                                            <ScrollViewer.Transitions>
+                                                <TransitionCollection>
+                                                    <RepositionThemeTransition />
+                                                </TransitionCollection>
+                                            </ScrollViewer.Transitions>
+                                        </ScrollViewer>
+                                        <Grid.OpacityTransition>
+                                            <ScalarTransition />
+                                        </Grid.OpacityTransition>
+                                    </Grid>
+                                </Grid>
+
+                                <Grid Grid.Row="1" Margin="0,15" IsVisible="False" x:Name="ResultForbiddenGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="20*" MinWidth="250" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="1" ColumnSpacing="8"
+                                          HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon FontSize="27" Glyph="&#xE783;" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" FontSize="14" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" Tapped="LoginTextBlock_Tapped"
+                                                   VerticalAlignment="Center" TextWrapping="Wrap">
+                                            <Run
+                                                Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/RateTip/Start'}" />
+                                            <Run
+                                                Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/RateTip/Link'}"
+                                                TextDecorations="Underline"
+                                                Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                            <Run
+                                                Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/RateTip/End'}" />
+                                        </TextBlock>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </SplitView.Pane>
+
+                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid.Resources>
+                        <TeachingTip x:Name="PluginsListTeachingTip"
+                                     Target="{Binding ElementName=PluginManagerTipDummyContextDummy}"
+                                     Title="{utils:Translate '/NUX/Tip12/Title'}"
+                                     Subtitle="{utils:Translate '/NUX/Tip12/Content'}"
+                                     CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                     ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                     PreferredPlacement="BottomRight"
+                                     IsLightDismissEnabled="False"
+                                     Style="{ThemeResource BigTeachingTipStyle}"
+                                     ActionButtonClick="PluginsListTeachingTip_ActionButtonClick"
+                                     CloseButtonClick="PluginsListTeachingTip_CloseButtonClick" />
+                    </Grid.Resources>
+
+                    <TextBlock FontWeight="SemiBold" x:Name="PluginManagerTipDummyContextDummy" Text="Devices"
+                               IsVisible="{Binding ElementName=SecondarySectionNameTextBlock, Path=IsVisible}"
+                               Opacity="0.0" FontSize="25" Margin="0,20,0,0" Grid.Row="0" />
+
+                    <Grid HorizontalAlignment="Stretch" IsVisible="False" x:Name="SecondarySectionNameTextBlock"
+                          Margin="40,20,0,20" Grid.Row="0" Opacity="0.0">
+                        <TextBlock FontWeight="SemiBold" FontSize="25" TextTrimming="CharacterEllipsis"
+                                   Text="{utils:Translate '/DevicesPage/Devices/Manager/Title'}" />
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" Margin="0,20,0,20" Padding="0,-20,20,-20" Width="700">
+                        <StackPanel Orientation="Vertical" Margin="0,0,0,20">
+
+                            <controls:LoadAttemptedPluginsView
+                                x:Name="LoadedPluginsView"
+                                DisplayedPlugins="{Binding classes:AppPlugins.LoadedPluginsList}" />
+
+                            <controls:LoadAttemptedPluginsView
+                                x:Name="ErredPluginsView"
+                                DisplayedPlugins="{Binding classes:AppPlugins.ErrorPluginsList}" />
+                        </StackPanel>
+
+                        <ScrollViewer.Transitions>
+                            <TransitionCollection>
+                                <RepositionThemeTransition />
+                            </TransitionCollection>
+                        </ScrollViewer.Transitions>
+                    </ScrollViewer>
+                </Grid>
+            </SplitView>
+        </Grid>
+    </Grid>
+</Page>

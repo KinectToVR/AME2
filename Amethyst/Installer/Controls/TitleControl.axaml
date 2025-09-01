@@ -4,20 +4,14 @@
     x:DataType="local:TitleControl"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:utils="clr-namespace:Amethyst.Utils"
-    xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls">
+    xmlns:utils="clr-namespace:Amethyst.Utils">
 
     <UserControl.Resources>
     </UserControl.Resources>
 
     <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Horizontal" Margin="10,0,0,0">
-        <Grid>
-            <controls:DropShadowPanel BlurRadius="50" ShadowOpacity="0.3" OffsetX="0" OffsetY="0"
-                                      Color="#8B72DF" Margin="20" IsMasked="True">
-                <Image Source="ms-appx:///Assets/ktvr.png" Height="100" Width="100"
-                       HorizontalAlignment="Left" VerticalAlignment="Center" />
-            </controls:DropShadowPanel>
-        </Grid>
+        <Image Source="ms-appx:///Assets/ktvr.png" Height="100" Width="100"
+               HorizontalAlignment="Left" Margin="20" VerticalAlignment="Center" />
 
         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="20,3,0,0">
             <Grid.RowDefinitions>
@@ -29,21 +23,15 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <controls:DropShadowPanel BlurRadius="20" ShadowOpacity="0.1" OffsetX="0" OffsetY="0"
-                                      Color="Black" Margin="0,0,0,0" IsMasked="True"
-                                      VerticalAlignment="Center" HorizontalAlignment="Right">
-                <TextBlock FontSize="85" Text="{utils:Translate '/InfoPage/AppTitle'}"
-                            />
-            </controls:DropShadowPanel>
+            <TextBlock FontSize="85" Text="{utils:Translate '/InfoPage/AppTitle'}"
+                       VerticalAlignment="Center" HorizontalAlignment="Right" />
 
-            <controls:DropShadowPanel BlurRadius="20" ShadowOpacity="0.5" OffsetX="0" OffsetY="0"
-                                      Color="Black" IsMasked="True" Grid.Row="1" Grid.Column="1"
-                                      HorizontalAlignment="Right" VerticalAlignment="Center"
-                                      Margin="-60,-15,0,0">
-                <TextBlock FontSize="22" Opacity="0.5"
-                           Text="{utils:Translate '/InfoPage/AppCaption'}"
-                           FontWeight="SemiBold"  />
-            </controls:DropShadowPanel>
+            <TextBlock FontSize="22" Opacity="0.5"
+                       Text="{utils:Translate '/InfoPage/AppCaption'}"
+                       FontWeight="SemiBold"
+                       Grid.Row="1" Grid.Column="1"
+                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Margin="-60,-15,0,0" />
         </Grid>
     </StackPanel>
 

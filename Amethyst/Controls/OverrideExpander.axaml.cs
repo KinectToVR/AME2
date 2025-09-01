@@ -6,6 +6,7 @@ using Amethyst.Classes;
 using Amethyst.Pages;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using FluentAvalonia.UI.Controls;
 
 namespace Amethyst.Controls;
@@ -18,10 +19,14 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
     {
         InitializeComponent();
         ResubscribeListeners(); // Register for any pending changes
+        DataContext = this;
 
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
-        Shared.Events.RequestOverrideExpandersCollapseEvent += (_, _) => Task.FromResult(
-            Shared.Main.DispatcherQueue.TryEnqueue(() => OverridesItemsExpander.IsExpanded = false));
+        Shared.Events.RequestOverrideExpandersCollapseEvent += (_, _) =>
+        {
+            Shared.Main.DispatcherQueue.TryEnqueue(() => OverridesItemsExpander.IsExpanded = false);
+            return Task.CompletedTask;
+        };
     }
 
     public string Header { get; set; } = "";
@@ -128,9 +133,7 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
         if (!((sender as ToggleSwitch)?.IsLoaded ?? false) ||
             !IsAnyTrackerEnabled || !Shared.Devices.DevicesJointsValid) return;
 
-        AppSounds.PlayAppSound(((ToggleSwitch)sender).IsOn
-            ? AppSounds.AppSoundType.ToggleOn
-            : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound((((ToggleSwitch)sender).IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
 
         // OnPropertyChanged(); // Not needed anymore
     }
@@ -141,14 +144,12 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
         if (!((sender as ToggleSwitch)?.IsLoaded ?? false) ||
             !IsAnyTrackerEnabled || !Shared.Devices.DevicesJointsValid) return;
 
-        AppSounds.PlayAppSound(((ToggleSwitch)sender).IsOn
-            ? AppSounds.AppSoundType.ToggleOn
-            : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound((((ToggleSwitch)sender).IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
 
         // OnPropertyChanged(); // Not needed anymore
     }
 
-    private void OverridesItemsExpander_Expanding(object o, CancelRoutedEventArgs cancelRoutedEventArgs)
+    private void OverridesItemsExpander_Expanding(object o, CancelRoutedEventArgs routedEventArgs)
     {
         // Don't even care if we're not set up yet
         if (!IsAnyTrackerEnabled) return;
@@ -176,9 +177,7 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
         if (!((sender as CheckBox)?.IsLoaded ?? false) ||
             !IsAnyTrackerEnabled || !Shared.Devices.DevicesJointsValid) return;
 
-        AppSounds.PlayAppSound(((CheckBox)sender).IsChecked ?? false
-            ? AppSounds.AppSoundType.ToggleOn
-            : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(((CheckBox)sender).IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
 
         // OnPropertyChanged(); // Not needed anymore
     }

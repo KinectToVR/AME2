@@ -24,7 +24,7 @@
                     Margin="{StaticResource ContentDialogContentScrollViewerMargin}"
                     HorizontalScrollBarVisibility="Disabled"
                     IsTabStop="False"
-                    VerticalScrollBarIsVisible="True"
+                    VerticalScrollBarVisibility="True"
                     ZoomMode="Disabled">
                     <Grid
                         Padding="{ThemeResource ContentDialogPadding}"

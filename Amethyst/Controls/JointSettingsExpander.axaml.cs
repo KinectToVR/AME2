@@ -20,6 +20,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
     public JointSettingsExpander()
     {
         InitializeComponent();
+        DataContext = this;
 
         ResubscribeListeners(); // Register for any pending changes
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
@@ -397,40 +398,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         InputActionBindingEntry.TreeCurrentAction = node.Source;
 
         if (!shouldAnimate) return;
-        await Tree_LaunchTransition(sender);
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
-    }
-
-    private async Task Tree_LaunchTransition(TreeView tree)
-    {
-        // Hide and save
-        if (((tree.Parent as ScrollViewer)?.Parent as Grid)?.Parent
-            is not Grid innerGrid || innerGrid.Children.Last() is not Grid previewGrid) return;
-
-        // Action stuff reload animation
-        try
-        {
-            // Remove the only one child of our outer main content grid
-            // (What a bestiality it is to do that!!1)
-            innerGrid.Children.Remove(previewGrid);
-            // previewGrid.Transitions.Add(
-            //     new EntranceThemeTransition { IsStaggeringEnabled = false });
-
-            // Sleep peacefully pretending that noting happened
-            await Task.Delay(10);
-
-            // Re-add the child for it to play our funky transition
-            // (Though it's not the same as before...)
-            innerGrid.Children.Add(previewGrid);
-
-            // Remove the transition
-            await Task.Delay(100);
-            // previewGrid.Transitions.Clear();
-        }
-        catch (Exception e)
-        {
-            Logger.Error(e);
-        }
     }
 
     private void ButtonFlyout_Closing(object o,

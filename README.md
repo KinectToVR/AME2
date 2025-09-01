@@ -51,6 +51,8 @@ Functional namespaces:
     - Amethyst.MVVM
     - Amethyst.Schedulers
     - Amethyst.Utils
+    - Amethyst.Controls
+    - Amethyst.Installer -Views
 
     - Amethyst.Converters*
     - Amethyst.Services*

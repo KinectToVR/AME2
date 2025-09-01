@@ -49,7 +49,7 @@
                   HorizontalContentAlignment="Stretch">
 
             <Expander.Content>
-                <StackPanel Orientation="Vertical" Padding="0,-5">
+                <StackPanel Orientation="Vertical">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*" />

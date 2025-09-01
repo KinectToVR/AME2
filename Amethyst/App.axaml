@@ -7,6 +7,10 @@
              x:DataType="local:App">
     <Application.Resources>
         <utils:InverseBoolConverter x:Key="InverseBoolConverter" />
+        <utils:OpacityBoolConverter x:Key="BoolToOpacityConverter" />
+        <utils:OpacityHalfBoolConverter x:Key="BoolToOpacityHalfConverter" />
+        <utils:OpacityHalfBoolInvertedConverter x:Key="BoolToOpacityHalfInvertedConverter" />
+        
         <ResourceDictionary>
 
             <!-- Other app resources here -->

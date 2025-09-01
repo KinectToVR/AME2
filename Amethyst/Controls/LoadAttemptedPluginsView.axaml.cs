@@ -73,6 +73,6 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
         }).ToList().ForEach(FixesFlyout.Items.Add);
 
         if (FixesFlyout.Items.Any())
-            FixesFlyout.ShowAt(grid, new FlyoutShowOptions { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft });
+            FixesFlyout.ShowAt(grid, false);
     }
 }

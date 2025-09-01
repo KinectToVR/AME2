@@ -1,10 +1,16 @@
 ﻿using System;
-using Windows.Foundation;
+using System.Drawing;
 using Amethyst.Classes;
 using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
+using Avalonia.Data.Core;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
-using Microsoft.UI.Xaml.Data;
+using Avalonia.Markup.Xaml.Templates;
+using Avalonia;
+using Avalonia.Controls;
+using Point = System.Drawing.Point;
 
 namespace Amethyst.Installer.ViewModels;
 
@@ -14,107 +20,17 @@ public static class SetupData
     public static bool LimitedHide { get; set; }
 }
 
-public class EnabledTemplateSelector : DataTemplateSelector
-{
-    public DataTemplate ItemTemplate { get; set; }
-
-    protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
-    {
-        if (container is not SelectorItem selector || item is not SetupPlugin plugin) return ItemTemplate;
-        var myBinding = new Binding
-        {
-            Source = item,
-            Path = new PropertyPath(nameof(plugin.IsEnabled)),
-            Mode = BindingMode.TwoWay,
-            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
-        };
-        BindingOperations.SetBinding(selector, Control.IsEnabledProperty, myBinding);
-        return ItemTemplate;
-    }
-}
-
 public static class Extensions
 {
-    public static void ScrollToElement(this ScrollViewer scrollViewer, UIElement element,
-        bool isVerticalScrolling = true, bool smoothScrolling = true, float? zoomFactor = null)
+    public static void ScrollToElement(this ScrollViewer scrollViewer, Control element, bool isVerticalScrolling = true)
     {
-        var transform = element.TransformToVisual((UIElement)scrollViewer.Content);
-        var position = transform.TransformPoint(new Point(0, 0));
+        if (scrollViewer == null || element == null) return;
+        if (scrollViewer.Content is not Control content) return;
 
-        if (isVerticalScrolling)
-            scrollViewer.ChangeView(null, position.Y, zoomFactor, !smoothScrolling);
-        else
-            scrollViewer.ChangeView(position.X, null, zoomFactor, !smoothScrolling);
-    }
-}
+        var ptNullable = element.TranslatePoint(new Avalonia.Point(0, 0), content);
+        if (ptNullable == null) return;
+        var pos = ptNullable.Value;
 
-public class InversionConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType,
-        object parameter, string language)
-    {
-        return !(value as bool? ?? false);
-    }
-
-    // ConvertBack is not implemented for a OneWay binding.
-    public object ConvertBack(object value, Type targetType,
-        object parameter, string language)
-    {
-        return null;
-    }
-}
-
-public class InversionVisibilityConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType,
-        object parameter, string language)
-    {
-        return value as bool? ?? false
-            ? IsVisible.Collapsed
-            : IsVisible.Visible;
-    }
-
-    // ConvertBack is not implemented for a OneWay binding.
-    public object ConvertBack(object value, Type targetType,
-        object parameter, string language)
-    {
-        return null;
-    }
-}
-
-public class InversionOpacityConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType,
-        object parameter, string language)
-    {
-        return value as bool? ?? false
-            ? double.TryParse(
-                parameter?.ToString(), out var result)
-                ? result
-                : 0.5
-            : 1.0;
-    }
-
-    // ConvertBack is not implemented for a OneWay binding.
-    public object ConvertBack(object value, Type targetType,
-        object parameter, string language)
-    {
-        return null;
-    }
-}
-
-public class OpacityConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType,
-        object parameter, string language)
-    {
-        return value as bool? ?? false ? 1.0 : 0.0;
-    }
-
-    // ConvertBack is not implemented for a OneWay binding.
-    public object ConvertBack(object value, Type targetType,
-        object parameter, string language)
-    {
-        return null;
+        scrollViewer.Offset = isVerticalScrolling ? new Vector(scrollViewer.Offset.X, pos.Y) : new Vector(pos.X, scrollViewer.Offset.Y);
     }
 }

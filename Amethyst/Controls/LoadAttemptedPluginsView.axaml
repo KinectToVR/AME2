@@ -1,315 +1,306 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <UserControl
-	x:Class="Amethyst.Controls.LoadAttemptedPluginsView"
+    x:Class="Amethyst.Controls.LoadAttemptedPluginsView"
     xmlns:local="using:Amethyst.Controls"
     x:DataType="local:LoadAttemptedPluginsView"
-	xmlns="https://github.com/avaloniaui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:mvvm="using:Amethyst.MVVM"
-	xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
-	xmlns:controls="clr-namespace:Amethyst.Controls"
-	x:DataType="controls:LoadAttemptedPluginsView">
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mvvm="using:Amethyst.MVVM"
+    xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:utils="clr-namespace:Amethyst.Utils">
 
-	<controls1:ItemsRepeater HorizontalAlignment="Stretch" ItemsSource="{Binding DisplayedPlugins}">
-		<controls1:ItemsRepeater.ItemTemplate>
-			<DataTemplate x:DataType="mvvm:LoadAttemptedPlugin">
-				<Grid>
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto" />
-						<RowDefinition Height="Auto" />
-						<RowDefinition Height="Auto" />
-					</Grid.RowDefinitions>
+    <controls:ItemsRepeater HorizontalAlignment="Stretch" ItemsSource="{Binding DisplayedPlugins}">
+        <controls:ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="mvvm:LoadAttemptedPlugin">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-					<Grid Grid.Row="0" Margin="20,15,60,0"
-					      VerticalAlignment="Top" Canvas.ZIndex="1" DataContext="{Binding}"
-					      Tapped="ExpanderTitle_OnRightTapped">
-						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="*" />
-							<ColumnDefinition Width="Auto" />
-						</Grid.ColumnDefinitions>
+                    <Grid Grid.Row="0" Margin="20,15,60,0"
+                          VerticalAlignment="Top" Canvas.ZIndex="1" DataContext="{Binding}"
+                          Tapped="ExpanderTitle_OnRightTapped">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-						<StackPanel Grid.Column="0" Margin="-5,0,0,0"
-						            Orientation="Horizontal">
+                        <StackPanel Grid.Column="0" Margin="-5,0,0,0"
+                                    Orientation="Horizontal">
 
-							<Button VerticalAlignment="Center" Margin="-10,0,4,0"
-							        IsVisible="{Binding CanUninstall}"
-							        Click="{Binding EnqueuePluginUninstall}">
-								<!-- <icons:FluentSymbolIcon Symbol="Delete20" /> -->
-							</Button>
+                            <Button VerticalAlignment="Center" Margin="-10,0,4,0"
+                                    IsVisible="{Binding CanUninstall}"
+                                    Click="{Binding EnqueuePluginUninstallCommand}">
+                                <!-- <icons:FluentSymbolIcon Symbol="Delete20" /> -->
+                            </Button>
 
-							<Button VerticalAlignment="Center" Margin="-10,0,4,0"
-							        IsVisible="{Binding Uninstalling}"
-							        Style="{ThemeResource AlternateCloseButtonStyle}"
-							        Click="{Binding CancelPluginUninstall}">
-								<!-- <icons:FluentSymbolIcon Symbol="DeleteArrowBack20" /> -->
-							</Button>
+                            <Button VerticalAlignment="Center" Margin="-10,0,4,0"
+                                    IsVisible="{Binding Uninstalling}"
+                                    Click="{Binding CancelPluginUninstallCommand}">
+                                <!-- <icons:FluentSymbolIcon Symbol="DeleteArrowBack20" /> -->
+                            </Button>
 
-							<controls1:InfoBadge
-								Background="{ThemeResource SystemFillColorCriticalBrush}"
-								HorizontalAlignment="Left" VerticalAlignment="Top"
-								IsVisible="{Binding LoadError}"
-								Margin="0,14,10,0" Width="17" Height="17">
-								<controls1:InfoBadge.IconSource>
-									<controls1:FontIconSource Glyph="&#xEDAE;"
-									                Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
-								</controls1:InfoBadge.IconSource>
-							</controls1:InfoBadge>
+                            <controls:InfoBadge
+                                Background="{ThemeResource SystemFillColorCriticalBrush}"
+                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                IsVisible="{Binding LoadError}"
+                                Margin="0,14,10,0" Width="17" Height="17">
+                                <controls:InfoBadge.IconSource>
+                                    <controls:FontIconSource Glyph="&#xEDAE;"
+                                                             Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                </controls:InfoBadge.IconSource>
+                            </controls:InfoBadge>
 
-							<TextBlock FontWeight="SemiBold" FontSize="14" Margin="0,2,0,0"
-							           Text="{Binding TrimString(Name, 45)}"
-							           HorizontalAlignment="Left"
-							           VerticalAlignment="Center" />
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Margin="0,2,0,0"
+                                       Text="{Binding TrimString(Name, 45)}"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center" />
 
-							<StackPanel Orientation="Horizontal"
-							            VerticalAlignment="Bottom"
-							            Margin="7,0,0,8"
-							            IsVisible="{Binding PublisherValid}">
-								<TextBlock VerticalAlignment="Center"
-								           FontWeight="SemiBold" Opacity="0.5"
-								           Margin="0,0,3,0" FontSize="12"
-								           Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Publisher'}" />
+                            <StackPanel Orientation="Horizontal"
+                                        VerticalAlignment="Bottom"
+                                        Margin="7,0,0,8"
+                                        IsVisible="{Binding PublisherValid}">
+                                <TextBlock VerticalAlignment="Center"
+                                           FontWeight="SemiBold" Opacity="0.5"
+                                           Margin="0,0,3,0" FontSize="12"
+                                           Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Publisher'}" />
 
-								<TextBlock VerticalAlignment="Center"
-								           FontWeight="SemiBold" FontSize="12"
-								           Opacity="0.5"
-								           Text="{Binding TrimString(Publisher, 30)}"/>
-							</StackPanel>
-						</StackPanel>
+                                <TextBlock VerticalAlignment="Center"
+                                           FontWeight="SemiBold" FontSize="12"
+                                           Opacity="0.5"
+                                           Text="{Binding Publisher}" />
+                            </StackPanel>
+                        </StackPanel>
 
-						<ToggleSwitch IsChecked="{Binding IsLoaded, Mode=TwoWay}"
-						              IsEnabled="{Binding LoadSuccess}"
-						              Grid.Column="1"
-						              Margin="0,1,-125,0"
-						              OnContent="" OffContent=""
-						              VerticalAlignment="Center"
-						              HorizontalAlignment="Right" />
-					</Grid>
+                        <ToggleSwitch IsChecked="{Binding IsLoaded, Mode=TwoWay}"
+                                      IsEnabled="{Binding LoadSuccess}"
+                                      Grid.Column="1"
+                                      Margin="0,1,-125,0"
+                                      OnContent="" OffContent=""
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Right" />
+                    </Grid>
 
-					<Expander Margin="0,12,0,0" Padding="0"
-					          CornerRadius="{Binding ExpanderThickness}"
-					          IsExpanded="{Binding IsLoaded}" ExpandDirection="Down"
-					          Expanding="Expander_Expanding" Grid.Row="0"
-					          Collapsed="{Binding PlayCollapsingSound}"
-					          VerticalAlignment="Top"
-					          HorizontalAlignment="Stretch"
-					          HorizontalContentAlignment="Stretch">
+                    <Expander Margin="0,12,0,0" Padding="0"
+                              CornerRadius="{Binding ExpanderThickness}"
+                              IsExpanded="{Binding IsLoaded}" ExpandDirection="Down"
+                              Expanding="Expander_Expanding" Grid.Row="0"
+                              Collapsed="{Binding PlayCollapsingSound}"
+                              VerticalAlignment="Top"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch">
 
-						<Expander.Content>
-							<StackPanel Orientation="Vertical" Width="650" Padding="0,8,0,10">
-								<controls1:InfoBar
-									Severity="Informational" Margin="-14,-10,-14,5"
-									Opacity="{Binding BoolToOpacity(Uninstalling)}"
-									IsOpen="{Binding Uninstalling}"
-									Title="{Binding FormatResourceString('/PluginStore/Titles/Uninstalling/Notice')}"
-									Message="{utils:Translate '/PluginStore/Captions/Uninstalling/Notice'}"
-									IsClosable="false" CornerRadius="0"
-									BorderThickness="0,0,0,1">
-									<controls1:InfoBar.ActionButton>
-										<Button HorizontalAlignment="Right" Margin="0,0,-8,0"
-										        Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-										        Click="{Binding CancelPluginUninstall}" />
-									</controls1:InfoBar.ActionButton>
-								</controls1:InfoBar>
+                        <Expander.Content>
+                            <StackPanel Orientation="Vertical" Width="650" Padding="0,8,0,10">
+                                <controls:InfoBar
+                                    Severity="Informational" Margin="-14,-10,-14,5"
+                                    Opacity="{Binding Uninstalling, Converter={StaticResource BoolToOpacityConverter}}"
+                                    IsOpen="{Binding Uninstalling}"
+                                    Message="{utils:Translate '/PluginStore/Captions/Uninstalling/Notice'}"
+                                    IsClosable="false" CornerRadius="0"
+                                    BorderThickness="0,0,0,1">
+                                    <controls:InfoBar.ActionButton>
+                                        <Button HorizontalAlignment="Right" Margin="0,0,-8,0"
+                                                Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
+                                                Click="{Binding CancelPluginUninstallCommand}" />
+                                    </controls:InfoBar.ActionButton>
+                                    <controls:InfoBar.Title>
+                                        <utils:Translate Key='/PluginStore/Titles/Uninstalling/Notice'>
+                                            <Binding Path="Name" />
+                                        </utils:Translate>
+                                    </controls:InfoBar.Title>
+                                </controls:InfoBar>
 
-								<controls1:InfoBar Severity="Informational" Margin="-14,-10,-14,5"
-								         Opacity="{Binding BoolToOpacity(UpdateAvailable)}"
-								         IsOpen="{Binding UpdateAvailable}"
-								         Title="{utils:Translate '/DevicesPage/Devices/Manager/Labels/UpdateAvailable'}"
-								         Message="{Binding UpdateMessage}"
-								         IsClosable="False" CornerRadius="0"
-								         BorderThickness="0,0,0,1">
-									<controls1:InfoBar.ActionButton>
-										<Button HorizontalAlignment="Right" Margin="0,0,-8,0"
-										        Click="{Binding ExecuteAppRestart}"
-										        Style="{ThemeResource AccentButtonStyle}"
-										        Content="{utils:Translate '/DevicesPage/Devices/Manager/Buttons/Update'}" />
-									</controls1:InfoBar.ActionButton>
-								</controls1:InfoBar>
+                                <controls:InfoBar Severity="Informational" Margin="-14,-10,-14,5"
+                                                  Opacity="{Binding UpdateAvailable, Converter={StaticResource BoolToOpacityConverter}}"
+                                                  IsOpen="{Binding UpdateAvailable}"
+                                                  Title="{utils:Translate '/DevicesPage/Devices/Manager/Labels/UpdateAvailable'}"
+                                                  Message="{Binding UpdateMessage}"
+                                                  IsClosable="False" CornerRadius="0"
+                                                  BorderThickness="0,0,0,1">
+                                    <controls:InfoBar.ActionButton>
+                                        <Button HorizontalAlignment="Right" Margin="0,0,-8,0"
+                                                Click="{Binding ExecuteAppRestartCommand}"
+                                                Content="{utils:Translate '/DevicesPage/Devices/Manager/Buttons/Update'}" />
+                                    </controls:InfoBar.ActionButton>
+                                </controls:InfoBar>
 
-								<Grid RowSpacing="7" IsVisible="{Binding LoadError}">
-									<Grid.RowDefinitions>
-										<RowDefinition Height="Auto" />
-										<RowDefinition Height="*" />
-									</Grid.RowDefinitions>
+                                <Grid RowSpacing="7" IsVisible="{Binding LoadError}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
 
-									<TextBlock VerticalAlignment="Center" Grid.Row="0"
-									           FontWeight="SemiBold" TextWrapping="Wrap"
-									           Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Blocked'}" />
+                                    <TextBlock VerticalAlignment="Center" Grid.Row="0"
+                                               FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Blocked'}" />
 
-									<Grid ColumnSpacing="7" Grid.Row="1">
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="Auto" />
-											<ColumnDefinition Width="*" />
-										</Grid.ColumnDefinitions>
-										<TextBlock VerticalAlignment="Top" Grid.Column="0"
-										           FontWeight="SemiBold" Opacity="0.5"
-										           Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Reason'}" />
+                                    <Grid ColumnSpacing="7" Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Top" Grid.Column="0"
+                                                   FontWeight="SemiBold" Opacity="0.5"
+                                                   Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Reason'}" />
 
-										<StackPanel Orientation="Vertical" Grid.Column="1">
-											<TextBlock FontWeight="SemiBold"
-											           Width="590" TextWrapping="Wrap"
-											           Text="{Binding ErrorText}"
-											            />
-											<TextBlock FontFamily="Consolas"
-											           FontWeight="SemiBold"
-											           Margin="0,3,5,0"
-											           TextWrapping="Wrap"
-											           Opacity="0.6" FontSize="14"
-											           Text="{Binding Error}"
-											           IsVisible="{Binding ErrorValid}"
-											            />
-										</StackPanel>
-									</Grid>
-								</Grid>
+                                        <StackPanel Orientation="Vertical" Grid.Column="1">
+                                            <TextBlock FontWeight="SemiBold"
+                                                       Width="590" TextWrapping="Wrap"
+                                                       Text="{Binding ErrorText}" />
+                                            <TextBlock FontFamily="Consolas"
+                                                       FontWeight="SemiBold"
+                                                       Margin="0,3,5,0"
+                                                       TextWrapping="Wrap"
+                                                       Opacity="0.6" FontSize="14"
+                                                       Text="{Binding Error}"
+                                                       IsVisible="{Binding ErrorValid}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
 
-								<Grid ColumnSpacing="7"
-								      IsVisible="{Binding GuidValid}">
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="Auto" />
-										<ColumnDefinition Width="*" />
-									</Grid.ColumnDefinitions>
+                                <Grid ColumnSpacing="7"
+                                      IsVisible="{Binding GuidValid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-									<TextBlock VerticalAlignment="Center" Grid.Column="0"
-									           FontWeight="SemiBold" Opacity="0.5"
-									           Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/GUID'}" />
+                                    <TextBlock VerticalAlignment="Center" Grid.Column="0"
+                                               FontWeight="SemiBold" Opacity="0.5"
+                                               Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/GUID'}" />
 
-									<TextBlock VerticalAlignment="Center" Grid.Column="1"
-									           FontWeight="SemiBold"
-									           TextTrimming="CharacterEllipsis"
-									           Text="{Binding Guid}"
-									            />
-								</Grid>
+                                    <TextBlock VerticalAlignment="Center" Grid.Column="1"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Guid}" />
+                                </Grid>
 
-								<Grid ColumnSpacing="7"
-								      IsVisible="{Binding LocationValid}">
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="Auto" />
-										<ColumnDefinition Width="*" />
-									</Grid.ColumnDefinitions>
+                                <Grid ColumnSpacing="7"
+                                      IsVisible="{Binding LocationValid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-									<TextBlock VerticalAlignment="Center" Grid.Column="0"
-									           FontWeight="SemiBold" Opacity="0.5"
-									           Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Location'}" />
+                                    <TextBlock VerticalAlignment="Center" Grid.Column="0"
+                                               FontWeight="SemiBold" Opacity="0.5"
+                                               Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Location'}" />
 
-									<TextBlock VerticalAlignment="Center" Grid.Column="1"
-									           FontWeight="SemiBold"
-									           TextTrimming="CharacterEllipsis"
-									           Text="{Binding Folder}"
-									           Tapped="{Binding ShowDeviceFolder}" />
-								</Grid>
+                                    <TextBlock VerticalAlignment="Center" Grid.Column="1"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Folder}"
+                                               Tapped="{Binding ShowDeviceFolder}" />
+                                </Grid>
 
-								<Grid ColumnSpacing="7"
-								      IsVisible="{Binding WebsiteValid}">
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="Auto" />
-										<ColumnDefinition Width="*" />
-									</Grid.ColumnDefinitions>
+                                <Grid ColumnSpacing="7"
+                                      IsVisible="{Binding WebsiteValid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-									<TextBlock VerticalAlignment="Center" Grid.Column="0"
-									           FontWeight="SemiBold" Opacity="0.5"
-									           Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Website'}" />
+                                    <TextBlock VerticalAlignment="Center" Grid.Column="0"
+                                               FontWeight="SemiBold" Opacity="0.5"
+                                               Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Website'}" />
 
-									<TextBlock VerticalAlignment="Center" Grid.Column="1"
-									           TextTrimming="CharacterEllipsis">
-										<Hyperlink NavigateUri="{Binding WebsiteUri}"
-										           Foreground="{ThemeResource SystemFillColorAttentionBrush}"
-										           TextDecorations="Underline" FontWeight="SemiBold">
-											<Run Text="{Binding Website}" />
-										</Hyperlink>
-									</TextBlock>
-								</Grid>
-							</StackPanel>
-						</Expander.Content>
-					</Expander>
+                                    <TextBlock VerticalAlignment="Center" Grid.Column="1"
+                                               TextTrimming="CharacterEllipsis">
+                                        <HyperlinkButton NavigateUri="{Binding WebsiteUri}"
+                                                         Foreground="{ThemeResource SystemFillColorAttentionBrush}"
+                                                         FontWeight="SemiBold">
+                                            <Run Text="{Binding Website}" />
+                                        </HyperlinkButton>
+                                    </TextBlock>
+                                </Grid>
+                            </StackPanel>
+                        </Expander.Content>
+                    </Expander>
 
-					<!--Dependency errors-->
-					<StackPanel Style="{ThemeResource CardBottomStyle}"
-					            IsVisible="{Binding LoadErrorDepMissing}"
-					            Grid.Row="1" Orientation="Vertical">
+                    <!--Dependency errors-->
+                    <StackPanel IsVisible="{Binding LoadErrorDepMissing}"
+                                Grid.Row="1" Orientation="Vertical">
 
-						<!--Links-->
-						<RichTextBlock VerticalAlignment="Center" FontWeight="SemiBold"
-						               TextWrapping="Wrap" IsVisible="{Binding ShowDependencyLinks}">
-							<Paragraph>
-								<Run
-									Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
+                        <!--Links-->
+                        <TextBlock VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding ShowDependencyLinks}">
+                            <TextBlock.Inlines>
+                                <Run Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
+                                <Run Text="{Binding DependencyAdditionalLinksText}" />
+                                <HyperlinkButton NavigateUri="{Binding DependencyLinkUri}"
+                                                 Foreground="{DynamicResource SystemFillColorAttentionBrush}">
+                                    <Run Text="{Binding DependencyDocsLinkText}" />
+                                </HyperlinkButton>
+                                <Run Text="{Binding DependencySeparatorText}" />
+                                <HyperlinkButton NavigateUri="{Binding DependencySourceUri}"
+                                                 Foreground="{DynamicResource SystemFillColorAttentionBrush}">
+                                    <Run Text="{Binding DependencyDownloadLinkText}" />
+                                </HyperlinkButton>
+                            </TextBlock.Inlines>
+                        </TextBlock>
 
-								<Run Text="{Binding DependencyAdditionalLinksText}" />
-								<Hyperlink TextDecorations="Underline"
-								           Foreground="{ThemeResource SystemFillColorAttentionBrush}"
-								           NavigateUri="{Binding DependencyLinkUri}">
-									<Run Text="{Binding DependencyDocsLinkText}" />
-								</Hyperlink>
+                        <!--Installer-->
+                        <Grid IsVisible="{Binding ShowDependencyInstaller}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-								<Run Text="{Binding DependencySeparatorText}" />
-								<Hyperlink TextDecorations="Underline"
-								           Foreground="{ThemeResource SystemFillColorAttentionBrush}"
-								           NavigateUri="{Binding DependencySourceUri}">
-									<Run Text="{Binding DependencyDownloadLinkText}" />
-								</Hyperlink>
-							</Paragraph>
-						</RichTextBlock>
+                            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap">
+                                <TextBlock.Inlines>
+                                    <Run
+                                        Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
+                                    <Run
+                                        Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyInstaller'}" />
+                                </TextBlock.Inlines>
+                            </TextBlock>
 
-						<!--Installer-->
-						<Grid IsVisible="{Binding ShowDependencyInstaller}">
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="*" />
-								<ColumnDefinition Width="Auto" />
-							</Grid.ColumnDefinitions>
+                            <Button Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
+                                    Grid.Column="1"
+                                    IsEnabled="{Binding InstallHandler.AllowUserInput}"
+                                    IsVisible="{Binding InstallHandler.DependenciesReadyToInstall}"
+                                    Click="{Binding InstallPluginDependenciesCommand}" />
 
-							<RichTextBlock VerticalAlignment="Center" FontWeight="SemiBold"
-							               TextWrapping="Wrap">
-								<Paragraph>
-									<Run
-										Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
-									<Run
-										Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyInstaller'}" />
-								</Paragraph>
-							</RichTextBlock>
+                            <Button Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
+                                    Grid.Column="1" IsVisible="{Binding InstallHandler.InstallingDependencies}"
+                                    IsEnabled="{Binding InstallHandler.AllowUserInput}"
+                                    Click="{Binding CancelDependencyInstallationCommand}" />
+                        </Grid>
+                    </StackPanel>
 
-							<Button Margin="10,0,0,0" VerticalAlignment="Center"
-							        Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
-							        Grid.Column="1" Style="{ThemeResource AccentButtonStyle}"
-							        IsEnabled="{Binding InstallHandler.AllowUserInput}"
-							        IsVisible="{Binding InstallHandler.DependenciesReadyToInstall}"
-							        Click="{Binding InstallPluginDependencies}" />
+                    <!--Dependency Installer-->
+                    <StackPanel IsVisible="{Binding InstallHandler.InstallingDependencies}"
+                                Grid.Row="2" Orientation="Vertical">
 
-							<Button Margin="10,0,0,0" VerticalAlignment="Center"
-							        Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-							        Grid.Column="1" IsVisible="{Binding InstallHandler.InstallingDependencies}"
-							        IsEnabled="{Binding InstallHandler.AllowUserInput}"
-							        Click="{Binding CancelDependencyInstallation}" />
-						</Grid>
-					</StackPanel>
+                        <Grid HorizontalAlignment="Stretch" Margin="0,0,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" MinWidth="50" />
+                            </Grid.ColumnDefinitions>
 
-					<!--Dependency Installer-->
-					<StackPanel Style="{ThemeResource CardSingleStyle}"
-					            IsVisible="{Binding InstallHandler.InstallingDependencies}"
-					            Grid.Row="2" Orientation="Vertical">
+                            <TextBlock Grid.Column="0" FontSize="15" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" HorizontalAlignment="Left"
+                                       Text="{Binding InstallHandler.MessageString}" />
 
-						<Grid HorizontalAlignment="Stretch" Margin="0,0,0,2">
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="*" />
-								<ColumnDefinition Width="Auto" MinWidth="50" />
-							</Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="1" FontSize="15" FontWeight="SemiBold"
+                                       VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                                       Text="{Binding InstallHandler.ProgressString}" />
+                        </Grid>
 
-							<TextBlock Grid.Column="0" FontSize="15" FontWeight="SemiBold"
-							           TextWrapping="Wrap" HorizontalAlignment="Left"
-							           Text="{Binding InstallHandler.MessageString}" />
-
-							<TextBlock Grid.Column="1" FontSize="15" FontWeight="SemiBold"
-							           VerticalAlignment="Bottom" HorizontalAlignment="Right"
-							           Text="{Binding InstallHandler.ProgressString}" />
-						</Grid>
-
-						<ProgressBar Margin="-11,0,-11,-18"
-						             IsIndeterminate="{Binding InstallHandler.ProgressIndeterminate}"
-						             ShowError="{Binding InstallHandler.ProgressError}"
-						             Value="{Binding InstallHandler.ProgressValue}" />
-					</StackPanel>
-				</Grid>
-			</DataTemplate>
-		</controls1:ItemsRepeater.ItemTemplate>
-	</controls1:ItemsRepeater>
+                        <ProgressBar Margin="-11,0,-11,-18"
+                                     IsIndeterminate="{Binding InstallHandler.ProgressIndeterminate}"
+                                     Value="{Binding InstallHandler.ProgressValue}" />
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
+        </controls:ItemsRepeater.ItemTemplate>
+    </controls:ItemsRepeater>
 </UserControl>

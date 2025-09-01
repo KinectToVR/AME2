@@ -5,9 +5,10 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Amethyst.Classes;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using FluentAvalonia.UI.Controls;
-using WinUI.Fluent.Icons;
 
 namespace Amethyst.Installer.ViewModels;
 
@@ -19,7 +20,7 @@ public interface ICustomError : INotifyPropertyChanged
     public string TipTitle { get; }
     public string TipMessage { get; }
 
-    public FluentSymbolIcon Icon { get; }
+    public SymbolIcon Icon { get; }
 
     [DefaultValue(null)] public object ActionMessage { get; }
     public Func<Task> Action { get; }
@@ -43,7 +44,7 @@ public class PermissionsError : ICustomError
     public string TipMessage => Interfacing.LocalizedJsonString("/Installer/Views/SetupError/Admin/Tip/Message");
 
     public bool CanContinue => true;
-    public FluentSymbolIcon Icon => new(FluentSymbol.Shield48);
+    public SymbolIcon Icon => new() { Symbol = Symbol.Admin };
     public Func<Task> Action { get; set; }
 
     public object ActionMessage => new StackPanel
@@ -51,10 +52,10 @@ public class PermissionsError : ICustomError
         Orientation = Orientation.Horizontal,
         Children =
         {
-            new FluentSymbolIcon(FluentSymbol.Shield20),
+            new SymbolIcon { Symbol = Symbol.Admin },
             new TextBlock
             {
-                Margin = new Thickness { Left = 10 },
+                Margin = new Thickness(10, 0, 0, 0),
                 FontSize = 15,
                 Text = Interfacing.LocalizedJsonString("/Installer/Views/SetupError/Admin/Action")
             }
@@ -84,7 +85,7 @@ public class InternetError : ICustomError
     public string TipMessage => Interfacing.LocalizedJsonString("/Installer/Views/SetupError/Internet/Tip/Message");
 
     public bool CanContinue => true;
-    public FluentSymbolIcon Icon => new(FluentSymbol.WiFiOff24);
+    public SymbolIcon Icon => new() { Symbol = Symbol.WifiWarning };
     public Func<Task> Action => null;
     public object ActionMessage => null;
 
@@ -111,7 +112,7 @@ public class PluginsError : ICustomError
     public string TipMessage => null;
     public bool CanContinue => false;
 
-    public FluentSymbolIcon Icon => new(FluentSymbol.PlugDisconnected28);
+    public SymbolIcon Icon => new() { Symbol = Symbol.Attach };
     public Func<Task> Action => null;
     public object ActionMessage => null;
 

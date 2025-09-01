@@ -24,9 +24,9 @@ public class SetupPluginGroup
     public bool NameValid => !string.IsNullOrEmpty(Name);
     public bool NameInvalid => string.IsNullOrEmpty(Name);
 
-    public ListViewSelectionMode GroupSelectionMode => NameValid
-        ? ListViewSelectionMode.Single // One in a group
-        : ListViewSelectionMode.Multiple; // Many
+    public SelectionMode GroupSelectionMode => NameValid
+        ? SelectionMode.Single // One in a group
+        : SelectionMode.Multiple; // Many
 
     public List<SetupPlugin> Plugins { get; set; }
 }
@@ -45,7 +45,7 @@ public class SetupPlugin : INotifyPropertyChanged
 
     public IDependencyInstaller DependencyInstaller { get; set; }
     public ICoreSetupData CoreSetupData { get; set; }
-    public UIElement Icon => CoreSetupData?.PluginIcon as UIElement;
+    public Control Icon => CoreSetupData?.PluginIcon as Control;
 
     public LoadAttemptedPlugin.DependencyInstallHandler InstallHandler { get; } = new();
 
@@ -541,16 +541,6 @@ public class SetupPlugin : INotifyPropertyChanged
             Logger.Error(ex);
             return null;
         }
-    }
-
-    public double BoolToOpacity(bool v)
-    {
-        return v ? 1.0 : 0.5;
-    }
-
-    public IsVisible InvertVisibility(bool v)
-    {
-        return v ? IsVisible.Collapsed : IsVisible.Visible;
     }
 
     public void OnPropertyChanged(string propertyName = null)

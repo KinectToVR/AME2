@@ -1,25 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
-using System.Linq;
+﻿using System.ComponentModel;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using Avalonia.Controls;
-using FluentAvalonia.UI.Controls;
-using System.Threading.Tasks;
 using Amethyst.Classes;
-using Amethyst.Contract;
-using Amethyst.Popups;
 using Amethyst.Utils;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
-using WinRT;
-using Windows.Devices.Sensors;
-using Windows.Storage;
-using Windows.UI;
+using Avalonia;
 using LibMMD;
-using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
 
 namespace Amethyst.Controls;
 
@@ -31,6 +19,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     public ReplayManagerControl()
     {
         InitializeComponent();
+        DataContext = this;
     }
 
     public TrackingRecording SelectedRecording { get; set; }
@@ -80,9 +69,9 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
 
     public string SelectedRecordingName
     {
-        get => IsAddingNewRecording && SelectedRecording is not null
-            ? SelectedRecording?.Name
-            : SelectedRecording?.Name ?? Interfacing
+        get => IsAddingNewRecording && SelectedRecording is not null ?
+            SelectedRecording?.Name :
+            SelectedRecording?.Name ?? Interfacing
                 .LocalizedJsonString("/Recordings/Title/NoSelection");
         set
         {
@@ -92,7 +81,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         }
     }
 
-    private void ReplayManagerControl_OnLoaded(object sender, RoutedEventArgs e)
+    private void ReplayManagerControl_OnLoaded(object sender, RoutedEventArgs routedEventArgs)
     {
         if (!AllowInteractions) return;
         ReloadRecordings();
@@ -105,16 +94,16 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         if (IsAddingNewRecording)
             SelectedRecording = new TrackingRecording();
 
-        RecordingsListView.SelectionMode = ListViewSelectionMode.None;
-        RecordingsListView.SelectionMode = ListViewSelectionMode.Single;
+        RecordingsListView.SelectionMode = SelectionMode.Toggle;
+        RecordingsListView.SelectionMode = SelectionMode.Single;
 
         OnPropertyChanged();
     }
 
     private async void RecordingsListView_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is not ListView view || _listViewChangeBlock) return;
-        if (e.AddedItems.FirstOrDefault() is not TrackingRecordingBase recordingBase)
+        if (sender is not ListBox view || _listViewChangeBlock) return;
+        if (e.AddedItems.Count < 1 || e.AddedItems[0] is not TrackingRecordingBase recordingBase)
         {
             await Tree_LaunchTransition();
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Focus);
@@ -130,7 +119,6 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         OnPropertyChanged();
 
         if (!shouldAnimate) return;
-        await Tree_LaunchTransition();
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
     }
 
@@ -138,47 +126,46 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     {
         if (!RecordingsListView.IsLoaded) return;
 
-        RecordingsListView.SelectionMode = ListViewSelectionMode.None;
-        RecordingsListView.SelectionMode = ListViewSelectionMode.Single;
+        RecordingsListView.SelectionMode = SelectionMode.Toggle;
+        RecordingsListView.SelectionMode = SelectionMode.Single;
 
         SelectedRecording = new TrackingRecording();
         IsAddingNewRecording = true;
         RecordingStage = RecordingStageType.Waiting;
 
         PointCaptureStabilityBorder.BorderThickness = new Thickness(4.0);
-        PointCaptureStabilityBorder.BorderBrush = Application.Current
-            .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+        PointCaptureStabilityBorder.BorderBrush = Application.Current?
+            .Resources["NoThemeColorSolidColorBrushOpposite"] as SolidColorBrush;
 
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
         OnPropertyChanged();
-        await Tree_LaunchTransition();
     }
 
     private async void ExportRecording_OnClick(object sender, RoutedEventArgs e)
     {
         if (SelectedRecording is null) return;
 
-        var savePicker = new Windows.Storage.Pickers.FileSavePicker
-            { SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary };
+        var file = await Shared.Main.Window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save VMD file",
+            SuggestedStartLocation = await Shared.Main.Window.StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Documents),
+            FileTypeChoices = [new FilePickerFileType("Vocaloid Motion Data files") { Patterns = ["*.vmd"] }],
+            SuggestedFileName = SelectedRecording.Name
+        });
 
-        WinRT.Interop.InitializeWithWindow.Initialize(savePicker, Shared.Main.AppWindowId);
-        savePicker.FileTypeChoices.Add("Vocaloid Motion Data files", [".vmd"]);
-        savePicker.SuggestedFileName = SelectedRecording.Name;
-
-        var file = await savePicker.PickSaveFileAsync();
-        if (file is not null)
+        if (file != null)
+        {
             try
             {
-                CachedFileManager.DeferUpdates(file);
-                VmdParser.Save(SelectedRecording.Motion, file.Path);
+                VmdParser.Save(SelectedRecording.Motion, file.Path.AbsolutePath);
             }
             catch (Exception ex)
             {
                 Logger.Error(ex);
             }
+        }
 
         RecordingRemoveFlyout.Hide();
-        await Tree_LaunchTransition();
     }
 
     private async void RemoveRecording_OnClick(object sender, RoutedEventArgs e)
@@ -187,9 +174,8 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
 
         try
         {
-            Directory.Delete(Path.Join((await Interfacing.LocalFolder
-                    .CreateFolderAsync("Recordings", CreationCollisionOption.OpenIfExists))
-                .Path, SelectedRecording.FolderName), true);
+            Directory.Delete(Path.Join((await Interfacing.LocalFolder.CreateFolderAsync("Recordings"))?
+                .Path.AbsolutePath, SelectedRecording.FolderName), true);
         }
         catch (Exception ex)
         {
@@ -203,15 +189,14 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         RecordingRemoveFlyout.Hide();
 
         OnPropertyChanged();
-        await Tree_LaunchTransition();
     }
 
-    private void RecordingPlayButton_OnClick(SplitButton sender, SplitButtonClickEventArgs args)
+    private void RecordingPlayButton_OnClick(object o, RoutedEventArgs routedEventArgs)
     {
         if (SelectedRecording is null) return;
 
         // ReSharper disable once AsyncVoidLambda
-        DispatcherQueue.TryEnqueue(async () =>
+        Shared.Main.DispatcherQueue.TryEnqueue(async () =>
         {
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
 
@@ -251,7 +236,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     private void StartRecordingButton_OnClick(object sender, RoutedEventArgs e)
     {
         // ReSharper disable once AsyncVoidLambda
-        DispatcherQueue.TryEnqueue(async () =>
+        Shared.Main.DispatcherQueue.TryEnqueue(async () =>
         {
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
             BlockInteractions = true;
@@ -271,10 +256,10 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
                 _preCancellationRequested = false;
                 while (!_preCancellationRequested)
                 {
-                    var neutralBrush = Application.Current
-                        .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
-                    var accentBrush = Application.Current
-                        .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
+                    var neutralBrush = Application.Current?
+                        .Resources["NoThemeColorSolidColorBrushOpposite"] as SolidColorBrush;
+                    var accentBrush = Application.Current?
+                        .Resources["SystemFillColorAttentionBrush"] as SolidColorBrush;
                     var stability = moveController.Update(
                         AppPlugins.CurrentServiceEndpoint.HeadsetPose?.Orientation.EulerAngles() ?? Vector3.Zero);
 
@@ -332,10 +317,10 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
                 await Task.Delay(100); // Wait for the token
                 while (!_preCancellationRequested && Manager.IsRecording)
                 {
-                    var neutralBrush = Application.Current
-                        .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
-                    var accentBrush = Application.Current
-                        .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
+                    var neutralBrush = Application.Current?
+                        .Resources["NoThemeColorSolidColorBrushOpposite"] as SolidColorBrush;
+                    var accentBrush = Application.Current?
+                        .Resources["SystemFillColorAttentionBrush"] as SolidColorBrush;
                     var stability = moveController.Update(AppData.Settings
                         .TrackersVector.Aggregate(Vector3.Zero, (acc, x) => acc + x.Position));
 
@@ -383,19 +368,17 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
             ServiceException = exception;
 
             if (RecordingStage is not RecordingStageType.Cancelled)
-                RecordingStage = exception is null
-                    ? RecordingStageType.Finished
-                    : RecordingStageType.Exception;
+                RecordingStage = exception is null ? RecordingStageType.Finished : RecordingStageType.Exception;
 
-            AppSounds.PlayAppSound(RecordingStage is RecordingStageType.Finished
-                ? AppSounds.AppSoundType.CalibrationComplete
-                : AppSounds.AppSoundType.CalibrationAborted);
+            AppSounds.PlayAppSound(RecordingStage is RecordingStageType.Finished ?
+                AppSounds.AppSoundType.CalibrationComplete :
+                AppSounds.AppSoundType.CalibrationAborted);
 
             // Bring back the standard stability border (optional)
             PointCaptureStabilityBorder.BorderThickness = new Thickness(RecordingStage is RecordingStageType.Finished ? 20 : 4);
-            PointCaptureStabilityBorder.BorderBrush = RecordingStage is RecordingStageType.Finished
-                ? Application.Current.Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>()
-                : new SolidColorBrush(Application.Current.Resources["SystemFillColorCritical"].As<Color>());
+            PointCaptureStabilityBorder.BorderBrush = RecordingStage is RecordingStageType.Finished ?
+                Application.Current?.Resources["SystemFillColorAttentionBrush"] as SolidColorBrush :
+                Application.Current?.Resources["SystemFillColorCritical"] as SolidColorBrush;
 
             OnPropertyChanged();
             await Task.Delay(1500);
@@ -403,45 +386,13 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
             RecordingStage = RecordingStageType.Waiting;
             BlockInteractions = false;
             IsAddingNewRecording = false;
-            OnPropertyChanged();
 
-            RecordingsListView.ItemContainerTransitions.Clear();
+            OnPropertyChanged();
             ReloadRecordings();
-            RecordingsListView.ItemContainerTransitions = [];
 
             if (RecordingsListView.Items.Any())
                 RecordingsListView.SelectedItem = RecordingsListView.Items.Last();
-
-            await Tree_LaunchTransition();
         });
-    }
-
-    private async Task Tree_LaunchTransition()
-    {
-        // Action stuff reload animation
-        try
-        {
-            // Remove the only one child of our outer main content grid
-            // (What a bestiality it is to do that!!1)
-            OuterGrid.Children.Remove(PreviewGrid);
-            PreviewGrid.Transitions.Add(
-                new EntranceThemeTransition { IsStaggeringEnabled = false });
-
-            // Sleep peacefully pretending that noting happened
-            await Task.Delay(10);
-
-            // Re-add the child for it to play our funky transition
-            // (Though it's not the same as before...)
-            OuterGrid.Children.Add(PreviewGrid);
-
-            // Remove the transition
-            await Task.Delay(100);
-            PreviewGrid.Transitions.Clear();
-        }
-        catch (Exception e)
-        {
-            Logger.Error(e);
-        }
     }
 
     public event PropertyChangedEventHandler PropertyChanged;
@@ -478,7 +429,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         OnPropertyChanged();
     }
 
-    private void FolderName_OnTapped(object sender, TappedRoutedEventArgs e)
+    private void FolderName_OnTapped(object sender, RoutedEventArgs routedEventArgs)
     {
         SystemShell.OpenFolderAndSelectItem(Path.Join(Interfacing
             .GetAppDataFilePath(""), "Recordings", SelectedRecording.FolderName));

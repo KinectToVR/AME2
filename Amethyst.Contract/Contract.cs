@@ -352,7 +352,7 @@ public interface IServiceEndpoint
     /// <summary>
     ///     Process a key input event sent by a device, that was assigned and found
     /// </summary>
-    public Task ProcessKeyInput(IKeyInputAction action, object? data, 
+    public Task ProcessKeyInput(IKeyInputAction action, object? data,
         TrackerType? receiver, CancellationToken? token = null);
 }
 
@@ -529,16 +529,14 @@ public interface IDependencyInstaller
     /// <summary>
     ///     The list of dependencies that will need to be installed,
     ///     or tools that can be optionally included, see IDependency
-    ///     This is a method so it's easier for you to access the Host
     /// </summary>
-    public List<IDependency> ListDependencies();
+    public List<IDependency> Dependencies { get; }
 
     /// <summary>
     ///     The list of fixes that may need to be applied,
     ///     or tools that can be included, see the IFix class
-    ///     This is a method so it's easier for you to access the Host
     /// </summary>
-    public List<IFix> ListFixes();
+    public List<IFix> Fixes { get; }
 
     /// <summary>
     ///     The localization host, use it to request your strings

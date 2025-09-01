@@ -206,7 +206,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
     private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
-            .SelectionMode is ListViewSelectionMode.Single)
+            .SelectionMode is SelectionMode.Single)
         {
             ((GridView)sender).SelectedItem = null;
             _blockSelectionOnce = false;
@@ -459,7 +459,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
     private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
-        if ((sender as GridView)?.SelectionMode is ListViewSelectionMode.Single &&
+        if ((sender as GridView)?.SelectionMode is SelectionMode.Single &&
             e.ClickedItem != ((GridView)sender).SelectedItem) return;
 
         _blockSelectionOnce = true;

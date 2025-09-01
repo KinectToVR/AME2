@@ -9,9 +9,14 @@ using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Styling;
+using FluentAvalonia.UI.Controls.Experimental;
 using Microsoft.UI.Xaml.Media.Animation;
 using Newtonsoft.Json;
 using WinRT;
@@ -22,7 +27,7 @@ namespace Amethyst.Installer.Views;
 /// <summary>
 ///     An empty page that can be used on its own or navigated to within a Frame.
 /// </summary>
-public sealed partial class SetupDevices : Page, INotifyPropertyChanged
+public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
 
@@ -32,6 +37,7 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
     public SetupDevices()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
@@ -40,11 +46,9 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
         NextButton = new Button
         {
             Content = "Next",
-            Margin = new Thickness { Right = 10 },
+            Margin = new Thickness(0, 0, 10, 0),
             HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            OpacityTransition = new ScalarTransition(),
-            Style = Application.Current.Resources["AccentButtonStyle"].As<Style>()
+            VerticalAlignment = VerticalAlignment.Bottom
         };
 
         NextButton.Click += SetupData.LimitedSetup ? NextButtonNextPageOnClick : NextButton_Click;
@@ -58,7 +62,7 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
 
                 // Reset the event
                 ReloadPluginsPageEvent.Reset();
@@ -70,7 +74,7 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
     public RaisedEvent ContinueEvent { get; set; }
     public List<SetupPlugin> Devices { get; set; }
 
-    private List<(GridViewItem Container, SetupPlugin Item)> SelectedDevices { get; set; } = [];
+    private List<(Control Container, SetupPlugin Item)> SelectedDevices { get; set; } = [];
     private List<IDependency> DependenciesToInstall { get; set; }
     private List<IFix> FixesToApply { get; set; }
     private SemaphoreSlim NextButtonClickedSemaphore { get; } = new(0);
@@ -80,31 +84,35 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
             device => device.CoreSetupData.GroupName ?? string.Empty,
             device => device,
             (groupName, plugins) =>
-                new SetupPluginGroup
-                {
-                    Name = groupName,
-                    Plugins = plugins.ToList()
-                }
+                new SetupPluginGroup { Name = groupName, Plugins = plugins.ToList() }
         ).ToList();
 
     public event PropertyChangedEventHandler PropertyChanged;
 
-    private void Page_Loaded(object sender, RoutedEventArgs e)
+    private void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
         Logger.Info($"Re/Loading page: '{GetType().FullName}'...");
 
         if (!_pageLoadedOnce)
+        {
             Shared.Main.Window.Activated += (_, args) =>
             {
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(() =>
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
                     {
-                        AppTitleLabel.Opacity = args.WindowActivationState is not
-                            WindowActivationState.Deactivated
-                            ? 1.0
-                            : 0.5;
+                        AppTitleLabel.Opacity = 1.0;
                     });
             };
+
+            Shared.Main.Window.Deactivated += (_, args) =>
+            {
+                if (_pageLoadedOnce)
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        AppTitleLabel.Opacity = 0.5;
+                    });
+            };
+        }
 
         // Execute the handler
         Page_LoadedHandler();
@@ -192,7 +200,7 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void ContextTextBlock_Tapped(object sender, TappedRoutedEventArgs e)
+    private void ContextTextBlock_Tapped(object sender, RoutedEventArgs routedEventArgs)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
         ContextTeachingTip.IsOpen = true;
@@ -206,7 +214,7 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
     private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
-            .SelectionMode is ListViewSelectionMode.Single)
+            .SelectionMode is SelectionMode.Single)
         {
             ((GridView)sender).SelectedItem = null;
             _blockSelectionOnce = false;
@@ -457,9 +465,7 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
     private void DependencyCheckBox_Toggled(object sender, RoutedEventArgs e)
     {
         if (((sender as CheckBox)?.DataContext as IDependency) is null) return;
-        AppSounds.PlayAppSound(((CheckBox)sender).IsChecked ?? false
-            ? AppSounds.AppSoundType.ToggleOn
-            : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(((CheckBox)sender).IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
 
         // Find the dependency that's been enabled or disabled
         var dependency = ((CheckBox)sender).DataContext as IDependency;
@@ -473,9 +479,9 @@ public sealed partial class SetupDevices : Page, INotifyPropertyChanged
     private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
-        if (((sender as GridView)?.SelectionMode is ListViewSelectionMode.Single &&
+        if (((sender as GridView)?.SelectionMode is SelectionMode.Single &&
              e.ClickedItem != ((GridView)sender).SelectedItem) ||
-            (sender as GridView)?.SelectionMode is ListViewSelectionMode.Multiple) return;
+            (sender as GridView)?.SelectionMode is SelectionMode.Multiple) return;
 
         _blockSelectionOnce = true;
         ((GridView)sender).SelectedItem = null;

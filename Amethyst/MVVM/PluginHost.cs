@@ -25,6 +25,7 @@ using Avalonia;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Styling;
+using CommunityToolkit.Mvvm.Input;
 
 // ReSharper disable ExplicitCallerInfoArgument
 
@@ -748,7 +749,8 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         // }
     }
 
-    internal async void ExecuteAppRestart(object sender, RoutedEventArgs e)
+    [RelayCommand]
+    internal async Task ExecuteAppRestart()
     {
         Logger.Info($"[{Name}->{UpdateData.Version}] Update invoked: trying to restart the app...");
         await Interfacing.ExecuteAppRestart(); // Try restarting ame
@@ -824,6 +826,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         // }
     }
 
+    [RelayCommand]
     public void EnqueuePluginUninstall()
     {
         // Enqueue a delete startup action to uninstall this plugin
@@ -859,6 +862,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         });
     }
 
+    [RelayCommand]
     public void CancelPluginUninstall()
     {
         // Delete the uninstall startup action
@@ -888,7 +892,8 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         });
     }
 
-    public async void InstallPluginDependencies(object sender, RoutedEventArgs e)
+    [RelayCommand]
+    public async Task InstallPluginDependencies()
     {
         // Show the EULA, if provided by the installer
         foreach (var dependency in DependencyInstaller?.ListDependencies()?
@@ -916,6 +921,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         }
     }
 
+    [RelayCommand]
     public void CancelDependencyInstallation()
     {
         try
@@ -928,6 +934,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         }
     }
 
+    [RelayCommand]
     private async Task PerformDependencyInstallation()
     {
         /*

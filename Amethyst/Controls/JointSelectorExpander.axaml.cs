@@ -17,6 +17,7 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
     {
         InitializeComponent();
         ResubscribeListeners(); // Register for any pending changes
+        DataContext = this;
 
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
         Shared.Events.RequestJointSelectorExpandersCollapseEvent += (_, _) =>

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
-using Windows.System;
 using Amethyst.Classes;
 using Amethyst.Installer.Controls;
 using Amethyst.Utils;

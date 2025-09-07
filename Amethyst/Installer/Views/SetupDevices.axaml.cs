@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Contract;
@@ -12,21 +6,13 @@ using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Styling;
 using FluentAvalonia.UI.Controls.Experimental;
-using Microsoft.UI.Xaml.Media.Animation;
-using Newtonsoft.Json;
-using WinRT;
 using static Amethyst.Classes.Shared.Events;
 
 namespace Amethyst.Installer.Views;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
 public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];

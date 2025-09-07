@@ -52,19 +52,18 @@ Functional namespaces:
     - Amethyst.Schedulers
     - Amethyst.Utils
     - Amethyst.Controls
-    - Amethyst.Installer -Views
+    - Amethyst.Installer*
 
-    - Amethyst.Converters*
-    - Amethyst.Services*
-    - Amethyst.ViewModels*
-    - Amethyst.Views*
+    *GridView item selection handling is not implemented yet  
 
-    *Copied from FAControlsGallery for reference, will be removed.  
+Left:
 
-*For help with the translator, bindings, and converter, please see the following:*  
+    - Amethyst.Pages***
+    - MainWindow*****
 
-Functional controls:
+    - Styles (Classes)
+    - Animations
+    - Handlers
 
-    - Amethyst.Controls.JointSelectorExpander
-    - Amethyst.Controls.JointSettingsExpander
-
+    ***Please have a break every 15 to 20 minutes, stay hydrated, and watch out for your sanity
+    *****Refer to FACG's page handling; remove all sharp objects from your vicinity before proceeding

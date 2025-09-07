@@ -64,7 +64,7 @@ public class SetupPlugin : INotifyPropertyChanged
     public bool IsEnabled => true;
 
     public bool IsLimited => SetupData.LimitedSetup && (DependencyInstaller?
-        .ListDependencies().Any(x => !x.IsInstalled && x.IsMandatory) ?? false);
+        .Dependencies.Any(x => x is { IsInstalled: false, IsMandatory: true }) ?? false);
 
     public bool IsLimitedDisplay => IsLimited && !SetupData.LimitedHide;
 

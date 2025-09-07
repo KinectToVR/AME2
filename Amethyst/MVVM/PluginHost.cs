@@ -44,19 +44,29 @@ public class PluginHost(string guid) : IAmethystHost
     public IPathHelper PathHelper { get; } = new PluginsPathsHelper();
 
     // Get the plugin settings helper
-    public IPluginSettings PluginSettings => SettingsHelper;
+    public IPluginSettings PluginSettings
+    {
+        get => SettingsHelper;
+    }
 
     // Helper to get all joints' positions from the app, which are added in Amethyst.
     // Note: if joint's off, its trackingState will be ITrackedJointState::State_NotTracked
-    public List<TrackedJoint> AppJointPoses =>
-        AppData.Settings.TrackersVector.Select(x => x.GetTrackedJoint()).ToList();
+    public List<TrackedJoint> AppJointPoses
+    {
+        get => AppData.Settings.TrackersVector.Select(x => x.GetTrackedJoint()).ToList();
+    }
 
     // Get the HMD Yaw (exclusively)
-    public double HmdOrientationYaw =>
-        Support.QuaternionYaw(Interfacing.Plugins.GetHmdPose.Orientation);
+    public double HmdOrientationYaw
+    {
+        get => Support.QuaternionYaw(Plugins.GetHmdPose.Orientation);
+    }
 
     // Get the raw OpenVRs HMD pose
-    public (Vector3 Position, Quaternion Orientation) HmdPose => Interfacing.Plugins.GetHmdPose;
+    public (Vector3 Position, Quaternion Orientation) HmdPose
+    {
+        get => Plugins.GetHmdPose;
+    }
 
     // Check if a joint with the specified role is provided by the base device
     public bool IsTrackedJointValid(TrackedJointType jointType)
@@ -72,15 +82,19 @@ public class PluginHost(string guid) : IAmethystHost
     }
 
     // Lock the main update loop while in scope with [lock (UpdateThreadLock) { }]
-    public object UpdateThreadLock => UpdateLock;
+    public object UpdateThreadLock
+    {
+        get => UpdateLock;
+    }
 
     // Get the hook joint pose (typically Head, fallback to .First())
     public (Vector3 Position, Quaternion Orientation) GetHookJointPose(bool calibrated = false)
     {
         var (jointPosition, jointOrientation) = DeviceHookJointPosition
-            .TryGetValue(AppData.Settings.TrackingDeviceGuid, out var pose)
-            ? pose // Copy the position if everything's fine, return a placeholder if not
-            : (Vector3.Zero, Quaternion.Identity);
+            .TryGetValue(AppData.Settings.TrackingDeviceGuid, out var pose) ?
+            pose // Copy the position if everything's fine, return a placeholder if not
+            :
+            (Vector3.Zero, Quaternion.Identity);
 
         if (!calibrated)
             return (jointPosition, jointOrientation);
@@ -108,9 +122,10 @@ public class PluginHost(string guid) : IAmethystHost
     public (Vector3 Position, Quaternion Orientation) GetTransformJointPose(bool calibrated = false)
     {
         var (jointPosition, jointOrientation) = DeviceRelativeTransformOrigin
-            .TryGetValue(AppData.Settings.TrackingDeviceGuid, out var pose)
-            ? pose // Copy the position if everything's fine, return a placeholder if not
-            : (Vector3.Zero, Quaternion.Identity);
+            .TryGetValue(AppData.Settings.TrackingDeviceGuid, out var pose) ?
+            pose // Copy the position if everything's fine, return a placeholder if not
+            :
+            (Vector3.Zero, Quaternion.Identity);
 
         if (!calibrated)
             return (jointPosition, jointOrientation);
@@ -198,7 +213,7 @@ public class PluginHost(string guid) : IAmethystHost
         Shared.Main.DispatcherQueue.TryEnqueue(() =>
         {
             Logger.Info($"{Guid} requested an interface reload, reloading now!");
-            Interfacing.Plugins.RefreshApplicationInterface();
+            Plugins.RefreshApplicationInterface();
 
             // ReSharper disable once InvertIf | Check if the request was from a device
             if (AppPlugins.TrackingDevicesList.TryGetValue(Guid, out var device) && device is not null)
@@ -240,18 +255,27 @@ public class PluginHost(string guid) : IAmethystHost
     }
 
     // Get Amethyst UI language
-    public string LanguageCode => AppData.Settings.AppLanguage;
+    public string LanguageCode
+    {
+        get => AppData.Settings.AppLanguage;
+    }
 
     // Get Amethyst Docs (web) language
-    public string DocsLanguageCode => Interfacing.DocsLanguageCode;
+    public string DocsLanguageCode
+    {
+        get => Interfacing.DocsLanguageCode;
+    }
 
-    public bool IsDarkMode => Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+    public bool IsDarkMode
+    {
+        get => Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+    }
 
     // Request a string from AME resources, empty for no match
     // Warning: The primarily searched resource is the device-provided one!
     public string RequestLocalizedString(string key)
     {
-        return Interfacing.Plugins.RequestLocalizedString(key, Guid);
+        return Plugins.RequestLocalizedString(key, Guid);
     }
 
     // Request a folder to be set as device's AME resources,
@@ -260,7 +284,7 @@ public class PluginHost(string guid) : IAmethystHost
     // Warning: The default root is "[device_folder_path]/resources/Strings"!
     public bool SetLocalizationResourcesRoot(string path)
     {
-        return Interfacing.Plugins.SetLocalizationResourcesRoot(path, Guid);
+        return Plugins.SetLocalizationResourcesRoot(path, Guid);
     }
 
     // Show a Windows toast notification
@@ -322,8 +346,10 @@ public class PluginHost(string guid) : IAmethystHost
 
     // INTERNAL: Available only via reflection, not defined in the Host interface
     // Return all devices added from plugins, INCLUDING forwarded ones
-    public Dictionary<string, ITrackingDevice> TrackingDevices =>
-        AppPlugins.TrackingDevicesList.ToDictionary(pair => pair.Key, pair => pair.Value.Device);
+    public Dictionary<string, ITrackingDevice> TrackingDevices
+    {
+        get => AppPlugins.TrackingDevicesList.ToDictionary(pair => pair.Key, pair => pair.Value.Device);
+    }
 
     // INTERNAL: Available only via reflection, not defined in the Host interface
     // Return the device's name, based on its GUID string
@@ -358,9 +384,7 @@ public class PluginHost(string guid) : IAmethystHost
             //     : // TODO
             return AppData.Settings.TrackersVector
                 .Where(x => x.IsActive && x.ManagingDeviceGuid == Guid)
-                .Select(x => TrackingDevices[Guid].TrackedJoints[x.IsOverridden
-                    ? x.SelectedOverrideJointId
-                    : x.SelectedBaseTrackedJointId].Role).ToList();
+                .Select(x => TrackingDevices[Guid].TrackedJoints[x.IsOverridden ? x.SelectedOverrideJointId : x.SelectedBaseTrackedJointId].Role).ToList();
         }
         catch (Exception)
         {
@@ -479,16 +503,22 @@ public class CoreHost(string guid) : IDependencyInstaller.ILocalizationHost
     }
 
     // Get Amethyst UI language
-    public string LanguageCode => AppData.Settings.AppLanguage;
+    public string LanguageCode
+    {
+        get => AppData.Settings.AppLanguage;
+    }
 
     // Get Amethyst Docs (web) language
-    public string DocsLanguageCode => Interfacing.DocsLanguageCode;
+    public string DocsLanguageCode
+    {
+        get => Interfacing.DocsLanguageCode;
+    }
 
     // Request a string from AME resources, empty for no match
     // Warning: The primarily searched resource is the device-provided one!
     public string RequestLocalizedString(string key)
     {
-        return Interfacing.Plugins.RequestLocalizedString(key, Guid);
+        return Plugins.RequestLocalizedString(key, Guid);
     }
 
     // Request a folder to be set as device's AME resources,
@@ -497,7 +527,7 @@ public class CoreHost(string guid) : IDependencyInstaller.ILocalizationHost
     // Warning: The default root is "[device_folder_path]/resources/Strings"!
     public bool SetLocalizationResourcesRoot(string path)
     {
-        return Interfacing.Plugins.SetLocalizationResourcesRoot(path, Guid);
+        return Plugins.SetLocalizationResourcesRoot(path, Guid);
     }
 }
 
@@ -526,22 +556,35 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
 
     public (LocalisationFileJson Root, string Directory) LocalizationResourcesRoot { get; set; }
 
-    public Uri DependencyLinkUri =>
-        !string.IsNullOrEmpty(DependencyLink) && Uri.TryCreate(DependencyLink, UriKind.RelativeOrAbsolute, out var uri) ? uri :
-        Uri.TryCreate("https://k2vr.tech", UriKind.RelativeOrAbsolute, out var uri1) ? uri1 : null;
+    public Uri DependencyLinkUri
+    {
+        get => !string.IsNullOrEmpty(DependencyLink) && Uri.TryCreate(DependencyLink, UriKind.RelativeOrAbsolute, out var uri) ? uri :
+            Uri.TryCreate("https://k2vr.tech", UriKind.RelativeOrAbsolute, out var uri1) ? uri1 : null;
+    }
 
-    public Uri DependencySourceUri =>
-        !string.IsNullOrEmpty(DependencySource) && Uri.TryCreate(DependencySource, UriKind.RelativeOrAbsolute, out var uri) ? uri :
-        Uri.TryCreate("https://k2vr.tech", UriKind.RelativeOrAbsolute, out var uri1) ? uri1 : null;
+    public Uri DependencySourceUri
+    {
+        get => !string.IsNullOrEmpty(DependencySource) && Uri.TryCreate(DependencySource, UriKind.RelativeOrAbsolute, out var uri) ? uri :
+            Uri.TryCreate("https://k2vr.tech", UriKind.RelativeOrAbsolute, out var uri1) ? uri1 : null;
+    }
 
-    public Uri WebsiteUri =>
-        !string.IsNullOrEmpty(Website) && Uri.TryCreate(Website, UriKind.RelativeOrAbsolute, out var uri) ? uri :
-        Uri.TryCreate("https://k2vr.tech", UriKind.RelativeOrAbsolute, out var uri1) ? uri1 : null;
+    public Uri WebsiteUri
+    {
+        get => !string.IsNullOrEmpty(Website) && Uri.TryCreate(Website, UriKind.RelativeOrAbsolute, out var uri) ? uri :
+            Uri.TryCreate("https://k2vr.tech", UriKind.RelativeOrAbsolute, out var uri1) ? uri1 : null;
+    }
 
     public Version Version { get; init; } = new("0.0.0.0");
 
-    public bool UpdateFound => UpdateData.Found && !Uninstalling;
-    public bool UpdateAvailable => UpdateFound && _updateEnqueued;
+    public bool UpdateFound
+    {
+        get => UpdateData.Found && !Uninstalling;
+    }
+
+    public bool UpdateAvailable
+    {
+        get => UpdateFound && _updateEnqueued;
+    }
 
     public (bool Found, string Download, Version Version, string Changelog)
         UpdateData { get; private set; } = (false, null, null, null);
@@ -553,13 +596,19 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
     public AppPlugins.PluginLoadError Status { get; init; } =
         AppPlugins.PluginLoadError.Unknown;
 
-    public bool LoadError => Status is not
-        AppPlugins.PluginLoadError.NoError and not
-        AppPlugins.PluginLoadError.LoadingSkipped;
+    public bool LoadError
+    {
+        get => Status is not
+            AppPlugins.PluginLoadError.NoError and not
+            AppPlugins.PluginLoadError.LoadingSkipped;
+    }
 
-    public bool LoadSuccess => Status is
-        AppPlugins.PluginLoadError.NoError or
-        AppPlugins.PluginLoadError.LoadingSkipped;
+    public bool LoadSuccess
+    {
+        get => Status is
+            AppPlugins.PluginLoadError.NoError or
+            AppPlugins.PluginLoadError.LoadingSkipped;
+    }
 
     public bool IsLoaded
     {
@@ -637,9 +686,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
                 Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
 
-                AppSounds.PlayAppSound(value
-                    ? AppSounds.AppSoundType.ToggleOn
-                    : AppSounds.AppSoundType.ToggleOff);
+                AppSounds.PlayAppSound(value ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
             }
 
             // Save settings
@@ -648,54 +695,104 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         }
     }
 
-    public string ErrorText => LocalizedJsonString($"/DevicesPage/Devices/Manager/Labels/{Status}");
+    public string ErrorText
+    {
+        get => LocalizedJsonString($"/DevicesPage/Devices/Manager/Labels/{Status}");
+    }
 
-    public string UpdateMessage =>
-        LocalizedJsonString("/DevicesPage/Devices/Manager/Labels/UpdateMessage")
+    public string UpdateMessage
+    {
+        get => LocalizedJsonString("/DevicesPage/Devices/Manager/Labels/UpdateMessage")
             .Format(Name, (UpdateData.Version ?? Version).ToString());
+    }
 
-    public bool PublisherValid => !string.IsNullOrEmpty(Publisher);
-    public bool WebsiteValid => !string.IsNullOrEmpty(Website);
-    public bool LocationValid => !string.IsNullOrEmpty(Folder);
-    public bool GuidValid => !string.IsNullOrEmpty(Guid) && Guid is not "[INVALID]" and not "INVALID";
-    public bool ErrorValid => !string.IsNullOrEmpty(Error);
+    public bool PublisherValid
+    {
+        get => !string.IsNullOrEmpty(Publisher);
+    }
+
+    public bool WebsiteValid
+    {
+        get => !string.IsNullOrEmpty(Website);
+    }
+
+    public bool LocationValid
+    {
+        get => !string.IsNullOrEmpty(Folder);
+    }
+
+    public bool GuidValid
+    {
+        get => !string.IsNullOrEmpty(Guid) && Guid is not "[INVALID]" and not "INVALID";
+    }
+
+    public bool ErrorValid
+    {
+        get => !string.IsNullOrEmpty(Error);
+    }
+
     public bool Uninstalling { get; set; }
 
-    public bool DependencyLinkValid => !string.IsNullOrEmpty(DependencyLink);
-    public bool DependencySourceValid => !string.IsNullOrEmpty(DependencySource);
-    public bool DependencyLinksValid => DependencyLinkValid && DependencySourceValid;
+    public bool DependencyLinkValid
+    {
+        get => !string.IsNullOrEmpty(DependencyLink);
+    }
 
-    public bool ShowDependencyInstaller => (DependencyInstaller is not null && !SetupData.LimitedHide) || InstallHandler.InstallingDependencies;
+    public bool DependencySourceValid
+    {
+        get => !string.IsNullOrEmpty(DependencySource);
+    }
 
-    public bool ShowDependencyLinks =>
-        !ShowDependencyInstaller && (DependencyLinkValid || DependencySourceValid);
+    public bool DependencyLinksValid
+    {
+        get => DependencyLinkValid && DependencySourceValid;
+    }
 
-    public bool LoadErrorDepMissing =>
-        Status is AppPlugins.PluginLoadError.NoPluginDll or AppPlugins.PluginLoadError.NoPluginDependencyDll;
+    public bool ShowDependencyInstaller
+    {
+        get => (DependencyInstaller is not null && !SetupData.LimitedHide) || InstallHandler.InstallingDependencies;
+    }
 
-    public bool CanUninstall =>
-        !IsExitPending && !Uninstalling &&
-        LocationValid && GuidValid && !Guid.IsProtectedGuid();
+    public bool ShowDependencyLinks
+    {
+        get => !ShowDependencyInstaller && (DependencyLinkValid || DependencySourceValid);
+    }
 
-    public CornerRadius ExpanderThickness => LoadError
-        ? new CornerRadius(4, 4, 0, 0)
-        : new CornerRadius(4);
+    public bool LoadErrorDepMissing
+    {
+        get => Status is AppPlugins.PluginLoadError.NoPluginDll or AppPlugins.PluginLoadError.NoPluginDependencyDll;
+    }
 
-    public string DependencyAdditionalLinksText => DependencyLinkValid || DependencySourceValid
-        ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/AdditionalLinks")
-        : string.Empty;
+    public bool CanUninstall
+    {
+        get => !IsExitPending && !Uninstalling &&
+               LocationValid && GuidValid && !Guid.IsProtectedGuid();
+    }
 
-    public string DependencyDocsLinkText => DependencyLinkValid
-        ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/PluginDocs")
-        : string.Empty;
+    public CornerRadius ExpanderThickness
+    {
+        get => LoadError ? new CornerRadius(4, 4, 0, 0) : new CornerRadius(4);
+    }
 
-    public string DependencySeparatorText => DependencyLinksValid
-        ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/Separator")
-        : string.Empty;
+    public string DependencyAdditionalLinksText
+    {
+        get => DependencyLinkValid || DependencySourceValid ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/AdditionalLinks") : string.Empty;
+    }
 
-    public string DependencyDownloadLinkText => DependencySourceValid
-        ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/Download")
-        : string.Empty;
+    public string DependencyDocsLinkText
+    {
+        get => DependencyLinkValid ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/PluginDocs") : string.Empty;
+    }
+
+    public string DependencySeparatorText
+    {
+        get => DependencyLinksValid ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/Separator") : string.Empty;
+    }
+
+    public string DependencyDownloadLinkText
+    {
+        get => DependencySourceValid ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/Download") : string.Empty;
+    }
 
     public event PropertyChangedEventHandler PropertyChanged;
 
@@ -834,12 +931,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
 
         Logger.Info($"Queueing a startup delete task for {Name} from {Folder}...");
         StartupController.Controller.StartupTasks.Add(
-            new StartupDeleteTask
-            {
-                Name = $"Delete plugin {Name} v{Version}",
-                Data = Folder + Guid + Version,
-                PluginFolder = Folder
-            });
+            new StartupDeleteTask { Name = $"Delete plugin {Name} v{Version}", Data = Folder + Guid + Version, PluginFolder = Folder });
 
         // Show a badge that this plugin will be uninstalled
         Uninstalling = true;
@@ -896,8 +988,8 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
     public async Task InstallPluginDependencies()
     {
         // Show the EULA, if provided by the installer
-        foreach (var dependency in DependencyInstaller?.ListDependencies()?
-                     .Where(x => !x.IsInstalled && x.IsMandatory &&
+        foreach (var dependency in DependencyInstaller?.Dependencies
+                     .Where(x => x is { IsInstalled: false, IsMandatory: true } &&
                                  !string.IsNullOrEmpty(x.InstallerEula)))
         {
             Shared.Main.EulaHeader.Text = $"{dependency.Name} EULA";
@@ -955,11 +1047,11 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         /* Show the installer part */
 
         // Prepare a list of our dependencies
-        var dependenciesToInstall = DependencyInstaller?.ListDependencies()
-            .Where(x => !x.IsInstalled && x.IsMandatory).ToList();
+        var dependenciesToInstall = DependencyInstaller?.Dependencies
+            .Where(x => x is { IsInstalled: false, IsMandatory: true }).ToList();
 
         // Theoretically not possible, but check anyway
-        if (dependenciesToInstall is null || !dependenciesToInstall.Any()) return;
+        if (dependenciesToInstall is null || dependenciesToInstall.Count is 0) return;
         InstallHandler.TokenSource = new CancellationTokenSource();
         InstallHandler.DependencyName = dependenciesToInstall.First().Name;
 
@@ -985,6 +1077,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
 
         // Loop over all dependencies and install them, give up on failures
         foreach (var dependency in dependenciesToInstall)
+        {
             try
             {
                 /* Setup and start the installation */
@@ -1021,9 +1114,11 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 InstallHandler.HideProgress = true;
 
                 if (result)
+                {
                     InstallHandler.StageName =
                         LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/Success")
                             .Format(InstallHandler.DependencyName);
+                }
 
                 InstallHandler.OnPropertyChanged();
                 await Task.Delay(6000, InstallHandler.TokenSource.Token);
@@ -1060,11 +1155,13 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 }
 
                 if (dependenciesToInstall.Last() == dependency)
+                {
                     Shared.Main.DispatcherQueue.TryEnqueue(() =>
                     {
                         Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
                         Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
                     });
+                }
             }
             catch (OperationCanceledException e)
             {
@@ -1110,6 +1207,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 InstallHandler.AllowUserInput = true;
                 InstallHandler.OnPropertyChanged();
             }
+        }
 
         // Clean up after installation
         InstallHandler.TokenSource.Dispose();
@@ -1210,9 +1308,11 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 InstallHandler.HideProgress = true;
 
                 if (result)
+                {
                     InstallHandler.StageName =
                         LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/SuccessReload")
                             .Format(InstallHandler.DependencyName);
+                }
 
                 InstallHandler.OnPropertyChanged();
                 await Task.Delay(6000, InstallHandler.TokenSource.Token);
@@ -1406,9 +1506,11 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 InstallHandler.HideProgress = true;
 
                 if (result)
+                {
                     InstallHandler.StageName =
                         LocalizedJsonString("/Installer/Fix/Contents/Success")
                             .Format(InstallHandler.DependencyName);
+                }
 
                 InstallHandler.OnPropertyChanged();
                 await Task.Delay(6000, InstallHandler.TokenSource.Token);
@@ -1514,12 +1616,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
     {
         if (OperatingSystem.IsWindows())
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"/select,\"{Folder}\"",
-                UseShellExecute = true
-            });
+            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"/select,\"{Folder}\"", UseShellExecute = true });
         }
         else if (OperatingSystem.IsMacOS())
         {
@@ -1564,7 +1661,12 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         public Task<bool> InstallationWorker { get; set; }
 
         public bool InstallingDependencies { get; set; }
-        public bool DependenciesReadyToInstall => !InstallingDependencies;
+
+        public bool DependenciesReadyToInstall
+        {
+            get => !InstallingDependencies;
+        }
+
         public bool AllowUserInput { get; set; } = true;
 
         public bool ProgressError { get; set; }
@@ -1581,21 +1683,32 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         public string StageName { get; set; }
         public string DependencyName { get; set; }
 
-        public string MessageString => string.IsNullOrEmpty(StageName)
-            ? LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/InstallingPlaceholder").Format(DependencyName)
-            : StageName;
+        public string MessageString
+        {
+            get => string.IsNullOrEmpty(StageName) ?
+                LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/InstallingPlaceholder").Format(DependencyName) :
+                StageName;
+        }
 
-        public string ProgressString => ProgressIndeterminate || _progressValue < 0 || HideProgress
-            ? string.Empty
-            : LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/ProgressPlaceholder")
-                .Format((int)ProgressValue);
+        public string ProgressString
+        {
+            get => ProgressIndeterminate || _progressValue < 0 || HideProgress ?
+                string.Empty :
+                LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/ProgressPlaceholder")
+                    .Format((int)ProgressValue);
+        }
 
-        public bool ShowProgressString => !string.IsNullOrEmpty(ProgressString);
+        public bool ShowProgressString
+        {
+            get => !string.IsNullOrEmpty(ProgressString);
+        }
+
         public bool CirclePending { get; set; } = true;
 
-        public HorizontalAlignment MessageAlignment => NoProgress
-            ? HorizontalAlignment.Center
-            : HorizontalAlignment.Left;
+        public HorizontalAlignment MessageAlignment
+        {
+            get => NoProgress ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        }
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -1609,15 +1722,27 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
 public class AppTrackerEntry
 {
     public TrackerType TrackerRole { get; set; } = TrackerType.TrackerHanded;
-    public string Name => LocalizedJsonString($"/SharedStrings/Joints/Enum/{(int)TrackerRole}");
-    public bool IsEnabled => AppData.Settings.TrackersVector.Any(x => x.Role == TrackerRole);
+
+    public string Name
+    {
+        get => LocalizedJsonString($"/SharedStrings/Joints/Enum/{(int)TrackerRole}");
+    }
+
+    public bool IsEnabled
+    {
+        get => AppData.Settings.TrackersVector.Any(x => x.Role == TrackerRole);
+    }
 }
 
 public class InputActionEntry
 {
     public InputActionEndpoint Action { get; set; }
     public bool IsEnabled { get; set; }
-    public string Name => Action?.LinkedAction?.Name ?? "INVALID";
+
+    public string Name
+    {
+        get => Action?.LinkedAction?.Name ?? "INVALID";
+    }
 }
 
 public class InputActionBindingEntry : INotifyPropertyChanged
@@ -1626,25 +1751,64 @@ public class InputActionBindingEntry : INotifyPropertyChanged
     public InputActionEndpoint Action { get; set; }
     public InputActionSource Source { get; set; }
 
-    public string ActionName => Action?.LinkedAction?.Name ?? "INVALID";
-    public string SourceName => Source?.LinkedAction?.Name ?? Source?.Name ?? LocalizedJsonString("/InputActions/Picker/Options/Disabled");
-    public string ActionNameFormatted => $"{ActionName}:";
-    public string ActionDescription => Action?.LinkedAction?.Description;
-    public string SourceDescription => Source?.LinkedAction?.Description;
+    public string ActionName
+    {
+        get => Action?.LinkedAction?.Name ?? "INVALID";
+    }
 
-    public string SourceTracker => AppPlugins.GetDevice(Source?.Device, out var device)
-        ? device.TrackedJoints.FirstOrDefault(x => x.Role == Source?.Tracker, null)?
-            .Role.ToString() ?? (Source?.Tracker.ToString() ?? string.Empty)
-        : Source?.Tracker.ToString() ?? string.Empty;
+    public string SourceName
+    {
+        get => Source?.LinkedAction?.Name ?? Source?.Name ?? LocalizedJsonString("/InputActions/Picker/Options/Disabled");
+    }
 
-    public string SourceDevice => AppPlugins.GetDevice(Source?.Device, out var device) ? device.Name : string.Empty;
+    public string ActionNameFormatted
+    {
+        get => $"{ActionName}:";
+    }
 
-    public string SourcePath => (string.IsNullOrEmpty(SourceDevice) ? "" : $"{SourceDevice} > ") +
-                                (string.IsNullOrEmpty(SourceTracker) ? "" : $"{SourceTracker} > ") + SourceName;
+    public string ActionDescription
+    {
+        get => Action?.LinkedAction?.Description;
+    }
 
-    public bool IsEnabled => Source is not null;
-    public bool IsValid => !IsEnabled || Source?.LinkedAction is not null;
-    public bool IsInvalid => !IsValid;
+    public string SourceDescription
+    {
+        get => Source?.LinkedAction?.Description;
+    }
+
+    public string SourceTracker
+    {
+        get => AppPlugins.GetDevice(Source?.Device, out var device) ?
+            device.TrackedJoints.FirstOrDefault(x => x.Role == Source?.Tracker, null)?
+                .Role.ToString() ?? (Source?.Tracker.ToString() ?? string.Empty) :
+            Source?.Tracker.ToString() ?? string.Empty;
+    }
+
+    public string SourceDevice
+    {
+        get => AppPlugins.GetDevice(Source?.Device, out var device) ? device.Name : string.Empty;
+    }
+
+    public string SourcePath
+    {
+        get => (string.IsNullOrEmpty(SourceDevice) ? "" : $"{SourceDevice} > ") +
+               (string.IsNullOrEmpty(SourceTracker) ? "" : $"{SourceTracker} > ") + SourceName;
+    }
+
+    public bool IsEnabled
+    {
+        get => Source is not null;
+    }
+
+    public bool IsValid
+    {
+        get => !IsEnabled || Source?.LinkedAction is not null;
+    }
+
+    public bool IsInvalid
+    {
+        get => !IsValid;
+    }
 
     public InputActionSource TreeSelectedAction
     {
@@ -1657,13 +1821,40 @@ public class InputActionBindingEntry : INotifyPropertyChanged
         }
     }
 
-    public string SelectedActionName => TreeSelectedAction?.Name ?? LocalizedJsonString("/InputActions/Picker/NoSelectionHeader");
-    public string SelectedActionDescription => TreeSelectedAction?.LinkedAction?.Description;
-    public bool SelectedActionValid => TreeSelectedAction is not null;
-    public bool SelectedActionInvalid => TreeSelectedAction is null;
-    public Visual SelectedActionImage => TreeSelectedAction?.LinkedAction?.Image as Visual;
-    public bool SelectedActionImageValid => TreeSelectedAction?.LinkedAction?.Image is Visual;
-    public bool SelectedActionImageInvalid => TreeSelectedAction?.LinkedAction?.Image is not Visual;
+    public string SelectedActionName
+    {
+        get => TreeSelectedAction?.Name ?? LocalizedJsonString("/InputActions/Picker/NoSelectionHeader");
+    }
+
+    public string SelectedActionDescription
+    {
+        get => TreeSelectedAction?.LinkedAction?.Description;
+    }
+
+    public bool SelectedActionValid
+    {
+        get => TreeSelectedAction is not null;
+    }
+
+    public bool SelectedActionInvalid
+    {
+        get => TreeSelectedAction is null;
+    }
+
+    public Visual SelectedActionImage
+    {
+        get => TreeSelectedAction?.LinkedAction?.Image as Visual;
+    }
+
+    public bool SelectedActionImageValid
+    {
+        get => TreeSelectedAction?.LinkedAction?.Image is Visual;
+    }
+
+    public bool SelectedActionImageInvalid
+    {
+        get => TreeSelectedAction?.LinkedAction?.Image is not Visual;
+    }
 
     public event PropertyChangedEventHandler PropertyChanged;
 
@@ -1672,7 +1863,10 @@ public class InputActionBindingEntry : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
-    public string TestingValue => string.IsNullOrEmpty(TreeCurrentAction?.TestValue) ? "No data" : TreeCurrentAction.TestValue; // TODO
+    public string TestingValue
+    {
+        get => string.IsNullOrEmpty(TreeCurrentAction?.TestValue) ? "No data" : TreeCurrentAction.TestValue; // TODO
+    }
 
     public static InputActionSource TreeCurrentAction { get; set; }
 }
@@ -1698,10 +1892,7 @@ public static partial class CollectionExtensions
             // Add the plugin to the 'attempted' list
             AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
             {
-                Name = item.FullName,
-                Error = e.Message,
-                Folder = item.FullName,
-                Status = AppPlugins.PluginLoadError.NoPluginFolder
+                Name = item.FullName, Error = e.Message, Folder = item.FullName, Status = AppPlugins.PluginLoadError.NoPluginFolder
             });
 
             return false; // Don't do anything stupid
@@ -1726,8 +1917,7 @@ public static partial class CollectionExtensions
             // Add the plugin to the 'attempted' list
             AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
             {
-                Name = item.Name, Folder = item.FullName,
-                Status = AppPlugins.PluginLoadError.NoPluginDll
+                Name = item.Name, Folder = item.FullName, Status = AppPlugins.PluginLoadError.NoPluginDll
             });
 
             Logger.Error(new FileNotFoundException(
@@ -1739,6 +1929,7 @@ public static partial class CollectionExtensions
 
         // Loop over all the files, load into a separate appdomain/context
         foreach (var fileInfo in item.GetFiles("plugin*.dll"))
+        {
             try
             {
                 var loadContext = new ModuleAssemblyLoadContext(fileInfo.FullName);
@@ -1756,17 +1947,22 @@ public static partial class CollectionExtensions
             catch (CompositionException e)
             {
                 if (fileInfo.Name.StartsWith("plugin"))
+                {
                     Logger.Error($"Loading {fileInfo} failed with a composition exception: " +
                                  $"Message: {e.Message}\nErrors occurred: {e.Errors}\nPossible causes: {e.RootCauses}");
+                }
                 else
+                {
                     Logger.Warn($"[Non-critical] Loading {fileInfo} failed with a composition exception: " +
                                 $"Message: {e.Message}\nErrors occurred: {e.Errors}\nPossible causes: {e.RootCauses}");
+                }
 
                 // Add the plugin to the 'attempted' list
                 AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
                 {
                     Name = $"{item.Name}/{fileInfo.Name}",
-                    Error = $"{e.Message}\n\n{e.StackTrace}", Folder = item.FullName,
+                    Error = $"{e.Message}\n\n{e.StackTrace}",
+                    Folder = item.FullName,
                     Status = AppPlugins.PluginLoadError.NoPluginDll
                 });
 
@@ -1853,6 +2049,7 @@ public static partial class CollectionExtensions
 
                         // Check whether the plugin defines a dependency installer
                         if (result?.GetMetadata<Type>("DependencyInstaller") is not null)
+                        {
                             try
                             {
                                 var contextResult = new AssemblyLoadContext(placeholderGuid)
@@ -1867,6 +2064,7 @@ public static partial class CollectionExtensions
                             {
                                 Logger.Error(ex);
                             }
+                        }
 
                         // Add the plugin to the 'attempted' list
                         AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
@@ -1876,12 +2074,9 @@ public static partial class CollectionExtensions
                             Error = $"{(dependencies.Any() ? $"{LocalizedJsonString("/DevicesPage/Devices/Manager/Messages/MissingLibrary")
                                 .Format(fileInfo.Name, string.Join(", ", dependencies))}\n\n" : "")}{e.Message}\n\n{e.StackTrace}",
                             Folder = item.FullName,
-                            Status = dependencies.Any()
-                                ? AppPlugins.PluginLoadError.NoPluginDependencyDll
-                                : e.Message.Contains("get_SupportedInputActions")
-                                    ? AppPlugins.PluginLoadError.Contract
-                                    : AppPlugins.PluginLoadError.NoPluginDll,
-
+                            Status = dependencies.Any() ? AppPlugins.PluginLoadError.NoPluginDependencyDll
+                                : e.Message.Contains("get_SupportedInputActions") ? AppPlugins.PluginLoadError.Contract
+                                : AppPlugins.PluginLoadError.NoPluginDll,
                             DependencyLink = result?.GetMetadata("DependencyLink", string.Empty)
                                 ?.Format(DocsLanguageCode),
                             DependencySource = result?.GetMetadata("DependencySource", string.Empty),
@@ -1891,6 +2086,7 @@ public static partial class CollectionExtensions
                         // Check whether the plugin defines a dependency installer
                         // ReSharper disable once InvertIf | Metadata already checked
                         if (installerContext is not null)
+                        {
                             try
                             {
                                 // Set the device's string resources root to its provided folder
@@ -1900,7 +2096,7 @@ public static partial class CollectionExtensions
                                             $"{result.GetMetadata("Guid", $"{item.Name}/{fileInfo.Name}")}:INSTALLER) " +
                                             "default root language resource context (AppPlugins)...");
 
-                                Interfacing.Plugins.SetLocalizationResourcesRoot(
+                                Plugins.SetLocalizationResourcesRoot(
                                     Path.Join(fileInfo.DirectoryName, "Assets", "Strings"),
                                     $"{result.GetMetadata("Guid", $"{placeholderGuid}")}:INSTALLER");
 
@@ -1917,6 +2113,7 @@ public static partial class CollectionExtensions
                             {
                                 Logger.Error(ex);
                             }
+                        }
 
                         return false; // Nah, not this time
                     }
@@ -1934,12 +2131,14 @@ public static partial class CollectionExtensions
                 AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
                 {
                     Name = $"{item.Name}/{fileInfo.Name}",
-                    Error = $"{e.Message}\n\n{e.StackTrace}", Folder = item.FullName,
+                    Error = $"{e.Message}\n\n{e.StackTrace}",
+                    Folder = item.FullName,
                     Status = AppPlugins.PluginLoadError.NoPluginDll
                 });
 
                 return false; // Nah, not this time
             }
+        }
 
         return false; // Nah, not this time
     }
@@ -1967,9 +2166,10 @@ public class InputActionEndpoint
             try
             {
                 return AppPlugins.CurrentServiceEndpoint?.SupportedInputActions?
-                    .TryGetValue(Tracker, out var actions) ?? false
-                    ? actions?.First(x => x.Guid == Guid) // Find the action
-                    : null; // If there's no corresponding tracker - give up now
+                    .TryGetValue(Tracker, out var actions) ?? false ?
+                    actions?.First(x => x.Guid == Guid) // Find the action
+                    :
+                    null; // If there's no corresponding tracker - give up now
             }
             catch (Exception)
             {
@@ -1978,7 +2178,12 @@ public class InputActionEndpoint
         }
     }
 
-    [JsonIgnore] [IgnoreDataMember] public bool IsValid => LinkedAction is not null;
+    [JsonIgnore]
+    [IgnoreDataMember]
+    public bool IsValid
+    {
+        get => LinkedAction is not null;
+    }
 }
 
 [Serializable]
@@ -2005,11 +2210,12 @@ public class InputActionSource
         {
             try
             {
-                return AppPlugins.TrackingDevicesList.TryGetValue(Device, out var device)
-                    ? device?.TrackedJoints?.Where(x => x.Role == Tracker)
+                return AppPlugins.TrackingDevicesList.TryGetValue(Device, out var device) ?
+                    device?.TrackedJoints?.Where(x => x.Role == Tracker)
                         .Select(x => x.SupportedInputActions.FirstOrDefault(y => y.Guid == Guid, null))
                         .FirstOrDefault(x => x is not null, null) // Return the first valid action
-                    : null;
+                    :
+                    null;
             }
             catch (Exception)
             {
@@ -2018,6 +2224,12 @@ public class InputActionSource
         }
     }
 
-    [JsonIgnore] [IgnoreDataMember] public bool IsValid => LinkedAction is not null;
+    [JsonIgnore]
+    [IgnoreDataMember]
+    public bool IsValid
+    {
+        get => LinkedAction is not null;
+    }
+
     [JsonIgnore] [IgnoreDataMember] public string TestValue = string.Empty;
 }

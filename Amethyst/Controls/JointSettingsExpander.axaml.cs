@@ -384,7 +384,6 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             node1.Entry.TreeSelectedAction = node1.Source;
 
             if (!shouldAnimate1) return;
-            await Tree_LaunchTransition(sender);
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Focus);
 
             return; // Give up now...

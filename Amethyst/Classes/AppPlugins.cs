@@ -1,12 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Reflection;
+using Amethyst.Contract;
 using Amethyst.Installer.ViewModels;
 using Amethyst.MVVM;
-using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Media.Animation;
-using static Amethyst.Classes.Shared;
 
 namespace Amethyst.Classes;
 
@@ -16,9 +15,9 @@ public static class AppPlugins
     {
         Unknown, // We literally don't know what's happened
         NoError, // Everything's fine, celebration time!
-        LoadingSkipped, // This device is disabled by the user
+        LoadingSkipped, // This device's been disabled by the user
         NoPluginFolder, // No device folder w/ files found
-        NoPluginDll, // Device dll not found at proper path
+        NoPluginDll, // Device dll not found at a proper path
         NoPluginDependencyDll, // Dep dll/s not found or invalid
         PluginDllLinkError, // Could not link for some reason
         BadOrDuplicateGuid, // Empty/Bad/Duplicate device GUID
@@ -140,7 +139,7 @@ public static class AppPlugins
                     AppData.Settings.SelectedTrackingDeviceGuid = failingOverrideGuid;
 
                     await Devices.ReloadSelectedDevice(skipAnimation);
-                    Events.ReloadDevicesPageEvent?.Set(); // Full reload
+                    Shared.Events.ReloadDevicesPageEvent?.Set(); // Full reload
                 }));
 
         // Update general tab
@@ -342,7 +341,7 @@ public static class AppPlugins
 
         // Refresh trackers MVVM (everywhere)
         AppData.Settings.OnPropertyChanged("TrackersVector");
-        Events.ReloadDevicesPageEvent?.Set();
+        Shared.Events.ReloadDevicesPageEvent?.Set();
 
         // If this is the first time and happened runtime, also show the notification
         if (Interfacing.AppTrackersSpawned && CurrentServiceEndpoint.IsRestartOnChangesNeeded)
@@ -356,15 +355,13 @@ public static class AppPlugins
                 Interfacing.ShowToast(
                     Interfacing.LocalizedJsonString(
                         "/SharedStrings/Toasts/TrackersConfigChanged/Title"),
-                    Interfacing.LocalizedJsonString(
-                        "/SharedStrings/Toasts/TrackersConfigChanged").Format(CurrentServiceEndpoint.Name),
+                    String.Format(CurrentServiceEndpoint.Name),
                     false, "focus_restart");
 
                 Interfacing.ShowServiceToast(
                     Interfacing.LocalizedJsonString(
                         "/SharedStrings/Toasts/TrackersConfigChanged/Title"),
-                    Interfacing.LocalizedJsonString(
-                        "/SharedStrings/Toasts/TrackersConfigChanged").Format(CurrentServiceEndpoint.Name));
+                    String.Format(CurrentServiceEndpoint.Name));
             }
 
             // Compare with saved settings and unlock the restart
@@ -663,6 +660,6 @@ public static class AppPlugins
         }
 
         // Reload the devices list on the (well...) *devices* page
-        Events.RequestReloadRemoteDevicesEvent?.Invoke(null, EventArgs.Empty);
+        Shared.Events.RequestReloadRemoteDevicesEvent?.Invoke(null, EventArgs.Empty);
     }
 }

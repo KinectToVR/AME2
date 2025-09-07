@@ -7,15 +7,14 @@ using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using FluentAvalonia.UI.Controls;
 using static Amethyst.Classes.Shared.Events;
 
 namespace Amethyst.Installer.Views;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class SetupSplash : Page, INotifyPropertyChanged
+public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
 
@@ -28,6 +27,7 @@ public sealed partial class SetupSplash : Page, INotifyPropertyChanged
     public SetupSplash()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
@@ -42,7 +42,7 @@ public sealed partial class SetupSplash : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
 
                 // Reset the event
                 ReloadPluginsPageEvent.Reset();
@@ -54,27 +54,35 @@ public sealed partial class SetupSplash : Page, INotifyPropertyChanged
 
     public event PropertyChangedEventHandler PropertyChanged;
 
-    private async void Page_Loaded(object sender, RoutedEventArgs e)
+    private async void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
         Logger.Info($"Re/Loading page: '{GetType().FullName}'...");
 
         if (!_pageLoadedOnce)
+        {
             Shared.Main.Window.Activated += (_, args) =>
             {
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(() =>
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
                     {
-                        AppTitleLabel.Opacity = args.WindowActivationState is not
-                            WindowActivationState.Deactivated
-                            ? 1.0
-                            : 0.5;
+                        AppTitleLabel.Opacity = 1.0;
                     });
             };
 
+            Shared.Main.Window.Deactivated += (_, args) =>
+            {
+                if (_pageLoadedOnce)
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        AppTitleLabel.Opacity = 0.5;
+                    });
+            };
+        }
+
         if (!_pageLoadedOnce && (Splash?.ShowVideo ?? false))
         {
-            BackgroundVideoElement.MediaPlayer.IsLoopingEnabled = true;
-            BackgroundVideoElement.MediaPlayer.Play();
+            // BackgroundVideoElement.MediaPlayer.IsLoopingEnabled = true;
+            // BackgroundVideoElement.MediaPlayer.Play();
         }
 
         // Execute the handler
@@ -182,7 +190,7 @@ public sealed partial class SetupSplash : Page, INotifyPropertyChanged
         await Splash.Action();
     }
 
-    private async void BottomTextBlock_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    private async void BottomTextBlock_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
         await Splash.BottomTextAction();

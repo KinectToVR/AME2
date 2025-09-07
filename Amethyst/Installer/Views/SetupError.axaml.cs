@@ -9,14 +9,12 @@ using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using static Amethyst.Classes.Shared.Events;
 
 namespace Amethyst.Installer.Views;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class SetupError : Page, INotifyPropertyChanged
+public sealed partial class SetupError : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
 
@@ -26,6 +24,7 @@ public sealed partial class SetupError : Page, INotifyPropertyChanged
     public SetupError()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
@@ -40,7 +39,7 @@ public sealed partial class SetupError : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
 
                 // Reset the event
                 ReloadPluginsPageEvent.Reset();
@@ -53,22 +52,30 @@ public sealed partial class SetupError : Page, INotifyPropertyChanged
 
     public event PropertyChangedEventHandler PropertyChanged;
 
-    private void Page_Loaded(object sender, RoutedEventArgs e)
+    private void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
         Logger.Info($"Re/Loading page: '{GetType().FullName}'...");
-
+        
         if (!_pageLoadedOnce)
+        {
             Shared.Main.Window.Activated += (_, args) =>
             {
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(() =>
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
                     {
-                        AppTitleLabel.Opacity = args.WindowActivationState is not
-                            WindowActivationState.Deactivated
-                            ? 1.0
-                            : 0.5;
+                        AppTitleLabel.Opacity = 1.0;
                     });
             };
+
+            Shared.Main.Window.Deactivated += (_, args) =>
+            {
+                if (_pageLoadedOnce)
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        AppTitleLabel.Opacity = 0.5;
+                    });
+            };
+        }
 
         // Execute the handler
         Page_LoadedHandler();
@@ -156,7 +163,7 @@ public sealed partial class SetupError : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void ContinueTextBlock_Tapped(object sender, TappedRoutedEventArgs e)
+    private void ContinueTextBlock_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
         ContextTeachingTip.IsOpen = true;

@@ -15,6 +15,7 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
     public LoadAttemptedPluginsView()
     {
         InitializeComponent();
+        DataContext = this;
 
         FixesFlyout = new MenuFlyout();
     }
@@ -33,14 +34,10 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
         if (plugin.InstallHandler?.InstallingDependencies ?? false) return;
 
         FixesFlyout.Items.Clear();
-
-        plugin.DependencyInstaller.ListDependencies().Select(
-            x =>
+        var source = plugin.DependencyInstaller.Dependencies
+            .Select(x =>
             {
-                var item = new MenuFlyoutItem
-                {
-                    Text = $"{Interfacing.LocalizedJsonString("/PluginManager/Install")}{x.Name}"
-                };
+                var item = new MenuFlyoutItem { Text = $"{Interfacing.LocalizedJsonString("/PluginManager/Install")}{x.Name}" };
 
                 item.Click += async (_, _) =>
                 {
@@ -49,19 +46,16 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
                 };
 
                 return item;
-            }).ToList().ForEach(FixesFlyout.Items.Add);
+            }).ToList();
 
-        var fixes = plugin.DependencyInstaller.ListFixes();
+        var fixes = plugin.DependencyInstaller.Fixes;
 
         if (FixesFlyout.Items.Count > 0 && fixes.Count > 0)
             FixesFlyout.Items.Add(new Separator());
 
-        fixes.Select(x =>
+        source.AddRange(fixes.Select(x =>
         {
-            var item = new MenuFlyoutItem
-            {
-                Text = $"{Interfacing.LocalizedJsonString("/PluginManager/Fix")}{x.Name}"
-            };
+            var item = new MenuFlyoutItem { Text = $"{Interfacing.LocalizedJsonString("/PluginManager/Fix")}{x.Name}" };
 
             item.Click += async (_, _) =>
             {
@@ -70,9 +64,11 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
             };
 
             return item;
-        }).ToList().ForEach(FixesFlyout.Items.Add);
+        }));
 
-        if (FixesFlyout.Items.Any())
+        FixesFlyout.ItemsSource = source;
+
+        if (source.Any())
             FixesFlyout.ShowAt(grid, false);
     }
 }

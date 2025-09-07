@@ -1,28 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Input;
-using Microsoft.UI.Xaml.Media.Animation;
-using Newtonsoft.Json;
-using WinRT;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using FluentAvalonia.UI.Controls.Experimental;
 using static Amethyst.Classes.Shared.Events;
 
 namespace Amethyst.Installer.Views;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class SetupServices : Page, INotifyPropertyChanged
+public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
 
@@ -32,7 +24,8 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
     public SetupServices()
     {
         InitializeComponent();
-
+        DataContext = this;
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
                     $"reload handler for '{GetType().FullName}'...");
@@ -40,11 +33,9 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
         NextButton = new Button
         {
             Content = "Next",
-            Margin = new Thickness { Right = 10 },
+            Margin = new Thickness(0, 0, 10, 0),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Bottom,
-            OpacityTransition = new ScalarTransition(),
-            Style = Application.Current.Resources["AccentButtonStyle"].As<Style>()
         };
 
         NextButton.Click += SetupData.LimitedSetup ? NextButtonNextPageOnClick : NextButton_Click;
@@ -58,7 +49,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
 
                 // Reset the event
                 ReloadPluginsPageEvent.Reset();
@@ -89,22 +80,31 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
 
     public event PropertyChangedEventHandler PropertyChanged;
 
-    private void Page_Loaded(object sender, RoutedEventArgs e)
+    private void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
         Logger.Info($"Re/Loading page: '{GetType().FullName}'...");
 
+
         if (!_pageLoadedOnce)
+        {
             Shared.Main.Window.Activated += (_, args) =>
             {
                 if (_pageLoadedOnce)
-                    DispatcherQueue.TryEnqueue(() =>
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
                     {
-                        AppTitleLabel.Opacity = args.WindowActivationState is not
-                            WindowActivationState.Deactivated
-                            ? 1.0
-                            : 0.5;
+                        AppTitleLabel.Opacity = 1.0;
                     });
             };
+
+            Shared.Main.Window.Deactivated += (_, args) =>
+            {
+                if (_pageLoadedOnce)
+                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        AppTitleLabel.Opacity = 0.5;
+                    });
+            };
+        }
 
         // Execute the handler
         Page_LoadedHandler();
@@ -192,7 +192,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void ContextTextBlock_Tapped(object sender, TappedRoutedEventArgs e)
+    private void ContextTextBlock_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
         ContextTeachingTip.IsOpen = true;
@@ -202,36 +202,36 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
-
-    private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
-            .SelectionMode is SelectionMode.Single)
-        {
-            ((GridView)sender).SelectedItem = null;
-            _blockSelectionOnce = false;
-            return; // Nothing else to do right now
-        }
-
-        // Process the change - update the list of selected services
-        SelectedService = (sender as GridView)?.SelectedItems
-            .Select(x => ((sender as GridView)?.ContainerFromItem(x)
-                as GridViewItem, x as SetupPlugin)).FirstOrDefault();
-
-        // Process the change - hide/show the 'next' button
-        if (SelectedService is not null)
-        {
-            if (NextButtonContainer.Children.Any()) return;
-            NextButtonContainer.Children.Add(NextButton);
-            NextButton.Opacity = 1.0;
-        }
-        else
-        {
-            NextButton.Opacity = 0.0;
-            await Task.Delay(500); // Wait for the button to hide
-            NextButtonContainer.Children.Remove(NextButton);
-        }
-    }
+    //
+    // private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    // {
+    //     if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
+    //         .SelectionMode is SelectionMode.Single)
+    //     {
+    //         ((GridView)sender).SelectedItem = null;
+    //         _blockSelectionOnce = false;
+    //         return; // Nothing else to do right now
+    //     }
+    //
+    //     // Process the change - update the list of selected services
+    //     SelectedService = (sender as GridView)?.SelectedItems
+    //         .Select(x => ((sender as GridView)?.ContainerFromItem(x)
+    //             as GridViewItem, x as SetupPlugin)).FirstOrDefault();
+    //
+    //     // Process the change - hide/show the 'next' button
+    //     if (SelectedService is not null)
+    //     {
+    //         if (NextButtonContainer.Children.Any()) return;
+    //         NextButtonContainer.Children.Add(NextButton);
+    //         NextButton.Opacity = 1.0;
+    //     }
+    //     else
+    //     {
+    //         NextButton.Opacity = 0.0;
+    //         await Task.Delay(500); // Wait for the button to hide
+    //         NextButtonContainer.Children.Remove(NextButton);
+    //     }
+    // }
 
     private async void NextButton_Click(object sender, RoutedEventArgs e)
     {
@@ -240,7 +240,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
 
         // De-nullify the selected service
         var service = SelectedService.Value;
-        if (service.Item.DependencyInstaller?.ListDependencies()
+        if (service.Item.DependencyInstaller?.Dependencies
                 .All(x => x.IsInstalled) ?? true)
         {
             NextButtonNextPageOnClick(sender, e);
@@ -263,7 +263,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
         await Task.Delay(500); // Wait a bit here
 
         // Prepare for the animation
-        var animation = ConnectedAnimationService.GetForCurrentView()
+        var animation = ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
             .PrepareToAnimate(animationGuid, service.Container);
 
         service.Item.InstallHandler.HideProgress = true;
@@ -273,22 +273,22 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
         service.Item.InstallHandler.StageName = Interfacing.LocalizedJsonString("/Installer/Views/Setup/Dep/Select");
         service.Item.InstallHandler.OnPropertyChanged();
 
-        animation.Configuration = new BasicConnectedAnimationConfiguration();
+        animation.Configuration = new DirectConnectedAnimationConfiguration();
 
         service.Container.Opacity = 0.0;
-        ConnectedAnimationService.GetForCurrentView()
+        ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
             .GetAnimation(animationGuid)?.TryStart(ServiceSetupGrid);
 
-        ServiceSetupGrid.IsVisible = IsVisible.Visible;
+        ServiceSetupGrid.IsVisible = true;
         ServiceSetupGrid.Opacity = 1.0;
         SetupItems.ItemsSource = new List<SetupPlugin> { service.Item };
 
         /* Service setup */
 
-        DependenciesToInstall = service.Item.DependencyInstaller?.ListDependencies()
+        DependenciesToInstall = service.Item.DependencyInstaller?.Dependencies
             .Where(x => x is { IsMandatory: true, IsInstalled: false }).ToList();
 
-        FixesToApply = service.Item.DependencyInstaller?.ListFixes()
+        FixesToApply = service.Item.DependencyInstaller?.Fixes
 	        .Where(x => x is { IsMandatory: true, IsNecessary: true }).ToList();
 
 		// Enable the 'next button and wait
@@ -325,7 +325,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
 
                 // Set up EULA values and open the flyout
                 EulaHeader.Text = "{0} EULA".Format(dependency.Name);
-                EulaText.Text = dependency.InstallerEula;
+                EulaText.Markdown = dependency.InstallerEula;
                 EulaFlyout.ShowAt(MainGrid);
 
                 // Wait for the eula flyout to be closed
@@ -360,7 +360,7 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
 
 		        // Set up EULA values and open the flyout
 		        EulaHeader.Text = "{0} EULA".Format(fix.Name);
-		        EulaText.Text = fix.InstallerEula;
+		        EulaText.Markdown = fix.InstallerEula;
 		        EulaFlyout.ShowAt(MainGrid);
 
 		        // Wait for the eula flyout to be closed
@@ -392,14 +392,14 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
 
         // Prepare for the animation
         backAnim:
-        var backAnimation = ConnectedAnimationService.GetForCurrentView()
+        var backAnimation = ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
             .PrepareToAnimate(backAnimationGuid, ServiceSetupGrid);
 
-        backAnimation.Configuration = new BasicConnectedAnimationConfiguration();
+        backAnimation.Configuration = new DirectConnectedAnimationConfiguration();
 
-        ServiceSetupGrid.IsVisible = IsVisible.Collapsed;
+        ServiceSetupGrid.IsVisible = false;
         ServiceSetupGrid.Opacity = 0.0;
-        ConnectedAnimationService.GetForCurrentView()
+        ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
             .GetAnimation(backAnimationGuid)?.TryStart(service.Container);
 
         service.Container.Opacity = 1.0;
@@ -456,15 +456,15 @@ public sealed partial class SetupServices : Page, INotifyPropertyChanged
         else DependenciesToInstall.Remove(dependency);
     }
 
-    private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
-    {
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
-        if ((sender as GridView)?.SelectionMode is SelectionMode.Single &&
-            e.ClickedItem != ((GridView)sender).SelectedItem) return;
-
-        _blockSelectionOnce = true;
-        ((GridView)sender).SelectedItem = null;
-    }
+    // private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
+    // {
+    //     AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
+    //     if ((sender as GridView)?.SelectionMode is SelectionMode.Single &&
+    //         e.ClickedItem != ((GridView)sender).SelectedItem) return;
+    //
+    //     _blockSelectionOnce = true;
+    //     ((GridView)sender).SelectedItem = null;
+    // }
 
     private void EulaFlyout_Opening(object sender, object e)
     {

@@ -218,7 +218,7 @@
                                                FontSize="30" />
 
                                     <TextBlock Grid.Row="1" HorizontalAlignment="Left" FontWeight="SemiBold"
-                                               Opacity="{Binding DependencySetupPending, Converter={StaticResource BoolToOpacityHalfInvertedConverter}, ConverterParameter='0'}"
+                                               Opacity="{Binding DependencySetupPending, Converter={StaticResource BoolToOpacityHalfInvertedConverter}}"
                                                Margin="25,20,0,-5"
                                                Text="{utils:Translate '/Installer/Views/Setup/Captions/Select'}">
                                     </TextBlock>
@@ -264,7 +264,7 @@
                                             </Grid.Clip>
                                             <ProgressBar
                                                 Background="Transparent" Margin="0,0,0,-9"
-                                                Opacity="{Binding InstallHandler.NoProgress, Converter={StaticResource BoolToOpacityHalfInvertedConverter}, ConverterParameter='0'}"
+                                                Opacity="{Binding InstallHandler.NoProgress, Converter={StaticResource BoolToOpacityHalfInvertedConverter}}"
                                                 IsIndeterminate="{Binding InstallHandler.ProgressIndeterminate}"
                                                 Value="{Binding InstallHandler.ProgressValue}">
                                             </ProgressBar>
@@ -272,7 +272,7 @@
                                     </Border>
 
                                     <controls:ItemsRepeater Grid.Row="2" IsVisible="{Binding ShowDependencyInstaller}"
-                                                            Opacity="{Binding DependencySetupPending, Converter={StaticResource BoolToOpacityHalfInvertedConverter}, ConverterParameter='0'}"
+                                                            Opacity="{Binding DependencySetupPending, Converter={StaticResource BoolToOpacityHalfInvertedConverter}}"
                                                             ItemsSource="{Binding DependencyInstaller.Dependencies}">
                                         <controls:ItemsRepeater.ItemTemplate>
                                             <DataTemplate x:DataType="contract:IDependency">

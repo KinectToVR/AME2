@@ -1,19 +1,20 @@
-﻿<Page
+﻿<UserControl
     x:Class="Amethyst.Installer.Views.SetupSplash"
     xmlns:local="using:Amethyst.Installer.Views"
     x:DataType="local:SetupSplash"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:utils="clr-namespace:Amethyst.Utils"
+    xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     Loaded="Page_Loaded">
 
     <Grid>
-        <MediaPlayerElement x:Name="BackgroundVideoElement" IsVisible="{Binding Splash.ShowVideo}"
-                            Stretch="UniformToFill" AreTransportControlsEnabled="False"
-                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            AutoPlay="True" Source="ms-appx:///Assets/SetupPost.mp4"
-                            Opacity="{Binding ElementName=MainGrid, Path=Opacity}" />
+        <!-- <MediaPlayerControl x:Name="BackgroundVideoElement" IsVisible="{Binding Splash.ShowVideo}" -->
+        <!--                     Stretch="UniformToFill" AreTransportControlsEnabled="False" -->
+        <!--                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch" -->
+        <!--                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center" -->
+        <!--                     AutoPlay="True" Source="ms-appx:///Assets/SetupPost.mp4" -->
+        <!--                     Opacity="{Binding ElementName=MainGrid, Path=Opacity}" /> -->
 
         <Grid Margin="0,0,0,3" VerticalAlignment="Top" HorizontalAlignment="Left">
             <Image Source="ms-appx:///Assets/ktvr.png"
@@ -24,9 +25,6 @@
             <TextBlock Text="Amethyst" TextWrapping="NoWrap" Opacity="1.0"
                        Margin="50,12,0,0" x:Name="AppTitleLabel"
                        FontSize="12" FontWeight="SemiBold">
-                <TextBlock.OpacityTransition>
-                    <ScalarTransition />
-                </TextBlock.OpacityTransition>
             </TextBlock>
 
             <TextBlock Text="{utils:Translate '/Installer/Top/Setup'}"
@@ -34,17 +32,10 @@
                        Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
                        FontSize="10" FontWeight="SemiLight" IsVisible="True"
                        Foreground="{ThemeResource SystemFillColorNeutralBrush}">
-                <TextBlock.OpacityTransition>
-                    <ScalarTransition />
-                </TextBlock.OpacityTransition>
             </TextBlock>
         </Grid>
 
         <Grid x:Name="MainGrid" Opacity="0.0">
-            <Grid.OpacityTransition>
-                <ScalarTransition />
-            </Grid.OpacityTransition>
-
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="7*" />
@@ -57,13 +48,11 @@
 
                 <TextBlock Grid.Row="1" FontSize="47" MaxWidth="700" TextWrapping="Wrap"
                            Text="{Binding Splash.Header}" TextAlignment="Center"
-                           Style="{ThemeResource TitleLargeTextBlockStyle}"
                            HorizontalAlignment="Center" Opacity="0.8" />
 
                 <Viewbox Grid.Row="3" Margin="0,-25,0,0" MaxWidth="700" HorizontalAlignment="Center">
                     <TextBlock FontSize="150" IsVisible="{Binding Splash.HasMessageText}"
                                Text="{Binding Splash.Message}"
-                               Style="{ThemeResource TitleLargeTextBlockStyle}"
                                FontWeight="Bold" TextAlignment="Center" />
                 </Viewbox>
 
@@ -82,12 +71,11 @@
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom"
                         Orientation="Horizontal" Margin="10">
 
-                <Button Style="{ThemeResource AccentButtonStyle}" Margin="0,0,10,0"
-                        HorizontalAlignment="Center" Content="{Binding Splash.ActionMessage}"
+                <Button HorizontalAlignment="Center" Content="{Binding Splash.ActionMessage}"
                         IsVisible="{Binding Splash.HasAction}" Click="ActionButton_Click" />
 
                 <Button HorizontalAlignment="Left" VerticalAlignment="Bottom">
-                    <FontIcon Glyph="&#xF2B7;" />
+                    <controls:FontIcon Glyph="&#xF2B7;" />
 
                     <Button.Flyout>
                         <Flyout x:Name="LanguageComboFlyout"
@@ -109,4 +97,4 @@
             </StackPanel>
         </Grid>
     </Grid>
-</Page>
+</UserControl>

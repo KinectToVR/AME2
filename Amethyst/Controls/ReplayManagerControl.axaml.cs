@@ -105,7 +105,6 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         if (sender is not ListBox view || _listViewChangeBlock) return;
         if (e.AddedItems.Count < 1 || e.AddedItems[0] is not TrackingRecordingBase recordingBase)
         {
-            await Tree_LaunchTransition();
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Focus);
             return; // Give up now...
         }

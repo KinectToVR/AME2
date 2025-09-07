@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
-
 <UserControl
     x:Class="Amethyst.Controls.LoadAttemptedPluginsView"
     xmlns:local="using:Amethyst.Controls"
@@ -21,12 +19,8 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="20,15,60,0"
-                          VerticalAlignment="Top" Canvas.ZIndex="1" DataContext="{Binding}"
-                          Tapped="ExpanderTitle_OnRightTapped">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                          VerticalAlignment="Top" ZIndex="1" DataContext="{Binding}"
+                          Tapped="ExpanderTitle_OnRightTapped" ColumnDefinitions="*,Auto">
 
                         <StackPanel Grid.Column="0" Margin="-5,0,0,0"
                                     Orientation="Horizontal">

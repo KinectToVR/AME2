@@ -1,16 +1,13 @@
 ﻿using System.ComponentModel;
-using System.IO.Compression;
-using System.Net;
 using Amethyst.Classes;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
-using Newtonsoft.Json.Linq;
 
 namespace Amethyst.MVVM;
 
-public class StorePlugin : INotifyPropertyChanged
+public partial class StorePlugin : INotifyPropertyChanged
 {
     // private RestClient ApiClient { get; } = new("https://api.github.com");
     // private RestClient GithubClient { get; } = new("https://github.com"); // TODO
@@ -456,7 +453,7 @@ public class StorePlugin : INotifyPropertyChanged
     }
 }
 
-public class StorePluginContributor
+public partial class StorePluginContributor
 {
     public string Name { get; set; }
     public Uri Avatar { get; set; }

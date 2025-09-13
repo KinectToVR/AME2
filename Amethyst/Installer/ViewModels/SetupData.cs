@@ -1,16 +1,5 @@
-﻿using System;
-using System.Drawing;
-using Amethyst.Classes;
-using Avalonia.Controls;
-using Avalonia.Data;
-using Avalonia.Data.Converters;
-using Avalonia.Data.Core;
-using FluentAvalonia.UI.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml.Templates;
+﻿using Avalonia.Controls;
 using Avalonia;
-using Avalonia.Controls;
-using Point = System.Drawing.Point;
 
 namespace Amethyst.Installer.ViewModels;
 

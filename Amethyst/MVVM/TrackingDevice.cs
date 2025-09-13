@@ -13,7 +13,7 @@ using static Amethyst.Classes.Interfacing;
 
 namespace Amethyst.MVVM;
 
-public class TrackingDevice : INotifyPropertyChanged
+public partial class TrackingDevice : INotifyPropertyChanged
 {
     public TrackingDevice(string name, string guid, string path, Version version, ITrackingDevice device)
     {

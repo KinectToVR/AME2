@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Services;
@@ -11,7 +10,6 @@ using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.Threading;
-using FluentAvalonia.UI.Data;
 using FluentAvalonia.UI.Media.Animation;
 
 namespace Amethyst.Pages;
@@ -432,7 +430,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
     private void SetCommandText(string text)
     {
         if (CommandTextBox is null) return;
-        CommandTextBox.PlaceholderText = text;
+        CommandTextBox.Watermark = text;
         CommandTextBox.Text = null; // Reset
     }
 
@@ -445,7 +443,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
     private async void TelemetryToggleSwitch_Toggled(object sender, RoutedEventArgs e)
     {
         if (!_infoPageLoadedOnce) return;
-        AppData.Settings.IsTelemetryEnabled = (sender as ToggleSwitch)?.IsOn ?? true;
+        AppData.Settings.IsTelemetryEnabled = (sender as ToggleSwitch)?.IsChecked ?? true;
         AppData.Settings.SaveSettings(); // Save our made changes
 
         AppSounds.PlayAppSound(AppData.Settings.IsTelemetryEnabled ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);

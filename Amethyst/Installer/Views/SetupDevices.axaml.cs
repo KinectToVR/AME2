@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Threading;
 using FluentAvalonia.UI.Controls.Experimental;
 using static Amethyst.Classes.Shared.Events;
 
@@ -197,39 +198,39 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
-            .SelectionMode is SelectionMode.Single)
-        {
-            ((GridView)sender).SelectedItem = null;
-            _blockSelectionOnce = false;
-            return; // Nothing else to do right now
-        }
-
-        // Process the change - update the list of selected devices
-        e.RemovedItems?.ToList().ForEach(x => SelectedDevices
-            .Remove(((sender as GridView)?.ContainerFromItem(x)
-                as GridViewItem, x as SetupPlugin)));
-
-        e.AddedItems?.ToList().ForEach(x => SelectedDevices
-            .Add(((sender as GridView)?.ContainerFromItem(x)
-                as GridViewItem, x as SetupPlugin)));
-
-        // Process the change - hide/show the 'next' button
-        if (SelectedDevices?.Any() ?? false)
-        {
-            if (NextButtonContainer.Children.Any()) return;
-            NextButtonContainer.Children.Add(NextButton);
-            NextButton.Opacity = 1.0;
-        }
-        else
-        {
-            NextButton.Opacity = 0.0;
-            await Task.Delay(500); // Wait for the button to hide
-            NextButtonContainer.Children.Remove(NextButton);
-        }
-    }
+    // private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    // {
+    //     if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
+    //         .SelectionMode is SelectionMode.Single)
+    //     {
+    //         ((GridView)sender).SelectedItem = null;
+    //         _blockSelectionOnce = false;
+    //         return; // Nothing else to do right now
+    //     }
+    //
+    //     // Process the change - update the list of selected devices
+    //     e.RemovedItems?.ToList().ForEach(x => SelectedDevices
+    //         .Remove(((sender as GridView)?.ContainerFromItem(x)
+    //             as GridViewItem, x as SetupPlugin)));
+    //
+    //     e.AddedItems?.ToList().ForEach(x => SelectedDevices
+    //         .Add(((sender as GridView)?.ContainerFromItem(x)
+    //             as GridViewItem, x as SetupPlugin)));
+    //
+    //     // Process the change - hide/show the 'next' button
+    //     if (SelectedDevices?.Any() ?? false)
+    //     {
+    //         if (NextButtonContainer.Children.Any()) return;
+    //         NextButtonContainer.Children.Add(NextButton);
+    //         NextButton.Opacity = 1.0;
+    //     }
+    //     else
+    //     {
+    //         NextButton.Opacity = 0.0;
+    //         await Task.Delay(500); // Wait for the button to hide
+    //         NextButtonContainer.Children.Remove(NextButton);
+    //     }
+    // }
 
     private async void NextButton_Click(object sender, RoutedEventArgs e)
     {
@@ -238,7 +239,7 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
 
         // List all setup-able devices
         var devicesWithAvailableDependencies =
-            SelectedDevices.Where(x => x.Item.DependencyInstaller?.ListDependencies()
+            SelectedDevices.Where(x => x.Item.DependencyInstaller?.Dependencies
                 .Any(y => !y.IsInstalled) ?? false).ToList();
 
         if (!devicesWithAvailableDependencies.Any())
@@ -266,7 +267,7 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
             await Task.Delay(500); // Wait a bit here
 
             // Prepare for the animation
-            var animation = ConnectedAnimationService.GetForCurrentView()
+            var animation = ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
                 .PrepareToAnimate(animationGuid, device.Container);
 
             device.Item.InstallHandler.HideProgress = true;
@@ -277,22 +278,22 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
                 Interfacing.LocalizedJsonString("/Installer/Views/Setup/Dep/Select");
             device.Item.InstallHandler.OnPropertyChanged();
 
-            animation.Configuration = new BasicConnectedAnimationConfiguration();
+            animation.Configuration = new DirectConnectedAnimationConfiguration();
 
             device.Container.Opacity = 0.0;
-            ConnectedAnimationService.GetForCurrentView()
+            ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
                 .GetAnimation(animationGuid)?.TryStart(DeviceSetupGrid);
 
-            DeviceSetupGrid.IsVisible = IsVisible.Visible;
+            DeviceSetupGrid.IsVisible = true;
             DeviceSetupGrid.Opacity = 1.0;
             SetupItems.ItemsSource = new List<SetupPlugin> { device.Item };
 
             /* Device setup */
 
-            DependenciesToInstall = device.Item.DependencyInstaller?.ListDependencies()
+            DependenciesToInstall = device.Item.DependencyInstaller?.Dependencies
                 .Where(x => x is { IsMandatory: true, IsInstalled: false }).ToList();
 
-            FixesToApply = device.Item.DependencyInstaller?.ListFixes()
+            FixesToApply = device.Item.DependencyInstaller?.Fixes
                 .Where(x => x is { IsMandatory: true, IsNecessary: true }).ToList();
 
             // Enable the 'next' button and wait
@@ -329,7 +330,7 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
 
                     // Set up EULA values and open the flyout
                     EulaHeader.Text = "{0} EULA".Format(dependency.Name);
-                    EulaText.Text = dependency.InstallerEula;
+                    EulaText.Markdown = dependency.InstallerEula;
                     EulaFlyout.ShowAt(MainGrid);
 
                     // Wait for the eula flyout to be closed
@@ -364,7 +365,7 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
 
                     // Set up EULA values and open the flyout
                     EulaHeader.Text = "{0} EULA".Format(fix.Name);
-                    EulaText.Text = fix.InstallerEula;
+                    EulaText.Markdown = fix.InstallerEula;
                     EulaFlyout.ShowAt(MainGrid);
 
                     // Wait for the eula flyout to be closed
@@ -397,14 +398,14 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
 
             // Prepare for the animation
             backAnim:
-            var backAnimation = ConnectedAnimationService.GetForCurrentView()
+            var backAnimation = ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
                 .PrepareToAnimate(backAnimationGuid, DeviceSetupGrid);
 
-            backAnimation.Configuration = new BasicConnectedAnimationConfiguration();
+            backAnimation.Configuration = new DirectConnectedAnimationConfiguration();
 
-            DeviceSetupGrid.IsVisible = IsVisible.Collapsed;
+            DeviceSetupGrid.IsVisible = false;
             DeviceSetupGrid.Opacity = 0.0;
-            ConnectedAnimationService.GetForCurrentView()
+            ConnectedAnimationService.GetForView(TopLevel.GetTopLevel(this))
                 .GetAnimation(backAnimationGuid)?.TryStart(device.Container);
 
             device.Container.Opacity = 1.0;
@@ -462,16 +463,16 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
         else DependenciesToInstall.Remove(dependency);
     }
 
-    private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
-    {
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
-        if (((sender as GridView)?.SelectionMode is SelectionMode.Single &&
-             e.ClickedItem != ((GridView)sender).SelectedItem) ||
-            (sender as GridView)?.SelectionMode is SelectionMode.Multiple) return;
-
-        _blockSelectionOnce = true;
-        ((GridView)sender).SelectedItem = null;
-    }
+    // private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
+    // {
+    //     AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
+    //     if (((sender as GridView)?.SelectionMode is SelectionMode.Single &&
+    //          e.ClickedItem != ((GridView)sender).SelectedItem) ||
+    //         (sender as GridView)?.SelectionMode is SelectionMode.Multiple) return;
+    //
+    //     _blockSelectionOnce = true;
+    //     ((GridView)sender).SelectedItem = null;
+    // }
 
     private void EulaFlyout_Opening(object sender, object e)
     {

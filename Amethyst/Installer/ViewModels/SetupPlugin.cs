@@ -1,20 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
-using System.Linq;
+﻿using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 using Amethyst.Classes;
 using Amethyst.MVVM;
 using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Controls;
-using FluentAvalonia.UI.Controls;
+using Avalonia.Threading;
 
 namespace Amethyst.Installer.ViewModels;
 

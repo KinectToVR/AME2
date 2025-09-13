@@ -105,8 +105,8 @@ public sealed partial class CrashDialog : UserControl
         ConfirmationFlyoutConfirmActionButton.Content = confirmButtonText;
         ConfirmationFlyoutCancelActionButton.Content = cancelButtonText;
 
-        ConfirmationFlyoutConfirmActionButton.IsVisible = string.IsNullOrEmpty(confirmButtonText));
-        ConfirmationFlyoutCancelActionButton.IsVisible = string.IsNullOrEmpty(cancelButtonText));
+        ConfirmationFlyoutConfirmActionButton.IsVisible = string.IsNullOrEmpty(confirmButtonText);
+        ConfirmationFlyoutCancelActionButton.IsVisible = string.IsNullOrEmpty(cancelButtonText);
 
         // Show the flyout
         _confirmationFlyoutRunning = true;

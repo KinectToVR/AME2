@@ -1,11 +1,9 @@
-﻿using System;
-using System.ComponentModel;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Installer.Controls;
 using Amethyst.Utils;
 using Avalonia.Controls;
-using FluentAvalonia.UI.Controls;
+using Avalonia.Threading;
 
 namespace Amethyst.Installer.ViewModels;
 

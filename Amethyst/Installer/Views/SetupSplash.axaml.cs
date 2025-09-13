@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using FluentAvalonia.UI.Controls;
+using Avalonia.Threading;
 using static Amethyst.Classes.Shared.Events;
 
 namespace Amethyst.Installer.Views;

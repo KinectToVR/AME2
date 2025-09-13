@@ -2,28 +2,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:ui="using:FluentAvalonia.UI.Controls"             
-             xmlns:uip="using:FluentAvalonia.UI.Controls.Primitives"
-             xmlns:vm="using:Amethyst.ViewModels"
-             xmlns:local="using:Amethyst.Controls"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
              x:Class="Amethyst.Views.MainView"
-    xmlns:local="using:Amethyst.Views"
-    x:DataType="local:MainView"
-             x:DataType="vm:MainViewViewModel"
-             x:CompileBindings="True">
-   
-
+             xmlns:local="using:Amethyst.Views"
+             x:DataType="local:MainView">
+    
     <Grid RowDefinitions="Auto,*">
         <Grid Name="TitleBarHost"
-              ColumnDefinitions="Auto,Auto,*,Auto" 
+              ColumnDefinitions="Auto,Auto,*,Auto"
               Background="Transparent">
             <Image Margin="12 4"
                    IsHitTestVisible="False"
                    Source="/Assets/FAIcon.ico"
                    Width="18" Height="18"
                    DockPanel.Dock="Left"
-                   Name="WindowIcon"
+                   Name="MainWindowIcon"
                    RenderOptions.BitmapInterpolationMode="HighQuality">
                 <Image.IsVisible>
                     <OnPlatform Default="False">
@@ -43,30 +37,9 @@
                     </OnPlatform>
                 </TextBlock.IsVisible>
             </TextBlock>
-            
+
             <Border Grid.Column="2" Padding="6">
-                <AutoCompleteBox Name="SearchBox"
-                                 MaxWidth="500"
-                                 Watermark="Search"
-                                 Classes="SampleApp"
-                                 ValueMemberBinding="{Binding Header, DataType=vm:MainAppSearchItem}"
-                                 ItemsSource="{Binding SearchTerms}">
-                    <!--wnd:AppWindow.AllowInteractionInTitleBar="True"-->
-                    <AutoCompleteBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:MainAppSearchItem">
-                            <Panel>
-                                <StackPanel HorizontalAlignment="Left"
-                                            VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Header}" />
-                                    <TextBlock Text="{Binding Namespace}"
-                                               Theme="{StaticResource CaptionTextBlockStyle}"
-                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                               FontStyle="Italic"/>
-                                </StackPanel>
-                            </Panel>
-                        </DataTemplate>
-                    </AutoCompleteBox.ItemTemplate>
-                </AutoCompleteBox>
+                <AutoCompleteBox Name="SearchBox" MaxWidth="500" Watermark="Search" />
             </Border>
         </Grid>
 
@@ -79,5 +52,5 @@
             <ui:Frame Name="FrameView" />
         </ui:NavigationView>
     </Grid>
-    
+
 </UserControl>

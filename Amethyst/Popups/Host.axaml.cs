@@ -2,8 +2,6 @@ using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
-using Avalonia.Threading;
-using FluentAvalonia.UI.Windowing;
 
 namespace Amethyst.Popups;
 

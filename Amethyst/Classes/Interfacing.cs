@@ -7,9 +7,7 @@ using System.Web;
 using Amethyst.Utils;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
-using DesktopNotifications;
-using ExCSS;
-using FluentAvalonia.UI.Media.Animation;
+using Avalonia.Threading;
 using Newtonsoft.Json;
 using static Amethyst.Classes.Shared;
 

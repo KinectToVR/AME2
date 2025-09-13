@@ -157,7 +157,6 @@
                                     <TextBlock FontSize="15" HorizontalAlignment="Stretch"
                                                VerticalAlignment="Stretch" x:Name="ConfirmationFlyoutContent"
                                                Grid.Row="0" FontWeight="SemiBold"
-                                               Style="{ThemeResource BaseTextBlockStyle}"
                                                Text="[ TEXT CONTENT NOT SET ]" />
 
                                 </Grid>

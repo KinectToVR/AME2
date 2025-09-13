@@ -9,6 +9,7 @@ using FluentAvalonia.UI.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Threading;
 using FluentAvalonia.UI.Controls.Experimental;
 using static Amethyst.Classes.Shared.Events;
 
@@ -61,7 +62,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
     public RaisedEvent ContinueEvent { get; set; }
     public List<SetupPlugin> Services { get; set; }
 
-    private (GridViewItem Container, SetupPlugin Item)? SelectedService { get; set; }
+    private (UserControl Container, SetupPlugin Item)? SelectedService { get; set; }
     private List<IDependency> DependenciesToInstall { get; set; }
     private List<IFix> FixesToApply { get; set; }
 	private SemaphoreSlim NextButtonClickedSemaphore { get; } = new(0);

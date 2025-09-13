@@ -1,14 +1,11 @@
 using System.Diagnostics;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Web;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
-using FluentAvalonia.UI.Windowing;
 
 namespace Amethyst.Popups;
 

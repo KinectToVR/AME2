@@ -5,7 +5,9 @@ using Amethyst.Installer.ViewModels;
 using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
+using static Amethyst.Classes.Shared;
 
 namespace Amethyst.Classes;
 

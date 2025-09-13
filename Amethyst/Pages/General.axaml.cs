@@ -10,11 +10,13 @@ using Avalonia.Interactivity;
 using static Amethyst.Classes.Shared.TeachingTips;
 using Path = System.IO.Path;
 using Amethyst.Controls;
+using Amethyst.Installer.ViewModels;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
 
@@ -76,10 +78,10 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         Logger.Info($"Registering devices MVVM for page: '{GetType().FullName}'...");
         TrackingDeviceTreeView.ItemsSource = AppPlugins.TrackingDevicesList.Values;
 
-        Logger.Info($"Setting graphical resources for: '{CalibrationPreviewMediaElement.GetType().FullName}'...");
-        CalibrationPreviewMediaElement.Source = MediaSource.CreateFromUri(
-            new Uri(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Assets", "CalibrationDirections.mp4")));
-        CalibrationPreviewMediaElement.MediaPlayer.CommandManager.IsEnabled = false;
+        //Logger.Info($"Setting graphical resources for: '{CalibrationPreviewMediaElement.GetType().FullName}'...");
+        //CalibrationPreviewMediaElement.Source = MediaSource.CreateFromUri(
+        //    new Uri(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Assets", "CalibrationDirections.mp4")));
+        //CalibrationPreviewMediaElement.MediaPlayer.CommandManager.IsEnabled = false;
 
         Logger.Info("Registering a detached binary semaphore " +
                     $"reload handler for '{GetType().FullName}'...");
@@ -318,7 +320,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
     }
 
-    private void CancelPaneClosing(object o, CancelRoutedEventArgs cancelRoutedEventArgs)
+    private void CancelPaneClosing(object o, CancelRoutedEventArgs args)
     {
         args.Cancel = true;
     }
@@ -363,17 +365,18 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         AppData.Settings.SaveSettings();
     }
 
-    private async void TrackingDeviceTreeView_ItemInvoked(object o, SelectionChangedEventArgs selectionChangedEventArgs)
+    private async void TrackingDeviceTreeView_ItemInvoked(object o, SelectionChangedEventArgs args)
     {
         // Don't even care if we're not set up yet
         if (!Shared.General.GeneralTabSetupFinished) return;
+        if (args.AddedItems.Count <= 0) return;
 
         // Block erred device selects
-        if (args.InvokedItem is not TrackingDevice node || node.StatusError)
+        if (args.AddedItems[0] is not TrackingDevice node || node.StatusError)
         {
             // Set the correct target
             NoCalibrationTeachingTip.Target =
-                (FrameworkElement)TrackingDeviceTreeView.ContainerFromItem(args.InvokedItem);
+                TrackingDeviceTreeView.ContainerFromItem(args.AddedItems[0]);
 
             // Hide the tail and open the tip
             NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
@@ -393,7 +396,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         {
             // Set the correct target
             NoCalibrationTeachingTip.Target =
-                (FrameworkElement)TrackingDeviceTreeView.ContainerFromItem(args.InvokedItem);
+                TrackingDeviceTreeView.ContainerFromItem(args.AddedItems[0]);
 
             // Hide the tail and open the tip
             NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
@@ -407,8 +410,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         }
 
         // Show the calibration choose pane / calibration
-        AutoCalibrationPane.IsVisible = IsVisible.Collapsed;
-        ManualCalibrationPane.IsVisible = IsVisible.Collapsed;
+        AutoCalibrationPane.IsVisible = false;
+        ManualCalibrationPane.IsVisible = false;
 
         CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Inline;
         CalibrationModeSelectView.IsPaneOpen = true;
@@ -469,7 +472,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     private async void StartAutoCalibrationButton_Click(object sender, RoutedEventArgs e)
     {
         // Set up the calibration image : start
-        CalibrationPreviewMediaElement.MediaPlayer.Play();
+        //CalibrationPreviewMediaElement.MediaPlayer.Play();
 
         // Set the [calibration pending] bool
         _calibrationPending = true;
@@ -567,17 +570,17 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
             while (_calibrationPending)
             {
-                var neutralBrush = Application.Current
-                    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
-                var accentBrush = Application.Current
-                    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
+                //var neutralBrush = Application.Current
+                //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                //var accentBrush = Application.Current
+                //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                 var stability = moveController.Update(Interfacing
                     .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
 
                 PointCaptureStabilityBorder.BorderThickness = new Thickness(
                     stability.Map(0.0, 0.9, 4.0, 20.0));
-                PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                    .Blend(accentBrush, stability); // Make the border more colorful too
+                //PointCaptureStabilityBorder.BorderBrush = neutralBrush
+                //    .Blend(accentBrush, stability); // Make the border more colorful too
 
                 switch (stability)
                 {
@@ -630,17 +633,17 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
             while (_calibrationPending)
             {
-                var neutralBrush = Application.Current
-                    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
-                var accentBrush = Application.Current
-                    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
+                //var neutralBrush = Application.Current
+                //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                //var accentBrush = Application.Current
+                //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                 var stability = moveController.Update(Interfacing
                     .Plugins.GetHmdPose.Orientation.EulerAngles());
 
                 PointCaptureStabilityBorder.BorderThickness = new Thickness(
                     stability.Map(0.0, 0.9, 4.0, 20.0));
-                PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                    .Blend(accentBrush, stability); // Make the border more colorful too
+                //PointCaptureStabilityBorder.BorderBrush = neutralBrush
+                //    .Blend(accentBrush, stability); // Make the border more colorful too
 
                 switch (stability)
                 {
@@ -713,28 +716,28 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         // Bring back the standard stability border (optional)
         PointCaptureStabilityBorder.BorderThickness = new Thickness(_calibrationPending ? 20 : 4);
-        PointCaptureStabilityBorder.BorderBrush = _calibrationPending ?
-            Application.Current.Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>() :
-            new SolidColorBrush(Application.Current.Resources["SystemFillColorCritical"].As<Color>());
+        //PointCaptureStabilityBorder.BorderBrush = _calibrationPending ?
+        //    Application.Current.Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>() :
+        //    new SolidColorBrush(Application.Current.Resources["SystemFillColorCritical"].As<Color>());
 
         // Do the actual calibration after capturing points
         if (_calibrationPending)
         {
-            // Calibrate (AmethystSupport/CLI)
-            var (translation, rotation) = (
-                new Vector3(0f, 1.7f, 0f) - headHmdPose.Position,
-                Quaternion.CreateFromYawPitchRoll(
-                    Support.QuaternionYaw(headHmdPose.Orientation.Projected()), 0, 0));
+            //// Calibrate (AmethystSupport/CLI)
+            //var (translation, rotation) = (
+            //    new Vector3(0f, 1.7f, 0f) - headHmdPose.Position,
+            //    Quaternion.CreateFromYawPitchRoll(
+            //        Support.QuaternionYaw(headHmdPose.Orientation.Projected()), 0, 0));
 
-            Logger.Info("Automatic orientation calibration concluded!\n" +
-                        $"Head position: {headHmdPose.Position}\n" +
-                        $"HMD orientation: {headHmdPose.Orientation}\n" +
-                        $"Recovered t: {translation}\n" +
-                        $"Recovered R: {rotation}");
+            //Logger.Info("Automatic orientation calibration concluded!\n" +
+            //            $"Head position: {headHmdPose.Position}\n" +
+            //            $"HMD orientation: {headHmdPose.Orientation}\n" +
+            //            $"Recovered t: {translation}\n" +
+            //            $"Recovered R: {rotation}");
 
-            AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
-            AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
-            AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
+            //AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
+            //AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
+            //AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero; // TODO
         }
     }
 
@@ -763,17 +766,17 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
                 while (_calibrationPending)
                 {
-                    var neutralBrush = Application.Current
-                        .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
-                    var accentBrush = Application.Current
-                        .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
+                    //var neutralBrush = Application.Current
+                    //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                    //var accentBrush = Application.Current
+                    //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                     var stability = moveController.Update(Interfacing
                         .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
 
                     PointCaptureStabilityBorder.BorderThickness = new Thickness(
                         stability.Map(0.0, 0.9, 4.0, 20.0));
-                    PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                        .Blend(accentBrush, stability); // Make the border more colorful too
+                    //PointCaptureStabilityBorder.BorderBrush = neutralBrush
+                    //    .Blend(accentBrush, stability); // Make the border more colorful too
 
                     switch (stability)
                     {
@@ -826,17 +829,17 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
                 while (_calibrationPending)
                 {
-                    var neutralBrush = Application.Current
-                        .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
-                    var accentBrush = Application.Current
-                        .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
+                    //var neutralBrush = Application.Current
+                    //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                    //var accentBrush = Application.Current
+                    //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                     var stability = moveController.Update(Interfacing
                         .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
 
                     PointCaptureStabilityBorder.BorderThickness = new Thickness(
                         stability.Map(0.0, 0.9, 4.0, 20.0));
-                    PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                        .Blend(accentBrush, stability); // Make the border more colorful too
+                    //PointCaptureStabilityBorder.BorderBrush = neutralBrush
+                    //    .Blend(accentBrush, stability); // Make the border more colorful too
 
                     switch (stability)
                     {
@@ -908,27 +911,27 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         // Bring back the standard stability border (optional)
         PointCaptureStabilityBorder.BorderThickness = new Thickness(_calibrationPending ? 20 : 4);
-        PointCaptureStabilityBorder.BorderBrush = _calibrationPending ?
-            Application.Current.Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>() :
-            new SolidColorBrush(Application.Current.Resources["SystemFillColorCritical"].As<Color>());
+        //PointCaptureStabilityBorder.BorderBrush = _calibrationPending ?
+        //    Application.Current.Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>() :
+        //    new SolidColorBrush(Application.Current.Resources["SystemFillColorCritical"].As<Color>());
 
         // Do the actual calibration after capturing points
         if (_calibrationPending)
         {
             // Calibrate (AmethystSupport/CLI)
-            var (translation, rotation) = Support.SVD(
-                headPositions.Select(x => x.Projected()).ToArray(),
-                hmdPositions.Select(x => x.Projected()).ToArray()).T();
+            //var (translation, rotation) = Support.SVD(
+            //    headPositions.Select(x => x.Projected()).ToArray(),
+            //    hmdPositions.Select(x => x.Projected()).ToArray()).T();
 
-            Logger.Info("Automatic calibration concluded!\n" +
-                        $"Head positions: {headPositions.ToArray()}\n" +
-                        $"HMD positions: {hmdPositions.ToArray()}\n" +
-                        $"Recovered t: {translation}\n" +
-                        $"Recovered R: {rotation}");
+            //Logger.Info("Automatic calibration concluded!\n" +
+            //            $"Head positions: {headPositions.ToArray()}\n" +
+            //            $"HMD positions: {hmdPositions.ToArray()}\n" +
+            //            $"Recovered t: {translation}\n" +
+            //            $"Recovered R: {rotation}");
 
-            AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
-            AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
-            AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
+            //AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
+            //AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
+            //AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero; // TODO
         }
     }
 
@@ -1028,8 +1031,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             }
 
             // Show the calibration choose pane / calibration
-            AutoCalibrationPane.IsVisible = IsVisible.Collapsed;
-            ManualCalibrationPane.IsVisible = IsVisible.Collapsed;
+            AutoCalibrationPane.IsVisible = false;
+            ManualCalibrationPane.IsVisible = false;
 
             CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
             CalibrationDeviceSelectView.IsPaneOpen = false;
@@ -1081,8 +1084,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         else
         {
             // Show the device selector pane
-            AutoCalibrationPane.IsVisible = IsVisible.Collapsed;
-            ManualCalibrationPane.IsVisible = IsVisible.Collapsed;
+            AutoCalibrationPane.IsVisible = false;
+            ManualCalibrationPane.IsVisible = false;
 
 
             // If all used devices are erred: cry about it
@@ -1320,7 +1323,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         await Task.Delay(200);
 
         // Reset the next page layout (if ever changed)
-        Shared.Settings.PageMainScrollViewer?.ScrollToVerticalOffset(0);
+        Shared.Settings.PageMainScrollViewer?.ScrollToHome();
 
         // Navigate to the settings page
         Shared.Main.MainNavigationView.SelectedItem =
@@ -1359,8 +1362,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         await Task.Delay(750);
 
         Shared.Settings.PageMainScrollViewer?.UpdateLayout();
-        Shared.Settings.PageMainScrollViewer?.ChangeView(null,
-            Shared.Settings.PageMainScrollViewer?.ExtentHeight ?? 0, null);
+        Shared.Settings.PageMainScrollViewer?.ScrollToHome();
     }
 
     private async void DeviceSettingsButton_Click(object sender, RoutedEventArgs e)
@@ -1380,10 +1382,10 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         if (Shared.Devices.DevicesTreeView is null) return;
         var devicesListIndex = AppPlugins.TrackingDevicesList.Keys.ToList()
             .IndexOf(AppData.Settings.TrackingDeviceGuid);
-        var devicesListNode = Shared.Devices.DevicesTreeView.RootNodes[devicesListIndex];
+        var devicesListNode = Shared.Devices.DevicesTreeView.Items[devicesListIndex];
 
-        var skipAnimation = Shared.Devices.DevicesTreeView.SelectedNode == devicesListNode;
-        Shared.Devices.DevicesTreeView.SelectedNode = devicesListNode;
+        var skipAnimation = Shared.Devices.DevicesTreeView.SelectedItem == devicesListNode;
+        Shared.Devices.DevicesTreeView.SelectedItem = devicesListNode;
 
         AppData.Settings.PreviousSelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
         AppData.Settings.SelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
@@ -1396,7 +1398,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     {
         // Don't handle preloads
         if (!_skeletonDrawingCanvassLoadedOnce) return;
-        if (CameraImage?.Source is not BitmapSource imageSource ||
+        if (CameraImage?.Source is not Bitmap imageSource ||
             !AppData.Settings.CameraPreviewEnabled)
         {
             // If no image, keep the Canvas at its default size
@@ -1416,20 +1418,20 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             return;
         }
 
-        var sourceAspectRatio = imageSource.PixelWidth / (double)imageSource.PixelHeight;
-        var containerAspectRatio = DrawingContainerGrid.ActualWidth / DrawingContainerGrid.ActualHeight;
+        var sourceAspectRatio = imageSource.PixelSize.AspectRatio;
+        var containerAspectRatio = DrawingContainerGrid.Width / DrawingContainerGrid.Height;
 
         double newCanvasWidth, newCanvasHeight;
         if (sourceAspectRatio > containerAspectRatio)
         {
             // The image is wider than the container
-            newCanvasWidth = DrawingContainerGrid.ActualWidth;
+            newCanvasWidth = DrawingContainerGrid.Width;
             newCanvasHeight = newCanvasWidth / sourceAspectRatio;
         }
         else
         {
             // The image is taller than the container
-            newCanvasHeight = DrawingContainerGrid.ActualHeight;
+            newCanvasHeight = DrawingContainerGrid.Height;
             newCanvasWidth = newCanvasHeight * sourceAspectRatio;
         }
 
@@ -1437,8 +1439,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         SkeletonDrawingCanvas.Width = newCanvasWidth;
         SkeletonDrawingCanvas.Height = newCanvasHeight;
 
-        Canvas.SetLeft(SkeletonDrawingCanvas, (DrawingContainerGrid.ActualWidth - newCanvasWidth) / 2);
-        Canvas.SetTop(SkeletonDrawingCanvas, (DrawingContainerGrid.ActualHeight - newCanvasHeight) / 2);
+        Canvas.SetLeft(SkeletonDrawingCanvas, (DrawingContainerGrid.Width - newCanvasWidth) / 2);
+        Canvas.SetTop(SkeletonDrawingCanvas, (DrawingContainerGrid.Height - newCanvasHeight) / 2);
     }
 
     private void SkeletonDrawingCanvas_Loaded(object sender, RoutedEventArgs e)
@@ -1476,7 +1478,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 _isCurrentWindowActiveBackup = windowActive;
             }
 
-            if (CameraImage.Source is not BitmapSource ||
+            if (CameraImage.Source is not Bitmap ||
                 !AppData.Settings.CameraPreviewEnabled)
             {
                 // If no image, keep the Canvas at its default size
@@ -1591,8 +1593,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             NoSkeletonNotice.Opacity = 0;
 
             // Clear visibilities
-            BoneLines.ForEach(x => x.IsVisible = IsVisible.Collapsed);
-            JointPoints.ForEach(x => x.IsVisible = IsVisible.Collapsed);
+            BoneLines.ForEach(x => x.IsVisible = false);
+            JointPoints.ForEach(x => x.IsVisible = false);
 
             // Draw the skeleton with from-to lines
             // Head
@@ -1845,8 +1847,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         if (joint is null) return;
 
         const double matWidthDefault = 700, matHeightDefault = 600;
-        double matWidth = SkeletonDrawingCanvas.ActualWidth,
-            matHeight = SkeletonDrawingCanvas.ActualHeight;
+        double matWidth = SkeletonDrawingCanvas.Width,
+            matHeight = SkeletonDrawingCanvas.Height;
 
         // Eventually fix sizes
         if (matWidth < 1) matWidth = matWidthDefault;
@@ -1858,21 +1860,17 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         double normalEllipseStrokeSize = 2, normalEllipseSize = 8;
         if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
         {
-            var actualHeight = Math.Max(CameraImage.ActualHeight, 480.0);
+            var Height = Math.Max(CameraImage.Height, 480.0);
 
-            normalEllipseStrokeSize *= actualHeight / 480.0;
-            normalEllipseSize *= actualHeight / 480.0;
+            normalEllipseStrokeSize *= Height / 480.0;
+            normalEllipseSize *= Height / 480.0;
         }
 
         // Compose perspective constants, make it 70%
         var multiply = .7 * (normalDistance /
                              (joint.Position.Z > 0.0 ? joint.Position.Z : 3.0));
 
-        var a = new AcrylicBrush
-        {
-            TintColor = new UISettings()
-                .GetColorValue(UIColorType.Accent)
-        };
+        var a = new SolidColorBrush((Color)Application.Current.FindResource("SystemAccentColor")!);
 
         ellipse.StrokeThickness = normalEllipseStrokeSize;
         ellipse.Width = normalEllipseSize;
@@ -1928,7 +1926,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 0, 0
             );
 
-        ellipse.IsVisible = IsVisible.Visible;
+        ellipse.IsVisible = true;
     }
 
     private bool SkLine(Line line, TrackedJoint fromJoint, TrackedJoint toJoint)
@@ -1936,13 +1934,13 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         // Give up, no such bone/joints
         if (fromJoint is null || toJoint is null)
         {
-            line.IsVisible = IsVisible.Collapsed;
+            line.IsVisible = false;
             return false;
         }
 
         const double matWidthDefault = 700, matHeightDefault = 600;
-        double matWidth = SkeletonDrawingCanvas.ActualWidth,
-            matHeight = SkeletonDrawingCanvas.ActualHeight;
+        double matWidth = SkeletonDrawingCanvas.Width,
+            matHeight = SkeletonDrawingCanvas.Height;
 
         // Eventually fix sizes
         if (matWidth < 1) matWidth = matWidthDefault;
@@ -1953,7 +1951,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         double normalLineStrokeSize = 4;
         if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
-            normalLineStrokeSize *= Math.Max(CameraImage.ActualHeight, 480.0) / 480.0;
+            normalLineStrokeSize *= Math.Max(CameraImage.Height, 480.0) / 480.0;
 
         // Compose perspective constants, make it 70%
         var fromMultiply = .7 * (normalDistance /
@@ -1964,11 +1962,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         line.StrokeThickness = normalLineStrokeSize;
         if (fromJoint.TrackingState != TrackedJointState.StateTracked ||
             toJoint.TrackingState != TrackedJointState.StateTracked)
-            line.Stroke = new AcrylicBrush
-            {
-                TintColor = new UISettings()
-                    .GetColorValue(UIColorType.Accent)
-            };
+            line.Stroke = new SolidColorBrush((Color)Application.Current.FindResource("SystemAccentColor")!);
         else
             line.Stroke = new SolidColorBrush(Colors.White);
 
@@ -1981,23 +1975,23 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             AppPlugins.BaseTrackingDevice.MapCoordinate(fromJoint.Position, out var fromMapped) &&
             AppPlugins.BaseTrackingDevice.MapCoordinate(toJoint.Position, out var toMapped))
         {
-            (line.X1, line.Y1) = (fromMapped.Left, fromMapped.Top);
-            (line.X2, line.Y2) = (toMapped.Left, toMapped.Top);
+            line.StartPoint = (fromMapped.Left, fromMapped.Top).AsPoint();
+            line.EndPoint = (toMapped.Left, toMapped.Top).AsPoint();
         }
         else
         {
-            line.X1 = fromJoint.Position.X * 300.0 *
-                Math.Min(sScaleW, sScaleH) * fromMultiply + matWidth / 2.0;
-            line.Y1 = fromJoint.Position.Y * -300.0 *
-                Math.Min(sScaleW, sScaleH) * fromMultiply + matHeight / 3.0;
+            line.StartPoint = (fromJoint.Position.X * 300.0 *
+                Math.Min(sScaleW, sScaleH) * fromMultiply + matWidth / 2.0,
+                fromJoint.Position.Y * -300.0 *
+                Math.Min(sScaleW, sScaleH) * fromMultiply + matHeight / 3.0).AsPoint();
 
-            line.X2 = toJoint.Position.X * 300.0 *
-                Math.Min(sScaleW, sScaleH) * toMultiply + matWidth / 2.0;
-            line.Y2 = toJoint.Position.Y * -300.0 *
-                Math.Min(sScaleW, sScaleH) * toMultiply + matHeight / 3.0;
+            line.EndPoint = (toJoint.Position.X * 300.0 *
+                Math.Min(sScaleW, sScaleH) * toMultiply + matWidth / 2.0,
+                toJoint.Position.Y * -300.0 *
+                Math.Min(sScaleW, sScaleH) * toMultiply + matHeight / 3.0).AsPoint();
         }
 
-        line.IsVisible = IsVisible.Visible;
+        line.IsVisible = true;
         return true; // All good
     }
 
@@ -2036,11 +2030,11 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         OnPropertyChanged("CalibrationNormalMode");
 
         // Set up the calibration image : reset and stop
-        CalibrationPreviewMediaElement.MediaPlayer.Position = TimeSpan.Zero;
-        CalibrationPreviewMediaElement.MediaPlayer.Pause();
+        //CalibrationPreviewMediaElement.MediaPlayer.Position = TimeSpan.Zero;
+        //CalibrationPreviewMediaElement.MediaPlayer.Pause();
 
-        AutoCalibrationPane.IsVisible = IsVisible.Visible;
-        ManualCalibrationPane.IsVisible = IsVisible.Collapsed;
+        AutoCalibrationPane.IsVisible = true;
+        ManualCalibrationPane.IsVisible = false;
 
         CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Inline;
         CalibrationRunningView.IsPaneOpen = true;
@@ -2069,11 +2063,11 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         _captureModeClicksCount = 0; // Reset the counter
 
         PointCaptureStabilityBorder.BorderThickness = new Thickness(4);
-        PointCaptureStabilityBorder.BorderBrush = Application.Current
-            .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+        //PointCaptureStabilityBorder.BorderBrush = Application.Current
+        //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
 
         if (AppData.Settings.PoseCaptureTipShown) return;
-        CaptureModeTeachingTip.DispatcherQueue.TryEnqueue(async () =>
+        Shared.Main.Dispatcher.Invoke(async () =>
         {
             await Task.Delay(500);
 
@@ -2093,8 +2087,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     private async Task ExecuteManualCalibration()
     {
         // Set up as default (just in case)
-        LabelFineTuneVive.IsVisible = IsVisible.Collapsed;
-        LabelFineTuneNormal.IsVisible = IsVisible.Visible;
+        LabelFineTuneVive.IsVisible = false;
+        LabelFineTuneNormal.IsVisible = true;
 
         // Swap (optionally)
         if (AppPlugins.CurrentServiceEndpoint.TrackingSystemName.Contains("knuckles",
@@ -2104,13 +2098,13 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             AppPlugins.CurrentServiceEndpoint.TrackingSystemName.Contains("vive",
                 StringComparison.OrdinalIgnoreCase))
         {
-            LabelFineTuneVive.IsVisible = IsVisible.Visible;
-            LabelFineTuneNormal.IsVisible = IsVisible.Collapsed;
+            LabelFineTuneVive.IsVisible = true;
+            LabelFineTuneNormal.IsVisible = false;
         }
 
         // Set up panels
-        AutoCalibrationPane.IsVisible = IsVisible.Collapsed;
-        ManualCalibrationPane.IsVisible = IsVisible.Visible;
+        AutoCalibrationPane.IsVisible = false;
+        ManualCalibrationPane.IsVisible = true;
 
         CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Inline;
         CalibrationRunningView.IsPaneOpen = true;
@@ -2307,34 +2301,34 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         Shared.Main.NavigationBlockerGrid.IsHitTestVisible = !allow;
     }
 
-    private void OffsetsControlPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        // Don't even care if we're not set up yet
-        if (!((sender as Pivot)?.IsLoaded ?? false)) return;
+    //private void OffsetsControlPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    //{
+    //    // Don't even care if we're not set up yet
+    //    if (!((sender as Pivot)?.IsLoaded ?? false)) return;
 
-        if (_offsetsPageNavigated)
-        {
-            // The last item
-            if (((Pivot)sender).SelectedIndex == ((Pivot)sender).Items.Count - 1)
-                AppSounds.PlayAppSound(_previousOffsetPageIndex == 0 ? AppSounds.AppSoundType.MovePrevious : AppSounds.AppSoundType.MoveNext);
+    //    if (_offsetsPageNavigated)
+    //    {
+    //        // The last item
+    //        if (((Pivot)sender).SelectedIndex == ((Pivot)sender).Items.Count - 1)
+    //            AppSounds.PlayAppSound(_previousOffsetPageIndex == 0 ? AppSounds.AppSoundType.MovePrevious : AppSounds.AppSoundType.MoveNext);
 
-            // The first item
-            else if (((Pivot)sender).SelectedIndex == 0)
-                AppSounds.PlayAppSound(_previousOffsetPageIndex == ((Pivot)sender).Items.Count - 1 ?
-                    AppSounds.AppSoundType.MoveNext :
-                    AppSounds.AppSoundType.MovePrevious);
+    //        // The first item
+    //        else if (((Pivot)sender).SelectedIndex == 0)
+    //            AppSounds.PlayAppSound(_previousOffsetPageIndex == ((Pivot)sender).Items.Count - 1 ?
+    //                AppSounds.AppSoundType.MoveNext :
+    //                AppSounds.AppSoundType.MovePrevious);
 
-            // Default
-            else
-                AppSounds.PlayAppSound(((Pivot)sender).SelectedIndex > _previousOffsetPageIndex ?
-                    AppSounds.AppSoundType.MoveNext :
-                    AppSounds.AppSoundType.MovePrevious);
-        }
+    //        // Default
+    //        else
+    //            AppSounds.PlayAppSound(((Pivot)sender).SelectedIndex > _previousOffsetPageIndex ?
+    //                AppSounds.AppSoundType.MoveNext :
+    //                AppSounds.AppSoundType.MovePrevious);
+    //    }
 
-        // Cache
-        _previousOffsetPageIndex = ((Pivot)sender).SelectedIndex;
-        _offsetsPageNavigated = true;
-    }
+    //    // Cache
+    //    _previousOffsetPageIndex = ((Pivot)sender).SelectedIndex;
+    //    _offsetsPageNavigated = true;
+    //}
 
     public void OnPropertyChanged(string propName = null)
     {
@@ -2425,5 +2419,10 @@ public static class AttachedString
     public static string GetAttachedString(AvaloniaObject element)
     {
         return element.GetValue(AttachedStringProperty);
+    }
+
+    public static Point AsPoint(this ValueTuple<double, double> t)
+    {
+        return new Point(t.Item1, t.Item2);
     }
 }

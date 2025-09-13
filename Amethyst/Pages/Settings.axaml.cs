@@ -1,14 +1,16 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using Amethyst.Classes;
-using Amethyst.MVVM;
 using Amethyst.Contract;
+using Amethyst.Installer.ViewModels;
+using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Controls;
-using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
 using static Amethyst.Classes.Shared.TeachingTips;
 
@@ -84,35 +86,59 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     public static ObservableCollection<AppTracker> TrackersVector { get => AppData.Settings.TrackersVector; set => AppData.Settings.TrackersVector = value; }
     public static bool UseTrackerPairs { get => AppData.Settings.UseTrackerPairs; set => AppData.Settings.UseTrackerPairs = value; }
     public static bool AutoSpawnEnabledJoints { get => AppData.Settings.AutoSpawnEnabledJoints; set => AppData.Settings.AutoSpawnEnabledJoints = value; }
-    public static bool CheckForOverlappingTrackers { get => AppData.Settings.CheckForOverlappingTrackers; set => AppData.Settings.CheckForOverlappingTrackers = value; }
 
-    public List<AppTrackerEntry> ToggleableTrackerEntries => Enum.GetValues<TrackerType>()
-        // Pick all non-default (additional) trackers
-        .Where(x => x is not TrackerType.TrackerWaist and not
-            TrackerType.TrackerLeftFoot and not TrackerType.TrackerRightFoot and not
-            TrackerType.TrackerLeftKnee and not TrackerType.TrackerRightKnee and not
-            TrackerType.TrackerLeftElbow and not TrackerType.TrackerRightElbow)
-        // Convert to an entry, passing the filtered tracker role
-        .Select(x => new AppTrackerEntry { TrackerRole = x }).ToList();
+    public static bool CheckForOverlappingTrackers
+    {
+        get => AppData.Settings.CheckForOverlappingTrackers;
+        set => AppData.Settings.CheckForOverlappingTrackers = value;
+    }
+
+    public List<AppTrackerEntry> ToggleableTrackerEntries
+    {
+        get => Enum.GetValues<TrackerType>()
+            // Pick all non-default (additional) trackers
+            .Where(x => x is not TrackerType.TrackerWaist and not
+                TrackerType.TrackerLeftFoot and not TrackerType.TrackerRightFoot and not
+                TrackerType.TrackerLeftKnee and not TrackerType.TrackerRightKnee and not
+                TrackerType.TrackerLeftElbow and not TrackerType.TrackerRightElbow)
+            // Convert to an entry, passing the filtered tracker role
+            .Select(x => new AppTrackerEntry { TrackerRole = x }).ToList();
+    }
 
     // MVVM stuff: service settings and its status
-    private IEnumerable<UserControl> ServiceSettingsPage =>
-    [
-        AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as UserControl
-    ];
+    private IEnumerable<UserControl> ServiceSettingsPage
+    {
+        get =>
+        [
+            AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as UserControl
+        ];
+    }
 
-    private IEnumerable<string> LoadedServiceNames =>
-        AppPlugins.ServiceEndpointsList.Values.Select(service => service.Name);
+    private IEnumerable<string> LoadedServiceNames
+    {
+        get => AppPlugins.ServiceEndpointsList.Values.Select(service => service.Name);
+    }
 
-    private int SelectedServiceIndex =>
-        AppPlugins.ServiceEndpointsList.Values.ToList().IndexOf(AppPlugins.CurrentServiceEndpoint);
+    private int SelectedServiceIndex
+    {
+        get => AppPlugins.ServiceEndpointsList.Values.ToList().IndexOf(AppPlugins.CurrentServiceEndpoint);
+    }
 
-    private bool ServiceStatusError => AppPlugins.CurrentServiceEndpoint.StatusError;
+    private bool ServiceStatusError
+    {
+        get => AppPlugins.CurrentServiceEndpoint.StatusError;
+    }
 
-    private bool ServiceSupportsSettings => AppPlugins.CurrentServiceEndpoint.IsSettingsDaemonSupported &&
-                                            AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot is UserControl;
+    private bool ServiceSupportsSettings
+    {
+        get => AppPlugins.CurrentServiceEndpoint.IsSettingsDaemonSupported &&
+               AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot is UserControl;
+    }
 
-    private bool CanAutoStartAmethyst => AppPlugins.CurrentServiceEndpoint.CanAutoStartAmethyst && ServiceNotRelay;
+    private bool CanAutoStartAmethyst
+    {
+        get => AppPlugins.CurrentServiceEndpoint.CanAutoStartAmethyst && ServiceNotRelay;
+    }
 
     private string[] ServiceStatusText
     {
@@ -125,11 +151,16 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         }
     }
 
-    private bool ServiceNeedsRestart => AppPlugins.CurrentServiceEndpoint.IsRestartOnChangesNeeded;
+    private bool ServiceNeedsRestart
+    {
+        get => AppPlugins.CurrentServiceEndpoint.IsRestartOnChangesNeeded;
+    }
 
     // Dynamically switch between CardMiddleStyle and CardBottomStyle
-    private CornerRadius ServiceControlsCornerRadius =>
-        ServiceSupportsSettings ? new CornerRadius(0) : new CornerRadius(0, 0, 4, 4);
+    private CornerRadius ServiceControlsCornerRadius
+    {
+        get => ServiceSupportsSettings ? new CornerRadius(0) : new CornerRadius(0, 0, 4, 4);
+    }
 
     // MVVM stuff: bound strings with placeholders
     private string RestartServiceText
@@ -145,33 +176,56 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         }
     }
 
-    private string RestartServiceNoteL1 => Interfacing.LocalizedJsonString(
-        "/SettingsPage/Captions/TrackersRestart/Line1").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    private string RestartServiceNoteL1
+    {
+        get => Interfacing.LocalizedJsonString(
+            "/SettingsPage/Captions/TrackersRestart/Line1").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    }
 
-    private string RestartServiceNoteL2 => Interfacing.LocalizedJsonString(
-        "/SettingsPage/Captions/TrackersRestart/Line2").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    private string RestartServiceNoteL2
+    {
+        get => Interfacing.LocalizedJsonString(
+            "/SettingsPage/Captions/TrackersRestart/Line2").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    }
 
-    private string AutoStartLabelText => Interfacing.LocalizedJsonString(
-        "/SettingsPage/Captions/AutoStart").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    private string AutoStartLabelText
+    {
+        get => Interfacing.LocalizedJsonString(
+            "/SettingsPage/Captions/AutoStart").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    }
 
-    private string AutoStartTipText => Interfacing.LocalizedJsonString(
-        "/NUX/Tip7/Title").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    private string AutoStartTipText
+    {
+        get => Interfacing.LocalizedJsonString(
+            "/NUX/Tip7/Title").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    }
 
-    private string AutoStartTipContent => Interfacing.LocalizedJsonString(
-        "/NUX/Tip7/Content").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    private string AutoStartTipContent
+    {
+        get => Interfacing.LocalizedJsonString(
+            "/NUX/Tip7/Content").Format(AppPlugins.CurrentServiceEndpoint.Name);
+    }
 
-    private string FlipDropDownHeader => Interfacing.LocalizedJsonString(
-        "/SettingsPage/Captions/SkeletonFlip").Format(AppPlugins.BaseTrackingDevice.Name);
+    private string FlipDropDownHeader
+    {
+        get => Interfacing.LocalizedJsonString(
+            "/SettingsPage/Captions/SkeletonFlip").Format(AppPlugins.BaseTrackingDevice.Name);
+    }
 
-    private bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
+    private bool ServiceNotRelay
+    {
+        get => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
+    }
 
     private string ManageTrackersText
     {
         get
         {
             if (AppPlugins.CurrentServiceEndpoint.IsRestartOnChangesNeeded)
+            {
                 return Interfacing.LocalizedJsonString("/SettingsLearn/Captions/ManageTrackers")
                     .Format(AppPlugins.CurrentServiceEndpoint.Name).Replace("[[", "").Replace("]]", "");
+            }
 
             // If the service doesn't need restarting
             return StringUtils.RemoveBetween(Interfacing.LocalizedJsonString(
@@ -193,8 +247,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
                 // This 'ease in' transition will affect the added expander
                 AppData.Settings.TrackersVector.ToList().ForEach(tracker =>
                 {
-                    tracker.SettingsExpanderTransitions =
-                        [new ContentThemeTransition()];
                     tracker.OnPropertyChanged(); // Refresh the transition
                 });
 
@@ -204,8 +256,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
                 // This 'move' transition will affect all tracker expanders
                 AppData.Settings.TrackersVector.ToList().ForEach(tracker =>
                 {
-                    tracker.SettingsExpanderTransitions =
-                        [new RepositionThemeTransition()];
                     tracker.OnPropertyChanged(); // Refresh the transition
                 });
             });
@@ -262,8 +312,8 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
         // Optionally show the foreign language grid
         if (!File.Exists(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Assets", "Strings",
-                new Language(GlobalizationPreferences.Languages[0]).LanguageTag[..2] + ".json")))
-            ForeignLangGrid.IsVisible = IsVisible.Visible;
+                CultureInfo.CurrentUICulture.TwoLetterISOLanguageName + ".json")))
+            ForeignLangGrid.IsVisible = true;
 
         // Enable/Disable Ext/Flip
         AppPlugins.CheckFlipSupport();
@@ -346,13 +396,13 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Overwrite the current theme
         AppData.Settings.AppTheme = (uint)AppThemeOptionBox.SelectedIndex;
 
-        Shared.Main.MainNavigationView.XamlRoot.Content.As<Grid>().RequestedTheme =
-            AppData.Settings.AppTheme switch
-            {
-                2 => ElementTheme.Light,
-                1 => ElementTheme.Dark,
-                _ => ElementTheme.Default
-            };
+        //Shared.Main.MainNavigationView.XamlRoot.Content.As<Grid>().RequestedTheme =
+        //    AppData.Settings.AppTheme switch
+        //    {
+        //        2 => ElementTheme.Light,
+        //        1 => ElementTheme.Dark,
+        //        _ => ElementTheme.Default
+        //    };
 
         // Save made changes
         AppData.Settings.SaveSettings();
@@ -367,7 +417,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppPlugins.CurrentServiceEndpoint.AutoStartAmethyst = checkBox.IsChecked ?? false;
 
         // Play a sound
-        AppSounds.PlayAppSound((checkBox.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(checkBox.IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     private void CheckBox_ToggledSound(object sender, RoutedEventArgs e)
@@ -378,7 +428,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         if (!Shared.Settings.SettingsTabSetupFinished) return;
 
         // Play a sound
-        AppSounds.PlayAppSound((checkBox.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(checkBox.IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     private async void AutoStartTeachingTip_ActionButtonClick(TeachingTip sender, object args)
@@ -390,8 +440,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AutoStartTeachingTip.IsOpen = false;
 
         PageMainScrollViewer.UpdateLayout();
-        PageMainScrollViewer.ChangeView(null,
-            PageMainScrollViewer.ExtentHeight / 3.0, null);
+        PageMainScrollViewer.ScrollToElement(TrackerConfigButton);
 
         await Task.Delay(500);
 
@@ -417,7 +466,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         await Task.Delay(500);
 
         // Reset the previous page layout
-        PageMainScrollViewer.ScrollToVerticalOffset(0);
+        PageMainScrollViewer.ScrollToHome();
 
         // Show the next tip
         DevicesPage.DevicesListTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
@@ -451,7 +500,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         }
 
         // Play a sound
-        AppSounds.PlayAppSound(sender.As<ToggleSwitch>().IsOn ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(((ToggleSwitch)sender).IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     private void ToggleFlipTeachingTip_Closed(TeachingTip sender, TeachingTipClosedEventArgs args)
@@ -541,8 +590,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
 
         PageMainScrollViewer.UpdateLayout();
-        PageMainScrollViewer.ChangeView(null,
-            PageMainScrollViewer.ExtentHeight / 3.0, null);
+        PageMainScrollViewer.ScrollToElement(TrackerConfigButton);
 
         await Task.Delay(500);
 
@@ -555,8 +603,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         DimGrid.Opacity = 0.35;
         DimGrid.IsHitTestVisible = true;
 
-        LearnAboutFiltersFlyout.ShowAt(LearnAboutFiltersButton,
-            new FlyoutShowOptions { Placement = FlyoutPlacementMode.Full, ShowMode = FlyoutShowMode.Transient });
+        LearnAboutFiltersFlyout.ShowAt(LearnAboutFiltersButton);
     }
 
     private void LearnAboutFiltersFlyout_Closed(object sender, object e)
@@ -579,7 +626,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AddTrackersTeachingTip.IsOpen = false;
 
         PageMainScrollViewer.UpdateLayout();
-        PageMainScrollViewer.ChangeView(null, 0.0, null);
+        PageMainScrollViewer.ScrollToHome();
 
         await Task.Delay(500);
 
@@ -597,7 +644,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         if (CanAutoStartAmethyst)
         {
             PageMainScrollViewer.UpdateLayout();
-            PageMainScrollViewer.ChangeView(null, 0.0, null);
+            PageMainScrollViewer.ScrollToHome();
 
             await Task.Delay(500);
 
@@ -618,7 +665,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             await Task.Delay(500);
 
             // Reset the previous page layout
-            PageMainScrollViewer.ScrollToVerticalOffset(0);
+            PageMainScrollViewer.ScrollToHome();
 
             // Show the next tip
             DevicesPage.DevicesListTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
@@ -946,14 +993,18 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Check and disable previous service's provided [freeze] action handlers
         if (AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions?.TrackingFreezeToggled is not null)
+        {
             AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions.TrackingFreezeToggled -= Main.FreezeActionToggled;
+        }
 
         // Check and disable previous service's provided [flip] action handlers
         if (AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions?.SkeletonFlipToggled is not null)
+        {
             AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions.SkeletonFlipToggled -= Main.FlipActionToggled;
+        }
 
         // Set up the co/re/disconnect button
         Shared.General.ToggleTrackersButton.IsChecked = false;
@@ -990,14 +1041,18 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Check and use service's provided [flip] action handlers
         if (AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions?.TrackingFreezeToggled is not null)
+        {
             AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions.TrackingFreezeToggled += Main.FreezeActionToggled;
+        }
 
         // Check and use service's provided [flip] action handlers
         if (AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions?.SkeletonFlipToggled is not null)
+        {
             AppPlugins.CurrentServiceEndpoint
                 .ControllerInputActions.SkeletonFlipToggled += Main.FlipActionToggled;
+        }
 
         // Re-initialize just in case
         Logger.Info("Now reinitializing service endpoint " +

@@ -2,6 +2,7 @@
 using System.Numerics;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Avalonia.Threading;
 
 namespace Amethyst.Classes;
 

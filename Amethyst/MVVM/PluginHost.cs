@@ -22,9 +22,9 @@ using Microsoft.CodeAnalysis.Scripting;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Avalonia;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 
 // ReSharper disable ExplicitCallerInfoArgument
@@ -531,7 +531,7 @@ public class CoreHost(string guid) : IDependencyInstaller.ILocalizationHost
     }
 }
 
-public class LoadAttemptedPlugin : INotifyPropertyChanged
+public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 {
     // private RestClient _githubClient;
     private bool _updateEnqueued;

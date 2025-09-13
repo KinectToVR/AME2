@@ -3,6 +3,7 @@ using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Avalonia.Threading;
 
 namespace Amethyst.MVVM;
 

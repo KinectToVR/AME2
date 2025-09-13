@@ -277,7 +277,7 @@
                                     <ColumnDefinition Width="30" />
                                 </Grid.ColumnDefinitions>
 
-                                <Grid Grid.Column="0" IsVisible="{Binding ServiceNotRelay}">
+                                <Grid Grid.Column="0" x:Name="SetAsGrid" IsVisible="{Binding ServiceNotRelay}">
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="{utils:Translate '/DevicesPage/Titles/SetAsDevice'}"

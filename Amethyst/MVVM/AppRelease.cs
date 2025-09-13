@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Amethyst.MVVM;
+﻿namespace Amethyst.MVVM;
 
 internal class AppRelease
 {

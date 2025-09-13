@@ -1,5 +1,4 @@
-﻿using System.Numerics;
-using Amethyst.Utils;
+﻿using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
@@ -9,7 +8,6 @@ using DesktopNotifications;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
 using FluentAvalonia.UI.Windowing;
-using FluentIcons.Avalonia;
 using Markdown.Avalonia;
 
 namespace Amethyst.Classes;
@@ -67,6 +65,8 @@ public static class Shared
 
     public static class Main
     {
+        public static TopLevel TopLevel => TopLevel.GetTopLevel(Window);
+        
         // Vector of std.pair holding the Navigation Tag and the relative Navigation Page.
         public static List<(string Tag, Type Page)> Pages;
 
@@ -253,8 +253,12 @@ public static class Shared
             ToggleTrackersButtonText;
 
         public static Grid
-            ErrorButtonsGrid,
-            ErrorWhatGrid,
+            ErrorButtonsGrid;
+
+        public static Border
+            ErrorWhatGrid;
+
+        public static Border
             ServerErrorWhatGrid;
 
         public static ToggleButton

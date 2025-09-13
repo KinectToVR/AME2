@@ -1,10 +1,14 @@
 using System.ComponentModel;
 using Amethyst.Classes;
+using Amethyst.Installer.ViewModels;
 using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia.Controls;
-using FluentAvalonia.UI.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using FluentAvalonia.UI.Controls;
+using FluentAvalonia.UI.Media.Animation;
 
 namespace Amethyst.Pages;
 
@@ -50,7 +54,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
             .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
             .ToList().IndexOf(AppData.Settings.TrackingDeviceGuid);
 
-        TrackingDeviceTreeView.SelectedNode = TrackingDeviceTreeView.RootNodes[devicesListIndex];
+        TrackingDeviceTreeView.SelectedItem = TrackingDeviceTreeView.Items[devicesListIndex];
         AppData.Settings.SelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
         AppData.Settings.PreviousSelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
 
@@ -95,19 +99,19 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
                 .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
                 .ToList().IndexOf(AppData.Settings.TrackingDeviceGuid);
 
-            TrackingDeviceTreeView.SelectedNode = TrackingDeviceTreeView.RootNodes[devicesListIndexNew];
+            TrackingDeviceTreeView.SelectedItem = TrackingDeviceTreeView.Items[devicesListIndexNew];
             AppData.Settings.SelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
             AppData.Settings.PreviousSelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
         });
     }
 
     private bool RelayDeviceExists =>
-        AppPlugins.TrackingDevicesList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var device) ? device.SettingsInterfaceRoot is not null : false;
+        AppPlugins.TrackingDevicesList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var device) && device.SettingsInterfaceRoot is not null;
 
     private bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
 
-    private Page RelayDeviceSettingsPage =>
-        AppPlugins.TrackingDevicesList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var device) ? device.SettingsInterfaceRoot as Page : null;
+    private UserControl RelayDeviceSettingsPage =>
+        AppPlugins.TrackingDevicesList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var device) ? device.SettingsInterfaceRoot as UserControl : null;
 
     // Waist, LR Foot
     public List<AppTracker> BasicTrackers => AppData.Settings.TrackersVector.ToArray()[..3].ToList();
@@ -121,7 +125,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         : []; // Dummy list with no items (at least not null)
 
     // MVVM stuff
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void ResubscribeListeners()
     {
@@ -170,7 +174,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         await Task.Delay(400);
 
         // Reset the next page layout (if ever changed)
-        Shared.Settings.PageMainScrollViewer?.ScrollToVerticalOffset(0);
+        Shared.Settings.PageMainScrollViewer?.ScrollToHome();
 
         // Navigate to the settings page
         Shared.Main.MainNavigationView.SelectedItem =
@@ -192,8 +196,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         {
             // Show the previous tip: managing trackers
             Shared.Settings.PageMainScrollViewer?.UpdateLayout();
-            Shared.Settings.PageMainScrollViewer?.ChangeView(null,
-                Shared.Settings.PageMainScrollViewer.ExtentHeight / 3.0, null);
+            Shared.Settings.PageMainScrollViewer?.ScrollToEnd();
 
             await Task.Delay(500);
 
@@ -354,7 +357,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
 
         // Update other statuses
         AppPlugins.UpdateTrackingDevicesInterface();
-        AlternativeConnectionOptionsFlyout.Hide();
+        ReconnectDeviceButton.Flyout?.Hide();
 
         // Update the page UI
         OnPropertyChanged();
@@ -365,7 +368,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         var device = AppPlugins.GetDevice(AppData.Settings.SelectedTrackingDeviceGuid).Device;
         if (device?.TrackedJoints is null || device.TrackedJoints.Count < 1)
         {
-            NoJointsFlyout.ShowAt(SelectedDeviceNameLabel);
+            FlyoutBase.GetAttachedFlyout(SetAsGrid)?.ShowAt(SelectedDeviceNameLabel);
             return; // Better give up on this one
         }
 
@@ -409,7 +412,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
             Logger.Info($"Changed the current tracking device (Base) to: ({device.Name}, {device.Guid})");
         }
 
-        SetDeviceTypeFlyout.Hide(); // Hide the flyout
+        SetThisDeviceAsButton.Flyout?.Hide(); // Hide the flyout
         OnPropertyChanged(); // Update the page UI
     }
 
@@ -418,7 +421,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         var device = AppPlugins.GetDevice(AppData.Settings.SelectedTrackingDeviceGuid).Device;
         if (device?.TrackedJoints is null || device.TrackedJoints.Count < 1)
         {
-            NoJointsFlyout.ShowAt(SelectedDeviceNameLabel);
+            FlyoutBase.GetAttachedFlyout(SetAsGrid)?.ShowAt(SelectedDeviceNameLabel);
             return; // Better give up on this one
         }
 
@@ -456,13 +459,13 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
             Logger.Info($"Set up a new override device: ({device.Name}, {device.Guid})");
         }
 
-        SetDeviceTypeFlyout.Hide(); // Hide the flyout
+        SetThisDeviceAsButton.Flyout?.Hide(); // Hide the flyout
         OnPropertyChanged(); // Update the page UI
     }
 
     private void DismissOverrideTipNoJointsButton_Click(object sender, RoutedEventArgs e)
     {
-        NoJointsFlyout.Hide();
+        FlyoutBase.GetAttachedFlyout(SetAsGrid)?.Hide();
     }
 
     private void DeselectDeviceButton_Click(object sender, RoutedEventArgs e)
@@ -470,7 +473,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         var device = AppPlugins.GetDevice(AppData.Settings.SelectedTrackingDeviceGuid).Device;
         if (device?.TrackedJoints is null || device.TrackedJoints.Count < 1)
         {
-            NoJointsFlyout.ShowAt(SelectedDeviceNameLabel);
+            FlyoutBase.GetAttachedFlyout(SetAsGrid)?.ShowAt(SelectedDeviceNameLabel);
             return; // Better give up on this one
         }
 
@@ -502,7 +505,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
             // Update other statuses
             Logger.Info("Updating the device status and management interface...");
             AppPlugins.UpdateTrackingDevicesInterface();
-            AlternativeConnectionOptionsFlyout.Hide();
+            ReconnectDeviceButton.Flyout?.Hide();
 
             // Check the application config, save
             Logger.Info("Saving the configuration...");
@@ -516,7 +519,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
 
         SetAsOverrideButton.IsEnabled = true;
         SetAsBaseButton.IsEnabled = true;
-        DeselectDeviceButton.IsVisible = IsVisible.Collapsed;
+        DeselectDeviceButton.IsVisible = false;
 
         // Update the page UI
         OnPropertyChanged();
@@ -578,7 +581,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
     }
 
     public bool CombinedVisibility1 => CombineVisibility(WaistAndFeetTrackersExpander.IsVisible, KneesAndElbowsTrackersExpander.IsVisible, AdditionalTrackersExpander.IsVisible);
-    public bool CombinedVisibility2 => CombineVisibility((WaistAndFeetOverridesExpander.IsVisible, KneesAndElbowsOverridesExpander.IsVisible, AdditionalOverridesExpander.IsVisible));
+    public bool CombinedVisibility2 => CombineVisibility(WaistAndFeetOverridesExpander.IsVisible, KneesAndElbowsOverridesExpander.IsVisible, AdditionalOverridesExpander.IsVisible);
 
     private void ButtonFlyout_Opening(object sender, object e)
     {

@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using Avalonia.Data.Converters;
 using Avalonia.Platform.Storage;
+using RestSharp;
 
 namespace Amethyst.Utils;
 
@@ -524,41 +525,41 @@ public static class ExceptionExtensions
     }
 }
 
-// public static class RestExtensions
-// {
-//     public static Task<RestResponse<T>> ExecuteGetAsync<T>(this RestClient client, string baseUrl, RestRequest request)
-//     {
-//         client.Options.BaseUrl = new Uri(baseUrl);
-//         return client.ExecuteGetAsync<T>(request);
-//     }
-//
-//     public static Task<RestResponse> ExecuteGetAsync(this RestClient client, string baseUrl, RestRequest request)
-//     {
-//         client.Options.BaseUrl = new Uri(baseUrl);
-//         return client.ExecuteGetAsync(request);
-//     }
-//
-//     public static Task<RestResponse> GetAsyncAuthorized(this RestClient client, RestRequest request)
-//     {
-//         if (AppData.Settings.GitHubToken.Valid)
-//             request.AddHeader("Authorization", // Optionally add the authorization token
-//                 $"bearer {AppData.Settings.GitHubToken.Token.Decrypt()}");
-//
-//         return client.GetAsync(request);
-//     }
-//
-//     public static Task<byte[]> ExecuteDownloadDataAsync(this RestClient client, string baseUrl, RestRequest request)
-//     {
-//         client.Options.BaseUrl = new Uri(baseUrl);
-//         return client.DownloadDataAsync(request);
-//     }
-//
-//     public static Task<Stream> ExecuteDownloadStreamAsync(this RestClient client, string baseUrl, RestRequest request)
-//     {
-//         client.Options.BaseUrl = new Uri(baseUrl);
-//         return client.DownloadStreamAsync(request);
-//     }
-// }
+public static class RestExtensions
+{
+    public static Task<RestResponse<T>> ExecuteGetAsync<T>(this RestClient client, string baseUrl, RestRequest request)
+    {
+        client.Options.BaseUrl = new Uri(baseUrl);
+        return client.ExecuteGetAsync<T>(request);
+    }
+
+    public static Task<RestResponse> ExecuteGetAsync(this RestClient client, string baseUrl, RestRequest request)
+    {
+        client.Options.BaseUrl = new Uri(baseUrl);
+        return client.ExecuteGetAsync(request);
+    }
+
+    public static Task<RestResponse> GetAsyncAuthorized(this RestClient client, RestRequest request)
+    {
+        if (AppData.Settings.GitHubToken.Valid)
+            request.AddHeader("Authorization", // Optionally add the authorization token
+                $"bearer {AppData.Settings.GitHubToken.Token.Decrypt()}");
+
+        return client.GetAsync(request);
+    }
+
+    public static Task<byte[]> ExecuteDownloadDataAsync(this RestClient client, string baseUrl, RestRequest request)
+    {
+        client.Options.BaseUrl = new Uri(baseUrl);
+        return client.DownloadDataAsync(request);
+    }
+
+    public static Task<Stream> ExecuteDownloadStreamAsync(this RestClient client, string baseUrl, RestRequest request)
+    {
+        client.Options.BaseUrl = new Uri(baseUrl);
+        return client.DownloadStreamAsync(request);
+    }
+}
 
 public static class StringExtensions
 {

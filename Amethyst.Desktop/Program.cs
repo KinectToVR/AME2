@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using DesktopNotifications;
 using DesktopNotifications.FreeDesktop;
 using DesktopNotifications.Windows;
+using Splat;
 
 namespace Amethyst.Desktop;
 
@@ -28,6 +29,8 @@ internal class Program
 
 public static class AppBuilderExtensions
 {
+    private static ISystemShell Shell { get; } = new SystemShell();
+
     public static AppBuilder SetupDesktopNotifications(this AppBuilder builder, out INotificationManager manager)
     {
         if (Environment.OSVersion.Platform == PlatformID.Win32NT)
@@ -42,17 +45,17 @@ public static class AppBuilderExtensions
         }
         else
         {
-            //TODO: OSX once implemented/stable
+            // TODO: OSX once implemented/stable
             manager = null;
             return builder;
         }
 
-        //TODO Any better way of doing this?
         manager.Initialize().GetAwaiter().GetResult();
 
         var notificationManager = manager;
         builder.AfterSetup(b =>
         {
+            Locator.CurrentMutable.Register(() => Shell);
             if (b.Instance?.ApplicationLifetime is IControlledApplicationLifetime lifetime)
             {
                 lifetime.Exit += (s, e) => { notificationManager.Dispose(); };

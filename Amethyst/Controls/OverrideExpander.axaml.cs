@@ -1,12 +1,10 @@
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Threading.Tasks;
 using Amethyst.Classes;
 using Amethyst.Pages;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
 
 namespace Amethyst.Controls;

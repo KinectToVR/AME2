@@ -1,10 +1,7 @@
-using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using System.IO.Compression;
-using System.Linq;
 using System.Net;
 using Amethyst.Classes;
 using Amethyst.MVVM;
@@ -13,11 +10,12 @@ using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
 using Newtonsoft.Json.Linq;
+using RestSharp;
 using static Amethyst.Classes.Interfacing;
-using static Amethyst.MVVM.StorePlugin;
 
 namespace Amethyst.Pages;
 
@@ -50,7 +48,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                 SearchButton.IsEnabled = false;
                 SearchTextBox.IsEnabled = false;
 
-                ResultForbiddenGrid.IsVisible = IsVisible.Visible;
+                ResultForbiddenGrid.IsVisible = true;
                 AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
 
                 // Invalidate the token in settings
@@ -126,7 +124,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 
     private async void SearchTextBox_KeyDown(object sender, KeyEventArgs keyEventArgs)
     {
-        if (e.Key != VirtualKey.Enter) return; // Discard non-confirms
+        if (keyEventArgs.Key != Key.Enter) return; // Discard non-confirms
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
         await ProcessQuery((sender as TextBox)?.Text);
     }
@@ -170,7 +168,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                     .AddQueryParameter("q", $"topic:amethyst-plugin+{query}", false));
 
             // Check if the results are valid
-            if (searchResponse.Content is not null && searchResponse.IsSuccessStatusCode)
+            if (searchResponse.Content is not null && searchResponse.IsSuccessful)
             {
                 // Clear all the results
                 FoundStorePluginsList.Clear();
@@ -183,7 +181,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                         FoundStorePluginsList.Add(new StorePlugin
                         {
                             Name = x["name"]?.ToString() ?? string.Empty,
-                            Repository = new PluginRepository
+                            Repository = new StorePlugin.PluginRepository
                             {
                                 Name = x["name"]?.ToString() ?? string.Empty,
                                 Url = x["html_url"]?.ToString() ?? string.Empty,
@@ -270,598 +268,596 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         MainSplitView.IsPaneOpen = MainSplitView.OpenPaneLength >= 300;
 
         SecondarySectionNameTextBlock.IsVisible =
-            MainSplitView.IsPaneOpen ? IsVisible.Collapsed : IsVisible.Visible;
+            MainSplitView.IsPaneOpen ? false : true;
         SecondarySectionNameTextBlock.Opacity = MainSplitView.IsPaneOpen ? 0.0 : 1.0;
     }
 
-    private async void SearcherGrid_Drop(object sender, DragEventArgs e)
-    {
-        if (!SearchTextBox?.IsEnabled ?? true) return;
-        if (e.DataView.Contains(StandardDataFormats.WebLink))
-        {
-            var uri = await e.DataView.GetWebLinkAsync();
-            Logger.Info($"Dropped a web link! Data: {uri}");
-
-            // Parse the url and display the status:
-            // - Check if it's actually from GitHub
-            // - Search for the releases and the manifest
-            // - Install the plugin and prompt to restart
-
-            if (uri.ToString().EndsWith(".zip"))
-            {
-                // The provided text is a link to the plugin zip, process as drag-and-drop
-                await InstallRemoteZipPlugin(uri);
-            }
-            else if (uri.ToString().StartsWith("https://github.com/") ||
-                     uri.ToString().StartsWith("http://github.com/"))
-            {
-                SearchTextBox.Text = uri.ToString();
-                await ExecuteSearch(uri.ToString() // The provided text is a link
-                    .Replace("https://github.com/", string.Empty)
-                    .Replace("http://github.com/", string.Empty));
-            }
-            else
-            {
-                SearchTextBox.Text = uri.ToString();
-                await ExecuteSearch(uri.ToString());
-            }
-        }
-        else if (e.DataView.Contains(StandardDataFormats.Text))
-        {
-            var text = await e.DataView.GetTextAsync();
-            Logger.Info($"Dropped a text chunk! Data: {text}");
-
-            // (The same as upper)
-            if (text.EndsWith(".zip") && Uri.TryCreate(text, UriKind.Absolute, out var uri))
-            {
-                // The provided text is a link to the plugin zip, process as drag-and-drop
-                await InstallRemoteZipPlugin(uri);
-            }
-            else if (text.StartsWith("https://github.com/") ||
-                     text.StartsWith("http://github.com/"))
-            {
-                SearchTextBox.Text = text;
-                await ExecuteSearch(text // The provided text is a link
-                    .Replace("https://github.com/", string.Empty)
-                    .Replace("http://github.com/", string.Empty));
-            }
-            else
-            {
-                SearchTextBox.Text = text;
-                await ExecuteSearch(text);
-            }
-        }
-        else if (e.DataView.Contains(StandardDataFormats.StorageItems))
-        {
-            var files = await e.DataView.GetStorageItemsAsync();
-            Logger.Info($"Dropped a StorageItem! Entities: {files.Count}");
-
-            // Parse the result and display the status:
-            // - If it's a .zip file:
-            //     - Unpack it to Amethyst's shared plugin directory
-            //     - Search for 'plugin*.dll' and prompt to restart if OK
-            // - If it's a SINGLE folder:
-            //     - Copy it to Amethyst's shared plugin directory
-            //     - Search for 'plugin*.dll' and prompt to restart if OK
-            try
-            {
-                switch (files.Count)
-                {
-                    case <= 0:
-                        Logger.Info("No files passed!");
-                        return;
-
-                    case > 1:
-                    {
-                        Logger.Info($"Dropped an installation package: {files.Count} file/s");
-
-                        // Block other controls
-                        SearchButton.IsEnabled = false;
-                        SearchTextBox.IsEnabled = false;
-
-                        // Hide everything
-                        SearchPlaceholderGrid.Opacity = 0.0;
-                        SearchErrorGrid.Opacity = 0.0;
-                        NoResultsGrid.Opacity = 0.0;
-                        DeviceCodeGrid.Opacity = 0.0;
-                        DropInstallerGrid.Opacity = 0.0;
-                        SearchResultsGrid.Opacity = 0.0;
-
-                        DropInstallerMessageTextBlock.Opacity = 0.0;
-
-                        // Search for a plugin dll
-                        if (files.Any(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
-                        {
-                            // Prepare our resources
-                            DropInstallerProgressRing.IsIndeterminate = true;
-                            DropInstallerProgressRing.Opacity = 1.0;
-                            DropInstallerErrorIcon.Opacity = 0.0;
-
-                            DropInstallerHeaderTextBlock.Text =
-                                LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installing")
-                                    .Format(files.First(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll"))
-                                        .Name.Replace(".dll", string.Empty));
-
-                            // Show the progress indicator
-                            DropInstallerGrid.Opacity = 1.0;
-                            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-
-                            // Search for an empty folder in AppData
-                            var installFolder = await GetAppDataPluginFolder(
-                                string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                    .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                            // Create an empty folder in TempAppData
-                            var downloadFolder = await GetTempPluginFolder(
-                                string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                    .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                            Logger.Info("Preparing the file system...");
-
-                            // Randomize the path if already exists
-                            // Delete if only a single null folder
-                            if ((await installFolder.GetItemsAsync()).Any())
-                                installFolder = await GetAppDataPluginFolder(
-                                    string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                        .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                            // Try reserving the install folder
-                            await installFolder.DeleteAsync();
-
-                            // Try creating the download folder
-                            await downloadFolder.DeleteAsync();
-
-                            // Unpack the archive now
-                            Logger.Info("Unpacking the new plugin from its package...");
-                            foreach (var x in files.ToList())
-                                switch (x)
-                                {
-                                    case StorageFile file:
-                                        Logger.Info($"Copying file {file.Name} to {downloadFolder}\\");
-                                        await file.CopyAsync(downloadFolder, file.Name,
-                                            NameCollisionOption.ReplaceExisting);
-                                        break;
-                                    case StorageFolder folder:
-                                        Logger.Info($"Copying folder {folder.Name} to {downloadFolder}\\");
-                                        new DirectoryInfo(folder.Path).CopyToFolder(downloadFolder.Path, true);
-                                        break;
-                                }
-
-                            // Move the plugin folder if everything's fine
-                            Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
-                            Directory.Move(downloadFolder.Path, installFolder.Path);
-
-                            // Wait a bit
-                            await Task.Delay(3000);
-
-                            // Prepare our resources
-                            DropInstallerProgressRing.IsIndeterminate = false;
-                            DropInstallerProgressRing.Value = 100;
-
-                            DropInstallerHeaderTextBlock.Text =
-                                LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installed")
-                                    .Format(files.First(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll"))
-                                        .Name.Replace(".dll", string.Empty));
-
-                            DropInstallerMessageTextBlock.Text =
-                                LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Installed")
-                                    .Format(files.First(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll"))
-                                        .Name.Replace(".dll", string.Empty));
-
-                            DropInstallerMessageTextBlock.Opacity = 1.0;
-                            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-
-                            // Wait a moment and hide
-                            await Task.Delay(3500);
-
-                            // Unlock other controls
-                            SearchButton.IsEnabled = true;
-                            SearchTextBox.IsEnabled = true;
-
-                            // Show everything
-                            SearchPlaceholderGrid.Opacity = 1.0;
-                            SearchErrorGrid.Opacity = 0.0;
-                            NoResultsGrid.Opacity = 0.0;
-                            DeviceCodeGrid.Opacity = 0.0;
-                            DropInstallerGrid.Opacity = 0.0;
-                        }
-                        else
-                        {
-                            // Prepare our resources
-                            DropInstallerProgressRing.Opacity = 0.0;
-                            DropInstallerErrorIcon.Opacity = 1.0;
-
-                            DropInstallerHeaderTextBlock.Text =
-                                LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
-                                    .Format(files.Count + " " +
-                                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Resources/Files"));
-                            DropInstallerMessageTextBlock.Text =
-                                LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/NotFound/Plural")
-                                    .Format(files.Count + " " +
-                                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Resources/Files"));
-
-                            DropInstallerMessageTextBlock.Opacity = 1.0;
-                            AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
-
-                            // Show the result
-                            DropInstallerGrid.Opacity = 1.0;
-
-                            // Wait a moment and hide
-                            await Task.Delay(2500);
-
-                            // Unlock other controls
-                            SearchButton.IsEnabled = true;
-                            SearchTextBox.IsEnabled = true;
-
-                            // Show everything
-                            SearchPlaceholderGrid.Opacity = 1.0;
-                            SearchErrorGrid.Opacity = 0.0;
-                            NoResultsGrid.Opacity = 0.0;
-                            DeviceCodeGrid.Opacity = 0.0;
-                            DropInstallerGrid.Opacity = 0.0;
-                        }
-                    }
-                        break;
-
-                    default:
-                        switch (files[0])
-                        {
-                            case StorageFolder:
-                            {
-                                var entries = Directory.EnumerateFiles(files[0].Path).ToList();
-                                Logger.Info($"Dropped an installation package: {entries.Count} file/s");
-
-                                // Block other controls
-                                SearchButton.IsEnabled = false;
-                                SearchTextBox.IsEnabled = false;
-
-                                // Hide everything
-                                SearchPlaceholderGrid.Opacity = 0.0;
-                                SearchErrorGrid.Opacity = 0.0;
-                                NoResultsGrid.Opacity = 0.0;
-                                DeviceCodeGrid.Opacity = 0.0;
-                                DropInstallerGrid.Opacity = 0.0;
-                                SearchResultsGrid.Opacity = 0.0;
-
-                                DropInstallerMessageTextBlock.Opacity = 0.0;
-
-                                // Search for a plugin dll
-                                if (entries.Select(x => new FileInfo(x))
-                                    .Any(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
-                                {
-                                    // Prepare our resources
-                                    DropInstallerProgressRing.IsIndeterminate = true;
-                                    DropInstallerProgressRing.Opacity = 1.0;
-                                    DropInstallerErrorIcon.Opacity = 0.0;
-
-                                    DropInstallerHeaderTextBlock.Text = LocalizedJsonString(
-                                        "/SharedStrings/Plugins/Drop/Headers/Installing").Format(files[0].Name);
-
-                                    // Show the progress indicator
-                                    DropInstallerGrid.Opacity = 1.0;
-                                    AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-
-                                    // Search for an empty folder in AppData
-                                    var installFolder = await GetAppDataPluginFolder(
-                                        string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                            .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                                    // Create an empty folder in TempAppData
-                                    var downloadFolder = await GetTempPluginFolder(
-                                        string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                            .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                                    Logger.Info("Preparing the file system...");
-
-                                    // Randomize the path if already exists
-                                    // Delete if only a single null folder
-                                    if ((await installFolder.GetItemsAsync()).Any())
-                                        installFolder = await GetAppDataPluginFolder(
-                                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                                    // Try reserving the install folder
-                                    await installFolder.DeleteAsync();
-
-                                    // Try creating the download folder
-                                    await downloadFolder.DeleteAsync();
-
-                                    // Unpack the archive now
-                                    Logger.Info("Unpacking the new plugin from its package...");
-                                    foreach (var x in await (files[0] as StorageFolder)!.GetItemsAsync())
-                                        switch (x)
-                                        {
-                                            case StorageFile file:
-                                                Logger.Info($"Copying file {file.Name} to {downloadFolder}\\");
-                                                await file.CopyAsync(downloadFolder, file.Name,
-                                                    NameCollisionOption.ReplaceExisting);
-                                                break;
-                                            case StorageFolder folder:
-                                                Logger.Info($"Copying folder {folder.Name} to {downloadFolder}\\");
-                                                new DirectoryInfo(folder.Path).CopyToFolder(downloadFolder.Path, true);
-                                                break;
-                                        }
-
-                                    // Move the plugin folder if everything's fine
-                                    Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
-                                    Directory.Move(downloadFolder.Path, installFolder.Path);
-
-                                    // Wait a bit
-                                    await Task.Delay(3000);
-
-                                    // Prepare our resources
-                                    DropInstallerProgressRing.IsIndeterminate = false;
-                                    DropInstallerProgressRing.Value = 100;
-
-                                    DropInstallerHeaderTextBlock.Text =
-                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installed")
-                                            .Format(files[0].Name);
-                                    DropInstallerMessageTextBlock.Text =
-                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Installed")
-                                            .Format(files[0].Name);
-
-                                    DropInstallerMessageTextBlock.Opacity = 1.0;
-                                    AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-
-                                    // Wait a moment and hide
-                                    await Task.Delay(3500);
-
-                                    // Unlock other controls
-                                    SearchButton.IsEnabled = true;
-                                    SearchTextBox.IsEnabled = true;
-
-                                    // Show everything
-                                    SearchPlaceholderGrid.Opacity = 1.0;
-                                    SearchErrorGrid.Opacity = 0.0;
-                                    NoResultsGrid.Opacity = 0.0;
-                                    DeviceCodeGrid.Opacity = 0.0;
-                                    DropInstallerGrid.Opacity = 0.0;
-                                }
-                                else
-                                {
-                                    // Prepare our resources
-                                    DropInstallerProgressRing.Opacity = 0.0;
-                                    DropInstallerErrorIcon.Opacity = 1.0;
-
-                                    DropInstallerHeaderTextBlock.Text =
-                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
-                                            .Format(files[0].Name);
-                                    DropInstallerMessageTextBlock.Text =
-                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/NotFound")
-                                            .Format(files[0].Name);
-
-                                    DropInstallerMessageTextBlock.Opacity = 1.0;
-                                    AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
-
-                                    // Show the result
-                                    DropInstallerGrid.Opacity = 1.0;
-
-                                    // Wait a moment and hide
-                                    await Task.Delay(2500);
-
-                                    // Unlock other controls
-                                    SearchButton.IsEnabled = true;
-                                    SearchTextBox.IsEnabled = true;
-
-                                    // Show everything
-                                    SearchPlaceholderGrid.Opacity = 1.0;
-                                    SearchErrorGrid.Opacity = 0.0;
-                                    NoResultsGrid.Opacity = 0.0;
-                                    DeviceCodeGrid.Opacity = 0.0;
-                                    DropInstallerGrid.Opacity = 0.0;
-                                }
-                            }
-                                break;
-                            case StorageFile:
-                            {
-                                Logger.Info($"Dropped an installation package: {files[0].Name}");
-
-                                // Block other controls
-                                SearchButton.IsEnabled = false;
-                                SearchTextBox.IsEnabled = false;
-
-                                // Hide everything
-                                SearchPlaceholderGrid.Opacity = 0.0;
-                                SearchErrorGrid.Opacity = 0.0;
-                                NoResultsGrid.Opacity = 0.0;
-                                DeviceCodeGrid.Opacity = 0.0;
-                                DropInstallerGrid.Opacity = 0.0;
-                                SearchResultsGrid.Opacity = 0.0;
-
-                                DropInstallerMessageTextBlock.Opacity = 0.0;
-
-                                // Check if the file is a zip
-                                if (files[0].Name.EndsWith(".zip"))
-                                {
-                                    // Search for a plugin dll
-                                    using var archive = ZipFile.OpenRead(files[0].Path);
-                                    if (archive.Entries.Any(x =>
-                                            x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
-                                    {
-                                        // Prepare our resources
-                                        DropInstallerProgressRing.IsIndeterminate = true;
-                                        DropInstallerProgressRing.Opacity = 1.0;
-                                        DropInstallerErrorIcon.Opacity = 0.0;
-
-                                        DropInstallerHeaderTextBlock.Text =
-                                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installing")
-                                                .Format(files[0].Name);
-
-                                        // Show the progress indicator
-                                        DropInstallerGrid.Opacity = 1.0;
-                                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-
-                                        // Search for an empty folder in AppData
-                                        var installFolder = await GetAppDataPluginFolder(
-                                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                                        // Create an empty folder in TempAppData
-                                        var downloadFolder = await GetTempPluginFolder(
-                                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                                        Logger.Info("Preparing the file system...");
-
-                                        // Randomize the path if already exists
-                                        // Delete if only a single null folder
-                                        if ((await installFolder.GetItemsAsync()).Any())
-                                            installFolder = await GetAppDataPluginFolder(
-                                                string.Join("_", Guid.NewGuid().ToString().ToUpper()
-                                                    .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
-
-                                        // Try reserving the install folder
-                                        await installFolder.DeleteAsync();
-
-                                        // Try creating the download folder
-                                        await downloadFolder.DeleteAsync();
-
-                                        // Unpack the archive now
-                                        Logger.Info("Unpacking the new plugin from its package...");
-                                        archive.ExtractToDirectory(downloadFolder.Path, true);
-
-                                        // Move the plugin folder if everything's fine
-                                        Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
-                                        Directory.Move(downloadFolder.Path, installFolder.Path);
-
-                                        // Wait a bit
-                                        await Task.Delay(3000);
-
-                                        // Prepare our resources
-                                        DropInstallerProgressRing.IsIndeterminate = false;
-                                        DropInstallerProgressRing.Value = 100;
-
-                                        DropInstallerHeaderTextBlock.Text =
-                                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installed")
-                                                .Format(files[0].Name);
-                                        DropInstallerMessageTextBlock.Text =
-                                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Installed")
-                                                .Format(files[0].Name);
-
-                                        DropInstallerMessageTextBlock.Opacity = 1.0;
-                                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-
-                                        // Wait a moment and hide
-                                        await Task.Delay(3500);
-
-                                        // Unlock other controls
-                                        SearchButton.IsEnabled = true;
-                                        SearchTextBox.IsEnabled = true;
-
-                                        // Show everything
-                                        SearchPlaceholderGrid.Opacity = 1.0;
-                                        SearchErrorGrid.Opacity = 0.0;
-                                        NoResultsGrid.Opacity = 0.0;
-                                        DeviceCodeGrid.Opacity = 0.0;
-                                        DropInstallerGrid.Opacity = 0.0;
-                                    }
-                                    else
-                                    {
-                                        // Prepare our resources
-                                        DropInstallerProgressRing.Opacity = 0.0;
-                                        DropInstallerErrorIcon.Opacity = 1.0;
-
-                                        DropInstallerHeaderTextBlock.Text =
-                                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
-                                                .Format(files[0].Name);
-                                        DropInstallerMessageTextBlock.Text =
-                                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/NotFound")
-                                                .Format(files[0].Name);
-
-                                        DropInstallerMessageTextBlock.Opacity = 1.0;
-                                        AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
-
-                                        // Show the result
-                                        DropInstallerGrid.Opacity = 1.0;
-
-                                        // Wait a moment and hide
-                                        await Task.Delay(2500);
-
-                                        // Unlock other controls
-                                        SearchButton.IsEnabled = true;
-                                        SearchTextBox.IsEnabled = true;
-
-                                        // Show everything
-                                        SearchPlaceholderGrid.Opacity = 1.0;
-                                        SearchErrorGrid.Opacity = 0.0;
-                                        NoResultsGrid.Opacity = 0.0;
-                                        DeviceCodeGrid.Opacity = 0.0;
-                                        DropInstallerGrid.Opacity = 0.0;
-                                    }
-                                }
-                                else
-                                {
-                                    // Prepare our resources
-                                    DropInstallerProgressRing.Opacity = 0.0;
-                                    DropInstallerErrorIcon.Opacity = 1.0;
-
-                                    DropInstallerHeaderTextBlock.Text =
-                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
-                                            .Format(files[0].Name);
-                                    DropInstallerMessageTextBlock.Text =
-                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/Invalid")
-                                            .Format(files[0].Name);
-
-                                    DropInstallerMessageTextBlock.Opacity = 1.0;
-                                    AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
-
-                                    // Show the result
-                                    DropInstallerGrid.Opacity = 1.0;
-
-                                    // Wait a moment and hide
-                                    await Task.Delay(2500);
-
-                                    // Unlock other controls
-                                    SearchButton.IsEnabled = true;
-                                    SearchTextBox.IsEnabled = true;
-
-                                    // Show everything
-                                    SearchPlaceholderGrid.Opacity = 1.0;
-                                    SearchErrorGrid.Opacity = 0.0;
-                                    NoResultsGrid.Opacity = 0.0;
-                                    DeviceCodeGrid.Opacity = 0.0;
-                                    DropInstallerGrid.Opacity = 0.0;
-                                }
-                            }
-                                break;
-                        }
-
-                        break;
-                }
-            }
-            catch (Exception ex)
-            {
-                // Prepare our resources
-                DropInstallerProgressRing.Opacity = 0.0;
-                DropInstallerErrorIcon.Opacity = 1.0;
-
-                DropInstallerHeaderTextBlock.Text = LocalizedJsonString(
-                    "/SharedStrings/Plugins/Drop/Headers/Error/Exception");
-                DropInstallerMessageTextBlock.Text =
-                    LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/Exception").Format(ex.Message);
-
-                DropInstallerMessageTextBlock.Opacity = 1.0;
-                AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
-
-                // Show the result
-                DropInstallerGrid.Opacity = 1.0;
-
-                // Wait a moment and hide
-                await Task.Delay(2500);
-
-                // Unlock other controls
-                SearchButton.IsEnabled = true;
-                SearchTextBox.IsEnabled = true;
-
-                // Show everything
-                SearchPlaceholderGrid.Opacity = 1.0;
-                SearchErrorGrid.Opacity = 0.0;
-                NoResultsGrid.Opacity = 0.0;
-                DeviceCodeGrid.Opacity = 0.0;
-                DropInstallerGrid.Opacity = 0.0;
-            }
-        }
-    }
+    //private async void SearcherGrid_Drop(object sender, DragEventArgs e)
+    //{
+    //    if (!SearchTextBox?.IsEnabled ?? true) return;
+    //    if (e.DataView.Contains(StandardDataFormats.WebLink))
+    //    {
+    //        var uri = await e.DataView.GetWebLinkAsync();
+    //        Logger.Info($"Dropped a web link! Data: {uri}");
+
+    //        // Parse the url and display the status:
+    //        // - Check if it's actually from GitHub
+    //        // - Search for the releases and the manifest
+    //        // - Install the plugin and prompt to restart
+
+    //        if (uri.ToString().EndsWith(".zip"))
+    //        {
+    //            // The provided text is a link to the plugin zip, process as drag-and-drop
+    //            await InstallRemoteZipPlugin(uri);
+    //        }
+    //        else if (uri.ToString().StartsWith("https://github.com/") ||
+    //                 uri.ToString().StartsWith("http://github.com/"))
+    //        {
+    //            SearchTextBox.Text = uri.ToString();
+    //            await ExecuteSearch(uri.ToString() // The provided text is a link
+    //                .Replace("https://github.com/", string.Empty)
+    //                .Replace("http://github.com/", string.Empty));
+    //        }
+    //        else
+    //        {
+    //            SearchTextBox.Text = uri.ToString();
+    //            await ExecuteSearch(uri.ToString());
+    //        }
+    //    }
+    //    else if (e.DataView.Contains(StandardDataFormats.Text))
+    //    {
+    //        var text = await e.DataView.GetTextAsync();
+    //        Logger.Info($"Dropped a text chunk! Data: {text}");
+
+    //        // (The same as upper)
+    //        if (text.EndsWith(".zip") && Uri.TryCreate(text, UriKind.Absolute, out var uri))
+    //        {
+    //            // The provided text is a link to the plugin zip, process as drag-and-drop
+    //            await InstallRemoteZipPlugin(uri);
+    //        }
+    //        else if (text.StartsWith("https://github.com/") ||
+    //                 text.StartsWith("http://github.com/"))
+    //        {
+    //            SearchTextBox.Text = text;
+    //            await ExecuteSearch(text // The provided text is a link
+    //                .Replace("https://github.com/", string.Empty)
+    //                .Replace("http://github.com/", string.Empty));
+    //        }
+    //        else
+    //        {
+    //            SearchTextBox.Text = text;
+    //            await ExecuteSearch(text);
+    //        }
+    //    }
+    //    else if (e.DataView.Contains(StandardDataFormats.StorageItems))
+    //    {
+    //        var files = await e.DataView.GetStorageItemsAsync();
+    //        Logger.Info($"Dropped a StorageItem! Entities: {files.Count}");
+
+    //        // Parse the result and display the status:
+    //        // - If it's a .zip file:
+    //        //     - Unpack it to Amethyst's shared plugin directory
+    //        //     - Search for 'plugin*.dll' and prompt to restart if OK
+    //        // - If it's a SINGLE folder:
+    //        //     - Copy it to Amethyst's shared plugin directory
+    //        //     - Search for 'plugin*.dll' and prompt to restart if OK
+    //        try
+    //        {
+    //            switch (files.Count)
+    //            {
+    //                case <= 0:
+    //                    Logger.Info("No files passed!");
+    //                    return;
+
+    //                case > 1:
+    //                {
+    //                    Logger.Info($"Dropped an installation package: {files.Count} file/s");
+
+    //                    // Block other controls
+    //                    SearchButton.IsEnabled = false;
+    //                    SearchTextBox.IsEnabled = false;
+
+    //                    // Hide everything
+    //                    SearchPlaceholderGrid.Opacity = 0.0;
+    //                    SearchErrorGrid.Opacity = 0.0;
+    //                    NoResultsGrid.Opacity = 0.0;
+    //                    DeviceCodeGrid.Opacity = 0.0;
+    //                    DropInstallerGrid.Opacity = 0.0;
+    //                    SearchResultsGrid.Opacity = 0.0;
+
+    //                    DropInstallerMessageTextBlock.Opacity = 0.0;
+
+    //                    // Search for a plugin dll
+    //                    if (files.Any(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
+    //                    {
+    //                        // Prepare our resources
+    //                        DropInstallerProgressRing.IsIndeterminate = true;
+    //                        DropInstallerProgressRing.Opacity = 1.0;
+    //                        DropInstallerErrorIcon.Opacity = 0.0;
+
+    //                        DropInstallerHeaderTextBlock.Text =
+    //                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installing")
+    //                                .Format(files.First(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll"))
+    //                                    .Name.Replace(".dll", string.Empty));
+
+    //                        // Show the progress indicator
+    //                        DropInstallerGrid.Opacity = 1.0;
+    //                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
+
+    //                        // Search for an empty folder in AppData
+    //                        var installFolder = await GetAppDataPluginFolder(
+    //                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                        // Create an empty folder in TempAppData
+    //                        var downloadFolder = await GetTempPluginFolder(
+    //                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                        Logger.Info("Preparing the file system...");
+
+    //                        // Randomize the path if already exists
+    //                        // Delete if only a single null folder
+    //                        if (installFolder.GetItemsAsync().ToBlockingEnumerable().Any())
+    //                            installFolder = await GetAppDataPluginFolder(
+    //                                string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                    .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                        // Try reserving the install folder
+    //                        await installFolder.DeleteAsync();
+
+    //                        // Try creating the download folder
+    //                        await downloadFolder.DeleteAsync();
+
+    //                        // Unpack the archive now
+    //                        Logger.Info("Unpacking the new plugin from its package...");
+    //                        foreach (var x in files.ToList())
+    //                            switch (x)
+    //                            {
+    //                                case IStorageFile file:
+    //                                    Logger.Info($"Copying file {file.Name} to {downloadFolder}\\");
+    //                                    await file.CopyAsync(downloadFolder, file.Name);
+    //                                    break;
+    //                                case IStorageFolder folder:
+    //                                    Logger.Info($"Copying folder {folder.Name} to {downloadFolder}\\");
+    //                                    new DirectoryInfo(folder.Path.AbsolutePath).CopyToFolder(downloadFolder.Path.AbsolutePath, true);
+    //                                    break;
+    //                            }
+
+    //                        // Move the plugin folder if everything's fine
+    //                        Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
+    //                        Directory.Move(downloadFolder.Path.AbsolutePath, installFolder.Path.AbsolutePath);
+
+    //                        // Wait a bit
+    //                        await Task.Delay(3000);
+
+    //                        // Prepare our resources
+    //                        DropInstallerProgressRing.IsIndeterminate = false;
+    //                        DropInstallerProgressRing.Value = 100;
+
+    //                        DropInstallerHeaderTextBlock.Text =
+    //                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installed")
+    //                                .Format(files.First(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll"))
+    //                                    .Name.Replace(".dll", string.Empty));
+
+    //                        DropInstallerMessageTextBlock.Text =
+    //                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Installed")
+    //                                .Format(files.First(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll"))
+    //                                    .Name.Replace(".dll", string.Empty));
+
+    //                        DropInstallerMessageTextBlock.Opacity = 1.0;
+    //                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
+
+    //                        // Wait a moment and hide
+    //                        await Task.Delay(3500);
+
+    //                        // Unlock other controls
+    //                        SearchButton.IsEnabled = true;
+    //                        SearchTextBox.IsEnabled = true;
+
+    //                        // Show everything
+    //                        SearchPlaceholderGrid.Opacity = 1.0;
+    //                        SearchErrorGrid.Opacity = 0.0;
+    //                        NoResultsGrid.Opacity = 0.0;
+    //                        DeviceCodeGrid.Opacity = 0.0;
+    //                        DropInstallerGrid.Opacity = 0.0;
+    //                    }
+    //                    else
+    //                    {
+    //                        // Prepare our resources
+    //                        DropInstallerProgressRing.Opacity = 0.0;
+    //                        DropInstallerErrorIcon.Opacity = 1.0;
+
+    //                        DropInstallerHeaderTextBlock.Text =
+    //                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
+    //                                .Format(files.Count + " " +
+    //                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Resources/Files"));
+    //                        DropInstallerMessageTextBlock.Text =
+    //                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/NotFound/Plural")
+    //                                .Format(files.Count + " " +
+    //                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Resources/Files"));
+
+    //                        DropInstallerMessageTextBlock.Opacity = 1.0;
+    //                        AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
+
+    //                        // Show the result
+    //                        DropInstallerGrid.Opacity = 1.0;
+
+    //                        // Wait a moment and hide
+    //                        await Task.Delay(2500);
+
+    //                        // Unlock other controls
+    //                        SearchButton.IsEnabled = true;
+    //                        SearchTextBox.IsEnabled = true;
+
+    //                        // Show everything
+    //                        SearchPlaceholderGrid.Opacity = 1.0;
+    //                        SearchErrorGrid.Opacity = 0.0;
+    //                        NoResultsGrid.Opacity = 0.0;
+    //                        DeviceCodeGrid.Opacity = 0.0;
+    //                        DropInstallerGrid.Opacity = 0.0;
+    //                    }
+    //                }
+    //                    break;
+
+    //                default:
+    //                    switch (files[0])
+    //                    {
+    //                        case IStorageFolder:
+    //                        {
+    //                            var entries = Directory.EnumerateFiles(files[0].Path).ToList();
+    //                            Logger.Info($"Dropped an installation package: {entries.Count} file/s");
+
+    //                            // Block other controls
+    //                            SearchButton.IsEnabled = false;
+    //                            SearchTextBox.IsEnabled = false;
+
+    //                            // Hide everything
+    //                            SearchPlaceholderGrid.Opacity = 0.0;
+    //                            SearchErrorGrid.Opacity = 0.0;
+    //                            NoResultsGrid.Opacity = 0.0;
+    //                            DeviceCodeGrid.Opacity = 0.0;
+    //                            DropInstallerGrid.Opacity = 0.0;
+    //                            SearchResultsGrid.Opacity = 0.0;
+
+    //                            DropInstallerMessageTextBlock.Opacity = 0.0;
+
+    //                            // Search for a plugin dll
+    //                            if (entries.Select(x => new FileInfo(x))
+    //                                .Any(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
+    //                            {
+    //                                // Prepare our resources
+    //                                DropInstallerProgressRing.IsIndeterminate = true;
+    //                                DropInstallerProgressRing.Opacity = 1.0;
+    //                                DropInstallerErrorIcon.Opacity = 0.0;
+
+    //                                DropInstallerHeaderTextBlock.Text = LocalizedJsonString(
+    //                                    "/SharedStrings/Plugins/Drop/Headers/Installing").Format(files[0].Name);
+
+    //                                // Show the progress indicator
+    //                                DropInstallerGrid.Opacity = 1.0;
+    //                                AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
+
+    //                                // Search for an empty folder in AppData
+    //                                var installFolder = await GetAppDataPluginFolder(
+    //                                    string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                        .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                                // Create an empty folder in TempAppData
+    //                                var downloadFolder = await GetTempPluginFolder(
+    //                                    string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                        .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                                Logger.Info("Preparing the file system...");
+
+    //                                // Randomize the path if already exists
+    //                                // Delete if only a single null folder
+    //                                if (installFolder.GetItemsAsync().ToBlockingEnumerable().Any())
+    //                                    installFolder = await GetAppDataPluginFolder(
+    //                                        string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                            .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                                // Try reserving the install folder
+    //                                await installFolder.DeleteAsync();
+
+    //                                // Try creating the download folder
+    //                                await downloadFolder.DeleteAsync();
+
+    //                                // Unpack the archive now
+    //                                Logger.Info("Unpacking the new plugin from its package...");
+    //                                await foreach (var x in (files[0] as IStorageFolder)!.GetItemsAsync())
+    //                                    switch (x)
+    //                                    {
+    //                                        case IStorageFile file:
+    //                                            Logger.Info($"Copying file {file.Name} to {downloadFolder}\\");
+    //                                            await file.CopyAsync(downloadFolder, file.Name);
+    //                                            break;
+    //                                        case IStorageFolder folder:
+    //                                            Logger.Info($"Copying folder {folder.Name} to {downloadFolder}\\");
+    //                                            new DirectoryInfo(folder.Path.AbsolutePath).CopyToFolder(downloadFolder.Path.AbsolutePath, true);
+    //                                            break;
+    //                                    }
+
+    //                                // Move the plugin folder if everything's fine
+    //                                Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
+    //                                Directory.Move(downloadFolder.Path.AbsolutePath, installFolder.Path.AbsolutePath);
+
+    //                                // Wait a bit
+    //                                await Task.Delay(3000);
+
+    //                                // Prepare our resources
+    //                                DropInstallerProgressRing.IsIndeterminate = false;
+    //                                DropInstallerProgressRing.Value = 100;
+
+    //                                DropInstallerHeaderTextBlock.Text =
+    //                                    LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installed")
+    //                                        .Format(files[0].Name);
+    //                                DropInstallerMessageTextBlock.Text =
+    //                                    LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Installed")
+    //                                        .Format(files[0].Name);
+
+    //                                DropInstallerMessageTextBlock.Opacity = 1.0;
+    //                                AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
+
+    //                                // Wait a moment and hide
+    //                                await Task.Delay(3500);
+
+    //                                // Unlock other controls
+    //                                SearchButton.IsEnabled = true;
+    //                                SearchTextBox.IsEnabled = true;
+
+    //                                // Show everything
+    //                                SearchPlaceholderGrid.Opacity = 1.0;
+    //                                SearchErrorGrid.Opacity = 0.0;
+    //                                NoResultsGrid.Opacity = 0.0;
+    //                                DeviceCodeGrid.Opacity = 0.0;
+    //                                DropInstallerGrid.Opacity = 0.0;
+    //                            }
+    //                            else
+    //                            {
+    //                                // Prepare our resources
+    //                                DropInstallerProgressRing.Opacity = 0.0;
+    //                                DropInstallerErrorIcon.Opacity = 1.0;
+
+    //                                DropInstallerHeaderTextBlock.Text =
+    //                                    LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
+    //                                        .Format(files[0].Name);
+    //                                DropInstallerMessageTextBlock.Text =
+    //                                    LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/NotFound")
+    //                                        .Format(files[0].Name);
+
+    //                                DropInstallerMessageTextBlock.Opacity = 1.0;
+    //                                AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
+
+    //                                // Show the result
+    //                                DropInstallerGrid.Opacity = 1.0;
+
+    //                                // Wait a moment and hide
+    //                                await Task.Delay(2500);
+
+    //                                // Unlock other controls
+    //                                SearchButton.IsEnabled = true;
+    //                                SearchTextBox.IsEnabled = true;
+
+    //                                // Show everything
+    //                                SearchPlaceholderGrid.Opacity = 1.0;
+    //                                SearchErrorGrid.Opacity = 0.0;
+    //                                NoResultsGrid.Opacity = 0.0;
+    //                                DeviceCodeGrid.Opacity = 0.0;
+    //                                DropInstallerGrid.Opacity = 0.0;
+    //                            }
+    //                        }
+    //                            break;
+    //                        case IStorageFile:
+    //                        {
+    //                            Logger.Info($"Dropped an installation package: {files[0].Name}");
+
+    //                            // Block other controls
+    //                            SearchButton.IsEnabled = false;
+    //                            SearchTextBox.IsEnabled = false;
+
+    //                            // Hide everything
+    //                            SearchPlaceholderGrid.Opacity = 0.0;
+    //                            SearchErrorGrid.Opacity = 0.0;
+    //                            NoResultsGrid.Opacity = 0.0;
+    //                            DeviceCodeGrid.Opacity = 0.0;
+    //                            DropInstallerGrid.Opacity = 0.0;
+    //                            SearchResultsGrid.Opacity = 0.0;
+
+    //                            DropInstallerMessageTextBlock.Opacity = 0.0;
+
+    //                            // Check if the file is a zip
+    //                            if (files[0].Name.EndsWith(".zip"))
+    //                            {
+    //                                // Search for a plugin dll
+    //                                using var archive = ZipFile.OpenRead(files[0].Path);
+    //                                if (archive.Entries.Any(x =>
+    //                                        x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
+    //                                {
+    //                                    // Prepare our resources
+    //                                    DropInstallerProgressRing.IsIndeterminate = true;
+    //                                    DropInstallerProgressRing.Opacity = 1.0;
+    //                                    DropInstallerErrorIcon.Opacity = 0.0;
+
+    //                                    DropInstallerHeaderTextBlock.Text =
+    //                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installing")
+    //                                            .Format(files[0].Name);
+
+    //                                    // Show the progress indicator
+    //                                    DropInstallerGrid.Opacity = 1.0;
+    //                                    AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
+
+    //                                    // Search for an empty folder in AppData
+    //                                    var installFolder = await GetAppDataPluginFolder(
+    //                                        string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                            .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                                    // Create an empty folder in TempAppData
+    //                                    var downloadFolder = await GetTempPluginFolder(
+    //                                        string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                            .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                                    Logger.Info("Preparing the file system...");
+
+    //                                    // Randomize the path if already exists
+    //                                    // Delete if only a single null folder
+    //                                    if (installFolder.GetItemsAsync().ToBlockingEnumerable().Any())
+    //                                        installFolder = await GetAppDataPluginFolder(
+    //                                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
+    //                                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+
+    //                                    // Try reserving the install folder
+    //                                    await installFolder.DeleteAsync();
+
+    //                                    // Try creating the download folder
+    //                                    await downloadFolder.DeleteAsync();
+
+    //                                    // Unpack the archive now
+    //                                    Logger.Info("Unpacking the new plugin from its package...");
+    //                                    archive.ExtractToDirectory(downloadFolder.Path.AbsolutePath, true);
+
+    //                                    // Move the plugin folder if everything's fine
+    //                                    Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
+    //                                    Directory.Move(downloadFolder.Path.AbsolutePath, installFolder.Path.AbsolutePath);
+
+    //                                    // Wait a bit
+    //                                    await Task.Delay(3000);
+
+    //                                    // Prepare our resources
+    //                                    DropInstallerProgressRing.IsIndeterminate = false;
+    //                                    DropInstallerProgressRing.Value = 100;
+
+    //                                    DropInstallerHeaderTextBlock.Text =
+    //                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installed")
+    //                                            .Format(files[0].Name);
+    //                                    DropInstallerMessageTextBlock.Text =
+    //                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Installed")
+    //                                            .Format(files[0].Name);
+
+    //                                    DropInstallerMessageTextBlock.Opacity = 1.0;
+    //                                    AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
+
+    //                                    // Wait a moment and hide
+    //                                    await Task.Delay(3500);
+
+    //                                    // Unlock other controls
+    //                                    SearchButton.IsEnabled = true;
+    //                                    SearchTextBox.IsEnabled = true;
+
+    //                                    // Show everything
+    //                                    SearchPlaceholderGrid.Opacity = 1.0;
+    //                                    SearchErrorGrid.Opacity = 0.0;
+    //                                    NoResultsGrid.Opacity = 0.0;
+    //                                    DeviceCodeGrid.Opacity = 0.0;
+    //                                    DropInstallerGrid.Opacity = 0.0;
+    //                                }
+    //                                else
+    //                                {
+    //                                    // Prepare our resources
+    //                                    DropInstallerProgressRing.Opacity = 0.0;
+    //                                    DropInstallerErrorIcon.Opacity = 1.0;
+
+    //                                    DropInstallerHeaderTextBlock.Text =
+    //                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
+    //                                            .Format(files[0].Name);
+    //                                    DropInstallerMessageTextBlock.Text =
+    //                                        LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/NotFound")
+    //                                            .Format(files[0].Name);
+
+    //                                    DropInstallerMessageTextBlock.Opacity = 1.0;
+    //                                    AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
+
+    //                                    // Show the result
+    //                                    DropInstallerGrid.Opacity = 1.0;
+
+    //                                    // Wait a moment and hide
+    //                                    await Task.Delay(2500);
+
+    //                                    // Unlock other controls
+    //                                    SearchButton.IsEnabled = true;
+    //                                    SearchTextBox.IsEnabled = true;
+
+    //                                    // Show everything
+    //                                    SearchPlaceholderGrid.Opacity = 1.0;
+    //                                    SearchErrorGrid.Opacity = 0.0;
+    //                                    NoResultsGrid.Opacity = 0.0;
+    //                                    DeviceCodeGrid.Opacity = 0.0;
+    //                                    DropInstallerGrid.Opacity = 0.0;
+    //                                }
+    //                            }
+    //                            else
+    //                            {
+    //                                // Prepare our resources
+    //                                DropInstallerProgressRing.Opacity = 0.0;
+    //                                DropInstallerErrorIcon.Opacity = 1.0;
+
+    //                                DropInstallerHeaderTextBlock.Text =
+    //                                    LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Error/Validating")
+    //                                        .Format(files[0].Name);
+    //                                DropInstallerMessageTextBlock.Text =
+    //                                    LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/Invalid")
+    //                                        .Format(files[0].Name);
+
+    //                                DropInstallerMessageTextBlock.Opacity = 1.0;
+    //                                AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
+
+    //                                // Show the result
+    //                                DropInstallerGrid.Opacity = 1.0;
+
+    //                                // Wait a moment and hide
+    //                                await Task.Delay(2500);
+
+    //                                // Unlock other controls
+    //                                SearchButton.IsEnabled = true;
+    //                                SearchTextBox.IsEnabled = true;
+
+    //                                // Show everything
+    //                                SearchPlaceholderGrid.Opacity = 1.0;
+    //                                SearchErrorGrid.Opacity = 0.0;
+    //                                NoResultsGrid.Opacity = 0.0;
+    //                                DeviceCodeGrid.Opacity = 0.0;
+    //                                DropInstallerGrid.Opacity = 0.0;
+    //                            }
+    //                        }
+    //                            break;
+    //                    }
+
+    //                    break;
+    //            }
+    //        }
+    //        catch (Exception ex)
+    //        {
+    //            // Prepare our resources
+    //            DropInstallerProgressRing.Opacity = 0.0;
+    //            DropInstallerErrorIcon.Opacity = 1.0;
+
+    //            DropInstallerHeaderTextBlock.Text = LocalizedJsonString(
+    //                "/SharedStrings/Plugins/Drop/Headers/Error/Exception");
+    //            DropInstallerMessageTextBlock.Text =
+    //                LocalizedJsonString("/SharedStrings/Plugins/Drop/Statuses/Error/Exception").Format(ex.Message);
+
+    //            DropInstallerMessageTextBlock.Opacity = 1.0;
+    //            AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
+
+    //            // Show the result
+    //            DropInstallerGrid.Opacity = 1.0;
+
+    //            // Wait a moment and hide
+    //            await Task.Delay(2500);
+
+    //            // Unlock other controls
+    //            SearchButton.IsEnabled = true;
+    //            SearchTextBox.IsEnabled = true;
+
+    //            // Show everything
+    //            SearchPlaceholderGrid.Opacity = 1.0;
+    //            SearchErrorGrid.Opacity = 0.0;
+    //            NoResultsGrid.Opacity = 0.0;
+    //            DeviceCodeGrid.Opacity = 0.0;
+    //            DropInstallerGrid.Opacity = 0.0;
+    //        }
+    //    }
+    //}
 
     private async Task InstallRemoteZipPlugin(Uri link)
     {
@@ -921,7 +917,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 
                 // Randomize the path if already exists
                 // Delete if only a single null folder
-                if ((await installFolder.GetItemsAsync()).Any())
+                if (installFolder.GetItemsAsync().ToBlockingEnumerable().Any())
                     installFolder = await GetAppDataPluginFolder(
                         string.Join("_", Guid.NewGuid().ToString().ToUpper()
                             .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
@@ -931,11 +927,10 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 
                 // Replace or create our installer file
                 var pluginArchive = await downloadFolder.CreateFileAsync(
-                    link.Segments.LastOrDefault("package.zip"),
-                    CreationCollisionOption.ReplaceExisting);
+                    link.Segments.LastOrDefault("package.zip"));
 
                 // Create an output stream and push all the available data to it
-                await using var fsPluginArchive = await pluginArchive.OpenStreamForWriteAsync();
+                await using var fsPluginArchive = await pluginArchive.OpenWriteAsync();
                 await stream!.CopyToAsync(fsPluginArchive); // The runtime will do the rest for us
 
                 // Close the stream
@@ -945,7 +940,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                 Logger.Info($"Validating the downloaded archive at {pluginArchive.Path}...");
 
                 // Search for a plugin dll
-                using var archive = ZipFile.OpenRead(pluginArchive.Path);
+                using var archive = ZipFile.OpenRead(pluginArchive.Path.AbsolutePath);
                 if (archive.Entries.Any(x =>
                         x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
                 {
@@ -959,15 +954,15 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 
                     // Unpack the archive now
                     Logger.Info("Unpacking the new plugin from its package...");
-                    archive.ExtractToDirectory(downloadFolder.Path, true);
+                    archive.ExtractToDirectory(downloadFolder.Path.AbsolutePath, true);
 
                     archive.Dispose(); // Close the archive file, dispose
                     Logger.Info("Deleting the plugin installation package...");
-                    File.Delete(pluginArchive.Path); // Cleanup after the install
+                    File.Delete(pluginArchive.Path.AbsolutePath); // Cleanup after the install
 
                     // Move the plugin folder if everything's fine
                     Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
-                    Directory.Move(downloadFolder.Path, installFolder.Path);
+                    Directory.Move(downloadFolder.Path.AbsolutePath, installFolder.Path.AbsolutePath);
 
                     // Wait a bit
                     await Task.Delay(3000);
@@ -1102,13 +1097,13 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         }
     }
 
-    private void SearcherGrid_DragEnter(object sender, DragEventArgs e)
-    {
-        if (e.DataView.Contains(StandardDataFormats.WebLink) ||
-            e.DataView.Contains(StandardDataFormats.Text) ||
-            e.DataView.Contains(StandardDataFormats.StorageItems))
-            e.AcceptedOperation = DataPackageOperation.Copy;
-    }
+    //private void SearcherGrid_DragEnter(object sender, DragEventArgs e)
+    //{
+    //    if (e.DataView.Contains(StandardDataFormats.WebLink) ||
+    //        e.DataView.Contains(StandardDataFormats.Text) ||
+    //        e.DataView.Contains(StandardDataFormats.StorageItems))
+    //        e.AcceptedOperation = DataPackageOperation.Copy;
+    //}
 
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -1134,7 +1129,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                 .AddQueryParameter("client_id", AppData.ApiToken, false)
                 .AddHeader("Accept", "application/json"));
 
-            if (!codeResponse.IsSuccessStatusCode || codeResponse.Content is null)
+            if (!codeResponse.IsSuccessful || codeResponse.Content is null)
                 throw new Exception(codeResponse.ErrorMessage);
 
             var codeResult = codeResponse.Content.TryParseJson(out var code);
@@ -1163,7 +1158,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                     .AddHeader("Accept", "application/json"));
 
                 // Check if the response was valid
-                if (authResponse.IsSuccessStatusCode && authResponse.Content is not null)
+                if (authResponse.IsSuccessful && authResponse.Content is not null)
                     if (authResponse.Content.TryParseJson(out var auth) && auth is not null)
                     {
                         // Search for any errors
@@ -1204,7 +1199,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                             DeviceCodeGrid.Opacity = 0.0;
                             NoResultsGrid.Opacity = 0.0;
 
-                            ResultForbiddenGrid.IsVisible = IsVisible.Collapsed;
+                            ResultForbiddenGrid.IsVisible = false;
                             SearchButton.IsEnabled = true;
                             SearchTextBox.IsEnabled = true;
 

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-
-namespace Amethyst.Utils;
+﻿namespace Amethyst.Utils;
 
 // https://stackoverflow.com/a/5097066
 public static class AsyncUtils

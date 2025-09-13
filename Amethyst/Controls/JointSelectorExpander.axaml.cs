@@ -4,6 +4,7 @@ using Amethyst.Pages;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
 
 namespace Amethyst.Controls;
@@ -43,7 +44,7 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
         AppData.Settings.SelectedTrackingDeviceGuid == AppData.Settings.TrackingDeviceGuid &&
         Trackers.Any(x => x.IsActive && x.IsManuallyManaged);
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void ResubscribeListeners()
     {

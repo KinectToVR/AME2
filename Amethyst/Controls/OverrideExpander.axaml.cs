@@ -24,7 +24,7 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
         Shared.Events.RequestOverrideExpandersCollapseEvent += (_, _) =>
         {
-            Shared.Main.DispatcherQueue.TryEnqueue(() => OverridesItemsExpander.IsExpanded = false);
+            Dispatcher.UIThread.Post(() => OverridesItemsExpander.IsExpanded = false);
             return Task.CompletedTask;
         };
     }

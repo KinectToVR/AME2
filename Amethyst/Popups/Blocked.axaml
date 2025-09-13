@@ -1,14 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<Page x:Class="Amethyst.Popups.Blocked"
-    xmlns:local="using:Amethyst.Popups"
-    x:DataType="local:Blocked"
-      xmlns="https://github.com/avaloniaui"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      Loaded="Page_Loaded"
-      
-      xmlns:popups="using:Amethyst.Popups"
-      xmlns:utils="clr-namespace:Amethyst.Utils">
+<UserControl x:Class="Amethyst.Popups.Blocked"
+             xmlns:local="using:Amethyst.Popups"
+             x:DataType="local:Blocked"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:popups="using:Amethyst.Popups"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             Loaded="Page_Loaded">
 
     <Grid Margin="15,0">
         <Grid.RowDefinitions>
@@ -31,9 +29,6 @@
                 <TextBlock Text="Amethyst" TextWrapping="NoWrap" Opacity="1.0"
                            Margin="33,12,0,0" x:Name="AppTitleLabel"
                            FontSize="12" FontWeight="SemiBold">
-                    <TextBlock.OpacityTransition>
-                        <ScalarTransition />
-                    </TextBlock.OpacityTransition>
                 </TextBlock>
 
                 <TextBlock Text="PREVIEW" TextWrapping="NoWrap" Margin="93,14,0,0"
@@ -41,66 +36,62 @@
                            FontSize="10" FontWeight="SemiLight" x:Name="PreviewBadgeLabel"
                            IsVisible="False"
                            Foreground="{ThemeResource SystemFillColorNeutralBrush}">
-                    <TextBlock.OpacityTransition>
-                        <ScalarTransition />
-                    </TextBlock.OpacityTransition>
                 </TextBlock>
             </Grid>
 
             <ScrollViewer Grid.Row="1" Padding="20,-20" Margin="-20,20,-20,20">
                 <StackPanel Orientation="Vertical">
                     <TextBlock Margin="0,15,0,0" TextWrapping="Wrap"
-                               Text="{Binding BlockedHeaderText}"
-                               Style="{ThemeResource TitleTextBlockStyle}" />
+                               Text="{Binding BlockedHeaderText}" />
                     <TextBlock Margin="0,8" TextWrapping="Wrap"
                                Text="{Binding BlockedMessageText}" />
 
                     <controls:ItemsRepeater ItemsSource="{Binding Blockers}">
-                        <DataTemplate x:DataType="popups:BlockingProcess">
-                            <StackPanel Margin="0,8,0,0"
-                                        Style="{ThemeResource CardSingleStyle}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                        <controls:ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="popups:BlockingProcess">
+                                <StackPanel Margin="0,8,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                                    <Image Grid.Column="0" Source="{Binding ProcessImage}"
-                                           IsVisible="{Binding ProcessPath.Exists}"
-                                           Height="24" Width="24" Margin="5,0,10,0" />
+                                        <Image Grid.Column="0" Source="{Binding ProcessImage}"
+                                               IsVisible="{Binding ProcessPath.Exists}"
+                                               Height="24" Width="24" Margin="5,0,10,0" />
 
-                                    <icons:FluentIconElement
-                                        Grid.Column="0" Symbol="QuestionCircle24"
-                                        IsVisible="{Binding ProcessInvalid}"
-                                        Height="24" Width="24" Margin="5,0,10,0" />
+                                        <!-- <icons:FluentIconElement -->
+                                        <!--     Grid.Column="0" Symbol="QuestionCircle24" -->
+                                        <!--     IsVisible="{Binding ProcessInvalid}" -->
+                                        <!--     Height="24" Width="24" Margin="5,0,10,0" /> -->
 
-                                    <TextBlock Grid.Column="1" Text="{Binding Process.ProcessName}" FontSize="15"
-                                               VerticalAlignment="Center" Margin="5,0,0,3" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Process.ProcessName}" FontSize="15"
+                                                   VerticalAlignment="Center" Margin="5,0,0,3" />
 
-                                    <Button Grid.Column="3" Style="{ThemeResource AccentButtonStyle}"
-                                            Click="KillProcessButton_Click" DataContext="{Binding}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <icons:FluentSymbolIcon
-                                                Symbol="Shield20" IsVisible="{Binding IsElevated}" />
-                                            <icons:FluentSymbolIcon
-                                                Symbol="Prohibited20" IsVisible="{Binding IsNotElevated}" />
+                                        <Button Grid.Column="3" Click="KillProcessButton_Click" DataContext="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <!-- <icons:FluentSymbolIcon -->
+                                                <!--     Symbol="Shield20" IsVisible="{Binding IsElevated}" /> -->
+                                                <!-- <icons:FluentSymbolIcon -->
+                                                <!--     Symbol="Prohibited20" IsVisible="{Binding IsNotElevated}" /> -->
 
-                                            <TextBlock Margin="10,0,0,0"
-                                                       FontSize="15"
-                                                       Text="{utils:Translate '/BlockedPage/Buttons/Kill'}" />
-                                        </StackPanel>
-                                    </Button>
+                                                <TextBlock Margin="10,0,0,0"
+                                                           FontSize="15"
+                                                           Text="{utils:Translate '/BlockedPage/Buttons/Kill'}" />
+                                            </StackPanel>
+                                        </Button>
 
-                                    <icons:FluentSymbolIcon
-                                        Grid.Column="4" IsVisible="{Binding IsElevated}" Symbol="Info20"
-                                        Margin="8,0,3,0" Tapped="FluentSymbolIcon_Tapped" />
-                                </Grid>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsRepeater>
+                                        <!-- <icons:FluentSymbolIcon -->
+                                        <!--     Grid.Column="4" IsVisible="{Binding IsElevated}" Symbol="Info20" -->
+                                        <!--     Margin="8,0,3,0" Tapped="FluentSymbolIcon_Tapped" /> -->
+                                    </Grid>
+                                </StackPanel>
+                            </DataTemplate>
+                        </controls:ItemsRepeater.ItemTemplate>
+                    </controls:ItemsRepeater>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
@@ -117,7 +108,7 @@
                     Content="{Binding SkipUpdatingText}" />
 
             <Button Grid.Column="1" Margin="5,0,0,0">
-                <FontIcon Glyph="&#xF2B7;" />
+                <controls:FontIcon Glyph="&#xF2B7;" />
 
                 <Button.Flyout>
                     <Flyout x:Name="LanguageComboFlyout"
@@ -139,12 +130,11 @@
         </Grid>
     </Grid>
 
-    <Page.Resources>
+    <UserControl.Resources>
         <ResourceDictionary>
             <Flyout x:Name="PermissionsFlyout_Info" Placement="BottomEdgeAlignedRight"
                     Opened="OptionBox_DropDownOpened" Closed="OptionBox_DropDownClosed">
-                <TextBlock
-                    Text="{utils:Translate '/BlockedPage/Flyouts/Elevated/Notice'}" />
+                <TextBlock Text="{utils:Translate '/BlockedPage/Flyouts/Elevated/Notice'}" />
             </Flyout>
             <Flyout x:Name="PermissionsFlyout_Open" Placement="Bottom"
                     Opened="OptionBox_DropDownOpened" Closed="OptionBox_DropDownClosed">
@@ -158,12 +148,12 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Button Click="ElevatedKillButton_Click" FontSize="15" Content="Proceed"
-                                Style="{ThemeResource AccentButtonStyle}" HorizontalAlignment="Stretch" />
+                                HorizontalAlignment="Stretch" />
                         <Button Click="CancelElevationButton_Click" FontSize="15" Grid.Column="1" Content="Cancel"
                                 HorizontalAlignment="Stretch" />
                     </Grid>
                 </StackPanel>
             </Flyout>
         </ResourceDictionary>
-    </Page.Resources>
-</Page>
+    </UserControl.Resources>
+</UserControl>

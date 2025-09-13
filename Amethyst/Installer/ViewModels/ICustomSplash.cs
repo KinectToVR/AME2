@@ -33,7 +33,7 @@ public class WelcomeSplash : ICustomSplash
     public WelcomeSplash()
     {
         Translator.Get.PropertyChanged +=
-            (_, _) => Shared.Main.DispatcherQueue.TryEnqueue(() => { OnPropertyChanged(); });
+            (_, _) => Dispatcher.UIThread.Post(() => { OnPropertyChanged(); });
     }
 
     public bool ShowVideo => false;
@@ -65,7 +65,7 @@ public class EndingSplash : ICustomSplash
     public EndingSplash()
     {
         Translator.Get.PropertyChanged +=
-            (_, _) => Shared.Main.DispatcherQueue.TryEnqueue(() => { OnPropertyChanged(); });
+            (_, _) => Dispatcher.UIThread.Post(() => { OnPropertyChanged(); });
     }
 
     public bool ShowVideo => true;

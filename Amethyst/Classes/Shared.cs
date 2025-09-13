@@ -104,7 +104,6 @@ public static class Shared
 
         public static bool EulaFlyoutResult;
         public static SemaphoreSlim EulaFlyoutClosed = new(0);
-        public static DispatcherHelper DispatcherQueue = new();
         public static INotificationManager NotificationManager; // TODO
 
         public class DispatcherHelper

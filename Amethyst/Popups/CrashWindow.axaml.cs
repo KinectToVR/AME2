@@ -1,26 +1,17 @@
-using System;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Web;
-using Windows.ApplicationModel.Activation;
-using Windows.Graphics;
-using Windows.System;
 using Amethyst.Classes;
 using Amethyst.Utils;
-using Microsoft.UI;
-using Microsoft.UI.Windowing;
 using Avalonia.Controls;
-using Microsoft.Windows.AppLifecycle;
-using WinRT.Interop;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Interactivity;
+using Avalonia.Styling;
+using FluentAvalonia.UI.Windowing;
 
 namespace Amethyst.Popups;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
 public sealed partial class CrashWindow : Window
 {
     public enum HandlerMode
@@ -184,11 +175,11 @@ public sealed partial class CrashWindow : Window
 
         // Load theme config
         Logger.Info("Loading theme configurations...");
-        RGrid.RequestedTheme = AppData.Settings.AppTheme switch
+        RequestedThemeVariant = AppData.Settings.AppTheme switch
         {
-            2 => ElementTheme.Light,
-            1 => ElementTheme.Dark,
-            _ => ElementTheme.Default
+            2 => ThemeVariant.Dark,
+            1 => ThemeVariant.Dark,
+            _ => ThemeVariant.Default
         };
 
         // Prepare placeholder strings (recovery mode)
@@ -200,18 +191,14 @@ public sealed partial class CrashWindow : Window
             logFileLocation = "0";
 
         // Prepare placeholder callbacks (recovery mode)
-        RoutedEventHandler primaryButtonHandler = Action_OpenCollective,
-            secondaryButtonHandler = Action_Close;
+        EventHandler<RoutedEventArgs> primaryButtonHandler = Action_OpenCollective;
+        EventHandler<RoutedEventArgs> secondaryButtonHandler = Action_Close;
 
         // Check if there's any launch arguments
         Logger.Info("Validating activation arguments...");
-        var activationUri = PathsHandler.IsAmethystPackaged
-            ? (AppInstance.GetCurrent().GetActivatedEventArgs().Data as
-                ProtocolActivatedEventArgs)?.Uri
-            : args.Length > 1 && args[1].StartsWith("amethyst-app:") &&
-              Uri.TryCreate(args[1], UriKind.RelativeOrAbsolute, out var au)
-                ? au
-                : null;
+        var activationUri = args.Length > 1 && args[1].StartsWith("amethyst-app:") &&
+              Uri.TryCreate(args[1], UriKind.RelativeOrAbsolute, out var au) ? au
+            : null;
 
         Logger.Info($"Activated via uri of: {activationUri}");
         if (activationUri is not null && activationUri.Segments.Length > 0)
@@ -406,7 +393,6 @@ public sealed partial class CrashWindow : Window
 
             case HandlerMode.Notification:
             {
-                Interfacing.SetupNotificationManager();
                 Interfacing.ShowToast(
                     HttpUtility.UrlDecode(activationUri?.Fragment.TrimStart('#').Split('+').FirstOrDefault()),
                     HttpUtility.UrlDecode(activationUri?.Fragment.TrimStart('#').Split('+').LastOrDefault()));
@@ -436,56 +422,56 @@ public sealed partial class CrashWindow : Window
         {
             // ignored
         }
-
-        SetWindowSize(WindowNative
-            .GetWindowHandle(this), width, height);
-
-        var appWindow = AppWindow.GetFromWindowId(
-            Win32Interop.GetWindowIdFromWindow(
-                WindowNative.GetWindowHandle(this)));
-
-        // Fix no icon in titlebar/task view
-        appWindow.SetIcon(Path.Combine(
-            Directory.GetParent(Assembly.GetExecutingAssembly().Location)?.ToString() ?? string.Empty,
-            "Assets", "crashhandler.ico"));
-
-        // Custom titlebar
-        if (AppWindowTitleBar.IsCustomizationSupported())
-        {
-            // Chad Windows 11
-
-            appWindow.TitleBar.ExtendsContentIntoTitleBar = true;
-            appWindow.TitleBar.SetDragRectangles([
-                new RectInt32(0, 0, 10000000, 30)
-            ]);
-
-            appWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
-            appWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
-            appWindow.TitleBar.ButtonHoverBackgroundColor =
-                appWindow.TitleBar.ButtonPressedBackgroundColor;
-        }
-        else
-            // Poor ass Windows 10
-        {
-            ExtendsContentIntoTitleBar = true;
-        }
-
-        // Center the window on the screen
-        SetWindowPos(WindowNative
-                .GetWindowHandle(this), 0x0000,
-            GetSystemMetrics(SystemMetric.SmCxscreen) / 2 - width / 2,
-            GetSystemMetrics(SystemMetric.SmCyscreen) / 2 - height / 2,
-            width, height, 0x0040); // SWP_SHOWWINDOW
+        
+        // SetWindowSize(WindowNative
+        //     .GetWindowHandle(this), width, height);
+        //
+        // var appWindow = AppWindow.GetFromWindowId(
+        //     Win32Interop.GetWindowIdFromWindow(
+        //         WindowNative.GetWindowHandle(this)));
+        //
+        // // Fix no icon in titlebar/task view
+        // appWindow.SetIcon(Path.Combine(
+        //     Directory.GetParent(Assembly.GetExecutingAssembly().Location)?.ToString() ?? string.Empty,
+        //     "Assets", "crashhandler.ico"));
+        //
+        // // Custom titlebar
+        // if (AppWindowTitleBar.IsCustomizationSupported())
+        // {
+        //     // Chad Windows 11
+        //
+        //     appWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+        //     appWindow.TitleBar.SetDragRectangles([
+        //         new RectInt32(0, 0, 10000000, 30)
+        //     ]);
+        //
+        //     appWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
+        //     appWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+        //     appWindow.TitleBar.ButtonHoverBackgroundColor =
+        //         appWindow.TitleBar.ButtonPressedBackgroundColor;
+        // }
+        // else
+        //     // Poor ass Windows 10
+        // {
+        //     ExtendsContentIntoTitleBar = true;
+        // }
+        //
+        // // Center the window on the screen
+        // SetWindowPos(WindowNative
+        //         .GetWindowHandle(this), 0x0000,
+        //     GetSystemMetrics(SystemMetric.SmCxscreen) / 2 - width / 2,
+        //     GetSystemMetrics(SystemMetric.SmCyscreen) / 2 - height / 2,
+        //     width, height, 0x0040); // SWP_SHOWWINDOW
 
         // (Second try ...but first)
         Activate();
 
         // Another one
-        AppWindow.Show(true);
+        Show();
 
-        // And show it (forcibly)
-        SetForegroundWindow(WindowNative
-            .GetWindowHandle(this));
+        // // And show it (forcibly)
+        // SetForegroundWindow(WindowNative
+        //     .GetWindowHandle(this));
 
         // Construct the dialog
         DialogView = new CrashDialog

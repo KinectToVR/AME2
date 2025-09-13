@@ -214,7 +214,7 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
 
     public void AssetsChanged(object o, FileSystemEventArgs fileSystemEventArgs)
     {
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             // Hot reload device string resources
             Logger.Info($"Service ({Guid}, {Name}) assets have changed, reloading!");

@@ -1,42 +1,16 @@
-﻿using System.Diagnostics;
-using System.Runtime.InteropServices;
+﻿using Avalonia.Media.Imaging;
+using Splat;
 
-public static class SystemShell
+public interface ISystemShell
 {
-    [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod", SetLastError = true)]
-    public static extern uint TimeBeginPeriod(uint uMilliseconds);
+    public static ISystemShell Instance => Locator.Current.GetService<ISystemShell>();
 
-    [DllImport("winmm.dll", EntryPoint = "timeEndPeriod", SetLastError = true)]
-    public static extern uint TimeEndPeriod(uint uMilliseconds);
-
-    public static void OpenFolderAndSelectItem(string path)
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"/select,\"{path}\"",
-                UseShellExecute = true
-            });
-        }
-        else if (OperatingSystem.IsMacOS())
-        {
-            Process.Start("open", $"-R \"{path}\"");
-        }
-        else if (OperatingSystem.IsLinux())
-        {
-            Process.Start("xdg-open", $"\"{path}\"");
-            // or "nautilus --select" if available
-        }
-    }
-
-    public static void OpenFolderAndSelectItem(Uri path)
-    {
-        OpenFolderAndSelectItem(path.ToString());
-    }
+    uint TimeBeginPeriod(uint uMilliseconds);
+    uint TimeEndPeriod(uint uMilliseconds);
+    void OpenFolderAndSelectItem(string path);
+    void OpenFolderAndSelectItem(Uri path);
+    Bitmap GetFileIcon(string path);
 }
-
 
 #if FALSE
 using System;

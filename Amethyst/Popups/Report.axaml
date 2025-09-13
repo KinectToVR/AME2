@@ -6,10 +6,8 @@
              xmlns:popups="using:Amethyst.Popups"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="1200"
              x:Class="Amethyst.Popups.Report"
-    xmlns:local="using:Amethyst.Popups"
-    x:DataType="local:Report"
-    xmlns:local="using:Amethyst.Popups"
-    x:DataType="local:Report"
+             xmlns:local="using:Amethyst.Popups"
+             x:DataType="local:Report"
              x:CompileBindings="True"
              Loaded="Page_Loaded">
 
@@ -68,44 +66,42 @@
                         <TextBlock Margin="0,8" TextWrapping="Wrap"
                                    Text="{utils:Translate '/ReportPage/Contents/Captured'}" />
 
-                        <Grid HorizontalAlignment="Stretch" Style="{ThemeResource GridCardSingleStyle}"
-                              Padding="20" Margin="0,8">
+                        <Grid HorizontalAlignment="Stretch">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Grid Background="{ThemeResource CardBackgroundFillColorDefault}"
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefault}"
                                   HorizontalAlignment="Center" CornerRadius="4" BorderThickness="1"
-                                  CanDrag="true" BorderBrush="{ThemeResource SystemAccentColor}"
-                                  DragStarting="FilesGrid_DragStarting" Opacity="{Binding DragGridOpacity}">
-
-                                <GridView IsEnabled="{Binding IsNotElevated}"
-                                          ItemsSource="{Binding CollectedFiles}"
-                                          SelectionMode="None" CanDragItems="False" IsHitTestVisible="False">
-                                    <GridView.ItemContainerStyle>
-                                        <Style TargetType="GridViewItem">
-                                            <Setter Property="Margin" Value="10" />
-                                        </ControlTheme>
-                                    </GridView.ItemContainerStyle>
-
-                                    <GridView.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <ItemsWrapGrid Margin="0,0,0,-5"
-                                                           HorizontalAlignment="Center"
-                                                           MaximumRowsOrColumns="4" Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </GridView.ItemsPanel>
-
-                                    <GridView.ItemTemplate>
-                                        <DataTemplate x:DataType="popups:AppDataFile">
-                                            <Grid >
-                                                <icons:FluentIconElement Symbol="{Binding Icon}" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </GridView.ItemTemplate>
-                                </GridView>
-                            </Grid>
+                                  Opacity="{Binding DragGridOpacity}">
+                                
+                                <!-- <GridView IsEnabled="{Binding IsNotElevated}" -->
+                                <!--           ItemsSource="{Binding CollectedFiles}" -->
+                                <!--           SelectionMode="None" CanDragItems="False" IsHitTestVisible="False"> -->
+                                <!--     <GridView.ItemContainerStyle> -->
+                                <!--         <Style TargetType="GridViewItem"> -->
+                                <!--             <Setter Property="Margin" Value="10" /> -->
+                                <!--             </ControlTheme> -->
+                                <!--     </GridView.ItemContainerStyle> -->
+                                <!-- -->
+                                <!--     <GridView.ItemsPanel> -->
+                                <!--         <ItemsPanelTemplate> -->
+                                <!--             <ItemsWrapGrid Margin="0,0,0,-5" -->
+                                <!--                            HorizontalAlignment="Center" -->
+                                <!--                            MaximumRowsOrColumns="4" Orientation="Horizontal" /> -->
+                                <!--         </ItemsPanelTemplate> -->
+                                <!--     </GridView.ItemsPanel> -->
+                                <!-- -->
+                                <!--     <GridView.ItemTemplate> -->
+                                <!--         <DataTemplate x:DataType="popups:AppDataFile"> -->
+                                <!--             <Grid> -->
+                                <!--                 <icons:FluentIconElement Symbol="{Binding Icon}" /> -->
+                                <!--             </Grid> -->
+                                <!--         </DataTemplate> -->
+                                <!--     </GridView.ItemTemplate> -->
+                                <!-- </GridView> -->
+                            </Border>
 
                             <TextBlock Margin="0,20,0,0" TextWrapping="Wrap"
                                        Grid.Row="1" Opacity="0.8" Text="{Binding DragCaption}" />

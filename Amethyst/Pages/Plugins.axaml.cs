@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation and Contributors.
-// Licensed under the MIT License.
-
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -9,30 +6,22 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
-using Windows.ApplicationModel.DataTransfer;
-using Windows.Storage;
-using Windows.System;
 using Amethyst.Classes;
 using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Input;
-using Microsoft.UI.Xaml.Media.Animation;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using FluentAvalonia.UI.Media.Animation;
 using Newtonsoft.Json.Linq;
-using RestSharp;
 using static Amethyst.Classes.Interfacing;
 using static Amethyst.MVVM.StorePlugin;
 
 namespace Amethyst.Pages;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class Plugins : Page, INotifyPropertyChanged
+public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 {
     public delegate void RequestShowRateExceeded(object sender, EventArgs e);
 
@@ -42,6 +31,7 @@ public sealed partial class Plugins : Page, INotifyPropertyChanged
     public Plugins()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
@@ -49,7 +39,7 @@ public sealed partial class Plugins : Page, INotifyPropertyChanged
         Shared.TeachingTips.PluginsPage.StoreTeachingTip = PluginsStoreTeachingTip;
 
         RequestShowRateExceededEvent += (_, _) =>
-            Shared.Main.DispatcherQueue.TryEnqueue(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 // API rate exceeded, show the authorization toast
                 SearchPlaceholderGrid.Opacity = 0.0;
@@ -83,13 +73,16 @@ public sealed partial class Plugins : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_pluginsPageLoadedOnce && CurrentPageTag == "plugins")
-                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
                 Shared.Events.ReloadPluginsPageEvent.Reset();
             }
         });
     }
+    
+    public IEnumerable<LoadAttemptedPlugin> LoadedPluginsList => AppPlugins.LoadedPluginsList;
+    public IEnumerable<LoadAttemptedPlugin> ErrorPluginsList => AppPlugins.ErrorPluginsList;
 
     public bool LoadingData { get; set; }
     public bool FinishedLoadingData { get; set; } = true;
@@ -131,7 +124,7 @@ public sealed partial class Plugins : Page, INotifyPropertyChanged
         await ProcessQuery(SearchTextBox.Text); // Search using our query
     }
 
-    private async void SearchTextBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    private async void SearchTextBox_KeyDown(object sender, KeyEventArgs keyEventArgs)
     {
         if (e.Key != VirtualKey.Enter) return; // Discard non-confirms
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1126,7 +1119,7 @@ public sealed partial class Plugins : Page, INotifyPropertyChanged
         NoResultsGrid.Opacity = 0.0;
     }
 
-    private async void LoginTextBlock_Tapped(object sender, TappedRoutedEventArgs e)
+    private async void LoginTextBlock_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
         // Hide everything else
         SearchPlaceholderGrid.Opacity = 0.0;

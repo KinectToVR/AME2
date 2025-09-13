@@ -1,30 +1,20 @@
-using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Windows.Globalization;
-using Windows.System;
-using Windows.System.UserProfile;
 using Amethyst.Classes;
 using Amethyst.MVVM;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
-using Microsoft.UI.Xaml.Media.Animation;
-using WinRT;
+using Avalonia.Threading;
+using FluentAvalonia.UI.Media.Animation;
 using static Amethyst.Classes.Shared.TeachingTips;
 
 namespace Amethyst.Pages;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class Settings : Page, INotifyPropertyChanged
+public sealed partial class Settings : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
     private bool _settingsPageLoadedOnce;
@@ -32,6 +22,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
     public Settings()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
@@ -54,8 +45,6 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         // This 'ease in' transition will affect the added expander
         AppData.Settings.TrackersVector.ToList().ForEach(tracker =>
         {
-            tracker.SettingsExpanderTransitions =
-                [new RepositionThemeTransition()];
             tracker.OnPropertyChanged(); // Refresh the transition
         });
 
@@ -80,13 +69,22 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_settingsPageLoadedOnce && Interfacing.CurrentPageTag == "settings")
-                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
                 Shared.Events.ReloadSettingsPageEvent.Reset();
             }
         });
     }
+
+    public static bool EnableAppSounds { get => AppData.Settings.EnableAppSounds; set => AppData.Settings.EnableAppSounds = value; }
+    public static uint AppSoundsVolume { get => AppData.Settings.AppSoundsVolume; set => AppData.Settings.AppSoundsVolume = value; }
+    public static bool IsFlipEnabled { get => AppData.Settings.IsFlipEnabled; set => AppData.Settings.IsFlipEnabled = value; }
+    public static bool IsExternalFlipEnabled { get => AppData.Settings.IsExternalFlipEnabled; set => AppData.Settings.IsExternalFlipEnabled = value; }
+    public static ObservableCollection<AppTracker> TrackersVector { get => AppData.Settings.TrackersVector; set => AppData.Settings.TrackersVector = value; }
+    public static bool UseTrackerPairs { get => AppData.Settings.UseTrackerPairs; set => AppData.Settings.UseTrackerPairs = value; }
+    public static bool AutoSpawnEnabledJoints { get => AppData.Settings.AutoSpawnEnabledJoints; set => AppData.Settings.AutoSpawnEnabledJoints = value; }
+    public static bool CheckForOverlappingTrackers { get => AppData.Settings.CheckForOverlappingTrackers; set => AppData.Settings.CheckForOverlappingTrackers = value; }
 
     public List<AppTrackerEntry> ToggleableTrackerEntries => Enum.GetValues<TrackerType>()
         // Pick all non-default (additional) trackers
@@ -98,9 +96,9 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         .Select(x => new AppTrackerEntry { TrackerRole = x }).ToList();
 
     // MVVM stuff: service settings and its status
-    private IEnumerable<Page> ServiceSettingsPage =>
+    private IEnumerable<UserControl> ServiceSettingsPage =>
     [
-        AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as Page
+        AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as UserControl
     ];
 
     private IEnumerable<string> LoadedServiceNames =>
@@ -112,7 +110,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
     private bool ServiceStatusError => AppPlugins.CurrentServiceEndpoint.StatusError;
 
     private bool ServiceSupportsSettings => AppPlugins.CurrentServiceEndpoint.IsSettingsDaemonSupported &&
-                                            AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot is Page;
+                                            AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot is UserControl;
 
     private bool CanAutoStartAmethyst => AppPlugins.CurrentServiceEndpoint.CanAutoStartAmethyst && ServiceNotRelay;
 
@@ -121,9 +119,9 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         get
         {
             var message = StringUtils.SplitStatusString(AppPlugins.CurrentServiceEndpoint.ServiceStatusString);
-            return message is null || message.Length < 3
-                ? ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"]
-                : message; // If everything is all right this time
+            return message is null || message.Length < 3 ?
+                ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"] :
+                message; // If everything is all right this time
         }
     }
 
@@ -140,9 +138,9 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         {
             var result = Interfacing.LocalizedJsonString(
                 "/SettingsPage/Buttons/RestartService").Format(AppPlugins.CurrentServiceEndpoint.Name);
-            return result.Length <= 20
-                ? result
-                : Interfacing.LocalizedJsonString(
+            return result.Length <= 20 ?
+                result :
+                Interfacing.LocalizedJsonString(
                     "/SettingsPage/Buttons/RestartService").Format("").Trim();
         }
     }
@@ -190,7 +188,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         AppData.Settings.TrackersVector.CollectionChanged += (_, _) =>
         {
             // Trackers' collection has changed, 
-            Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+            Dispatcher.UIThread.Post(async () =>
             {
                 // This 'ease in' transition will affect the added expander
                 AppData.Settings.TrackersVector.ToList().ForEach(tracker =>
@@ -360,42 +358,27 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         AppData.Settings.SaveSettings();
     }
 
-    private void AutoStartCheckBox_Checked(object sender, RoutedEventArgs e)
+    private void AutoStartCheckBox_Toggled(object sender, RoutedEventArgs e)
     {
+        if (sender is not CheckBox { IsLoaded: true } checkBox) return;
+
         // Don't react to pre-init signals
         if (!Shared.Settings.SettingsTabSetupFinished) return;
-        AppPlugins.CurrentServiceEndpoint.AutoStartAmethyst = true;
+        AppPlugins.CurrentServiceEndpoint.AutoStartAmethyst = checkBox.IsChecked ?? false;
 
         // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOn);
+        AppSounds.PlayAppSound((checkBox.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
-    private void AutoStartCheckBox_Unchecked(object sender, RoutedEventArgs e)
+    private void CheckBox_ToggledSound(object sender, RoutedEventArgs e)
     {
-        // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
-        AppPlugins.CurrentServiceEndpoint.AutoStartAmethyst = false;
+        if (sender is not CheckBox { IsLoaded: true } checkBox) return;
 
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOff);
-    }
-
-    private void CheckBox_CheckedSound(object sender, RoutedEventArgs e)
-    {
         // Don't react to pre-init signals
         if (!Shared.Settings.SettingsTabSetupFinished) return;
 
         // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOn);
-    }
-
-    private void CheckBox_UncheckedSound(object sender, RoutedEventArgs e)
-    {
-        // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound((checkBox.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     private async void AutoStartTeachingTip_ActionButtonClick(TeachingTip sender, object args)
@@ -468,9 +451,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         }
 
         // Play a sound
-        AppSounds.PlayAppSound(sender.As<ToggleSwitch>().IsOn
-            ? AppSounds.AppSoundType.ToggleOn
-            : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(sender.As<ToggleSwitch>().IsOn ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     private void ToggleFlipTeachingTip_Closed(TeachingTip sender, TeachingTipClosedEventArgs args)
@@ -508,8 +489,8 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void MenuFlyout_Closing(FlyoutBase sender,
-        FlyoutBaseClosingEventArgs args)
+    private void MenuFlyout_Closing(object o,
+        CancelEventArgs cancelEventArgs)
     {
         // Don't react to pre-init signals
         if (!Shared.Settings.SettingsTabSetupFinished) return;
@@ -522,9 +503,9 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
     {
         // If the extflip is from Amethyst
         AppData.Settings.ExternalFlipCalibrationMatrix =
-            AppData.Settings.TrackersVector[0].IsOrientationOverridden
-                ? AppData.Settings.TrackersVector[0].Orientation
-                : Interfacing.GetVrTrackerPoseCalibrated("waist").Orientation;
+            AppData.Settings.TrackersVector[0].IsOrientationOverridden ?
+                AppData.Settings.TrackersVector[0].Orientation :
+                Interfacing.GetVrTrackerPoseCalibrated("waist").Orientation;
 
         Logger.Info($"Captured orientation for external flip: {AppData.Settings.ExternalFlipCalibrationMatrix}");
         AppData.Settings.SaveSettings();
@@ -574,11 +555,8 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         DimGrid.Opacity = 0.35;
         DimGrid.IsHitTestVisible = true;
 
-        LearnAboutFiltersFlyout.ShowAt(LearnAboutFiltersButton, new FlyoutShowOptions
-        {
-            Placement = FlyoutPlacementMode.Full,
-            ShowMode = FlyoutShowMode.Transient
-        });
+        LearnAboutFiltersFlyout.ShowAt(LearnAboutFiltersButton,
+            new FlyoutShowOptions { Placement = FlyoutPlacementMode.Full, ShowMode = FlyoutShowMode.Transient });
     }
 
     private void LearnAboutFiltersFlyout_Closed(object sender, object e)
@@ -712,7 +690,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
 
     private void ViewLogsButton_Click(object sender, RoutedEventArgs e)
     {
-        SystemShell.OpenFolderAndSelectItem(Logger.LogFilePath);
+        ISystemShell.Instance.OpenFolderAndSelectItem(Logger.LogFilePath);
 
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -734,9 +712,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         if (!Shared.Settings.SettingsTabSetupFinished) return;
 
         // Play a sound
-        AppSounds.PlayAppSound((sender as ToggleMenuFlyoutItem)!.IsChecked
-            ? AppSounds.AppSoundType.ToggleOn
-            : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound((sender as ToggleMenuFlyoutItem)!.IsChecked ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
 
         // Notify of the setup end
         Shared.Settings.SettingsTabSetupFinished = false;
@@ -748,11 +724,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         // Create a new tracker
         if ((sender as ToggleMenuFlyoutItem)!.IsChecked)
         {
-            AppData.Settings.TrackersVector.Add(new AppTracker
-            {
-                Role = role,
-                Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role]
-            });
+            AppData.Settings.TrackersVector.Add(new AppTracker { Role = role, Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role] });
         }
 
         // If the tracker was unchecked
@@ -832,7 +804,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         OnPropertyChanged(); // Retry 2
     }
 
-    private void RefreshServiceButton_Click(SplitButton sender, SplitButtonClickEventArgs args)
+    private void RefreshServiceButton_Click(object o, RoutedEventArgs routedEventArgs)
     {
         Logger.Info($"Now reinitializing service endpoint {AppPlugins.CurrentServiceEndpoint.Guid}...");
         AppPlugins.CurrentServiceEndpoint.Initialize();
@@ -848,9 +820,9 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         // Set up the co/re/disconnect button
         Shared.General.ToggleTrackersButton.IsChecked = false;
         Shared.General.ToggleTrackersButtonText.Text =
-            Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned
-                ? "/GeneralPage/Buttons/TrackersToggle/Reconnect"
-                : "/GeneralPage/Buttons/TrackersToggle/Connect");
+            Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned ?
+                "/GeneralPage/Buttons/TrackersToggle/Reconnect" :
+                "/GeneralPage/Buttons/TrackersToggle/Connect");
 
         // Mark the service as non-failed, clean
         Interfacing.ServiceEndpointFailure = false;
@@ -898,9 +870,9 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         // Set up the co/re/disconnect button
         Shared.General.ToggleTrackersButton.IsChecked = false;
         Shared.General.ToggleTrackersButtonText.Text =
-            Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned
-                ? "/GeneralPage/Buttons/TrackersToggle/Reconnect"
-                : "/GeneralPage/Buttons/TrackersToggle/Connect");
+            Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned ?
+                "/GeneralPage/Buttons/TrackersToggle/Reconnect" :
+                "/GeneralPage/Buttons/TrackersToggle/Connect");
 
         // Mark the service as non-failed, clean
         Interfacing.ServiceEndpointFailure = false;
@@ -986,9 +958,9 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         // Set up the co/re/disconnect button
         Shared.General.ToggleTrackersButton.IsChecked = false;
         Shared.General.ToggleTrackersButtonText.Text =
-            Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned
-                ? "/GeneralPage/Buttons/TrackersToggle/Reconnect"
-                : "/GeneralPage/Buttons/TrackersToggle/Connect");
+            Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned ?
+                "/GeneralPage/Buttons/TrackersToggle/Reconnect" :
+                "/GeneralPage/Buttons/TrackersToggle/Connect");
 
         // Mark the service as non-failed, disable trackers
         Interfacing.ServiceEndpointFailure = false;
@@ -1068,7 +1040,7 @@ public sealed partial class Settings : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void ReplayFlyout_OnClosing(FlyoutBase sender, FlyoutBaseClosingEventArgs args)
+    private void ReplayFlyout_OnClosing(object o, CancelEventArgs cancelEventArgs)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }

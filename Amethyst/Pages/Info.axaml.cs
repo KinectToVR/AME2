@@ -1,12 +1,8 @@
 ﻿using System;
 using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Windows.System;
 using Amethyst.Classes;
 using Amethyst.Contract;
+using Amethyst.Services;
 using Amethyst.Utils;
 using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Scripting;
@@ -14,15 +10,13 @@ using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Input;
-using Microsoft.UI.Xaml.Media.Animation;
-using Windows.ApplicationModel.DataTransfer;
+using Avalonia.Threading;
+using FluentAvalonia.UI.Data;
+using FluentAvalonia.UI.Media.Animation;
 
 namespace Amethyst.Pages;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class Info : Page, INotifyPropertyChanged
+public sealed partial class Info : UserControl, INotifyPropertyChanged
 {
     private bool _commandConfirmLocked;
     private bool _infoPageLoadedOnce;
@@ -30,6 +24,7 @@ public sealed partial class Info : Page, INotifyPropertyChanged
     public Info()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Shared.TeachingTips.InfoPage.HelpTeachingTip = HelpTeachingTip;
@@ -49,7 +44,7 @@ public sealed partial class Info : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_infoPageLoadedOnce && Interfacing.CurrentPageTag == "info")
-                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
                 Shared.Events.ReloadInfoPageEvent.Reset();
@@ -58,6 +53,8 @@ public sealed partial class Info : Page, INotifyPropertyChanged
     }
 
     // MVVM stuff
+    public string Version => AppData.VersionString.Item2;
+
     public event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -119,7 +116,7 @@ public sealed partial class Info : Page, INotifyPropertyChanged
         Shared.TeachingTips.PluginsPage.ManagerTeachingTip.IsOpen = true;
     }
 
-    private void K2DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    private void K2DoubleTapped(object sender, TappedEventArgs tappedEventArgs)
     {
         // Show a console-text-box popup
         CommandFlyout.ShowAt(TargetGrid);
@@ -130,46 +127,49 @@ public sealed partial class Info : Page, INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
 
-    private async void CommandTextBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    private async void CommandTextBox_KeyDown(object sender, KeyEventArgs keyEventArgs)
     {
-        if (e.Key == VirtualKey.Enter && !string.IsNullOrEmpty((sender as TextBox)?.Text))
+        if (sender is not TextBox { Text: not null } textBox) return;
+        if (keyEventArgs.Key == Key.Enter && !string.IsNullOrEmpty(textBox.Text))
         {
             if (_commandConfirmLocked) return;
             _commandConfirmLocked = true; // Don't re-accept now!
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
 
             // Check starts-with first : toast?
-            if (((TextBox)sender).Text.ToLowerInvariant().StartsWith("toast "))
+            if (textBox.Text.ToLowerInvariant().StartsWith("toast "))
             {
                 Interfacing.ShowToast(
-                    (((TextBox)sender).Text.Contains('/') // Check if there's any description content preset
-                        ? ((TextBox)sender).Text[
-                            "toast ".Length..((TextBox)sender).Text.IndexOf("/", StringComparison.Ordinal)]
-                        : ((TextBox)sender).Text["toast ".Length..])?.Trim(), // Don't show toast text if invalid
-                    ((TextBox)sender).Text.Contains('/') // Check if there's any description content preset
-                        ? ((TextBox)sender).Text[(((TextBox)sender).Text.IndexOf("/", StringComparison.Ordinal) + 1)..]
-                        : "No toast description provided."); // Don't show toast description if invalid
+                    (textBox.Text.Contains('/') // Check if there's any description content preset
+                        ?
+                        textBox.Text[
+                            "toast ".Length..textBox.Text.IndexOf("/", StringComparison.Ordinal)] :
+                        textBox.Text["toast ".Length..])?.Trim(), // Don't show toast text if invalid
+                    textBox.Text.Contains('/') // Check if there's any description content preset
+                        ?
+                        textBox.Text[(textBox.Text.IndexOf("/", StringComparison.Ordinal) + 1)..] :
+                        "No toast description provided."); // Don't show toast description if invalid
 
-                SetCommandText($"Toast with payload \"{((TextBox)sender).Text["toast ".Length..]}\" sent!");
+                SetCommandText($"Toast with payload \"{textBox.Text["toast ".Length..]}\" sent!");
                 return; // Nothing else to do!
             }
 
             // Check starts-with first : crash/exit/fail?
-            if (((TextBox)sender).Text.ToLowerInvariant().StartsWith("exit ") ||
-                ((TextBox)sender).Text.ToLowerInvariant().StartsWith("fail "))
+            if (textBox.Text.ToLowerInvariant().StartsWith("exit ") ||
+                textBox.Text.ToLowerInvariant().StartsWith("fail "))
             {
-                if (int.TryParse(((TextBox)sender).Text["exit ".Length..].Trim(), out var code))
+                if (int.TryParse(textBox.Text["exit ".Length..].Trim(), out var code))
                 {
                     // Exit with a code to be parsed by the crash handler
-                    Logger.Info($"Exit with code \"{((TextBox)sender).Text["exit ".Length..].Trim()}\" requested!");
+                    Logger.Info($"Exit with code \"{textBox.Text["exit ".Length..].Trim()}\" requested!");
                     Interfacing.IsExitHandled = true;
                     Environment.Exit(code); // Prepare and exit
                 }
                 else
                 {
                     // Exit with a custom message to be shown by the crash handler
-                    Logger.Info($"Exit with payload \"{((TextBox)sender).Text["exit ".Length..].Trim()}\" requested!");
-                    Interfacing.Fail(((TextBox)sender).Text["exit ".Length..].Trim());
+                    Logger.Info($"Exit with payload \"{textBox.Text["exit ".Length..].Trim()}\" requested!");
+                    Interfacing.Fail(textBox.Text["exit ".Length..].Trim());
                 }
 
                 SetCommandText("Sending a crash signal failed for some reason!");
@@ -177,14 +177,14 @@ public sealed partial class Info : Page, INotifyPropertyChanged
             }
 
             // Check starts-with first : crash/exit/fail?
-            if (((TextBox)sender).Text.ToLowerInvariant().StartsWith("eval "))
+            if (textBox.Text.ToLowerInvariant().StartsWith("eval "))
             {
                 // Exit with a custom message to be shown by the crash handler
-                Logger.Info($"Trying to evaluate expression \"{((TextBox)sender).Text["eval ".Length..].Trim()}\"...");
+                Logger.Info($"Trying to evaluate expression \"{textBox.Text["eval ".Length..].Trim()}\"...");
 
                 try
                 {
-                    var text = (await CSharpScript.EvaluateAsync(((TextBox)sender).Text["eval ".Length..].Trim(),
+                    var text = (await CSharpScript.EvaluateAsync(textBox.Text["eval ".Length..].Trim(),
                         ScriptOptions.Default.WithImports("Amethyst.Classes")
                             .WithReferences(typeof(Interfacing).Assembly).AddImports("System.Linq"))).ToString();
 
@@ -192,9 +192,7 @@ public sealed partial class Info : Page, INotifyPropertyChanged
 
                     try
                     {
-                        var clipboardData = new DataPackage { RequestedOperation = DataPackageOperation.Copy };
-                        clipboardData.SetText(text);
-                        Clipboard.SetContent(clipboardData);
+                        await ClipboardService.SetTextAsync(text);
                     }
                     catch (Exception ex)
                     {
@@ -209,9 +207,9 @@ public sealed partial class Info : Page, INotifyPropertyChanged
                 return; // Nothing else to do!
             }
 
-            if (((TextBox)sender).Text.ToLowerInvariant().StartsWith("play "))
+            if (textBox.Text.ToLowerInvariant().StartsWith("play "))
             {
-                var name = ((TextBox)sender).Text["play ".Length..].Trim();
+                var name = textBox.Text["play ".Length..].Trim();
                 Logger.Info($"Trying to play \"{name}\"...");
 
                 try
@@ -235,7 +233,7 @@ public sealed partial class Info : Page, INotifyPropertyChanged
             }
 
             // Parse the passed command now
-            switch (((TextBox)sender).Text.ToLowerInvariant())
+            switch (textBox.Text.ToLowerInvariant())
             {
                 case "stop":
                 {
@@ -263,8 +261,7 @@ public sealed partial class Info : Page, INotifyPropertyChanged
                         Enum.GetValues<TrackerType>().ToList().ForEach(role =>
                             AppData.Settings.TrackersVector.Add(new AppTracker
                             {
-                                Role = role, IsActive = true,
-                                Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role]
+                                Role = role, IsActive = true, Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role]
                             }));
 
                         // Remove duplicates and save
@@ -298,9 +295,9 @@ public sealed partial class Info : Page, INotifyPropertyChanged
                     // Set up the co/re/disconnect button
                     Shared.General.ToggleTrackersButton.IsChecked = success;
                     Shared.General.ToggleTrackersButtonText.Text =
-                        Interfacing.LocalizedJsonString(success
-                            ? "/GeneralPage/Buttons/TrackersToggle/Disconnect"
-                            : "/GeneralPage/Buttons/TrackersToggle/Reconnect");
+                        Interfacing.LocalizedJsonString(success ?
+                            "/GeneralPage/Buttons/TrackersToggle/Disconnect" :
+                            "/GeneralPage/Buttons/TrackersToggle/Reconnect");
 
                     SetCommandText("Trackers spawned, type 'despawn' to disable them!");
                     break;
@@ -314,9 +311,9 @@ public sealed partial class Info : Page, INotifyPropertyChanged
                     // Set up the co/re/disconnect button
                     Shared.General.ToggleTrackersButton.IsChecked = false;
                     Shared.General.ToggleTrackersButtonText.Text =
-                        Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned
-                            ? "/GeneralPage/Buttons/TrackersToggle/Reconnect"
-                            : "/GeneralPage/Buttons/TrackersToggle/Connect");
+                        Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned ?
+                            "/GeneralPage/Buttons/TrackersToggle/Reconnect" :
+                            "/GeneralPage/Buttons/TrackersToggle/Connect");
 
                     SetCommandText("Trackers despawned, type 'spawn' to enable them!");
                     break; // That's all for now!
@@ -330,9 +327,9 @@ public sealed partial class Info : Page, INotifyPropertyChanged
                     // Set up the co/re/disconnect button
                     Shared.General.ToggleTrackersButton.IsChecked = false;
                     Shared.General.ToggleTrackersButtonText.Text =
-                        Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned
-                            ? "/GeneralPage/Buttons/TrackersToggle/Reconnect"
-                            : "/GeneralPage/Buttons/TrackersToggle/Connect");
+                        Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned ?
+                            "/GeneralPage/Buttons/TrackersToggle/Reconnect" :
+                            "/GeneralPage/Buttons/TrackersToggle/Connect");
 
                     // Reset application settings
                     Logger.Info("Reset has been invoked: turning trackers off...");
@@ -385,7 +382,7 @@ public sealed partial class Info : Page, INotifyPropertyChanged
                 }
                 case "uwu" or "owo" or "omo" or "umu":
                 {
-                    Interfacing.ShowToast(((TextBox)sender).Text
+                    Interfacing.ShowToast(textBox.Text
                         .ToUpperInvariant(), null, true);
                     SetCommandText("Ugh, what else...?"); // Uh, okay I guess?
                     break;
@@ -395,22 +392,9 @@ public sealed partial class Info : Page, INotifyPropertyChanged
                     SetCommandText("Hello!");
                     break; // Why does this exist...
                 }
-                case "JOLLY" or "jolly":
-                {
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
-                    {
-                        Shared.Main.Snowfall.IsVisible = Shared.Main.Snowfall.IsVisible switch
-                        {
-                            IsVisible.Collapsed => IsVisible.Visible,
-                            _ => IsVisible.Collapsed
-                        };
-                    });
-                    SetCommandText("☃️");
-                    break;
-                }
                 default:
                 {
-                    SetCommandText($"Invalid command: '{((TextBox)sender).Text}'!");
+                    SetCommandText($"Invalid command: '{textBox.Text}'!");
                     break; // The command was invalid, give up on it for now
                 }
             }
@@ -464,18 +448,12 @@ public sealed partial class Info : Page, INotifyPropertyChanged
         AppData.Settings.IsTelemetryEnabled = (sender as ToggleSwitch)?.IsOn ?? true;
         AppData.Settings.SaveSettings(); // Save our made changes
 
-        AppSounds.PlayAppSound(AppData.Settings.IsTelemetryEnabled
-            ? AppSounds.AppSoundType.ToggleOn
-            : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(AppData.Settings.IsTelemetryEnabled ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
-    private void TelemetryTextBlock_Tapped(object sender, TappedRoutedEventArgs e)
+    private void TelemetryTextBlock_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
-        TelemetryFlyout.ShowAt(sender as TextBlock, new FlyoutShowOptions
-        {
-            Placement = FlyoutPlacementMode.Top,
-            ShowMode = FlyoutShowMode.TransientWithDismissOnPointerMoveAway
-        });
+        TelemetryFlyout.ShowAt(sender as TextBlock);
     }
 
     private void TelemetryFlyout_Opening(object sender, object e)
@@ -483,12 +461,12 @@ public sealed partial class Info : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void TelemetryFlyout_Closing(FlyoutBase sender, FlyoutBaseClosingEventArgs args)
+    private void TelemetryFlyout_Closing(object o, CancelEventArgs cancelEventArgs)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void CommandFlyout_Closing(FlyoutBase sender, FlyoutBaseClosingEventArgs args)
+    private void CommandFlyout_Closing(object o, CancelEventArgs cancelEventArgs)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }

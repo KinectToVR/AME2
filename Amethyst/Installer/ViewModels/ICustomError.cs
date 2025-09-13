@@ -34,7 +34,7 @@ public class PermissionsError : ICustomError
     public PermissionsError()
     {
         Translator.Get.PropertyChanged +=
-            (_, _) => Shared.Main.DispatcherQueue.TryEnqueue(() => { OnPropertyChanged(); });
+            (_, _) => Dispatcher.UIThread.Post(() => { OnPropertyChanged(); });
     }
 
     public string Title => Interfacing.LocalizedJsonString("/Installer/Views/SetupError/Admin/Title");
@@ -75,7 +75,7 @@ public class InternetError : ICustomError
     public InternetError()
     {
         Translator.Get.PropertyChanged +=
-            (_, _) => Shared.Main.DispatcherQueue.TryEnqueue(() => { OnPropertyChanged(); });
+            (_, _) => Dispatcher.UIThread.Post(() => { OnPropertyChanged(); });
     }
 
     public string Title => Interfacing.LocalizedJsonString("/Installer/Views/SetupError/Internet/Title");
@@ -102,7 +102,7 @@ public class PluginsError : ICustomError
     public PluginsError()
     {
         Translator.Get.PropertyChanged +=
-            (_, _) => Shared.Main.DispatcherQueue.TryEnqueue(() => { OnPropertyChanged(); });
+            (_, _) => Dispatcher.UIThread.Post(() => { OnPropertyChanged(); });
     }
 
     public string Title => Interfacing.LocalizedJsonString("/Installer/Views/SetupError/Plugins/Title");

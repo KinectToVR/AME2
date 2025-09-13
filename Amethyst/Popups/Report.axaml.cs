@@ -4,7 +4,11 @@ using System.Diagnostics.CodeAnalysis;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using FluentAvalonia.UI.Data;
 
 namespace Amethyst.Popups;
@@ -20,6 +24,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
     public Report(List<AppDataFile> dataFiles)
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         CollectedFiles = new ObservableCollection<AppDataFile>(dataFiles);
@@ -36,7 +41,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_reportPageLoadedOnce && Interfacing.CurrentAppState == "blocked")
-                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
                 Shared.Events.ReloadPluginsPageEvent.Reset();
@@ -48,9 +53,9 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
     private bool IsNotElevated => !IsElevated;
     private double DragGridOpacity => IsElevated ? 0.5 : 1.0;
 
-    private string DragCaption => IsElevated
-        ? Interfacing.LocalizedJsonString("/ReportPage/Captions/Elevated")
-        : Interfacing.LocalizedJsonString("/ReportPage/Captions/Drop");
+    private string DragCaption => IsElevated ?
+        Interfacing.LocalizedJsonString("/ReportPage/Captions/Elevated") :
+        Interfacing.LocalizedJsonString("/ReportPage/Captions/Drop");
 
     public required Host ParentWindow { get; set; }
     public required ObservableCollection<AppDataFile> CollectedFiles { get; set; }
@@ -151,33 +156,29 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
+    //
+    // private void FilesGrid_DragStarting(UIElement sender, DragStartingEventArgs args)
+    // {
+    //     try
+    //     {
+    //         Logger.Info("Copying collected data files to the drag context...");
+    //         args.Data.SetStorageItems(CollectedFiles.Select(x => x.DataFile));
+    //     }
+    //     catch (Exception e)
+    //     {
+    //         Logger.Error(e);
+    //     }
+    // }
 
-    private void FilesGrid_DragStarting(UIElement sender, DragStartingEventArgs args)
-    {
-        try
-        {
-            Logger.Info("Copying collected data files to the drag context...");
-            args.Data.SetStorageItems(CollectedFiles.Select(x => x.DataFile));
-        }
-        catch (Exception e)
-        {
-            Logger.Error(e);
-        }
-    }
-
-    private void CopyFilesButton_Click(object sender, RoutedEventArgs e)
+    private async void CopyFilesButton_Click(object sender, RoutedEventArgs e)
     {
         try
         {
             Logger.Info("Copying collected data files to a new data package...");
-            var clipboardData = new DataPackage
-            {
-                RequestedOperation = DataPackageOperation.Copy
-            };
-            clipboardData.SetStorageItems(CollectedFiles.Select(x => x.DataFile));
-
-            Logger.Info("Copying collected data files to clipboard...");
-            Clipboard.SetContent(clipboardData);
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            var dataObject = new DataObject();
+            dataObject.Set(DataFormats.Files, CollectedFiles.Select(x => x.DataFile).ToList());
+            if (clipboard != null) await clipboard.SetDataObjectAsync(dataObject);
         }
         catch (Exception ex)
         {
@@ -186,13 +187,14 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
     }
 }
 
-public class AppDataFile(StorageFile file)
+public class AppDataFile(IStorageItem file)
 {
-    public StorageFile DataFile { get; } = file;
+    public IStorageItem DataFile { get; } = file;
     public string Name => DataFile.Name;
-    public bool IsLog => Name.EndsWith(".log") || Name.EndsWith(".txt");
 
-    public FluentSymbol Icon => IsLog
-        ? FluentSymbol.DocumentText24
-        : FluentSymbol.TableSettings24;
+    public bool IsLog => Name.EndsWith(".log") || Name.EndsWith(".txt");
+    //
+    // public FluentSymbol Icon => IsLog
+    //     ? FluentSymbol.DocumentText24
+    //     : FluentSymbol.TableSettings24;
 }

@@ -1,7 +1,4 @@
-﻿<!-- Copyright (c) Microsoft Corporation and Contributors. -->
-<!-- Licensed under the MIT License. -->
-
-<Page
+﻿<UserControl
     x:Class="Amethyst.Pages.Plugins"
     xmlns:local="using:Amethyst.Pages"
     x:DataType="local:Plugins"
@@ -12,9 +9,9 @@
     xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:classes="using:Amethyst.Classes"
-    xmlns:controls="using:Amethyst.Controls"
-    Loaded="Page_Loaded" NavigationCacheMode="Required"
-    mc:Ignorable="d" Background="Transparent">
+    xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:controls1="clr-namespace:Amethyst.Controls"
+    Loaded="Page_Loaded" mc:Ignorable="d" Background="Transparent">
 
     <Grid Background="Transparent">
         <Grid SizeChanged="Grid_SizeChanged">
@@ -36,8 +33,7 @@
                                        Text="{utils:Translate '/DevicesPage/Devices/Manager/Title'}" />
                         </Grid>
 
-                        <Grid Grid.Row="1" Margin="45, 10, 20, 0" x:Name="SearcherGrid"
-                              AllowDrop="True" DragEnter="SearcherGrid_DragEnter" Drop="SearcherGrid_Drop">
+                        <Grid Grid.Row="1" Margin="45, 10, 20, 0" x:Name="SearcherGrid">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
@@ -47,17 +43,16 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBox
-                                    Header="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Search'}"
-                                    PlaceholderText="{utils:Translate '/SharedStrings/Plugins/Store/Contents/Search'}"
-                                    IsSpellCheckEnabled="False"
+                                <TextBox 
+                                    InnerLeftContent="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Search'}"
+                                    Watermark="{utils:Translate '/SharedStrings/Plugins/Store/Contents/Search'}" 
                                     TextChanged="SearchTextBox_TextChanged"
                                     x:Name="SearchTextBox" KeyDown="SearchTextBox_KeyDown" />
                                 <Button VerticalAlignment="Bottom" Grid.Column="1"
                                         x:Name="SearchButton" Click="SearchButton_Click">
                                     <Button.Content>
                                         <Grid>
-                                            <FontIcon Glyph="&#xE721;" />
+                                            <controls:FontIcon Glyph="&#xE721;" />
                                         </Grid>
                                     </Button.Content>
                                 </Button>
@@ -69,25 +64,18 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <ProgressRing
+                                <controls:ProgressRing
                                     IsVisible="{Binding LoadingData}"
-                                    Opacity="{Binding BoolToOpacity(LoadingData)}"
+                                    Opacity="{Binding LoadingData, Converter={StaticResource BoolToOpacityConverter}}"
                                     Width="50" Height="50" Margin="30"
                                     HorizontalAlignment="Center">
-                                    <ProgressRing.OpacityTransition>
-                                        <ScalarTransition />
-                                    </ProgressRing.OpacityTransition>
-                                </ProgressRing>
+                                </controls:ProgressRing>
 
                                 <Grid Grid.Row="0"
                                       IsVisible="{Binding FinishedLoadingData}"
-                                      Opacity="{Binding BoolToOpacity(FinishedLoadingData)}">
-                                    <Grid.OpacityTransition>
-                                        <ScalarTransition />
-                                    </Grid.OpacityTransition>
-
+                                      Opacity="{Binding FinishedLoadingData, Converter={StaticResource BoolToOpacityConverter}}">
                                     <Grid.Resources>
-                                        <TeachingTip x:Name="PluginsStoreTeachingTip"
+                                        <controls:TeachingTip x:Name="PluginsStoreTeachingTip"
                                                      Target="{Binding ElementName=PluginStoreTipDummyContextDummy}"
                                                      Title="{utils:Translate '/NUX/Tip13/Title'}"
                                                      Subtitle="{utils:Translate '/NUX/Tip13/Content'}"
@@ -95,7 +83,6 @@
                                                      ActionButtonContent="{utils:Translate '/NUX/Prev'}"
                                                      PreferredPlacement="Bottom"
                                                      IsLightDismissEnabled="False"
-                                                     Style="{ThemeResource BigTeachingTipStyle}"
                                                      ActionButtonClick="PluginsStoreTeachingTip_ActionButtonClick"
                                                      CloseButtonClick="PluginsStoreTeachingTip_CloseButtonClick" />
                                     </Grid.Resources>
@@ -113,7 +100,7 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
                                                     HorizontalAlignment="Center" Margin="0,-35,0,0">
-                                            <FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xE721;" />
+                                            <controls:FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xE721;" />
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        FontSize="14"
                                                        TextAlignment="Center"
@@ -124,11 +111,7 @@
                                                        TextAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"
                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/SearchTip/Drag'}" />
-
                                         </StackPanel>
-                                        <Grid.OpacityTransition>
-                                            <ScalarTransition />
-                                        </Grid.OpacityTransition>
                                     </Grid>
 
                                     <Grid Grid.Row="0" Opacity="0.0" x:Name="SearchErrorGrid">
@@ -139,7 +122,7 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
                                                     HorizontalAlignment="Center" Margin="0,-35,0,0">
-                                            <FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xEA92;" />
+                                            <controls:FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xEA92;" />
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        FontSize="14"
                                                        TextAlignment="Center"
@@ -152,9 +135,6 @@
                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/ErrorTip/Drag'}" />
 
                                         </StackPanel>
-                                        <Grid.OpacityTransition>
-                                            <ScalarTransition />
-                                        </Grid.OpacityTransition>
                                     </Grid>
 
                                     <Grid Grid.Row="0" Opacity="0.0" x:Name="NoResultsGrid">
@@ -165,16 +145,13 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
                                                     HorizontalAlignment="Center" Margin="0,-35,0,0">
-                                            <FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xF6FA;" />
+                                            <controls:FontIcon FontSize="120" Margin="0,0,0,25" Glyph="&#xF6FA;" />
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        FontSize="14"
                                                        TextAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"
                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/NoResults'}" />
                                         </StackPanel>
-                                        <Grid.OpacityTransition>
-                                            <ScalarTransition />
-                                        </Grid.OpacityTransition>
                                     </Grid>
 
                                     <Grid Grid.Row="0" Opacity="0.0" x:Name="DeviceCodeGrid">
@@ -188,7 +165,7 @@
                                             <TextBlock FontSize="90" Margin="0,0,0,15"
                                                        TextWrapping="Wrap" x:Name="DeviceCodeTextBlock"
                                                        Foreground="{ThemeResource SystemFillColorAttentionBrush}"
-                                                       FontFamily="Consolas" IsTextSelectionEnabled="True" />
+                                                       FontFamily="Consolas" />
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        FontSize="14"
                                                        TextAlignment="Center"
@@ -201,9 +178,6 @@
                                                        Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Login/Message'}" />
 
                                         </StackPanel>
-                                        <Grid.OpacityTransition>
-                                            <ScalarTransition />
-                                        </Grid.OpacityTransition>
                                     </Grid>
 
                                     <Grid Grid.Row="0" Opacity="0.0" x:Name="DropInstallerGrid">
@@ -215,19 +189,13 @@
                                         <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
                                                     HorizontalAlignment="Center" Margin="0,-15,0,0">
                                             <Grid HorizontalAlignment="Center">
-                                                <ProgressRing Opacity="0.0" IsIndeterminate="True"
+                                                <controls:ProgressRing Opacity="0.0" IsIndeterminate="True"
                                                               x:Name="DropInstallerProgressRing" Value="100"
                                                               Margin="-8,-8,0,25" Height="120" Width="120">
-                                                    <ProgressRing.OpacityTransition>
-                                                        <ScalarTransition />
-                                                    </ProgressRing.OpacityTransition>
-                                                </ProgressRing>
-                                                <FontIcon Opacity="0.0" x:Name="DropInstallerErrorIcon" FontSize="120"
+                                                </controls:ProgressRing>
+                                                <controls:FontIcon Opacity="0.0" x:Name="DropInstallerErrorIcon" FontSize="120"
                                                           Margin="0,0,0,25" Glyph="&#xE783;">
-                                                    <FontIcon.OpacityTransition>
-                                                        <ScalarTransition />
-                                                    </FontIcon.OpacityTransition>
-                                                </FontIcon>
+                                                </controls:FontIcon>
                                             </Grid>
 
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
@@ -243,14 +211,8 @@
                                                        TextAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"
                                                        Text="{utils:Translate '/SharedStrings/Plugins/Drop/Headers/Validating'}">
-                                                <TextBlock.OpacityTransition>
-                                                    <ScalarTransition />
-                                                </TextBlock.OpacityTransition>
                                             </TextBlock>
                                         </StackPanel>
-                                        <Grid.OpacityTransition>
-                                            <ScalarTransition />
-                                        </Grid.OpacityTransition>
                                     </Grid>
 
                                     <Grid Grid.Row="0" Opacity="0.0" x:Name="SearchResultsGrid">
@@ -263,12 +225,6 @@
                                                 <controls:ItemsRepeater.ItemTemplate>
                                                     <DataTemplate x:DataType="mvvm:StorePlugin">
                                                         <Grid>
-                                                            <Grid.Transitions>
-                                                                <TransitionCollection>
-                                                                    <RepositionThemeTransition />
-                                                                </TransitionCollection>
-                                                            </Grid.Transitions>
-
                                                             <Grid Margin="20,25,60,0"
                                                                   VerticalAlignment="Top" Canvas.ZIndex="1">
                                                                 <Grid.ColumnDefinitions>
@@ -279,30 +235,30 @@
                                                                 <StackPanel Grid.Column="0" Margin="-5,-3,0,0"
                                                                             Orientation="Horizontal">
 
-                                                                    <controls1:InfoBadge
+                                                                    <controls:InfoBadge
                                                                         Background="{ThemeResource SystemFillColorAttentionBrush}"
                                                                         HorizontalAlignment="Left"
                                                                         VerticalAlignment="Top"
                                                                         IsVisible="{Binding Official}"
                                                                         Margin="0,5,10,0" Width="17" Height="17"
                                                                         >
-                                                                        <controls1:InfoBadge.IconSource>
-                                                                            <FontIconSource Glyph="&#xE73E;"
+                                                                        <controls:InfoBadge.IconSource>
+                                                                            <controls:FontIconSource Glyph="&#xE73E;"
                                                                                 Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
-                                                                        </controls1:InfoBadge.IconSource>
-                                                                    </controls1:InfoBadge>
+                                                                        </controls:InfoBadge.IconSource>
+                                                                    </controls:InfoBadge>
 
                                                                     <TextBlock FontWeight="SemiBold" FontSize="14"
                                                                                Margin="0,2,0,0"
-                                                                               Text="{Binding TrimString(Name, 45)}"
+                                                                               Text="{Binding Name}"
                                                                                
                                                                                HorizontalAlignment="Left"
                                                                                VerticalAlignment="Center" />
                                                                 </StackPanel>
 
-                                                                <FontIcon Grid.Column="1" FontSize="16"
+                                                                <controls:FontIcon Grid.Column="1" FontSize="16"
                                                                           Glyph="&#xE71B;"
-                                                                          Tapped="{Binding OpenPluginWebsite}"
+                                                                          Tapped="{Binding OpenPluginWebsiteCommand}"
                                                                           IsVisible="{Binding WebsiteValid}"
                                                                           Margin="0,3,-8,0" HorizontalAlignment="Right" />
                                                             </Grid>
@@ -316,69 +272,59 @@
                                                                       HorizontalContentAlignment="Stretch">
 
                                                                 <Expander.Content>
-                                                                    <StackPanel Orientation="Vertical"
-                                                                        Padding="0,8,0,10">
-                                                                        <Grid Margin="0,-10,0,5">
-                                                                            <InfoBar
+                                                                    <StackPanel Orientation="Vertical">
+                                                                        <Grid Margin="0,-2,0,5">
+                                                                            <controls:InfoBar
                                                                                 Severity="Informational"
-                                                                                Opacity="{Binding BoolToOpacity(Uninstalling)}"
+                                                                                Opacity="{Binding Uninstalling, Converter={StaticResource BoolToOpacityConverter}}"
                                                                                 IsOpen="{Binding Uninstalling}"
-                                                                                Title="{Binding FormatResourceString('/PluginStore/Titles/Uninstalling/Notice')}"
                                                                                 Message="{utils:Translate '/PluginStore/Captions/Uninstalling/Notice'}"
                                                                                 IsClosable="false" CornerRadius="0"
                                                                                 BorderThickness="0,0,0,1">
-                                                                                <InfoBar.OpacityTransition>
-                                                                                    <ScalarTransition />
-                                                                                </InfoBar.OpacityTransition>
-                                                                                <InfoBar.ActionButton>
+                                                                                <controls:InfoBar.ActionButton>
                                                                                     <Button HorizontalAlignment="Right"
                                                                                         Margin="0,0,-8,0"
                                                                                         Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
                                                                                         Click="{Binding CancelPluginUninstall}" />
-                                                                                </InfoBar.ActionButton>
-                                                                            </InfoBar>
+                                                                                </controls:InfoBar.ActionButton>
+                                                                                <controls:InfoBar.Title>
+                                                                                    <utils:Translate Key="/PluginStore/Titles/Uninstalling/Notice">
+                                                                                        <Binding Path="Name"/>
+                                                                                    </utils:Translate>
+                                                                                </controls:InfoBar.Title>
+                                                                            </controls:InfoBar>
 
-                                                                            <InfoBar
+                                                                            <controls:InfoBar
                                                                                 Severity="Informational"
-                                                                                Opacity="{Binding BoolToOpacity(InstallQueued)}"
+                                                                                Opacity="{Binding InstallQueued Converter={StaticResource BoolToOpacityConverter}}"
                                                                                 IsOpen="{Binding InstallQueued}"
-                                                                                Title="{Binding FormatResourceString('/PluginStore/Titles/Installing/Setup')}"
                                                                                 Message="{utils:Translate '/PluginStore/Captions/Installing/Setup'}"
                                                                                 IsClosable="False" CornerRadius="0"
                                                                                 BorderThickness="0,0,0,1">
-                                                                                <InfoBar.OpacityTransition>
-                                                                                    <ScalarTransition />
-                                                                                </InfoBar.OpacityTransition>
-                                                                                <InfoBar.ActionButton>
+                                                                                <controls:InfoBar.ActionButton>
                                                                                     <Button HorizontalAlignment="Right"
                                                                                         Margin="0,0,-8,0"
                                                                                         Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                                                                        Click="{Binding CancelPluginInstall}" />
-                                                                                </InfoBar.ActionButton>
-                                                                            </InfoBar>
+                                                                                        Click="{Binding CancelPluginInstallCommand}" />
+                                                                                </controls:InfoBar.ActionButton>
+                                                                                <controls:InfoBar.Title>
+                                                                                    <utils:Translate Key="/PluginStore/Titles/Installing/Setup">
+                                                                                        <Binding Path="Name"/>
+                                                                                    </utils:Translate>
+                                                                                </controls:InfoBar.Title>
+                                                                            </controls:InfoBar>
                                                                         </Grid>
 
-                                                                        <ProgressRing
+                                                                        <controls:ProgressRing
                                                                             IsVisible="{Binding LoadingData}"
-                                                                            Opacity="{Binding BoolToOpacity(LoadingData)}"
+                                                                            Opacity="{Binding LoadingData, Converter={StaticResource BoolToOpacityConverter}}"
                                                                             Width="50" Height="50" Margin="30"
                                                                             HorizontalAlignment="Center">
-                                                                            <ProgressRing.OpacityTransition>
-                                                                                <ScalarTransition />
-                                                                            </ProgressRing.OpacityTransition>
-                                                                        </ProgressRing>
+                                                                        </controls:ProgressRing>
 
                                                                         <StackPanel Orientation="Vertical"
                                                                             IsVisible="{Binding FinishedLoadingData}"
-                                                                            Opacity="{Binding BoolToOpacity(FinishedLoadingData)}">
-                                                                            <StackPanel.OpacityTransition>
-                                                                                <ScalarTransition />
-                                                                            </StackPanel.OpacityTransition>
-                                                                            <StackPanel.Transitions>
-                                                                                <TransitionCollection>
-                                                                                    <RepositionThemeTransition />
-                                                                                </TransitionCollection>
-                                                                            </StackPanel.Transitions>
+                                                                            Opacity="{Binding FinishedLoadingData, Converter={StaticResource BoolToOpacityConverter}}">
 
                                                                             <!--#region Release Title-->
                                                                             <StackPanel Orientation="Vertical"
@@ -437,7 +383,7 @@
                                                                                     <ColumnDefinition Width="*" />
                                                                                 </Grid.ColumnDefinitions>
 
-                                                                                <FontIcon FontSize="38"
+                                                                                <controls:FontIcon FontSize="38"
                                                                                     Margin="0,3,10,0"
                                                                                     Glyph="&#xE7BA;"
                                                                                     VerticalAlignment="Center" />
@@ -447,9 +393,6 @@
                                                                                     TextWrapping="Wrap"
                                                                                     TextTrimming="CharacterEllipsis"
                                                                                     Text="{utils:Translate '/SharedStrings/Plugins/Store/Labels/NoReleases'}" />
-                                                                                <Grid.OpacityTransition>
-                                                                                    <ScalarTransition />
-                                                                                </Grid.OpacityTransition>
                                                                             </Grid>
                                                                             <!--#endregion-->
 
@@ -537,13 +480,13 @@
                                                                                                     Width="*" />
                                                                                             </Grid.ColumnDefinitions>
 
-                                                                                            <PersonPicture Width="32"
-                                                                                                DisplayName="{Binding Name}">
-                                                                                                <PersonPicture.ProfilePicture>
-                                                                                                    <BitmapImage
-                                                                                                        UriSource="{Binding Avatar}" />
-                                                                                                </PersonPicture.ProfilePicture>
-                                                                                            </PersonPicture>
+                                                                                            <!-- <PersonPicture Width="32" -->
+                                                                                            <!--     DisplayName="{Binding Name}"> -->
+                                                                                            <!--     <PersonPicture.ProfilePicture> -->
+                                                                                            <!--         <BitmapImage -->
+                                                                                            <!--             UriSource="{Binding Avatar}" /> -->
+                                                                                            <!--     </PersonPicture.ProfilePicture> -->
+                                                                                            <!-- </PersonPicture> -->
 
                                                                                             <TextBlock
                                                                                                 Margin="0,0,15,0"
@@ -553,17 +496,17 @@
                                                                                                 TextWrapping="Wrap"
                                                                                                 Text="{Binding Name}" />
 
-                                                                                            <FontIcon Grid.Column="1"
+                                                                                            <controls:FontIcon Grid.Column="1"
                                                                                                 FontSize="16"
                                                                                                 Glyph="&#xE71B;"
-                                                                                                Tapped="{Binding OpenContributorWebsite}"
+                                                                                                Tapped="{Binding OpenContributorWebsiteCommand}"
                                                                                                 Margin="0,3,3,0"
                                                                                                 VerticalAlignment="Center"
                                                                                                 HorizontalAlignment="Right" />
                                                                                         </Grid>
                                                                                     </DataTemplate>
-                                                                                </ItemsRepeater.ItemTemplate>
-                                                                            </ItemsRepeater>
+                                                                                </controls:ItemsRepeater.ItemTemplate>
+                                                                            </controls:ItemsRepeater>
                                                                             <!--#endregion-->
 
                                                                             <!--#region Deleter-->
@@ -598,7 +541,7 @@
                                                                                     <Button Grid.Column="1"
                                                                                         Content="Remove"
                                                                                         Margin="15,0"
-                                                                                        Click="{Binding SchedulePluginUninstall}" />
+                                                                                        Click="{Binding SchedulePluginUninstallCommand}" />
                                                                                 </Grid>
                                                                             </Grid>
                                                                             <!--#endregion-->
@@ -630,13 +573,13 @@
                                                                                         Opacity="0.7" FontSize="15"
                                                                                         TextWrapping="Wrap"
                                                                                         TextTrimming="CharacterEllipsis"
-                                                                                        Text="{Binding FormatReleaseString('/PluginStore/Titles/Install')}" />
+                                                                                        Text="{Binding FormattedReleaseString}" />
 
                                                                                     <Button Grid.Column="1"
                                                                                         Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
                                                                                         Margin="15,0"
-                                                                                        Style="{ThemeResource AccentButtonStyle}"
-                                                                                        Click="{Binding SchedulePluginInstall}" />
+                                                                                        Classes="Accent"
+                                                                                        Click="{Binding SchedulePluginInstallCommand}" />
                                                                                 </Grid>
                                                                             </Grid>
                                                                             <!--#endregion-->
@@ -646,17 +589,9 @@
                                                             </Expander>
                                                         </Grid>
                                                     </DataTemplate>
-                                                </ItemsRepeater.ItemTemplate>
-                                            </ItemsRepeater>
-                                            <ScrollViewer.Transitions>
-                                                <TransitionCollection>
-                                                    <RepositionThemeTransition />
-                                                </TransitionCollection>
-                                            </ScrollViewer.Transitions>
+                                                </controls:ItemsRepeater.ItemTemplate>
+                                            </controls:ItemsRepeater>
                                         </ScrollViewer>
-                                        <Grid.OpacityTransition>
-                                            <ScalarTransition />
-                                        </Grid.OpacityTransition>
                                     </Grid>
                                 </Grid>
 
@@ -672,7 +607,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <FontIcon FontSize="27" Glyph="&#xE783;" VerticalAlignment="Center" />
+                                        <controls:FontIcon FontSize="27" Glyph="&#xE783;" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" FontSize="14" FontWeight="SemiBold"
                                                    TextTrimming="CharacterEllipsis" Tapped="LoginTextBlock_Tapped"
                                                    VerticalAlignment="Center" TextWrapping="Wrap">
@@ -699,7 +634,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid.Resources>
-                        <TeachingTip x:Name="PluginsListTeachingTip"
+                        <controls:TeachingTip x:Name="PluginsListTeachingTip"
                                      Target="{Binding ElementName=PluginManagerTipDummyContextDummy}"
                                      Title="{utils:Translate '/NUX/Tip12/Title'}"
                                      Subtitle="{utils:Translate '/NUX/Tip12/Content'}"
@@ -707,7 +642,6 @@
                                      ActionButtonContent="{utils:Translate '/NUX/Prev'}"
                                      PreferredPlacement="BottomRight"
                                      IsLightDismissEnabled="False"
-                                     Style="{ThemeResource BigTeachingTipStyle}"
                                      ActionButtonClick="PluginsListTeachingTip_ActionButtonClick"
                                      CloseButtonClick="PluginsListTeachingTip_CloseButtonClick" />
                     </Grid.Resources>
@@ -725,23 +659,17 @@
                     <ScrollViewer Grid.Row="1" Margin="0,20,0,20" Padding="0,-20,20,-20" Width="700">
                         <StackPanel Orientation="Vertical" Margin="0,0,0,20">
 
-                            <controls:LoadAttemptedPluginsView
+                            <controls1:LoadAttemptedPluginsView
                                 x:Name="LoadedPluginsView"
-                                DisplayedPlugins="{Binding classes:AppPlugins.LoadedPluginsList}" />
+                                DisplayedPlugins="{Binding LoadedPluginsList}" />
 
-                            <controls:LoadAttemptedPluginsView
+                            <controls1:LoadAttemptedPluginsView
                                 x:Name="ErredPluginsView"
-                                DisplayedPlugins="{Binding classes:AppPlugins.ErrorPluginsList}" />
+                                DisplayedPlugins="{Binding ErrorPluginsList}" />
                         </StackPanel>
-
-                        <ScrollViewer.Transitions>
-                            <TransitionCollection>
-                                <RepositionThemeTransition />
-                            </TransitionCollection>
-                        </ScrollViewer.Transitions>
                     </ScrollViewer>
                 </Grid>
             </SplitView>
         </Grid>
     </Grid>
-</Page>
+</UserControl>

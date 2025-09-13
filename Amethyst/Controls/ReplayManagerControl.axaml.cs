@@ -195,7 +195,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         if (SelectedRecording is null) return;
 
         // ReSharper disable once AsyncVoidLambda
-        Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+        Dispatcher.UIThread.Post(async () =>
         {
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
 
@@ -235,7 +235,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     private void StartRecordingButton_OnClick(object sender, RoutedEventArgs e)
     {
         // ReSharper disable once AsyncVoidLambda
-        Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+        Dispatcher.UIThread.Post(async () =>
         {
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
             BlockInteractions = true;
@@ -430,7 +430,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
 
     private void FolderName_OnTapped(object sender, RoutedEventArgs routedEventArgs)
     {
-        SystemShell.OpenFolderAndSelectItem(Path.Join(Interfacing
+        ISystemShell.Instance.OpenFolderAndSelectItem(Path.Join(Interfacing
             .GetAppDataFilePath(""), "Recordings", SelectedRecording.FolderName));
     }
 }

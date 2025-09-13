@@ -63,7 +63,7 @@
                            Text="{Binding Error.Message}" TextWrapping="Wrap"
                            HorizontalAlignment="Center" MaxWidth="700" />
 
-                <Button Grid.Row="8" Style="{ThemeResource AccentButtonStyle}"
+                <Button Grid.Row="8" Classes="Accent"
                         HorizontalAlignment="Center" Content="{Binding Error.ActionMessage}"
                         IsVisible="{Binding Error.HasAction}" Click="ActionButton_Click" />
 

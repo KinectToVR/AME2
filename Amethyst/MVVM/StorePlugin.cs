@@ -4,6 +4,8 @@ using System.Net;
 using Amethyst.Classes;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
 using Newtonsoft.Json.Linq;
 
 namespace Amethyst.MVVM;
@@ -65,13 +67,11 @@ public class StorePlugin : INotifyPropertyChanged
         return Interfacing.LocalizedJsonString(resourceName).Format(Name);
     }
 
-    public string FormatReleaseString(string resourceName)
-    {
-        return Interfacing.LocalizedJsonString(resourceName)
-            .Format(LatestRelease?.DisplayName, LatestRelease?.Version);
-    }
+    public string FormattedReleaseString => Interfacing.LocalizedJsonString("/PluginStore/Titles/Install")
+        .Format(LatestRelease?.DisplayName, LatestRelease?.Version);
 
-    public async void OpenPluginWebsite()
+    [RelayCommand]
+    public async Task OpenPluginWebsite()
     {
         try
         {
@@ -83,6 +83,7 @@ public class StorePlugin : INotifyPropertyChanged
         }
     }
 
+    [RelayCommand]
     public void SchedulePluginUninstall()
     {
         // Enqueue a delete startup action to uninstall this plugin
@@ -90,6 +91,7 @@ public class StorePlugin : INotifyPropertyChanged
         OnPropertyChanged(); // Refresh everything
     }
 
+    [RelayCommand]
     public void CancelPluginUninstall()
     {
         // Enqueue a delete startup action to uninstall this plugin
@@ -97,6 +99,7 @@ public class StorePlugin : INotifyPropertyChanged
         OnPropertyChanged(); // Refresh everything
     }
 
+    [RelayCommand]
     public void SchedulePluginInstall()
     {
         // Enqueue the update in the shutdown controller
@@ -111,7 +114,7 @@ public class StorePlugin : INotifyPropertyChanged
 
         // Show the update notice
         OnPropertyChanged(); // Refresh everything
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             // Search for any pending plugin install task
             var installsPending = ShutdownController.ShutdownTasks
@@ -136,7 +139,7 @@ public class StorePlugin : INotifyPropertyChanged
 
         // Show the update notice
         OnPropertyChanged(); // Refresh everything
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             // Search for any pending plugin install task
             var installsPending = ShutdownController.ShutdownTasks
@@ -155,7 +158,7 @@ public class StorePlugin : INotifyPropertyChanged
     private async Task<bool> ExecuteUpdates()
     {
         return false; // TODO
-        
+
         // // Logic:
         // // - Download the zip to TempAppData\Amethyst\Plugins\$({LatestRelease}.Guid)
         // // - Unzip the plugin, dispose and delete the package if worked
@@ -418,7 +421,7 @@ public class StorePlugin : INotifyPropertyChanged
 
     private void InstalledPluginOnPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        Shared.Main.DispatcherQueue.TryEnqueue(() => OnPropertyChanged());
+        Dispatcher.UIThread.Post(() => OnPropertyChanged());
     }
 
     public void PlayExpandingSound()
@@ -460,7 +463,8 @@ public class StorePluginContributor
     public Uri Url { get; set; }
 
     // MVVM stuff
-    public async void OpenContributorWebsite()
+    [RelayCommand]
+    public async Task OpenContributorWebsite()
     {
         try
         {

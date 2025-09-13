@@ -22,7 +22,7 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
         Shared.Events.RequestJointSelectorExpandersCollapseEvent += (_, _) =>
         {
-            Shared.Main.DispatcherQueue.TryEnqueue(() => JointsItemsExpander.IsExpanded = false);
+            Dispatcher.UIThread.Post(() => JointsItemsExpander.IsExpanded = false);
             return Task.CompletedTask;
         };
     }

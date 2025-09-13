@@ -1,21 +1,13 @@
-using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using Windows.System;
+using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
-using Microsoft.UI.Xaml.Documents;
 
 namespace Amethyst.Popups;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class CrashDialog
+public sealed partial class CrashDialog : UserControl
 {
     private readonly string _logFileLocation = "0";
 
@@ -37,13 +29,14 @@ public sealed partial class CrashDialog
         string content = "[CONTENT NOT SET]",
         string primaryButtonText = "[NOT SET]",
         string secondaryButtonText = "[NOT SET]",
-        RoutedEventHandler primaryButtonHandler = null,
-        RoutedEventHandler secondaryButtonHandler = null,
+        EventHandler<RoutedEventArgs> primaryButtonHandler = null,
+        EventHandler<RoutedEventArgs> secondaryButtonHandler = null,
         bool accentPrimaryButton = true,
         string logFileLocation = "0"
     )
     {
         InitializeComponent();
+        DataContext = this;
 
         DialogTitle.Content = title;
         DialogContent.Text = content;
@@ -59,21 +52,21 @@ public sealed partial class CrashDialog
         DialogPrimaryButton.Click += primaryButtonHandler;
         DialogSecondaryButton.Click += secondaryButtonHandler;
 
-        if (accentPrimaryButton) DialogPrimaryButton.Style = (Style)Resources["AccentButtonStyle"];
+        // if (accentPrimaryButton) DialogPrimaryButton.Style = (Style)Resources["AccentButtonStyle"];
 
         LogFilesRun.Text = File.Exists(_logFileLocation)
             ? "If you're looking the log file, it's"
             : "If you're looking log files, they're";
     }
 
-    private void LogsHyperlink_OnClick(Hyperlink sender, HyperlinkClickEventArgs args)
+    private void LogsHyperlink_OnClick(object o, RoutedEventArgs routedEventArgs)
     {
-        SystemShell.OpenFolderAndSelectItem(File.Exists(_logFileLocation)
+        ISystemShell.Instance.OpenFolderAndSelectItem(File.Exists(_logFileLocation)
             ? _logFileLocation
-            : Path.Combine(Interfacing.TemporaryFolder.Path, "logs\\"));
+            : Path.Combine(Interfacing.TemporaryFolder.Path.AbsolutePath, "logs\\"));
     }
 
-    private async void DiscordHyperlink_OnClick(Hyperlink sender, HyperlinkClickEventArgs args)
+    private async void DiscordHyperlink_OnClick(object o, RoutedEventArgs routedEventArgs)
     {
         await Launcher.LaunchUriAsync(new Uri("https://discord.gg/YBQCRDG"));
     }
@@ -86,14 +79,12 @@ public sealed partial class CrashDialog
         ConfirmationFlyoutConfirmActionButton.Content = confirmButtonText;
         ConfirmationFlyoutCancelActionButton.Content = cancelButtonText;
 
-        ConfirmationFlyoutConfirmActionButton.IsVisible =
-            (IsVisible)Convert.ToInt32(string.IsNullOrEmpty(confirmButtonText));
-        ConfirmationFlyoutCancelActionButton.IsVisible =
-            (IsVisible)Convert.ToInt32(string.IsNullOrEmpty(cancelButtonText));
+        ConfirmationFlyoutConfirmActionButton.IsVisible = string.IsNullOrEmpty(confirmButtonText);
+        ConfirmationFlyoutCancelActionButton.IsVisible = string.IsNullOrEmpty(cancelButtonText);
 
         // Show the flyout
         _confirmationFlyoutRunning = true;
-        ConfirmationFlyout.Placement = FlyoutPlacementMode.TopEdgeAlignedLeft;
+        // ConfirmationFlyout.Placement = .TopEdgeAlignedLeft;
         ConfirmationFlyout.ShowAt(DialogPrimaryButton);
 
         // Wait for the result
@@ -114,14 +105,12 @@ public sealed partial class CrashDialog
         ConfirmationFlyoutConfirmActionButton.Content = confirmButtonText;
         ConfirmationFlyoutCancelActionButton.Content = cancelButtonText;
 
-        ConfirmationFlyoutConfirmActionButton.IsVisible =
-            (IsVisible)Convert.ToInt32(string.IsNullOrEmpty(confirmButtonText));
-        ConfirmationFlyoutCancelActionButton.IsVisible =
-            (IsVisible)Convert.ToInt32(string.IsNullOrEmpty(cancelButtonText));
+        ConfirmationFlyoutConfirmActionButton.IsVisible = string.IsNullOrEmpty(confirmButtonText));
+        ConfirmationFlyoutCancelActionButton.IsVisible = string.IsNullOrEmpty(cancelButtonText));
 
         // Show the flyout
         _confirmationFlyoutRunning = true;
-        ConfirmationFlyout.Placement = FlyoutPlacementMode.TopEdgeAlignedRight;
+        // ConfirmationFlyout.Placement = FlyoutPlacementMode.TopEdgeAlignedRight;
         ConfirmationFlyout.ShowAt(DialogSecondaryButton);
 
         // Wait for the result
@@ -155,7 +144,7 @@ public sealed partial class CrashDialog
         ConfirmationFlyout.Hide();
     }
 
-    private void ConfirmationFlyout_Closing(FlyoutBase sender, FlyoutBaseClosingEventArgs args)
+    private void ConfirmationFlyout_Closing(object o, CancelEventArgs cancelEventArgs)
     {
         if (!_confirmationFlyoutRunning) return;
 

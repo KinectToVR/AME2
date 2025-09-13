@@ -254,7 +254,7 @@ public partial class App : Application
                         {
                             case "logs":
                             {
-                                SystemShell.OpenFolderAndSelectItem(
+                                ISystemShell.Instance.OpenFolderAndSelectItem(
                                     new DirectoryInfo(Interfacing.GetAppDataLogFilePath(""))
                                         .GetFiles().OrderByDescending(x => x.LastWriteTime)
                                         .ToList().ElementAtOrDefault(1)?.FullName
@@ -266,7 +266,7 @@ public partial class App : Application
                             }
                             case "data-folder":
                             {
-                                SystemShell.OpenFolderAndSelectItem(
+                                ISystemShell.Instance.OpenFolderAndSelectItem(
                                     Directory.GetParent(Interfacing.LocalFolder.Path.ToString())?.FullName);
 
                                 Logger.Info("That's all! Shutting down now...");
@@ -275,7 +275,7 @@ public partial class App : Application
                             }
                             case "local-folder":
                             {
-                                SystemShell.OpenFolderAndSelectItem(Interfacing.LocalFolder.Path);
+                                ISystemShell.Instance.OpenFolderAndSelectItem(Interfacing.LocalFolder.Path);
 
                                 Logger.Info("That's all! Shutting down now...");
                                 Environment.Exit(0); // Cancel further application startup
@@ -1053,7 +1053,7 @@ public partial class App : Application
                     PluginStringFolders = pluginStringsFolders
                 }, Formatting.Indented));
 
-            SystemShell.OpenFolderAndSelectItem(stringsFolder.Path);
+            ISystemShell.Instance.OpenFolderAndSelectItem(stringsFolder.Path);
         }
         catch (Exception e)
         {
@@ -1133,7 +1133,7 @@ public partial class App : Application
                 }
 
             // And we're done - open the tidied up string folder
-            SystemShell.OpenFolderAndSelectItem(stringsFolder.Path);
+            ISystemShell.Instance.OpenFolderAndSelectItem(stringsFolder.Path);
         }
         catch (Exception e)
         {
@@ -1147,7 +1147,7 @@ public partial class App : Application
     // Send a non-dismissible tip about reloading the app
     private static void OnWatcherOnChanged(object o, FileSystemEventArgs fileSystemEventArgs)
     {
-        Shared.Main.DispatcherQueue?.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             Logger.Info("String resource files have changed, reloading!");
             Logger.Info($"What happened: {fileSystemEventArgs.ChangeType}");

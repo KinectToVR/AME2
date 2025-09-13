@@ -52,9 +52,13 @@ Functional namespaces:
     - Amethyst.Schedulers
     - Amethyst.Utils
     - Amethyst.Controls
-    - Amethyst.Installer*
+    - Amethyst.Popups*
+    - Amethyst.Installer**
+    - Amethyst.Pages*,***
 
-    *GridView item selection handling is not implemented yet  
+    *File operations and drag and drop are not implemented yet
+    **GridView item selection handling is not implemented yet
+    ***Temporary compilation errors due to Windows Language APIs
 
 Left:
 

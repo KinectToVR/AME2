@@ -1,24 +1,14 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Windows.System;
 using Amethyst.Classes;
 using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
-using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Amethyst.Pages;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class Devices : Page, INotifyPropertyChanged
+public sealed partial class Devices : UserControl, INotifyPropertyChanged
 {
     public static bool DisableJointExpanderSounds;
     private bool _devicesPageLoadedOnce;
@@ -26,6 +16,7 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
     public Devices()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
@@ -78,7 +69,7 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_devicesPageLoadedOnce && Interfacing.CurrentPageTag == "devices")
-                    Shared.Main.DispatcherQueue.TryEnqueue(
+                    Dispatcher.UIThread.Post(
                         async () => { await Page_LoadedHandler(); });
 
                 // Reset the event
@@ -87,7 +78,7 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
         });
 
         Logger.Info("Registering a shared device list reload event...");
-        Shared.Events.RequestReloadRemoteDevicesEvent = (_, _) => Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Shared.Events.RequestReloadRemoteDevicesEvent = (_, _) => Dispatcher.UIThread.Post(() =>
         {
             // Reload the devices list if it's changed
             if (TrackingDeviceTreeView.ItemsSource is not IEnumerable<TrackingDevice> source ||
@@ -221,15 +212,18 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
         DeviceStatusTeachingTip.IsOpen = true;
     }
 
-    private async void TrackingDeviceTreeView_ItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
+    private async void TrackingDeviceTreeView_OnSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (!Shared.Devices.DevicesTabSetupFinished) return; // Block dummy selects
+        if (args.AddedItems.Count < 1) return; 
+        if (args.AddedItems[0] is not TrackingDevice) return;
+        
         args.Handled = true; // Tell XAML we're currently working on the TreeView
         Shared.Devices.DevicesJointsValid = false; // Don't signal on device selection
 
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
-        var node = args.InvokedItem as TrackingDevice;
+        var node = args.AddedItems[0] as TrackingDevice;
 
         // Collapse
         DisableJointExpanderSounds = true;
@@ -297,7 +291,7 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
         DeviceControlsTeachingTip.IsOpen = true;
     }
 
-    private async void ReconnectDeviceButton_Click(SplitButton sender, SplitButtonClickEventArgs args)
+    private async void ReconnectDeviceButton_Click(object o, RoutedEventArgs routedEventArgs)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -563,8 +557,8 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void MenuFlyout_Closing(FlyoutBase sender,
-        FlyoutBaseClosingEventArgs args)
+    private void MenuFlyout_Closing(object o,
+        CancelEventArgs cancelEventArgs)
     {
         // Don't react to pre-init signals
         if (!Shared.Devices.DevicesTabSetupFinished) return;
@@ -578,10 +572,13 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
 
-    public IsVisible CombineVisibility(IsVisible v1, IsVisible v2, IsVisible v3)
+    public bool CombineVisibility(bool v1, bool v2, bool v3)
     {
-        return new[] { v1, v2, v3 }.Contains(IsVisible.Visible) ? IsVisible.Visible : IsVisible.Collapsed;
+        return new[] { v1, v2, v3 }.Contains(true);
     }
+
+    public bool CombinedVisibility1 => CombineVisibility(WaistAndFeetTrackersExpander.IsVisible, KneesAndElbowsTrackersExpander.IsVisible, AdditionalTrackersExpander.IsVisible);
+    public bool CombinedVisibility2 => CombineVisibility((WaistAndFeetOverridesExpander.IsVisible, KneesAndElbowsOverridesExpander.IsVisible, AdditionalOverridesExpander.IsVisible));
 
     private void ButtonFlyout_Opening(object sender, object e)
     {
@@ -589,8 +586,8 @@ public sealed partial class Devices : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void ButtonFlyout_Closing(FlyoutBase sender,
-        FlyoutBaseClosingEventArgs args)
+    private void ButtonFlyout_Closing(object o,
+        CancelEventArgs cancelEventArgs)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);

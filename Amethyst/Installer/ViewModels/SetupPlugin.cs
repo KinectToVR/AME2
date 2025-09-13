@@ -135,7 +135,7 @@ public class SetupPlugin : INotifyPropertyChanged
             InstallHandler.OnPropertyChanged(); // The name
 
             progress.ProgressChanged += (_, installationProgress) =>
-                Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     // Update our progress here
                     InstallHandler.StageName = installationProgress.StageTitle;
@@ -303,7 +303,7 @@ public class SetupPlugin : INotifyPropertyChanged
             InstallHandler.OnPropertyChanged(); // The name
 
             progress.ProgressChanged += (_, installationProgress) =>
-                Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     // Update our progress here
                     InstallHandler.StageName = installationProgress.StageTitle;

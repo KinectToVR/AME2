@@ -754,7 +754,7 @@ public class AppTracker : INotifyPropertyChanged
 
     public void OnPropertyChanged(string propName = null)
     {
-        Shared.Main.DispatcherQueue?.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
             PropertyChangedEvent?.Invoke(this, new PropertyChangedEventArgs(propName));

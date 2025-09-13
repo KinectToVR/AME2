@@ -210,7 +210,7 @@ public class PluginHost(string guid) : IAmethystHost
     // Request a refresh of the status/name/etc. interface
     public void RefreshStatusInterface()
     {
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             Logger.Info($"{Guid} requested an interface reload, reloading now!");
             Plugins.RefreshApplicationInterface();
@@ -298,7 +298,7 @@ public class PluginHost(string guid) : IAmethystHost
     public void RequestExit(string message, bool fatal = false)
     {
         Logger.Info($"Exit (fatal: {fatal}) requested by {Guid} with message \"{message}\"!");
-        Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+        Dispatcher.UIThread.Post(async () =>
         {
             // Launch the crash handler if fatal
             if (fatal) await $"amethyst-app:crash-message#{HttpUtility.UrlEncode(message)}".Launch();
@@ -826,7 +826,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
         //     }
         //
         //     // Show the update notice
-        //     Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        //     Dispatcher.UIThread.Post(() =>
         //     {
         //         // Also show in MainWindow
         //         if (UpdateAvailable)
@@ -938,7 +938,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
 
         // Show the update notice
         OnPropertyChanged(); // Refresh everything
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             // Search for any pending plugin install task
             var uninstallsPending = StartupController.Controller.StartupTasks
@@ -968,7 +968,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
 
         // Show the update notice
         OnPropertyChanged(); // Refresh everything
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             // Search for any pending plugin install task
             var uninstallsPending = StartupController.Controller.StartupTasks
@@ -1088,7 +1088,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 InstallHandler.OnPropertyChanged(); // The name
 
                 progress.ProgressChanged += (_, installationProgress) =>
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         // Update our progress here
                         InstallHandler.StageName = installationProgress.StageTitle;
@@ -1156,7 +1156,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
 
                 if (dependenciesToInstall.Last() == dependency)
                 {
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
                         Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
@@ -1282,7 +1282,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 InstallHandler.OnPropertyChanged(); // The name
 
                 progress.ProgressChanged += (_, installationProgress) =>
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         // Update our progress here
                         InstallHandler.StageName = installationProgress.StageTitle;
@@ -1348,7 +1348,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                     return; // Exit the whole handler
                 }
 
-                Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
                     Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
@@ -1480,7 +1480,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                 InstallHandler.OnPropertyChanged(); // The name
 
                 progress.ProgressChanged += (_, installationProgress) =>
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         // Update our progress here
                         InstallHandler.StageName = installationProgress.StageTitle;
@@ -1546,7 +1546,7 @@ public class LoadAttemptedPlugin : INotifyPropertyChanged
                     return; // Exit the whole handler
                 }
 
-                Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
                     Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;

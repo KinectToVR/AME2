@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<Page
+<UserControl
     x:Class="Amethyst.Popups.CrashDialog"
     xmlns:local="using:Amethyst.Popups"
     x:DataType="local:CrashDialog"
@@ -23,14 +21,8 @@
                     Grid.Row="0"
                     Margin="{StaticResource ContentDialogContentScrollViewerMargin}"
                     HorizontalScrollBarVisibility="Disabled"
-                    IsTabStop="False"
-                    VerticalScrollBarVisibility="True"
-                    ZoomMode="Disabled">
-                    <Grid
-                        Padding="{ThemeResource ContentDialogPadding}"
-                        Background="{ThemeResource ContentDialogTopOverlay}"
-                        BorderBrush="{ThemeResource ContentDialogSeparatorBorderBrush}"
-                        BorderThickness="{ThemeResource ContentDialogSeparatorThickness}">
+                    IsTabStop="False">
+                    <Grid Background="{ThemeResource ContentDialogTopOverlay}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -55,7 +47,6 @@
                                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                             Content="{TemplateBinding Content}"
                                             ContentTemplate="{TemplateBinding ContentTemplate}"
-                                            ContentTransitions="{TemplateBinding ContentTransitions}"
                                             MaxLines="2"
                                             TextWrapping="Wrap" />
                                     </ControlTemplate>
@@ -64,8 +55,7 @@
 
                             <TextBlock
                                 Margin="{StaticResource ContentDialogContentMargin}"
-                                HorizontalAlignment="Stretch"
-                                x:Name="DialogContent" IsTextSelectionEnabled="True"
+                                HorizontalAlignment="Stretch" x:Name="DialogContent"
                                 FontFamily="{StaticResource ContentControlThemeFontFamily}"
                                 FontSize="{ThemeResource ContentControlFontSize}"
                                 Foreground="{ThemeResource ContentDialogForeground}"
@@ -81,26 +71,25 @@
                             FontSize="{ThemeResource ContentControlFontSize}"
                             Foreground="{ThemeResource ContentDialogForeground}"
                             TextWrapping="Wrap">
-                            <TextBlock>
-                                <LineBreak />
-                                <Run x:Name="LogFilesRun" />
-                                <Hyperlink Click="LogsHyperlink_OnClick">here</Hyperlink>
-                                <LineBreak />
-                                <Run>Please consider joining our</Run>
-                                <Hyperlink Click="DiscordHyperlink_OnClick">Discord Server</Hyperlink>
-                            </TextBlock>
+                            <ContentPresenter.Child>
+                                <TextBlock>
+                                    <LineBreak />
+                                    <Run x:Name="LogFilesRun" />
+                                    <HyperlinkButton Click="LogsHyperlink_OnClick">here</HyperlinkButton>
+                                    <LineBreak />
+                                    <Run>Please consider joining our</Run>
+                                    <HyperlinkButton Click="DiscordHyperlink_OnClick">Discord Server</HyperlinkButton>
+                                </TextBlock>
+                            </ContentPresenter.Child>
                         </ContentPresenter>
 
                     </Grid>
                 </ScrollViewer>
 
-                <Grid
-                    Grid.Row="1"
-                    Padding="{ThemeResource ContentDialogPadding}"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Bottom"
-                    Background="{ThemeResource ContentDialogBackground}"
-                    XYFocusKeyboardNavigation="Enabled">
+                <Grid Grid.Row="1"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Bottom"
+                      Background="{ThemeResource ContentDialogBackground}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition x:Name="AdditionalSpace" Width="Auto" />
                         <ColumnDefinition />
@@ -151,7 +140,7 @@
                                                 Margin="0,10,5,0" CornerRadius="4" Grid.Column="0"
                                                 HorizontalAlignment="Stretch"
                                                 VerticalAlignment="Stretch"
-                                                Style="{ThemeResource AccentButtonStyle}" />
+                                                Classes="Accent" />
 
                                         <Button FontSize="15" x:Name="ConfirmationFlyoutCancelActionButton"
                                                 Click="ConfirmationFlyoutCancelActionButton_Click"
@@ -188,18 +177,5 @@
                 </Grid>
             </Grid>
         </Border>
-        <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup>
-                <VisualState>
-                    <VisualState.StateTriggers>
-                        <utils:VisibilityTrigger ActiveOn="Collapsed" Target="{Binding DialogSecondaryButton}" />
-                    </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="AdditionalSpace.Width" Value="*" />
-                        <Setter Target="DialogPrimaryButton.(Grid.Column)" Value="3" />
-                    </VisualState.Setters>
-                </VisualState>
-            </VisualStateGroup>
-        </VisualStateManager.VisualStateGroups>
     </Grid>
-</Page>
+</UserControl>

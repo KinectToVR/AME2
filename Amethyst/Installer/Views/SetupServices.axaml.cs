@@ -49,7 +49,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_pageLoadedOnce)
-                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
                 ReloadPluginsPageEvent.Reset();
@@ -90,7 +90,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
             Shared.Main.Window.Activated += (_, args) =>
             {
                 if (_pageLoadedOnce)
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         AppTitleLabel.Opacity = 1.0;
                     });
@@ -99,7 +99,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
             Shared.Main.Window.Deactivated += (_, args) =>
             {
                 if (_pageLoadedOnce)
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         AppTitleLabel.Opacity = 0.5;
                     });

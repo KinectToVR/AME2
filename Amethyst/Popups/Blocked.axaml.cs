@@ -1,29 +1,18 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
-using FluentAvalonia.UI.Controls;
-using Avalonia.Input;
-using Microsoft.UI.Xaml.Media.Imaging;
-using WinUI.Fluent.Icons;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using FluentIcons.Common;
 
 namespace Amethyst.Popups;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class Blocked : Page, INotifyPropertyChanged
+public sealed partial class Blocked : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
     private bool _blockedPageSetupFinished, _blockedPageLoadedOnce;
@@ -34,6 +23,7 @@ public sealed partial class Blocked : Page, INotifyPropertyChanged
     public Blocked(string blockedPluginName, List<BlockingProcess> blockers)
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
@@ -52,7 +42,7 @@ public sealed partial class Blocked : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_blockedPageLoadedOnce && Interfacing.CurrentAppState == "blocked")
-                    DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
                 Shared.Events.ReloadPluginsPageEvent.Reset();
@@ -66,7 +56,7 @@ public sealed partial class Blocked : Page, INotifyPropertyChanged
                 {
                     if (x.Process.HasExited)
                     {
-                        DispatcherQueue.TryEnqueue(() => ProcessOnExited(this, new DoWorkEventArgs(x)));
+                        Dispatcher.UIThread.Post(() => ProcessOnExited(this, new DoWorkEventArgs(x)));
                         return; // That's all, exit this thread to save system resources
                     }
 
@@ -107,7 +97,7 @@ public sealed partial class Blocked : Page, INotifyPropertyChanged
         ParentWindow.Close();
     }
 
-    private void Page_Loaded(object sender, RoutedEventArgs e)
+    private void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
         Logger.Info($"Re/Loading page: '{GetType().FullName}'...");
         Interfacing.CurrentAppState = "blocked";
@@ -210,7 +200,7 @@ public sealed partial class Blocked : Page, INotifyPropertyChanged
         if (process.IsElevated)
         {
             IndexProcess = process.Process; // Reference the process for children views
-            PermissionsFlyout_Open.ShowAt(((Button)sender).Parent as FrameworkElement);
+            PermissionsFlyout_Open.ShowAt(((Button)sender).Parent as Control);
         }
 
         // Else try to kill it
@@ -253,7 +243,6 @@ public sealed partial class Blocked : Page, INotifyPropertyChanged
             // Pass same args
             FileName = Interfacing.ProgramLocation.FullName.Replace(".dll", ".exe"),
             Arguments = $"Kill {IndexProcess.Id}",
-
             UseShellExecute = true,
             Verb = "runas" // Force UAC prompt
         });
@@ -265,10 +254,10 @@ public sealed partial class Blocked : Page, INotifyPropertyChanged
         ParentWindow.Close();
     }
 
-    private void FluentSymbolIcon_Tapped(object sender, TappedRoutedEventArgs e)
-    {
-        PermissionsFlyout_Info.ShowAt(sender as FluentSymbolIcon);
-    }
+    // private void FluentSymbolIcon_Tapped(object sender, TappedRoutedEventArgs e)
+    // {
+    //     PermissionsFlyout_Info.ShowAt(sender as FluentSymbolIcon);
+    // }
 }
 
 public class BlockingProcess : INotifyPropertyChanged
@@ -277,25 +266,7 @@ public class BlockingProcess : INotifyPropertyChanged
     public Process Process { get; set; }
     public bool IsElevated { get; set; }
 
-    public BitmapImage ProcessImage
-    {
-        get
-        {
-            if (!ProcessPath.Exists) return null;
-
-            // Stolen right away from PowerToys FileLocksmith
-            var bitmap = Icon.ExtractAssociatedIcon(ProcessPath.FullName)?.ToBitmap();
-            if (bitmap is null) return new BitmapImage();
-
-            var bitmapImage = new BitmapImage();
-            using var stream = new MemoryStream();
-            bitmap.Save(stream, ImageFormat.Png);
-            stream.Position = 0;
-            bitmapImage.SetSource(stream.AsRandomAccessStream());
-
-            return bitmapImage;
-        }
-    }
+    public Bitmap ProcessImage => ISystemShell.Instance.GetFileIcon(ProcessPath.FullName);
 
     public bool ProcessInvalid => !ProcessPath.Exists;
     public bool IsNotElevated => !IsElevated;

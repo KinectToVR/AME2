@@ -92,7 +92,7 @@ public class ReplayManager : INotifyPropertyChanged
 
 #pragma warning disable CA1806 // Do not ignore method results
                 if (OperatingSystem.IsWindows())
-                    SystemShell.TimeBeginPeriod(1);
+                    ISystemShell.Instance.TimeBeginPeriod(1);
 #pragma warning restore CA1806 // Do not ignore method results
 
                 await Task.Delay(TimeSpan.FromTicks(Math.Clamp(
@@ -100,7 +100,7 @@ public class ReplayManager : INotifyPropertyChanged
 
 #pragma warning disable CA1806 // Do not ignore method results
                 if (OperatingSystem.IsWindows())
-                    SystemShell.TimeEndPeriod(1);
+                    ISystemShell.Instance.TimeEndPeriod(1);
 
                 loopStopWatch.Restart();
             }

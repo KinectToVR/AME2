@@ -112,7 +112,7 @@ public static class AppPlugins
         }
 
         General.AdditionalDeviceErrorsHyperlinkTappedEvent =
-            new Task(() => Shared.Main.DispatcherQueue.TryEnqueue(
+            new Task(() => Dispatcher.UIThread.Post(
                 async () =>
                 {
                     // Play a sound
@@ -489,7 +489,7 @@ public static class AppPlugins
                     // Everything else HAS TO BE done in foreground
                     // We're messing with something that should've remained
                     //   static since after the app's started, after all...
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         try
                         {
@@ -551,7 +551,7 @@ public static class AppPlugins
                     // Everything else HAS TO BE done in foreground
                     // We're messing with something that should've remained
                     //   static since after the app's started, after all...
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         try
                         {
@@ -613,7 +613,7 @@ public static class AppPlugins
                     // Everything else HAS TO BE done in foreground
                     // We're messing with something that should've remained
                     //   static since after the app's started, after all...
-                    Shared.Main.DispatcherQueue.TryEnqueue(() =>
+                    Dispatcher.UIThread.Post(() =>
                     {
                         try
                         {

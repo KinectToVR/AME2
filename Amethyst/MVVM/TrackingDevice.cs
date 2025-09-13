@@ -5,8 +5,9 @@ using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Utils;
-using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Media.Animation;
 using static Amethyst.Classes.Interfacing;
 
@@ -238,10 +239,12 @@ public class TrackingDevice : INotifyPropertyChanged
         return v1 && v2 ? 1.0 : 0.0;
     }
 
+    public double BoolToOpacityMultipleValue => BoolToOpacityMultiple(StatusError, IsUsed);
+
     private void TrackedJoints_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
     {
         if (Guid.Contains("KINECT") && Device.TrackedJoints.Count > 0) return;
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             Logger.Info($"Joints changed in {Guid}! Old: {e.OldItems?.Count} New: {e.NewItems?.Count}");
 
@@ -274,7 +277,7 @@ public class TrackingDevice : INotifyPropertyChanged
 
     public void AssetsChanged(object o, FileSystemEventArgs fileSystemEventArgs)
     {
-        Shared.Main.DispatcherQueue.TryEnqueue(() =>
+        Dispatcher.UIThread.Post(() =>
         {
             // Hot reload device string resources
             Logger.Info($"Device ({Guid}, {Name}) assets have changed, reloading!");
@@ -300,7 +303,8 @@ public class TrackingDevice : INotifyPropertyChanged
         });
     }
 
-    public async void ViewDeviceSettings(object sender, RoutedEventArgs e)
+    [RelayCommand]
+    public async Task ViewDeviceSettings()
     {
         // Go to the devices page to view device settings
 

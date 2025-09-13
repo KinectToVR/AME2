@@ -19,7 +19,7 @@ public static class Main
             Interfacing.IsTrackingFrozen ? AppSounds.AppSoundType.ToggleOff : AppSounds.AppSoundType.ToggleOn);
 
         if (Shared.General.ToggleFreezeButton is not null)
-            Shared.Main.DispatcherQueue.TryEnqueue(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 Shared.General.GeneralTabSetupFinished = false; // Boiler
                 Shared.General.ToggleFreezeButton.IsChecked = Interfacing.IsTrackingFrozen;
@@ -49,7 +49,7 @@ public static class Main
                 : AppSounds.AppSoundType.ToggleOn);
 
         if (Shared.Settings.FlipToggle is not null)
-            Shared.Main.DispatcherQueue.TryEnqueue(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 Shared.Settings.SettingsTabSetupFinished = false; // Boiler
                 Shared.Settings.FlipToggle.IsChecked = AppData.Settings.IsFlipEnabled;
@@ -168,7 +168,7 @@ public static class Main
             // Run the worker (if applicable)
             if (AppData.Settings.CheckForOverlappingTrackers &&
                 !Interfacing.IsAlreadyAddedTrackersScanRunning)
-                Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+                Dispatcher.UIThread.Post(async () =>
                 {
                     Interfacing.IsAlreadyAddedTrackersScanRunning = true;
                     var wereChangesMade = false; // At least not yet
@@ -580,7 +580,7 @@ public static class Main
                     if (diffTicks > 0)
                     {
 #pragma warning disable CA1806 // Do not ignore method results
-                        SystemShell.TimeBeginPeriod(1);
+                        ISystemShell.Instance.TimeBeginPeriod(1);
 #pragma warning restore CA1806 // Do not ignore method results
 
                         // Check the loop time occasionally
@@ -600,7 +600,7 @@ public static class Main
                         }
 
 #pragma warning disable CA1806 // Do not ignore method results
-                        SystemShell.TimeEndPeriod(1);
+                        ISystemShell.Instance.TimeEndPeriod(1);
 #pragma warning restore CA1806 // Do not ignore method results
                     }
 
@@ -629,7 +629,7 @@ public static class Main
                         Logger.Fatal(new AggregateException(
                             "Server loop has already crashed 3 times. Checking the joint config..."));
 
-                        Shared.Main.DispatcherQueue?.TryEnqueue(() => { AppData.Settings.CheckSettings(); });
+                        Dispatcher.UIThread.Post(() => { AppData.Settings.CheckSettings(); });
                         break; // Check the joint configuration and retry for now
 
                     case > 7:

@@ -408,7 +408,7 @@ public static class Interfacing
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
 
         else
-            Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+            Dispatcher.UIThread.Post(async () =>
             {
                 // Sleep a bit before checking
                 await Task.Delay(1000);
@@ -1136,7 +1136,7 @@ public static class Interfacing
         public static void RefreshApplicationInterface()
         {
             // Parse the request - update
-            Shared.Main.DispatcherQueue.TryEnqueue(() =>
+            Dispatcher.UIThread.Post(() =>
             {
                 // Force refresh all the valid pages
                 Events.RequestInterfaceReload(false);

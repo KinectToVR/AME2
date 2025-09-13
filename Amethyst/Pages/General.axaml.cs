@@ -1,45 +1,26 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
-using Windows.Media.Core;
-using Windows.UI;
-using Windows.UI.ViewManagement;
 using Amethyst.Classes;
 using Amethyst.MVVM;
 using Amethyst.Contract;
 using Amethyst.Utils;
-using AmethystSupport;
-using Microsoft.UI;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
-using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Shapes;
 using static Amethyst.Classes.Shared.TeachingTips;
 using Path = System.IO.Path;
-using WinRT;
-using Windows.Devices.Sensors;
 using Amethyst.Controls;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
 
 namespace Amethyst.Pages;
 
-/// <summary>
-///     An empty page that can be used on its own or navigated to within a Frame.
-/// </summary>
-public sealed partial class General : Page, INotifyPropertyChanged
+public sealed partial class General : UserControl, INotifyPropertyChanged
 {
     public static bool IsPreviewActive { get; set; }
     private bool CalibrationRotationOnly { get; set; }
@@ -64,6 +45,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
     public General()
     {
         InitializeComponent();
+        DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
@@ -114,7 +96,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_generalPageLoadedOnce && Interfacing.CurrentPageTag == "general")
-                    Shared.Main.DispatcherQueue.TryEnqueue(Page_LoadedHandler);
+                    Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
                 Shared.Events.ReloadGeneralPageEvent.Reset();
@@ -244,7 +226,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
     private void TryAutoSpawnEnabledTrackers(int retries = 0)
     {
         if (!TryAutoSpawnEnabledTrackersInternal() && retries >= 0)
-            Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+            Dispatcher.UIThread.Post(async () =>
             {
                 await Task.Delay(2000); // Wait for the service to load everything
                 Logger.Info($"Checking the selected service endpoint again... ({retries})");
@@ -262,7 +244,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
             return Interfacing.IsServiceEndpointPresent &&
                    AppPlugins.CurrentServiceEndpoint.StatusOk;
 
-        Shared.Main.DispatcherQueue.TryEnqueue(async () =>
+        Dispatcher.UIThread.Post(async () =>
         {
             // Disable manual spawn controls (NOT console)
             ToggleTrackersButton.Opacity = 0.5;
@@ -336,7 +318,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
     }
 
-    private void CancelPaneClosing(SplitView sender, SplitViewPaneClosingEventArgs args)
+    private void CancelPaneClosing(object o, CancelRoutedEventArgs cancelRoutedEventArgs)
     {
         args.Cancel = true;
     }
@@ -381,7 +363,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
         AppData.Settings.SaveSettings();
     }
 
-    private async void TrackingDeviceTreeView_ItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
+    private async void TrackingDeviceTreeView_ItemInvoked(object o, SelectionChangedEventArgs selectionChangedEventArgs)
     {
         // Don't even care if we're not set up yet
         if (!Shared.General.GeneralTabSetupFinished) return;
@@ -1208,6 +1190,14 @@ public sealed partial class General : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(FreezeOnlyLowerToggle.IsChecked ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
+    private async void ToggleTrackersButton_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (ToggleTrackersButton.IsChecked == true)
+            ToggleTrackersButton_Checked(sender, e);
+        else
+            ToggleTrackersButton_Unchecked(sender, e);
+    }
+
     private async void ToggleTrackersButton_Checked(object sender, RoutedEventArgs e)
     {
         Logger.Info("Trackers initialization requested!");
@@ -1346,7 +1336,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
         SettingsPage.ManageTrackersTeachingTip.IsOpen = true;
     }
 
-    private void AdditionalDeviceErrorsHyperlink_Tapped(object sender, TappedRoutedEventArgs e)
+    private void AdditionalDeviceErrorsHyperlink_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
         if (Shared.General.AdditionalDeviceErrorsHyperlinkTappedEvent.Status
             is not TaskStatus.Running and not TaskStatus.WaitingToRun // If not running
@@ -1723,7 +1713,7 @@ public sealed partial class General : Page, INotifyPropertyChanged
         _skeletonDrawingCanvassLoadedOnce = true;
     }
 
-    private void SkeletonToggleButton_Click(SplitButton sender, SplitButtonClickEventArgs args)
+    private void SkeletonToggleButton_Click(object o, RoutedEventArgs routedEventArgs)
     {
         // Don't even care if we're not set up yet
         if (!Shared.General.GeneralTabSetupFinished) return;
@@ -1777,36 +1767,24 @@ public sealed partial class General : Page, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void ToggleButtonFlyout_Closing(FlyoutBase sender, FlyoutBaseClosingEventArgs args)
+    private void ToggleButtonFlyout_Closing(object o, CancelEventArgs cancelEventArgs)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void ForceRenderCheckBox_Checked(object sender, RoutedEventArgs e)
+    private void ForceRenderCheckBox_Toggled(object sender, RoutedEventArgs e)
     {
         // Don't even care if we're not set up yet
         if (!Shared.General.GeneralTabSetupFinished) return;
+        if (sender is not CheckBox { IsLoaded: true } box) return;
 
-        AppData.Settings.ForceSkeletonPreview = true;
+        AppData.Settings.ForceSkeletonPreview = box.IsChecked ?? false;
         SetSkeletonForce(AppData.Settings.ForceSkeletonPreview);
         AppData.Settings.SaveSettings();
 
         // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOn);
-    }
-
-    private void ForceRenderCheckBox_Unchecked(object sender, RoutedEventArgs e)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished) return;
-
-        AppData.Settings.ForceSkeletonPreview = false;
-        SetSkeletonForce(AppData.Settings.ForceSkeletonPreview);
-        AppData.Settings.SaveSettings();
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound((box.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     private void DismissSetErrorButton_Click(object sender, RoutedEventArgs e)
@@ -2411,29 +2389,11 @@ public sealed partial class General : Page, INotifyPropertyChanged
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
     }
 
-    private void CalibrationCaptureModeToggleButton_OnChecked(object sender, RoutedEventArgs e)
+    private void CalibrationCaptureModeToggleButton_Toggled(object sender, RoutedEventArgs e)
     {
         // Don't even care if we're not set up yet
-        if (!((sender as ToggleButton)?.IsLoaded ?? false)) return;
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOn);
-
-        // Show the 'calibration capture mode' teaching tip
-        if (_captureModeClicksCount++ < 5) return;
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-
-        //CaptureModeTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-        _captureModeClicksCount = 2; // Reset the counter (a bit...)
-
-        Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-        CaptureModeTeachingTip.IsOpen = true;
-        AppData.Settings.PoseCaptureTipShown = true;
-    }
-
-    private void CalibrationCaptureModeToggleButton_OnUnchecked(object sender, RoutedEventArgs e)
-    {
-        // Don't even care if we're not set up yet
-        if (!((sender as ToggleButton)?.IsLoaded ?? false)) return;
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOff);
+        if (sender is not ToggleButton { IsLoaded: true } button) return;
+        AppSounds.PlayAppSound((button.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
 
         // Show the 'calibration capture mode' teaching tip
         if (_captureModeClicksCount++ < 5) return;

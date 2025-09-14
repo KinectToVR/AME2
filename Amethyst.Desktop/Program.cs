@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using DesktopNotifications;
@@ -50,7 +51,8 @@ public static class AppBuilderExtensions
             return builder;
         }
 
-        manager.Initialize().GetAwaiter().GetResult();
+        if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            manager.Initialize().GetAwaiter().GetResult();
 
         var notificationManager = manager;
         builder.AfterSetup(b =>
@@ -58,7 +60,7 @@ public static class AppBuilderExtensions
             Locator.CurrentMutable.Register(() => Shell);
             if (b.Instance?.ApplicationLifetime is IControlledApplicationLifetime lifetime)
             {
-                lifetime.Exit += (s, e) => { notificationManager.Dispose(); };
+                lifetime.Exit += (s, e) => { notificationManager?.Dispose(); };
             }
         });
 

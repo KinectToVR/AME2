@@ -14,12 +14,6 @@ public static partial class Logger
 {
     public static string LogFilePath { get; set; }
 
-    // This is used instead of Thread.CurrentThread.ManagedThreadId since it returns the OS thread rather than the managed thread
-    // Consider using ManagedThreadId instead of this if you have to run this on non-Windows platforms
-    // https://stackoverflow.com/a/1679270
-    [LibraryImport("Kernel32", EntryPoint = "GetCurrentThreadId")]
-    private static partial int GetCurrentWin32ThreadId();
-
     #region Log Functions
 
     public static void Info(string text, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
@@ -136,7 +130,7 @@ public static partial class Logger
         string memberName)
     {
         return $"{level}{DateTime.Now:yyyyMMdd HH:mm:ss.ffffff} " +
-               $"{GetCurrentWin32ThreadId(),5:#####} {Path.GetFileName(filePath)}::{memberName}:{lineNumber}] {message}";
+               $"{Environment.CurrentManagedThreadId,5:#####} {Path.GetFileName(filePath)}::{memberName}:{lineNumber}] {message}";
     }
 
     private static void LogInternal(string message)

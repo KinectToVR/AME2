@@ -127,6 +127,7 @@ public partial class StorePlugin : INotifyPropertyChanged
         });
     }
 
+    [RelayCommand]
     public void CancelPluginInstall()
     {
         // Delete the uninstall startup action
@@ -310,6 +311,7 @@ public partial class StorePlugin : INotifyPropertyChanged
         // }
     }
 
+    [RelayCommand]
     public async void FetchPluginData()
     {
         return; // TODO
@@ -421,11 +423,13 @@ public partial class StorePlugin : INotifyPropertyChanged
         Dispatcher.UIThread.Post(() => OnPropertyChanged());
     }
 
+    [RelayCommand]
     public void PlayExpandingSound()
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
+    [RelayCommand]
     public void PlayCollapsingSound()
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);

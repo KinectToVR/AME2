@@ -19,25 +19,26 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="700" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <Grid x:Name="DimGrid" Canvas.ZIndex="1" Opacity="0.0" IsHitTestVisible="False">
+        <Grid x:Name="DimGrid" ZIndex="1" Opacity="0.0" IsHitTestVisible="False">
         </Grid>
 
-        <Grid Grid.Column="0" Canvas.ZIndex="1"
-              Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+        <Grid Grid.Column="0" ZIndex="1"
+              Background="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
               Opacity="{Binding ElementName=DimGrid, Path=Opacity}"
               IsHitTestVisible="{Binding ElementName=DimGrid, Path=IsHitTestVisible}">
         </Grid>
 
-        <Grid Grid.Column="1" Canvas.ZIndex="1"
-              Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+        <Grid Grid.Column="1" ZIndex="1"
+              Background="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
               Opacity="{Binding ElementName=DimGrid, Path=Opacity}"
               IsHitTestVisible="{Binding ElementName=DimGrid, Path=IsHitTestVisible}">
         </Grid>
 
-        <Grid Grid.Column="2" Canvas.ZIndex="1"
-              Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+        <Grid Grid.Column="2" ZIndex="1"
+              Background="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
               Opacity="{Binding ElementName=DimGrid, Path=Opacity}"
               IsHitTestVisible="{Binding ElementName=DimGrid, Path=IsHitTestVisible}">
         </Grid>
@@ -47,11 +48,11 @@
                       VerticalScrollBarVisibility="Visible" Padding="00,-20,20,-20" Margin="-20,20,-20,20">
 
             <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                        Orientation="Vertical">
+                        Orientation="Vertical" x:Name="MainStackPanel">
 
-                <Border Background="{ThemeResource ControlDisplayBackgroundBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="{ThemeResource ControlExampleDisplayBorderThickness}"
+                <Border Background="{StaticResource ControlDisplayBackgroundBrush}"
+                        BorderBrush="{StaticResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
 
                         CornerRadius="4" Padding="15,15" IsVisible="False"
                         HorizontalAlignment="Stretch" Height="130" Margin="0,20,0,0" x:Name="ForeignLangGrid">
@@ -148,19 +149,6 @@
                               IsCheckedChanged="AutoStartCheckBox_Toggled"
                               HorizontalAlignment="Left" VerticalAlignment="Center"
                               MinWidth="0" MinHeight="0" />
-
-                    <Grid.Resources>
-                        <controls1:TeachingTip x:Name="AutoStartTeachingTip"
-                                               Target="{Binding ElementName=Captions_AutoStart}"
-                                               Title="{Binding AutoStartTipText}"
-                                               Subtitle="{Binding AutoStartTipContent}"
-                                               CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                               ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                               PreferredPlacement="Bottom"
-                                               IsLightDismissEnabled="False"
-                                               ActionButtonClick="AutoStartTeachingTip_ActionButtonClick"
-                                               CloseButtonClick="AutoStartTeachingTip_CloseButtonClick" />
-                    </Grid.Resources>
                 </Grid>
 
                 <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical"
@@ -170,7 +158,7 @@
                                Text="{utils:Translate '/SettingsPage/Titles/SkeletonFlip'}" />
 
                     <Grid x:Name="FlipDropDownGrid">
-                        <Grid Margin="20,15,0,0" VerticalAlignment="Top" Canvas.ZIndex="1">
+                        <Grid Margin="20,15,0,0" VerticalAlignment="Top" ZIndex="1">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3*" />
                                 <ColumnDefinition Width="*" />
@@ -194,19 +182,6 @@
                                           OnContent="" OffContent=""
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Right">
-                                <ToggleSwitch.Resources>
-                                    <controls1:TeachingTip x:Name="ToggleFlipTeachingTip"
-                                                           Closed="ToggleFlipTeachingTip_Closed"
-                                                           Target="{Binding ElementName=FlipToggleDummyGrid}"
-                                                           PreferredPlacement="Bottom"
-                                                           IsLightDismissEnabled="True"
-                                                           Title="[CONTENT NOT SET]"
-                                                           Subtitle="[CONTENT NOT SET]">
-                                        <controls1:TeachingTip.IconSource>
-                                            <controls1:FontIconSource Glyph="&#xE946;" />
-                                        </controls1:TeachingTip.IconSource>
-                                    </controls1:TeachingTip>
-                                </ToggleSwitch.Resources>
                             </ToggleSwitch>
                         </Grid>
 
@@ -265,7 +240,7 @@
                                         <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                    FontWeight="SemiBold"
                                                    Text="{utils:Translate '/GeneralPage/Captions/Device/Status'}"
-                                                   Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                                   Foreground="{StaticResource ControlDisplayTextBrush}"
                                                    Opacity="{Binding ElementName=ExternalFlipCheckBoxLabel, 
 									                    Path=Opacity,TargetNullValue=1.0}" />
 
@@ -279,7 +254,7 @@
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="{utils:Translate '/SettingsPage/Captions/ExtFlip'}"
-                                               Margin="30,0,0,7" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                               Margin="30,0,0,7" Foreground="{StaticResource ControlDisplayTextBrush}"
                                                Opacity="{Binding ElementName=ExternalFlipCheckBoxLabel, Path=Opacity,TargetNullValue=1.0}">
                                     </TextBlock>
 
@@ -299,19 +274,6 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <Grid.Resources>
-                            <controls1:TeachingTip x:Name="ManageTrackersTeachingTip"
-                                                   Target="{Binding ElementName=JointExpanderStackHeader}"
-                                                   Title="{utils:Translate '/NUX/Tip5/Title'}"
-                                                   Subtitle="{utils:Translate '/NUX/Tip5/Content'}"
-                                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                   PreferredPlacement="Top"
-                                                   IsLightDismissEnabled="False"
-                                                   ActionButtonClick="ManageTrackersTeachingTip_ActionButtonClick"
-                                                   CloseButtonClick="ManageTrackersTeachingTip_CloseButtonClick" />
-                        </Grid.Resources>
-
                         <TextBlock FontWeight="SemiBold" FontSize="25" Grid.Column="0"
                                    Text="{utils:Translate '/SettingsPage/Titles/TrackerConfig/Header'}" />
 
@@ -321,7 +283,7 @@
                                          x:Name="LearnAboutFiltersButton" Click="LearnAboutFiltersButton_Click">
 
                             <FlyoutBase.AttachedFlyout>
-                                <Flyout Placement="Center" x:Name="LearnAboutFiltersFlyout"
+                                <Flyout Placement="Center"
                                         Closed="LearnAboutFiltersFlyout_Closed"
                                         Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
 
@@ -333,7 +295,7 @@
                                             <Setter Property="Margin" Value="30,15,0,0" />
                                             <Setter Property="CornerRadius" Value="8" />
                                             <Setter Property="Background"
-                                                    Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                    Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                         </ControlTheme>
                                     </Flyout.FlyoutPresenterTheme>
 
@@ -350,7 +312,7 @@
                                                    Text="{utils:Translate '/SettingsLearn/Captions/TrackerConfig'}" />
 
                                         <TextBlock TextWrapping="Wrap" FontSize="15"
-                                                   Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                                   Foreground="{StaticResource ControlDisplayTextBrush}"
                                                    Text="{utils:Translate '/SettingsLearn/Captions/TrackerConfigNote'}" />
 
                                         <TextBlock FontSize="20"
@@ -363,7 +325,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/LERP'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/LERP'}" />
                                             <LineBreak /><LineBreak />
 
@@ -371,7 +333,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/LowPass'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/LowPass'}" />
                                             <LineBreak /><LineBreak />
 
@@ -379,7 +341,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/EKF'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/EKF'}" />
                                             <LineBreak /><LineBreak />
 
@@ -387,7 +349,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/None'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/None'}" />
 
                                         </TextBlock>
@@ -406,7 +368,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/Default'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/Default'}" />
                                             <LineBreak /><LineBreak />
 
@@ -414,7 +376,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/MathBased'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/MathBased'}" />
                                             <LineBreak /><LineBreak />
 
@@ -422,7 +384,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/MathBasedV2'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/MathBasedV2'}" />
                                             <LineBreak /><LineBreak />
 
@@ -430,7 +392,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/HMD'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/HMD'}" />
                                             <LineBreak /><LineBreak />
 
@@ -438,7 +400,7 @@
                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/None'}" />
                                             <LineBreak />
 
-                                            <Run Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                            <Run Foreground="{StaticResource ControlDisplayTextBrush}"
                                                  Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/None'}" />
 
                                         </TextBlock>
@@ -496,26 +458,13 @@
 
                     <Button Grid.Column="0" x:Name="TrackerConfigButton" VerticalAlignment="Top"
                             Width="38" Height="46" Click="TrackerConfigButton_Click">
-                        
+
                         <Button.Content>
                             <controls1:SymbolIcon Symbol="Setting" />
                         </Button.Content>
 
-                        <Button.Resources>
-                            <controls1:TeachingTip x:Name="AddTrackersTeachingTip"
-                                                   Target="{Binding ElementName=TrackerConfigButton}"
-                                                   Title="{utils:Translate '/NUX/Tip6/Title'}"
-                                                   Subtitle="{utils:Translate '/NUX/Tip6/Content'}"
-                                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                   PreferredPlacement="Bottom"
-                                                   IsLightDismissEnabled="False"
-                                                   ActionButtonClick="AddTrackersTeachingTip_ActionButtonClick"
-                                                   CloseButtonClick="AddTrackersTeachingTip_CloseButtonClick" />
-                        </Button.Resources>
-
                         <Button.Flyout>
-                            <Flyout x:Name="ToggleTrackersFlyout">
+                            <Flyout>
                                 <StackPanel Orientation="Vertical">
                                     <controls1:ItemsRepeater ItemsSource="{Binding ToggleableTrackerEntries}">
                                         <controls1:ItemsRepeater.ItemTemplate>
@@ -551,11 +500,11 @@
                         <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
                                    Text="{Binding RestartServiceNoteL1}"
                                    FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="450"
-                                   Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                   Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}" />
                         <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
                                    Text="{Binding RestartServiceNoteL2}"
                                    FontWeight="SemiBold"
-                                   Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                   Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}" />
                     </StackPanel>
 
                     <Grid Grid.Column="0" Grid.Row="1" Margin="0,20,0,0">
@@ -581,7 +530,7 @@
 
                 <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical"
                             x:Name="ServiceDropDownContainer" Margin="0,20,0,10">
-                    
+
                     <TextBlock FontWeight="SemiBold" FontSize="25"
                                Text="{utils:Translate '/SettingsPage/Titles/Services'}" />
 
@@ -612,7 +561,7 @@
                         <Grid Margin="5,0,0,0" HorizontalAlignment="Stretch">
                             <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                        Text="{utils:Translate '/DevicesPage/Titles/DeviceStatus'}"
-                                       Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                       Foreground="{StaticResource ControlDisplayTextBrush}" />
 
                             <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                        FontWeight="SemiBold" Text="{Binding ServiceStatusText[0]}"
@@ -622,16 +571,17 @@
                                          CornerRadius="4" Height="35" MinWidth="160"
                                          HorizontalAlignment="Right" VerticalAlignment="Top"
                                          Content="{utils:Translate '/DevicesPage/Buttons/Reconnect'}"
+                                         x:Name="AlternativeConnectionOptionsButton"
                                          Click="RefreshServiceButton_Click">
 
                                 <SplitButton.Flyout>
-                                    <Flyout Placement="Bottom" x:Name="AlternativeConnectionOptionsFlyout"
+                                    <Flyout Placement="Bottom"
                                             Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
                                         <Flyout.FlyoutPresenterTheme>
                                             <ControlTheme TargetType="FlyoutPresenter">
                                                 <Setter Property="CornerRadius" Value="8" />
                                                 <Setter Property="Background"
-                                                        Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                        Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                             </ControlTheme>
                                         </Flyout.FlyoutPresenterTheme>
 
@@ -653,24 +603,24 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <Border Background="{ThemeResource ControlDisplayBackgroundBrush}"
-                                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                  BorderThickness="{ThemeResource ControlExampleDisplayBorderThickness}"
+                            <Border Background="{StaticResource ControlDisplayBackgroundBrush}"
+                                    BorderBrush="{StaticResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
 
-                                  Padding="0,0,5,10" Width="Auto" Grid.Column="0"
-                                  MinHeight="115" Height="Auto" CornerRadius="4">
+                                    Padding="0,0,5,10" Grid.Column="0"
+                                    MinHeight="115" CornerRadius="4">
 
                                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                FontWeight="SemiBold" FontFamily="Consolas"
                                                Text="{Binding ServiceStatusText[1]}"
                                                x:Name="TrackingDeviceErrorLabel" Margin="10,7,0,0"
-                                               Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                               Foreground="{StaticResource SystemFillColorAttentionBrush}" />
 
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                FontWeight="SemiBold" Margin="10,30,5,0"
                                                Text="{Binding ServiceStatusText[2]}"
-                                               Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                               Foreground="{StaticResource ControlDisplayTextBrush}"
                                                TextWrapping="Wrap" />
                                 </Grid>
                             </Border>
@@ -717,7 +667,6 @@
                                 Content="{utils:Translate '/SettingsPage/Buttons/ReplayManager'}">
                             <Button.Flyout>
                                 <Flyout Placement="Center"
-                                        x:Key="ReplayManagerFlyout"
                                         Opening="ReplayFlyout_OnOpening"
                                         Closing="ReplayFlyout_OnClosing">
 
@@ -729,7 +678,7 @@
                                             <Setter Property="Margin" Value="30,15,0,0" />
                                             <Setter Property="CornerRadius" Value="8" />
                                             <Setter Property="Background"
-                                                    Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                    Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                         </ControlTheme>
                                     </Flyout.FlyoutPresenterTheme>
                                     <controls:ReplayManagerControl />
@@ -759,12 +708,13 @@
 
                 <!--Flyout for manifest and reregister errors-->
                 <FlyoutBase.AttachedFlyout>
-                    <Flyout x:Name="SetErrorFlyout" Placement="RightEdgeAlignedBottom"
+                    <Flyout Placement="RightEdgeAlignedBottom"
                             Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
                         <Flyout.FlyoutPresenterTheme>
                             <ControlTheme TargetType="FlyoutPresenter">
                                 <Setter Property="CornerRadius" Value="8" />
-                                <Setter Property="Background" Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                <Setter Property="Background"
+                                        Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                             </ControlTheme>
                         </Flyout.FlyoutPresenterTheme>
 
@@ -802,8 +752,53 @@
                 </FlyoutBase.AttachedFlyout>
 
             </StackPanel>
-
         </ScrollViewer>
 
+        <Grid Grid.Column="3">
+            <controls1:TeachingTip x:Name="ToggleFlipTeachingTip"
+                                   Closed="ToggleFlipTeachingTip_Closed"
+                                   Target="{Binding ElementName=FlipToggleDummyGrid}"
+                                   PreferredPlacement="Bottom"
+                                   IsLightDismissEnabled="True"
+                                   Title="[CONTENT NOT SET]"
+                                   Subtitle="[CONTENT NOT SET]">
+                <controls1:TeachingTip.IconSource>
+                    <controls1:FontIconSource Glyph="&#xE946;" />
+                </controls1:TeachingTip.IconSource>
+            </controls1:TeachingTip>
+
+            <controls1:TeachingTip x:Name="ManageTrackersTeachingTip"
+                                   Target="{Binding ElementName=JointExpanderStackHeader}"
+                                   Title="{utils:Translate '/NUX/Tip5/Title'}"
+                                   Subtitle="{utils:Translate '/NUX/Tip5/Content'}"
+                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                   PreferredPlacement="Top"
+                                   IsLightDismissEnabled="False"
+                                   ActionButtonClick="ManageTrackersTeachingTip_ActionButtonClick"
+                                   CloseButtonClick="ManageTrackersTeachingTip_CloseButtonClick" />
+
+            <controls1:TeachingTip x:Name="AddTrackersTeachingTip"
+                                   Target="{Binding ElementName=TrackerConfigButton}"
+                                   Title="{utils:Translate '/NUX/Tip6/Title'}"
+                                   Subtitle="{utils:Translate '/NUX/Tip6/Content'}"
+                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                   PreferredPlacement="Bottom"
+                                   IsLightDismissEnabled="False"
+                                   ActionButtonClick="AddTrackersTeachingTip_ActionButtonClick"
+                                   CloseButtonClick="AddTrackersTeachingTip_CloseButtonClick" />
+
+            <controls1:TeachingTip x:Name="AutoStartTeachingTip"
+                                   Target="{Binding ElementName=Captions_AutoStart}"
+                                   Title="{Binding AutoStartTipText}"
+                                   Subtitle="{Binding AutoStartTipContent}"
+                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                   PreferredPlacement="Bottom"
+                                   IsLightDismissEnabled="False"
+                                   ActionButtonClick="AutoStartTeachingTip_ActionButtonClick"
+                                   CloseButtonClick="AutoStartTeachingTip_CloseButtonClick" />
+        </Grid>
     </Grid>
 </UserControl>

@@ -53,7 +53,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
     // MVVM stuff
     public string Version => AppData.VersionString.Item2;
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
@@ -72,7 +72,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
         OnPropertyChanged(); // Just everything
     }
 
-    private async void HelpTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private async void HelpTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -95,7 +95,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
         Shared.TeachingTips.DevicesPage.DeviceControlsTeachingTip.IsOpen = true;
     }
 
-    private async void HelpTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private async void HelpTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -117,7 +117,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
     private void K2DoubleTapped(object sender, TappedEventArgs tappedEventArgs)
     {
         // Show a console-text-box popup
-        CommandFlyout.ShowAt(TargetGrid);
+        (HelpButtonDummyGrid.Resources["CommandFlyout"] as Flyout)?.ShowAt(TargetGrid);
     }
 
     public void OnPropertyChanged(string propName = null)
@@ -434,7 +434,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
         CommandTextBox.Text = null; // Reset
     }
 
-    private void CommandFlyout_Opening(object sender, object e)
+    private void CommandFlyout_Opening(object sender, EventArgs e)
     {
         SetCommandText("Type command:");
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
@@ -451,10 +451,11 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
 
     private void TelemetryTextBlock_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
-        TelemetryFlyout.ShowAt(sender as TextBlock);
+        if (sender is not TextBlock textBlock) return;
+        (Resources["TelemetryFlyout"] as Flyout)?.ShowAt(textBlock);
     }
 
-    private void TelemetryFlyout_Opening(object sender, object e)
+    private void TelemetryFlyout_Opening(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }

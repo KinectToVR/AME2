@@ -164,7 +164,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         AdditionalOverridesExpander.InvalidateMeasure();
     }
 
-    private async void DevicesListTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private async void DevicesListTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -206,7 +206,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         }
     }
 
-    private void DevicesListTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private void DevicesListTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -272,7 +272,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         args.Handled = false; // Tell XAML we've finished now
     }
 
-    private void DeviceStatusTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private void DeviceStatusTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -285,7 +285,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         DevicesListTeachingTip.IsOpen = true;
     }
 
-    private void DeviceStatusTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private void DeviceStatusTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -311,7 +311,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         await Page_LoadedHandler();
     }
 
-    private void DeviceControlsTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private void DeviceControlsTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -324,7 +324,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         DeviceStatusTeachingTip.IsOpen = true;
     }
 
-    private async void DeviceControlsTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private async void DeviceControlsTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -551,7 +551,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         await Launcher.LaunchUriAsync(new Uri("https://discord.gg/YBQCRDG"));
     }
 
-    private void MenuFlyout_Opening(object sender, object e)
+    private void MenuFlyout_Opening(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!Shared.Devices.DevicesTabSetupFinished) return;
@@ -583,7 +583,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
     public bool CombinedVisibility1 => CombineVisibility(WaistAndFeetTrackersExpander.IsVisible, KneesAndElbowsTrackersExpander.IsVisible, AdditionalTrackersExpander.IsVisible);
     public bool CombinedVisibility2 => CombineVisibility(WaistAndFeetOverridesExpander.IsVisible, KneesAndElbowsOverridesExpander.IsVisible, AdditionalOverridesExpander.IsVisible);
 
-    private void ButtonFlyout_Opening(object sender, object e)
+    private void ButtonFlyout_Opening(object sender, EventArgs e)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);

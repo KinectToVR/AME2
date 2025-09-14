@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
 
@@ -85,7 +86,7 @@ public sealed partial class CrashDialog : UserControl
         // Show the flyout
         _confirmationFlyoutRunning = true;
         // ConfirmationFlyout.Placement = .TopEdgeAlignedLeft;
-        ConfirmationFlyout.ShowAt(DialogPrimaryButton);
+        FlyoutBase.ShowAttachedFlyout(DialogPrimaryButton);
 
         // Wait for the result
         await _semaphoreObject.WaitAsync();
@@ -111,7 +112,7 @@ public sealed partial class CrashDialog : UserControl
         // Show the flyout
         _confirmationFlyoutRunning = true;
         // ConfirmationFlyout.Placement = FlyoutPlacementMode.TopEdgeAlignedRight;
-        ConfirmationFlyout.ShowAt(DialogSecondaryButton);
+        FlyoutBase.GetAttachedFlyout(DialogPrimaryButton)?.ShowAt(DialogSecondaryButton);
 
         // Wait for the result
         await _semaphoreObject.WaitAsync();
@@ -129,7 +130,7 @@ public sealed partial class CrashDialog : UserControl
         _semaphoreObject.Release();
 
         _confirmationFlyoutRunning = false;
-        ConfirmationFlyout.Hide();
+        FlyoutBase.GetAttachedFlyout(DialogPrimaryButton)?.Hide();
     }
 
     private void ConfirmationFlyoutCancelActionButton_Click(object sender, RoutedEventArgs e)
@@ -141,7 +142,7 @@ public sealed partial class CrashDialog : UserControl
         _semaphoreObject.Release();
 
         _confirmationFlyoutRunning = false;
-        ConfirmationFlyout.Hide();
+        FlyoutBase.GetAttachedFlyout(DialogPrimaryButton)?.Hide();
     }
 
     private void ConfirmationFlyout_Closing(object o, CancelEventArgs cancelEventArgs)

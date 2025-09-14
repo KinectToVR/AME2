@@ -15,6 +15,11 @@ public class NavigationService
         _frame = f;
     }
 
+    public void SetOverlayHost(Panel p)
+    {
+        _overlayHost = p;
+    }
+
     public void Navigate(Type t)
     {
         _frame.Navigate(t);
@@ -30,7 +35,14 @@ public class NavigationService
             });
     }
 
+    public void ClearOverlay()
+    {
+        _overlayHost?.Children.Clear();
+
+    }
+
     private Frame _frame;
+    private Panel _overlayHost;
 }
 
 

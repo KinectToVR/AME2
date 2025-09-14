@@ -18,14 +18,17 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
     private bool _blockHiddenSoundOnce;
     private bool _reportPageSetupFinished, _reportPageLoadedOnce;
 
-    [SetsRequiredMembers]
-    public Report(List<AppDataFile> dataFiles)
+    public Report() : this([])
+    {
+    }
+
+    public Report(List<AppDataFile> dataFiles = null)
     {
         InitializeComponent();
         DataContext = this;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
-        CollectedFiles = new ObservableCollection<AppDataFile>(dataFiles);
+        CollectedFiles = new ObservableCollection<AppDataFile>(dataFiles ?? []);
 
         Logger.Info("Registering a detached binary semaphore " +
                     $"reload handler for '{GetType().FullName}'...");
@@ -55,10 +58,9 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
         Interfacing.LocalizedJsonString("/ReportPage/Captions/Elevated") :
         Interfacing.LocalizedJsonString("/ReportPage/Captions/Drop");
 
-    public required Host ParentWindow { get; set; }
-    public required ObservableCollection<AppDataFile> CollectedFiles { get; set; }
+    public ObservableCollection<AppDataFile> CollectedFiles { get; set; }
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
@@ -91,7 +93,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
             }).Count <= 0) return;
 
         // Mark as ready to go
-        LanguageComboFlyout.Hide();
+        LanguageOptionButton.Flyout?.Hide();
         _blockHiddenSoundOnce = true;
         _reportPageSetupFinished = true;
 
@@ -125,7 +127,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
         OnPropertyChanged();
     }
 
-    private void OptionBox_DropDownOpened(object sender, object e)
+    private void OptionBox_DropDownOpened(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_reportPageSetupFinished) return;
@@ -134,7 +136,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void OptionBox_DropDownClosed(object sender, object e)
+    private void OptionBox_DropDownClosed(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_reportPageSetupFinished) return;

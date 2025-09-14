@@ -990,7 +990,7 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
         // Show the EULA, if provided by the installer
         foreach (var dependency in DependencyInstaller?.Dependencies
                      .Where(x => x is { IsInstalled: false, IsMandatory: true } &&
-                                 !string.IsNullOrEmpty(x.InstallerEula)))
+                                 !string.IsNullOrEmpty(x.InstallerEula)) ?? [])
         {
             Shared.Main.EulaHeader.Text = $"{dependency.Name} EULA";
             Shared.Main.EulaText.Markdown = dependency.InstallerEula;
@@ -1612,6 +1612,7 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
                (s?.Length > l ? "..." : "");
     }
 
+    [RelayCommand]
     public void ShowDeviceFolder()
     {
         if (OperatingSystem.IsWindows())
@@ -1644,11 +1645,13 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
 
+    [RelayCommand]
     public void PlayExpandingSound()
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
+    [RelayCommand]
     public void PlayCollapsingSound()
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);

@@ -1,6 +1,8 @@
 using Amethyst.Classes;
+using Amethyst.Contract;
 using Amethyst.MVVM;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -10,6 +12,9 @@ namespace Amethyst.Controls;
 
 public sealed partial class LoadAttemptedPluginsView : UserControl
 {
+    public static readonly StyledProperty<IList<LoadAttemptedPlugin>> DisplayedPluginsProperty =
+        AvaloniaProperty.Register<LoadAttemptedPluginsView, IList<LoadAttemptedPlugin>>(nameof(DisplayedPlugins));
+
     private MenuFlyout FixesFlyout { get; set; }
 
     public LoadAttemptedPluginsView()

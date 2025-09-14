@@ -15,6 +15,7 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="700" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <Grid HorizontalAlignment="Left"
@@ -23,18 +24,7 @@
               Margin="0,18" Grid.Column="0">
 
             <Grid.Resources>
-                <controls:TeachingTip x:Name="HelpTeachingTip"
-                                      Target="{Binding ElementName=HelpButtonDummyGrid}"
-                                      Title="{utils:Translate '/NUX/Tip11/Title'}"
-                                      Subtitle="{utils:Translate '/NUX/Tip11/Content'}"
-                                      CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                      ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                      PreferredPlacement="RightBottom"
-                                      IsLightDismissEnabled="False"
-                                      ActionButtonClick="HelpTeachingTip_ActionButtonClick"
-                                      CloseButtonClick="HelpTeachingTip_CloseButtonClick" />
-
-                <Flyout x:Name="CommandFlyout" ShowMode="TransientWithDismissOnPointerMoveAway"
+                <Flyout x:Key="CommandFlyout" ShowMode="TransientWithDismissOnPointerMoveAway"
                         Placement="Top" Opening="CommandFlyout_Opening" Closing="CommandFlyout_Closing">
                     <Flyout.FlyoutPresenterTheme>
                         <ControlTheme TargetType="FlyoutPresenter">
@@ -66,7 +56,7 @@
                 <Grid Background="Transparent" Height="65" />
 
                 <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Horizontal">
-                    <Image Source="ms-appx:///Assets/ktvr.png" Height="200" Width="200" HorizontalAlignment="Left"
+                    <Image Source="/Assets/ktvr.png" Height="200" Width="200" HorizontalAlignment="Left"
                            VerticalAlignment="Center" DoubleTapped="K2DoubleTapped" />
 
                     <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical"
@@ -84,7 +74,7 @@
                 <TextBlock FontWeight="SemiBold" FontSize="25" Margin="0,50,0,0"
                            Text="{utils:Translate '/InfoPage/Credits/Header'}" />
 
-                <TextBlock FontWeight="SemiBold" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/MainTeam/Title'}"
                            Margin="0,17,0,0" />
 
@@ -182,7 +172,7 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Translators/Title'}"
                            Margin="0,17,0,0" />
 
@@ -197,7 +187,7 @@
                     <Run xml:space="preserve">FiresonZ    </Run>
                 </TextBlock>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Helpers/Title'}"
                            Margin="0,17,0,0" />
 
@@ -214,7 +204,7 @@
                     <Run xml:space="preserve">vexa (vexatag)    </Run>
                 </TextBlock>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Donators/Title'}"
                            Margin="0,17,0,0" />
 
@@ -228,7 +218,7 @@
                     <Run xml:space="preserve">Enzo Bergström</Run>
                 </TextBlock>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Special/Title'}"
                            Margin="0,17,0,0" />
 
@@ -311,22 +301,34 @@
                 </TextBlock>
 
                 <TextBlock FontWeight="Light" Margin="0,10,0,0" Tapped="TelemetryTextBlock_Tapped"
-                           Foreground="{ThemeResource SystemFillColorAttentionBrush}" FontSize="15"
+                           Foreground="{StaticResource SystemFillColorAttentionBrush}" FontSize="15"
                            Text="{utils:Translate '/InfoPage/Telemetry/Header'}" />
             </StackPanel>
         </ScrollViewer>
+        
+        <controls:TeachingTip x:Name="HelpTeachingTip" Grid.Column="3"
+                              Target="{Binding ElementName=HelpButtonDummyGrid}"
+                              Title="{utils:Translate '/NUX/Tip11/Title'}"
+                              Subtitle="{utils:Translate '/NUX/Tip11/Content'}"
+                              CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                              ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                              PreferredPlacement="RightBottom"
+                              IsLightDismissEnabled="False"
+                              ActionButtonClick="HelpTeachingTip_ActionButtonClick"
+                              CloseButtonClick="HelpTeachingTip_CloseButtonClick" />
+
     </Grid>
 
     <UserControl.Resources>
         <ResourceDictionary>
-            <Flyout x:Name="TelemetryFlyout" Opening="TelemetryFlyout_Opening" Closing="TelemetryFlyout_Closing">
+            <Flyout x:Key="TelemetryFlyout" Opening="TelemetryFlyout_Opening" Closing="TelemetryFlyout_Closing">
                 <Flyout.FlyoutPresenterTheme>
                     <ControlTheme TargetType="FlyoutPresenter">
                         <Setter Property="MinWidth" Value="470" />
                         <Setter Property="MaxWidth" Value="470" />
                         <Setter Property="CornerRadius" Value="8" />
                         <Setter Property="Background"
-                                Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                     </ControlTheme>
                 </Flyout.FlyoutPresenterTheme>
 

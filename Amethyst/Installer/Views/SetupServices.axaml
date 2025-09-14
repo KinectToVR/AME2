@@ -14,12 +14,12 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <!--Layouts for the repeaters-->
-            <ItemsPanelTemplate x:Name="PluginStackLayout">
+            <ItemsPanelTemplate x:Key="PluginStackLayout">
                 <StackPanel Orientation="Horizontal" Spacing="10" />
             </ItemsPanelTemplate>
-            <controls:StackLayout x:Name="GroupStackLayout" Orientation="Horizontal" Spacing="10" />
+            <controls:StackLayout x:Key="GroupStackLayout" Orientation="Horizontal" Spacing="10" />
             <!-- The plugin template -->
-            <DataTemplate DataType="viewModels:SetupPlugin">
+            <DataTemplate x:Key="PluginDataTemplate" DataType="viewModels:SetupPlugin">
                 <Grid Classes="GridCardSingle"
                       Width="250" Height="320"
                       Opacity="{Binding IsEnabled, Converter={StaticResource BoolToOpacityConverter}}">
@@ -88,7 +88,7 @@
             </DataTemplate>
 
             <!--The EULA flyout-->
-            <Flyout Placement="Center" x:Name="EulaFlyout"
+            <Flyout Placement="Center" x:Key="EulaFlyout"
                     Opening="EulaFlyout_Opening"
                     Closing="EulaFlyout_Closing"
                     Closed="EulaFlyout_Closed">
@@ -102,7 +102,7 @@
                         <Setter Property="Padding" Value="0" />
                         <Setter Property="CornerRadius" Value="8" />
                         <Setter Property="Background"
-                                Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                     </ControlTheme>
                 </Flyout.FlyoutPresenterTheme>
 
@@ -134,7 +134,7 @@
 
     <Grid>
         <Grid Margin="0,0,0,3" VerticalAlignment="Top" HorizontalAlignment="Left">
-            <Image Source="ms-appx:///Assets/ktvr.png"
+            <Image Source="/Assets/ktvr.png"
                    HorizontalAlignment="Left"
                    Width="18" Height="18"
                    Margin="16,12,0,0" />
@@ -148,26 +148,26 @@
                        TextWrapping="NoWrap" Margin="110,14,0,0"
                        Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
                        FontSize="10" FontWeight="SemiLight" IsVisible="True"
-                       Foreground="{ThemeResource SystemFillColorNeutralBrush}">
+                       Foreground="{StaticResource SystemFillColorNeutralBrush}">
             </TextBlock>
         </Grid>
 
         <Grid x:Name="MainGrid" Opacity="0.0">
             <Grid>
                 <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" x:Name="InterfaceDimGrid"
-                      Background="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+                      Background="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
                       Opacity="{Binding ElementName=InterfaceBlockerGrid, Path=Opacity}"
-                      Canvas.ZIndex="1" IsHitTestVisible="False">
+                      ZIndex="1" IsHitTestVisible="False">
                 </Grid>
 
                 <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
                       x:Name="InterfaceBlockerGrid" Opacity="0.0"
-                      Background="Transparent" Canvas.ZIndex="1" IsHitTestVisible="False" />
+                      Background="Transparent" ZIndex="1" IsHitTestVisible="False" />
 
                 <Grid HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False"
-                      x:Name="ServiceSetupGrid" Canvas.ZIndex="2"
+                      x:Name="ServiceSetupGrid" ZIndex="2"
                       Width="450" Height="500"
-                      Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}">
+                      Background="{StaticResource AcrylicInAppFillColorDefaultBrush}">
 
                     <ItemsControl x:Name="SetupItems" VerticalAlignment="Stretch">
                         <ItemsControl.ItemsPanel>
@@ -187,17 +187,18 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock HorizontalAlignment="Center" Text="{Binding Name}" Margin="0,20,0,0" FontSize="30" />
+                                    <TextBlock HorizontalAlignment="Center" Text="{Binding Name}" Margin="0,20,0,0"
+                                               FontSize="30" />
 
                                     <TextBlock Grid.Row="1" HorizontalAlignment="Left" FontWeight="SemiBold"
-                                               Opacity="{Binding DependencySetupPending, Converter={StaticResource InversionOpacityConverter}}"
+                                               Opacity="{Binding DependencySetupPending, Converter={StaticResource BoolToOpacityInvertedConverter}}"
                                                Margin="25,20,0,-5"
                                                Text="{utils:Translate '/Installer/Views/Setup/Captions/Select'}">
                                     </TextBlock>
 
                                     <Grid Grid.Row="2" Margin="110,0"
                                           IsVisible="{Binding DependencySetupPending}"
-                                          Opacity="{Binding DependencySetupPending, Converter={StaticResource OpacityConverter}}">
+                                          Opacity="{Binding DependencySetupPending, Converter={StaticResource BoolToOpacityConverter}}">
 
                                         <Viewbox HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                             <controls:ProgressRing
@@ -228,7 +229,7 @@
                                     </Grid>
 
                                     <Border Grid.Row="5" Margin="0,0,0,-15" BorderThickness="0,0,0,1"
-                                          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Height="10">
+                                            BorderBrush="{StaticResource CardStrokeColorDefaultBrush}" Height="10">
                                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                               Margin="0,0,0,2">
                                             <Grid.Clip>
@@ -236,7 +237,7 @@
                                             </Grid.Clip>
                                             <ProgressBar
                                                 Background="Transparent" Margin="0,0,0,-9"
-                                                Opacity="{Binding InstallHandler.NoProgress, Converter={StaticResource InversionOpacityConverter}}"
+                                                Opacity="{Binding InstallHandler.NoProgress, Converter={StaticResource BoolToOpacityInvertedConverter}}"
                                                 IsIndeterminate="{Binding InstallHandler.ProgressIndeterminate}"
                                                 Value="{Binding InstallHandler.ProgressValue}">
                                             </ProgressBar>
@@ -244,7 +245,7 @@
                                     </Border>
 
                                     <controls:ItemsRepeater Grid.Row="2" IsVisible="{Binding ShowDependencyInstaller}"
-                                                            Opacity="{Binding DependencySetupPending, Converter={StaticResource InversionOpacityConverter}}"
+                                                            Opacity="{Binding DependencySetupPending, Converter={StaticResource BoolToOpacityInvertedConverter}}"
                                                             ItemsSource="{Binding DependencyInstaller.Dependencies}">
                                         <controls:ItemsRepeater.ItemTemplate>
                                             <DataTemplate x:DataType="contract:IDependency">
@@ -255,17 +256,17 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <CheckBox Grid.Column="1" HorizontalAlignment="Right"
-                                                              Margin="0,0,-100,0" DataContext="{Binding}"
+                                                              Margin="0,0,-100,0"
                                                               IsChecked="{Binding IsMandatory}"
-                                                              IsVisible="{Binding IsInstalled, Converter={StaticResource InversionVisibilityConverter}}"
-                                                              IsEnabled="{Binding IsMandatory, Converter={StaticResource InversionConverter}}"
+                                                              IsVisible="{Binding IsInstalled, Converter={StaticResource InverseBoolConverter}}"
+                                                              IsEnabled="{Binding IsMandatory, Converter={StaticResource InverseBoolConverter}}"
                                                               IsCheckedChanged="DependencyCheckBox_Toggled" />
 
                                                     <TextBlock Grid.Column="1" TextAlignment="Right"
                                                                Margin="0,0,0,2"
                                                                TextTrimming="CharacterEllipsis"
                                                                VerticalAlignment="Center"
-                                                               Opacity="{Binding IsMandatory, Converter={StaticResource InversionOpacityConverter}}"
+                                                               Opacity="{Binding IsMandatory, Converter={StaticResource BoolToOpacityInvertedConverter}}"
                                                                IsVisible="{Binding IsInstalled}" FontSize="13"
                                                                HorizontalAlignment="Right"
                                                                Text="{utils:Translate '/Installer/Views/Setup/Captions/AlreadyInstalled'}" />
@@ -274,7 +275,7 @@
                                                                Margin="0,0,0,2"
                                                                TextTrimming="CharacterEllipsis"
                                                                VerticalAlignment="Center"
-                                                               Opacity="{Binding IsMandatory, Converter={StaticResource InversionOpacityConverter}}"
+                                                               Opacity="{Binding IsMandatory, Converter={StaticResource BoolToOpacityInvertedConverter}}"
                                                                HorizontalAlignment="Left" Text="{Binding Name}" />
                                                 </Grid>
                                             </DataTemplate>
@@ -316,15 +317,6 @@
                                TextTrimming="CharacterEllipsis" Opacity="0.5"
                                TextDecorations="Underline" Tapped="ContextTextBlock_Tapped"
                                HorizontalAlignment="Center" Margin="0,12">
-                        <TextBlock.Resources>
-                            <controls:TeachingTip x:Name="ContextTeachingTip"
-                                         Title="{utils:Translate '/Installer/Views/Setup/TeachingTips/Service/Title'}"
-                                         Subtitle="{utils:Translate '/Installer/Views/Setup/TeachingTips/Service/Text'}"
-                                         Closing="ContextTeachingTip_Closing"
-                                         PreferredPlacement="Bottom"
-                                         PlacementMargin="20"
-                                         IsLightDismissEnabled="True" />
-                        </TextBlock.Resources>
                     </TextBlock>
                 </Grid>
             </Grid>
@@ -334,14 +326,15 @@
                 <Grid x:Name="NextButtonContainer">
                 </Grid>
 
-                <Button HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                <Button HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                        x:Name="LanguageComboButton">
                     <controls:FontIcon Glyph="&#xF2B7;" />
 
                     <Button.Flyout>
-                        <Flyout x:Name="LanguageComboFlyout"
-                                Placement="TopEdgeAlignedRight"
-                                Opened="OptionBox_DropDownOpened"
-                                Closed="OptionBox_DropDownClosed">
+                        <Flyout
+                            Placement="TopEdgeAlignedRight"
+                            Opened="OptionBox_DropDownOpened"
+                            Closed="OptionBox_DropDownClosed">
                             <ComboBox HorizontalAlignment="Right" VerticalAlignment="Center" SelectedIndex="0"
                                       Height="35" MinWidth="150" FontSize="15" FontWeight="SemiBold"
 
@@ -355,6 +348,16 @@
                     </Button.Flyout>
                 </Button>
             </StackPanel>
+        </Grid>
+
+        <Grid>
+            <controls:TeachingTip x:Name="ContextTeachingTip"
+                                  Title="{utils:Translate '/Installer/Views/Setup/TeachingTips/Service/Title'}"
+                                  Subtitle="{utils:Translate '/Installer/Views/Setup/TeachingTips/Service/Text'}"
+                                  Closing="ContextTeachingTip_Closing"
+                                  PreferredPlacement="Bottom"
+                                  PlacementMargin="20"
+                                  IsLightDismissEnabled="True" />
         </Grid>
     </Grid>
 </UserControl>

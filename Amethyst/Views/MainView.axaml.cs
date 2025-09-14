@@ -1,4 +1,5 @@
 using Amethyst.MVVM;
+using Amethyst.Pages;
 using Amethyst.Services;
 using Avalonia;
 using Avalonia.Animation;
@@ -31,6 +32,11 @@ public partial class MainView : UserControl
         ClipboardService.Owner = TopLevel.GetTopLevel(this);
         _isDesktop = TopLevel.GetTopLevel(this) is Window;
 
+        var vm = new MainPageViewModelBase();
+        FrameView.NavigationPageFactory = new NavigationFactory(vm);
+        NavigationService.Instance.SetFrame(FrameView);
+        // NavigationService.Instance.SetOverlayHost(OverlayHost);
+        
         // On desktop, the window will call this during the splashscreen
         if (e.Root is AppWindow aw)
         {
@@ -109,7 +115,8 @@ public partial class MainView : UserControl
                 NavView.PaneDisplayMode = NavigationViewPaneDisplayMode.LeftMinimal;
             }
 
-            FrameView.NavigateFromObject((NavView.MenuItemsSource.ElementAt(0) as Control)?.Tag);
+            var tag = (NavView.MenuItemsSource.ElementAt(0) as Control)?.Tag;
+            FrameView.NavigateFromObject(tag);
         });
     }
 
@@ -274,4 +281,32 @@ public partial class MainView : UserControl
     }
 
     private bool _isDesktop;
+}
+
+
+public class NavigationFactory : INavigationPageFactory
+{
+    public NavigationFactory(MainPageViewModelBase owner)
+    {
+        Owner = owner;
+    }
+
+    public MainPageViewModelBase Owner { get; }
+
+    public Control GetPage(Type srcType)
+    {
+        return null;
+    }
+
+    public Control GetPageFromObject(object target)
+    {
+        if (target is MainPageViewModelBase)
+        {
+            return new Info();
+        }
+        else
+        {
+            return new UserControl() { Content = new TextBlock { Text = "Not found." } };
+        }
+    }
 }

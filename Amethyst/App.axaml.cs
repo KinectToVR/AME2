@@ -27,7 +27,7 @@ namespace Amethyst;
 public partial class App : Application
 {
     public INotificationManager NotificationManager { get; }
-    private FileSystemWatcher ResourceWatcher { get; }
+    private FileSystemWatcher ResourceWatcher { get; set; }
 
     private readonly List<Host> _hostViews = [];
     private bool _canCloseViews;
@@ -38,7 +38,19 @@ public partial class App : Application
     public App(INotificationManager manager)
     {
         NotificationManager = manager;
+    }
 
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+
+        // Default logic doesn't auto detect windows theme anymore in designer
+        // to stop light mode, force here
+        if (Design.IsDesignMode) RequestedThemeVariant = ThemeVariant.Dark;
+    }
+
+    public void SetupCoreApplication()
+    {
         AsyncUtils.RunSync(PathsHandler.Setup);
 
         // Listen for and log all uncaught second-chance exceptions : Domain
@@ -68,7 +80,7 @@ public partial class App : Application
                  Environment.GetCommandLineArgs().ElementAtOrDefault(1) is "amethyst-app:"))
             {
                 Interfacing.CrashFile =
-                    new FileInfo(Path.Join(Interfacing.TemporaryFolder.Path.ToString(), "Crash",
+                    new FileInfo(Path.Join(Interfacing.TemporaryFolder.Path.AbsolutePath, "Crash",
                         Guid.NewGuid().ToString().ToUpper()));
 
                 Interfacing.CrashFile.Directory?.Create(); // Create the directory too...
@@ -152,27 +164,23 @@ public partial class App : Application
         ResourceWatcher.Renamed += OnWatcherOnChanged;
     }
 
-    public override void Initialize()
-    {
-        AvaloniaXamlLoader.Load(this);
-
-        // Default logic doesn't auto detect windows theme anymore in designer
-        // to stop light mode, force here
-        if (Design.IsDesignMode) RequestedThemeVariant = ThemeVariant.Dark;
-    }
-
     public override void OnFrameworkInitializationCompleted()
     {
         switch (ApplicationLifetime)
         {
             case ISingleViewApplicationLifetime singleView:
-                singleView.MainView = new MainView();
+                singleView.MainView = new UserControl
+                {
+                    Content = "Why?"
+                };
                 break;
             case IClassicDesktopStyleApplicationLifetime desktop:
             {
                 desktop.MainWindow = new MainWindow { Width = 1000, Height = 700 };
 
                 Shared.Main.Window = desktop.MainWindow;
+                
+                SetupCoreApplication();
                 var args = desktop.Args;
 
                 if (args != null)
@@ -268,7 +276,7 @@ public partial class App : Application
                                 case "data-folder":
                                 {
                                     ISystemShell.Instance.OpenFolderAndSelectItem(
-                                        Directory.GetParent(Interfacing.LocalFolder.Path.ToString())?.FullName);
+                                        Directory.GetParent(Interfacing.LocalFolder.Path.AbsolutePath)?.FullName);
 
                                     Logger.Info("That's all! Shutting down now...");
                                     Environment.Exit(0); // Cancel further application startup
@@ -309,7 +317,7 @@ public partial class App : Application
 
                                             else if (Directory.Exists(sourcePath))
                                                 new DirectoryInfo(sourcePath).CopyToFolder(
-                                                    (await targetFolder!.CreateFolderAsync(new DirectoryInfo(sourcePath).Name))!.Path.ToString());
+                                                    (await targetFolder!.CreateFolderAsync(new DirectoryInfo(sourcePath).Name))!.Path.AbsolutePath);
                                         }
                                     }
                                     catch (Exception e)
@@ -791,7 +799,7 @@ public partial class App : Application
                         //}
 
                         // Check whether the first-time setup is complete
-                        if (!DefaultSettings.SetupFinished)
+                        if (!DefaultSettings.SetupFinished && false) // TODO
                         {
                             // Update 1.2.13.0: reset configuration
                             try
@@ -1000,7 +1008,7 @@ public partial class App : Application
             var backupFolder = await (await Interfacing.LocalFolder.CreateFolderAsync("StringsBackup"))!
                 .CreateFolderAsync(DateTime.Now.ToString("dd　MM　yyyy　HH：mm：ss"));
 
-            new DirectoryInfo(stringsFolder!.Path.ToString()).CopyToFolder(backupFolder!.Path.ToString());
+            new DirectoryInfo(stringsFolder!.Path.AbsolutePath).CopyToFolder(backupFolder!.Path.AbsolutePath);
 
             /* Continue execution */
             var appStringsFolder = await stringsFolder.CreateFolderAsync("Amethyst");
@@ -1009,7 +1017,7 @@ public partial class App : Application
 
             // Copy all app and plugin strings to a shared folder
             new DirectoryInfo(Path.Join(Interfacing.ProgramLocation.DirectoryName!, "Assets", "Strings"))
-                .CopyToFolder(appStringsFolder!.Path.ToString(), overwrite: overwrite);
+                .CopyToFolder(appStringsFolder!.Path.AbsolutePath, overwrite: overwrite);
 
             var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
             if (Directory.Exists(localPluginsFolder))
@@ -1022,16 +1030,16 @@ public partial class App : Application
                         new DirectoryInfo(pluginFolder).Name);
 
                     new DirectoryInfo(Path.Join(pluginFolder, "Assets", "Strings"))
-                        .CopyToFolder(outputFolder!.Path.ToString(), overwrite: overwrite);
+                        .CopyToFolder(outputFolder!.Path.AbsolutePath, overwrite: overwrite);
 
                     pluginStringsFolders.Add(Path.Join(pluginFolder, "Assets", "Strings"),
-                        outputFolder.Path.ToString());
+                        outputFolder.Path.AbsolutePath);
                 }
 
             // Create a new localization config
             await File.WriteAllTextAsync(Interfacing.GetAppDataFilePath("Localization.json"),
                 JsonConvert.SerializeObject(
-                    new LocalizationSettings { AmethystStringsFolder = appStringsFolder.Path.ToString(), PluginStringFolders = pluginStringsFolders },
+                    new LocalizationSettings { AmethystStringsFolder = appStringsFolder.Path.AbsolutePath, PluginStringFolders = pluginStringsFolders },
                     Formatting.Indented));
 
             ISystemShell.Instance.OpenFolderAndSelectItem(stringsFolder.Path);
@@ -1059,7 +1067,7 @@ public partial class App : Application
             var backupFolder = await (await Interfacing.LocalFolder.CreateFolderAsync("StringsBackup"))!
                 .CreateFolderAsync(DateTime.Now.ToString("dd　MM　yyyy　HH：mm：ss"));
 
-            new DirectoryInfo(stringsFolder!.Path.ToString()).CopyToFolder(backupFolder!.Path.ToString());
+            new DirectoryInfo(stringsFolder!.Path.AbsolutePath).CopyToFolder(backupFolder!.Path.AbsolutePath);
 
             /* Go over all subfolders in the strings folder, sync */
             await foreach (var item in stringsFolder.GetItemsAsync())
@@ -1072,7 +1080,7 @@ public partial class App : Application
 
                     var englishResources = hasEnglishResources ?
                         JsonConvert.DeserializeObject<LocalisationFileJson>(
-                            await File.ReadAllTextAsync((await folder.GetFileAsync("en.json"))!.Path.ToString())) :
+                            await File.ReadAllTextAsync((await folder.GetFileAsync("en.json"))!.Path.AbsolutePath)) :
                         null;
 
                     // Go over all localizable string folders we have
@@ -1082,7 +1090,7 @@ public partial class App : Application
                         try
                         {
                             if (file.Name is "locales.json") continue; // Don't touch our localization enum
-                            var resourceJson = JsonConvert.DeserializeObject<LocalisationFileJson>(await File.ReadAllTextAsync(file.Path.ToString()));
+                            var resourceJson = JsonConvert.DeserializeObject<LocalisationFileJson>(await File.ReadAllTextAsync(file.Path.AbsolutePath));
 
                             if (file.Name is not "en.json" and not "locales.json")
                             {
@@ -1098,7 +1106,7 @@ public partial class App : Application
                             }
 
                             // Write to reorder messages and (if applicable) add synchronized english JSON messages
-                            await File.WriteAllTextAsync(file.Path.ToString(), JsonConvert.SerializeObject(resourceJson, Formatting.Indented));
+                            await File.WriteAllTextAsync(file.Path.AbsolutePath, JsonConvert.SerializeObject(resourceJson, Formatting.Indented));
                         }
                         catch (Exception ex)
                         {

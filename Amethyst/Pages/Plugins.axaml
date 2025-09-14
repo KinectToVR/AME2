@@ -43,9 +43,9 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBox 
+                                <TextBox
                                     InnerLeftContent="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Search'}"
-                                    Watermark="{utils:Translate '/SharedStrings/Plugins/Store/Contents/Search'}" 
+                                    Watermark="{utils:Translate '/SharedStrings/Plugins/Store/Contents/Search'}"
                                     TextChanged="SearchTextBox_TextChanged"
                                     x:Name="SearchTextBox" KeyDown="SearchTextBox_KeyDown" />
                                 <Button VerticalAlignment="Bottom" Grid.Column="1"
@@ -74,18 +74,6 @@
                                 <Grid Grid.Row="0"
                                       IsVisible="{Binding FinishedLoadingData}"
                                       Opacity="{Binding FinishedLoadingData, Converter={StaticResource BoolToOpacityConverter}}">
-                                    <Grid.Resources>
-                                        <controls:TeachingTip x:Name="PluginsStoreTeachingTip"
-                                                     Target="{Binding ElementName=PluginStoreTipDummyContextDummy}"
-                                                     Title="{utils:Translate '/NUX/Tip13/Title'}"
-                                                     Subtitle="{utils:Translate '/NUX/Tip13/Content'}"
-                                                     CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                     ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                     PreferredPlacement="Bottom"
-                                                     IsLightDismissEnabled="False"
-                                                     ActionButtonClick="PluginsStoreTeachingTip_ActionButtonClick"
-                                                     CloseButtonClick="PluginsStoreTeachingTip_CloseButtonClick" />
-                                    </Grid.Resources>
 
                                     <TextBlock FontWeight="SemiBold" x:Name="PluginStoreTipDummyContextDummy"
                                                Text="Devices"
@@ -164,7 +152,7 @@
                                                     HorizontalAlignment="Center" Margin="0,-55,0,0">
                                             <TextBlock FontSize="90" Margin="0,0,0,15"
                                                        TextWrapping="Wrap" x:Name="DeviceCodeTextBlock"
-                                                       Foreground="{ThemeResource SystemFillColorAttentionBrush}"
+                                                       Foreground="{StaticResource SystemFillColorAttentionBrush}"
                                                        FontFamily="Consolas" />
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        FontSize="14"
@@ -190,17 +178,17 @@
                                                     HorizontalAlignment="Center" Margin="0,-15,0,0">
                                             <Grid HorizontalAlignment="Center">
                                                 <controls:ProgressRing Opacity="0.0" IsIndeterminate="True"
-                                                              x:Name="DropInstallerProgressRing" Value="100"
-                                                              Margin="-8,-8,0,25" Height="120" Width="120">
+                                                                       x:Name="DropInstallerProgressRing" Value="100"
+                                                                       Margin="-8,-8,0,25" Height="120" Width="120">
                                                 </controls:ProgressRing>
-                                                <controls:FontIcon Opacity="0.0" x:Name="DropInstallerErrorIcon" FontSize="120"
-                                                          Margin="0,0,0,25" Glyph="&#xE783;">
+                                                <controls:FontIcon Opacity="0.0" x:Name="DropInstallerErrorIcon"
+                                                                   FontSize="120"
+                                                                   Margin="0,0,0,25" Glyph="&#xE783;">
                                                 </controls:FontIcon>
                                             </Grid>
 
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        x:Name="DropInstallerHeaderTextBlock"
-                                                       Style="{ThemeResource TitleTextBlockStyle}"
                                                        TextAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"
                                                        Text="{utils:Translate '/SharedStrings/Plugins/Drop/Headers/Validating'}" />
@@ -218,15 +206,15 @@
                                     <Grid Grid.Row="0" Opacity="0.0" x:Name="SearchResultsGrid">
                                         <ScrollViewer Margin="0,20,-8,20" Padding="0,-20,8,-20"
                                                       HorizontalAlignment="Stretch">
-                                            <controls:ItemsRepeater HorizontalAlignment="Stretch" AllowDrop="False"
-                                                           Margin="0,0,0,20"
-                                                           ItemsSource="{Binding FoundStorePluginsList}">
+                                            <controls:ItemsRepeater HorizontalAlignment="Stretch"
+                                                                    Margin="0,0,0,20"
+                                                                    ItemsSource="{Binding FoundStorePluginsList}">
 
                                                 <controls:ItemsRepeater.ItemTemplate>
                                                     <DataTemplate x:DataType="mvvm:StorePlugin">
                                                         <Grid>
                                                             <Grid Margin="20,25,60,0"
-                                                                  VerticalAlignment="Top" Canvas.ZIndex="1">
+                                                                  VerticalAlignment="Top" ZIndex="1">
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="*" />
                                                                     <ColumnDefinition Width="Auto" />
@@ -236,40 +224,55 @@
                                                                             Orientation="Horizontal">
 
                                                                     <controls:InfoBadge
-                                                                        Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                                                        Background="{StaticResource SystemFillColorAttentionBrush}"
                                                                         HorizontalAlignment="Left"
                                                                         VerticalAlignment="Top"
                                                                         IsVisible="{Binding Official}"
-                                                                        Margin="0,5,10,0" Width="17" Height="17"
-                                                                        >
+                                                                        Margin="0,5,10,0" Width="17" Height="17">
                                                                         <controls:InfoBadge.IconSource>
                                                                             <controls:FontIconSource Glyph="&#xE73E;"
-                                                                                Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                                                                Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                                                         </controls:InfoBadge.IconSource>
                                                                     </controls:InfoBadge>
 
                                                                     <TextBlock FontWeight="SemiBold" FontSize="14"
                                                                                Margin="0,2,0,0"
                                                                                Text="{Binding Name}"
-                                                                               
+
                                                                                HorizontalAlignment="Left"
                                                                                VerticalAlignment="Center" />
                                                                 </StackPanel>
 
                                                                 <controls:FontIcon Grid.Column="1" FontSize="16"
-                                                                          Glyph="&#xE71B;"
-                                                                          Tapped="{Binding OpenPluginWebsiteCommand}"
-                                                                          IsVisible="{Binding WebsiteValid}"
-                                                                          Margin="0,3,-8,0" HorizontalAlignment="Right" />
+                                                                    Glyph="&#xE71B;"
+                                                                    IsVisible="{Binding WebsiteValid}"
+                                                                    Margin="0,3,-8,0" HorizontalAlignment="Right">
+
+                                                                    <Interaction.Behaviors>
+                                                                        <EventTriggerBehavior EventName="Tapped">
+                                                                            <InvokeCommandAction
+                                                                                Command="{Binding OpenPluginWebsiteCommand}" />
+                                                                        </EventTriggerBehavior>
+                                                                    </Interaction.Behaviors>
+                                                                </controls:FontIcon>
                                                             </Grid>
 
                                                             <Expander Margin="0,12,0,0" Padding="0"
-                                                                      Expanding="{Binding FetchPluginData}"
-                                                                      Collapsed="{Binding PlayCollapsingSound}"
                                                                       IsExpanded="{Binding PluginExpanderExpanded, Mode=TwoWay}"
                                                                       ExpandDirection="Down"
                                                                       HorizontalAlignment="Stretch"
                                                                       HorizontalContentAlignment="Stretch">
+
+                                                                <Interaction.Behaviors>
+                                                                    <EventTriggerBehavior EventName="Expanded">
+                                                                        <InvokeCommandAction
+                                                                            Command="{Binding FetchPluginDataCommand}" />
+                                                                    </EventTriggerBehavior>
+                                                                    <EventTriggerBehavior EventName="Collapsed">
+                                                                        <InvokeCommandAction
+                                                                            Command="{Binding PlayCollapsingSoundCommand}" />
+                                                                    </EventTriggerBehavior>
+                                                                </Interaction.Behaviors>
 
                                                                 <Expander.Content>
                                                                     <StackPanel Orientation="Vertical">
@@ -285,18 +288,21 @@
                                                                                     <Button HorizontalAlignment="Right"
                                                                                         Margin="0,0,-8,0"
                                                                                         Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                                                                        Click="{Binding CancelPluginUninstall}" />
+                                                                                        Command="{Binding CancelPluginUninstallCommand}" />
                                                                                 </controls:InfoBar.ActionButton>
                                                                                 <controls:InfoBar.Title>
-                                                                                    <utils:Translate Key="/PluginStore/Titles/Uninstalling/Notice">
-                                                                                        <Binding Path="Name"/>
+                                                                                    <utils:Translate
+                                                                                        Key="/PluginStore/Titles/Uninstalling/Notice">
+                                                                                        <utils:Translate.Arguments>
+                                                                                            <Binding Path="Name" />
+                                                                                        </utils:Translate.Arguments>
                                                                                     </utils:Translate>
                                                                                 </controls:InfoBar.Title>
                                                                             </controls:InfoBar>
 
                                                                             <controls:InfoBar
                                                                                 Severity="Informational"
-                                                                                Opacity="{Binding InstallQueued Converter={StaticResource BoolToOpacityConverter}}"
+                                                                                Opacity="{Binding InstallQueued, Converter={StaticResource BoolToOpacityConverter}}"
                                                                                 IsOpen="{Binding InstallQueued}"
                                                                                 Message="{utils:Translate '/PluginStore/Captions/Installing/Setup'}"
                                                                                 IsClosable="False" CornerRadius="0"
@@ -305,11 +311,14 @@
                                                                                     <Button HorizontalAlignment="Right"
                                                                                         Margin="0,0,-8,0"
                                                                                         Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                                                                        Click="{Binding CancelPluginInstallCommand}" />
+                                                                                        Command="{Binding CancelPluginInstallCommand}" />
                                                                                 </controls:InfoBar.ActionButton>
                                                                                 <controls:InfoBar.Title>
-                                                                                    <utils:Translate Key="/PluginStore/Titles/Installing/Setup">
-                                                                                        <Binding Path="Name"/>
+                                                                                    <utils:Translate
+                                                                                        Key="/PluginStore/Titles/Installing/Setup">
+                                                                                        <utils:Translate.Arguments>
+                                                                                            <Binding Path="Name" />
+                                                                                        </utils:Translate.Arguments>
                                                                                     </utils:Translate>
                                                                                 </controls:InfoBar.Title>
                                                                             </controls:InfoBar>
@@ -496,13 +505,23 @@
                                                                                                 TextWrapping="Wrap"
                                                                                                 Text="{Binding Name}" />
 
-                                                                                            <controls:FontIcon Grid.Column="1"
+                                                                                            <controls:FontIcon
+                                                                                                Grid.Column="1"
                                                                                                 FontSize="16"
                                                                                                 Glyph="&#xE71B;"
-                                                                                                Tapped="{Binding OpenContributorWebsiteCommand}"
                                                                                                 Margin="0,3,3,0"
                                                                                                 VerticalAlignment="Center"
-                                                                                                HorizontalAlignment="Right" />
+                                                                                                HorizontalAlignment="Right">
+
+                                                                                                <Interaction.Behaviors>
+                                                                                                    <EventTriggerBehavior
+                                                                                                        EventName="Tapped">
+                                                                                                        <InvokeCommandAction
+                                                                                                            Command="{Binding OpenContributorWebsiteCommand}" />
+                                                                                                    </EventTriggerBehavior>
+                                                                                                </Interaction.Behaviors>
+
+                                                                                            </controls:FontIcon>
                                                                                         </Grid>
                                                                                     </DataTemplate>
                                                                                 </controls:ItemsRepeater.ItemTemplate>
@@ -541,7 +560,7 @@
                                                                                     <Button Grid.Column="1"
                                                                                         Content="Remove"
                                                                                         Margin="15,0"
-                                                                                        Click="{Binding SchedulePluginUninstallCommand}" />
+                                                                                        Command="{Binding SchedulePluginUninstallCommand}" />
                                                                                 </Grid>
                                                                             </Grid>
                                                                             <!--#endregion-->
@@ -579,7 +598,7 @@
                                                                                         Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
                                                                                         Margin="15,0"
                                                                                         Classes="Accent"
-                                                                                        Click="{Binding SchedulePluginInstallCommand}" />
+                                                                                        Command="{Binding SchedulePluginInstallCommand}" />
                                                                                 </Grid>
                                                                             </Grid>
                                                                             <!--#endregion-->
@@ -616,7 +635,7 @@
                                             <Run
                                                 Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/RateTip/Link'}"
                                                 TextDecorations="Underline"
-                                                Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                                Foreground="{StaticResource SystemFillColorAttentionBrush}" />
                                             <Run
                                                 Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/RateTip/End'}" />
                                         </TextBlock>
@@ -632,19 +651,6 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-
-                    <Grid.Resources>
-                        <controls:TeachingTip x:Name="PluginsListTeachingTip"
-                                     Target="{Binding ElementName=PluginManagerTipDummyContextDummy}"
-                                     Title="{utils:Translate '/NUX/Tip12/Title'}"
-                                     Subtitle="{utils:Translate '/NUX/Tip12/Content'}"
-                                     CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                     ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                     PreferredPlacement="BottomRight"
-                                     IsLightDismissEnabled="False"
-                                     ActionButtonClick="PluginsListTeachingTip_ActionButtonClick"
-                                     CloseButtonClick="PluginsListTeachingTip_CloseButtonClick" />
-                    </Grid.Resources>
 
                     <TextBlock FontWeight="SemiBold" x:Name="PluginManagerTipDummyContextDummy" Text="Devices"
                                IsVisible="{Binding ElementName=SecondarySectionNameTextBlock, Path=IsVisible}"
@@ -671,5 +677,29 @@
                 </Grid>
             </SplitView>
         </Grid>
+
+        <Grid>
+            <controls:TeachingTip x:Name="PluginsListTeachingTip"
+                                  Target="{Binding ElementName=PluginManagerTipDummyContextDummy}"
+                                  Title="{utils:Translate '/NUX/Tip12/Title'}"
+                                  Subtitle="{utils:Translate '/NUX/Tip12/Content'}"
+                                  CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                  ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                  PreferredPlacement="BottomRight"
+                                  IsLightDismissEnabled="False"
+                                  ActionButtonClick="PluginsListTeachingTip_ActionButtonClick"
+                                  CloseButtonClick="PluginsListTeachingTip_CloseButtonClick" />
+        </Grid>
+
+        <controls:TeachingTip x:Name="PluginsStoreTeachingTip"
+                              Target="{Binding ElementName=PluginStoreTipDummyContextDummy}"
+                              Title="{utils:Translate '/NUX/Tip13/Title'}"
+                              Subtitle="{utils:Translate '/NUX/Tip13/Content'}"
+                              CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                              ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                              PreferredPlacement="Bottom"
+                              IsLightDismissEnabled="False"
+                              ActionButtonClick="PluginsStoreTeachingTip_ActionButtonClick"
+                              CloseButtonClick="PluginsStoreTeachingTip_CloseButtonClick" />
     </Grid>
 </UserControl>

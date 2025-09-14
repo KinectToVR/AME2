@@ -42,10 +42,28 @@ public class LocalizedMessage
     [JsonProperty("translation")] public string Translation = string.Empty;
 }
 
-public class TranslateExtension(string key = "") : MarkupExtension
+public class TranslateExtension : MarkupExtension
 {
-    public string Key { get; set; } = key;
-    public IBinding[] Arguments { get; set; } = [];
+    public TranslateExtension()
+    {
+        Key = "";
+        Arguments = [];
+    }
+
+    public TranslateExtension(string key)
+    {
+        Key = key;
+        Arguments = [];
+    }
+
+    public TranslateExtension(string key, IList<IBinding> arguments)
+    {
+        Key = key;
+        Arguments = arguments ?? [];
+    }
+
+    public string Key { get; set; }
+    public IList<IBinding> Arguments { get; }
 
     public override object ProvideValue(IServiceProvider serviceProvider)
     {

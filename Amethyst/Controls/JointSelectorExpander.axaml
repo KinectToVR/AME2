@@ -74,13 +74,13 @@
                                            Text="{Binding TrackerName}" />
 
                                 <controls1:InfoBadge Grid.Column="2"
-                                           Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                           Background="{StaticResource SystemFillColorAttentionBrush}"
                                            HorizontalAlignment="Right" VerticalAlignment="Center"
                                            Margin="3,0,0,-10" Width="17" Height="17"
                                            Opacity="{Binding IsOverriddenOpacity}">
                                     <controls1:InfoBadge.IconSource>
                                         <controls1:FontIconSource
-                                            Foreground="{ThemeResource NoThemeColorSolidColorBrush}"
+                                            Foreground="{StaticResource NoThemeColorSolidColorBrush}"
                                             Glyph="&#xEDB1;" />
                                     </controls1:InfoBadge.IconSource>
                                 </controls1:InfoBadge>

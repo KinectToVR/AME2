@@ -92,7 +92,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
     public ObservableCollection<StorePlugin> FoundStorePluginsList { get; set; } = [];
 
     // MVVM stuff
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
@@ -1231,7 +1231,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         return value ? 1.0 : 0.0;
     }
 
-    private async void PluginsListTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private async void PluginsListTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1251,7 +1251,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         Shared.TeachingTips.InfoPage.HelpTeachingTip.IsOpen = true;
     }
 
-    private void PluginsListTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private void PluginsListTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1264,7 +1264,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         PluginsStoreTeachingTip.IsOpen = true;
     }
 
-    private void PluginsStoreTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private void PluginsStoreTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1277,7 +1277,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         PluginsListTeachingTip.IsOpen = true;
     }
 
-    private async void PluginsStoreTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private async void PluginsStoreTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);

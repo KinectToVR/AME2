@@ -24,7 +24,7 @@ public static class PathsHandler
 
     public static AppDataContainer LocalSettings = new();
 
-    public static FileInfo ProgramLocation => new(Assembly.GetExecutingAssembly().Location);
+    public static FileInfo ProgramLocation => new(Assembly.GetEntryAssembly()?.Location ?? Environment.ProcessPath ?? "");
 
     public static IStorageFolder TemporaryFolder => TemporaryFolderUnpackaged;
 
@@ -65,13 +65,13 @@ public static class PathsHandler
 
     public static string GetAppDataFilePath(string relativeFilePath)
     {
-        return Path.Join(LocalFolder.Path.ToString(), relativeFilePath);
+        return Path.Join(LocalFolder.Path.AbsolutePath, relativeFilePath);
     }
 
     public static string GetAppDataLogFilePath(string relativeFilePath)
     {
-        Directory.CreateDirectory(Path.Join(TemporaryFolder.Path.ToString(), "Logs", "Amethyst"));
-        return Path.Join(TemporaryFolder.Path.ToString(), "Logs", "Amethyst", relativeFilePath);
+        Directory.CreateDirectory(Path.Join(TemporaryFolder.Path.AbsolutePath, "Logs", "Amethyst"));
+        return Path.Join(TemporaryFolder.Path.AbsolutePath, "Logs", "Amethyst", relativeFilePath);
     }
 }
 
@@ -81,39 +81,39 @@ public class PluginsPathsHelper : IPathHelper
     public FileInfo ProgramLocation => PathsHandler.ProgramLocation;
 
     // AppData/TempState
-    public DirectoryInfo TemporaryFolder => new(PathsHandler.TemporaryFolder.Path.ToString());
+    public DirectoryInfo TemporaryFolder => new(PathsHandler.TemporaryFolder.Path.AbsolutePath);
 
     // AppData/LocalState
-    public DirectoryInfo LocalFolder => new(PathsHandler.LocalFolder.Path.ToString());
+    public DirectoryInfo LocalFolder => new(PathsHandler.LocalFolder.Path.AbsolutePath);
 
     // The location of ALL plugins folder
     public async Task<DirectoryInfo> GetPluginsFolder()
     {
-        return new DirectoryInfo((await PathsHandler.GetPluginsFolder()).Path.ToString());
+        return new DirectoryInfo((await PathsHandler.GetPluginsFolder()).Path.AbsolutePath);
     }
 
     // The location of plugin working copies
     public async Task<DirectoryInfo> GetPluginsTempFolder()
     {
-        return new DirectoryInfo((await PathsHandler.GetPluginsTempFolder()).Path.ToString());
+        return new DirectoryInfo((await PathsHandler.GetPluginsTempFolder()).Path.AbsolutePath);
     }
 
     // Get file from AppData/LocalState
     public async Task<FileInfo> GetAppDataFile(string relativeFilePath)
     {
-        return new FileInfo((await PathsHandler.GetAppDataFile(relativeFilePath)).Path.ToString());
+        return new FileInfo((await PathsHandler.GetAppDataFile(relativeFilePath)).Path.AbsolutePath);
     }
 
     // Get folder from shared (not packed) plugin folder
     public async Task<DirectoryInfo> GetAppDataPluginFolder(string relativeFilePath)
     {
-        return new DirectoryInfo((await PathsHandler.GetAppDataPluginFolder(relativeFilePath)).Path.ToString());
+        return new DirectoryInfo((await PathsHandler.GetAppDataPluginFolder(relativeFilePath)).Path.AbsolutePath);
     }
 
     // Get folder from working copy plugin folder
     public async Task<DirectoryInfo> GetTempPluginFolder(string relativeFilePath)
     {
-        return new DirectoryInfo((await PathsHandler.GetTempPluginFolder(relativeFilePath)).Path.ToString());
+        return new DirectoryInfo((await PathsHandler.GetTempPluginFolder(relativeFilePath)).Path.AbsolutePath);
     }
 
     // Get file path from AppData/LocalState

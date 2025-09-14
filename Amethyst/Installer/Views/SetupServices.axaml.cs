@@ -79,7 +79,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
                 }
         ).ToList();
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
@@ -134,7 +134,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
             }).Count <= 0) return;
 
         // Mark as ready to go
-        LanguageComboFlyout.Hide();
+        LanguageComboButton.Flyout?.Hide();
         _blockHiddenSoundOnce = true;
         _pageSetupFinished = true;
 
@@ -168,7 +168,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
         OnPropertyChanged();
     }
 
-    private void OptionBox_DropDownOpened(object sender, object e)
+    private void OptionBox_DropDownOpened(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
@@ -177,7 +177,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void OptionBox_DropDownClosed(object sender, object e)
+    private void OptionBox_DropDownClosed(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
@@ -327,7 +327,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
                 // Set up EULA values and open the flyout
                 EulaHeader.Text = "{0} EULA".Format(dependency.Name);
                 EulaText.Markdown = dependency.InstallerEula;
-                EulaFlyout.ShowAt(MainGrid);
+                (Resources["EulaFlyout"] as Flyout)?.ShowAt(MainGrid);
 
                 // Wait for the eula flyout to be closed
                 await Shared.Main.EulaFlyoutClosed.WaitAsync();
@@ -362,7 +362,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
 		        // Set up EULA values and open the flyout
 		        EulaHeader.Text = "{0} EULA".Format(fix.Name);
 		        EulaText.Markdown = fix.InstallerEula;
-		        EulaFlyout.ShowAt(MainGrid);
+                (Resources["EulaFlyout"] as Flyout)?.ShowAt(MainGrid);
 
 		        // Wait for the eula flyout to be closed
 		        await Shared.Main.EulaFlyoutClosed.WaitAsync();
@@ -467,7 +467,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
     //     ((GridView)sender).SelectedItem = null;
     // }
 
-    private void EulaFlyout_Opening(object sender, object e)
+    private void EulaFlyout_Opening(object sender, EventArgs e)
     {
         InterfaceBlockerGrid.Opacity = 0.35;
         InterfaceBlockerGrid.IsHitTestVisible = true;
@@ -475,14 +475,14 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void EulaFlyout_Closed(object sender, object e)
+    private void EulaFlyout_Closed(object sender, EventArgs e)
     {
         InterfaceBlockerGrid.Opacity = 0.0;
         InterfaceBlockerGrid.IsHitTestVisible = false;
         Shared.Main.EulaFlyoutClosed?.Release();
     }
 
-    private void EulaFlyout_Closing(object sender, object e)
+    private void EulaFlyout_Closing(object sender, CancelEventArgs e)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
@@ -494,7 +494,7 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
         Shared.Main.EulaFlyoutResult = true;
 
         // Close the EULA flyout
-        EulaFlyout.Hide();
+        (Resources["EulaFlyout"] as Flyout)?.Hide();
     }
 
     private void OnPropertyChanged(string propName = null)

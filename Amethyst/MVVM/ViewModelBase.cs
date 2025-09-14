@@ -37,13 +37,17 @@ public class ViewModelBase : INotifyPropertyChanged
 
 public class MainPageViewModelBase : ViewModelBase
 {
+    private string _iconKey;
     public string Tag { get; set; }
     
     public string NavHeader { get; set; }
 
-    public string IconKey { get; set; }
-    
-    
+    public string IconKey
+    {
+        get => string.IsNullOrEmpty(_iconKey) ? IconKey : _iconKey;
+        set => _iconKey = value;
+    }
+
     public string IconFilledKey { get; set; }
 
     public bool ShowsInFooter { get; set; }

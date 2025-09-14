@@ -165,7 +165,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
             }
         }
 
-        RecordingRemoveFlyout.Hide();
+        RecordingPlayButton.Flyout?.Hide();
     }
 
     private async void RemoveRecording_OnClick(object sender, RoutedEventArgs e)
@@ -186,7 +186,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         await Manager.WriteSavedRecordings();
 
         SelectedRecording = null;
-        RecordingRemoveFlyout.Hide();
+        RecordingPlayButton.Flyout?.Hide();
 
         OnPropertyChanged();
     }
@@ -395,7 +395,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         });
     }
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void OnPropertyChanged(string propertyName = null)
     {

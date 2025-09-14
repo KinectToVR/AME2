@@ -26,11 +26,12 @@
     <PackageReference Include="Markdown.Avalonia" Version="11.0.3-a1"/>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="4.14.0"/>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1"/>
-    <PackageReference Include="RestSharp" Version="108.0.1" />
+    <PackageReference Include="RestSharp" Version="112.1.0" />
     <PackageReference Include="Splat" Version="16.2.1" />
     <PackageReference Include="System.ComponentModel.Composition" Version="10.0.0-preview.5.25277.114"/>
     <PackageReference Include="System.Reflection.MetadataLoadContext" Version="10.0.0-preview.5.25277.114"/>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0-preview.5.25277.114"/>
+    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="11.3.2" />
   </ItemGroup>
 
   <ItemGroup>

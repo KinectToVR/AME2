@@ -27,29 +27,29 @@
 
                             <Button VerticalAlignment="Center" Margin="-10,0,4,0"
                                     IsVisible="{Binding CanUninstall}"
-                                    Click="{Binding EnqueuePluginUninstallCommand}">
+                                    Command="{Binding EnqueuePluginUninstallCommand}">
                                 <!-- <icons:FluentSymbolIcon Symbol="Delete20" /> -->
                             </Button>
 
                             <Button VerticalAlignment="Center" Margin="-10,0,4,0"
                                     IsVisible="{Binding Uninstalling}"
-                                    Click="{Binding CancelPluginUninstallCommand}">
+                                    Command="{Binding CancelPluginUninstallCommand}">
                                 <!-- <icons:FluentSymbolIcon Symbol="DeleteArrowBack20" /> -->
                             </Button>
 
                             <controls:InfoBadge
-                                Background="{ThemeResource SystemFillColorCriticalBrush}"
+                                Background="{StaticResource SystemFillColorCriticalBrush}"
                                 HorizontalAlignment="Left" VerticalAlignment="Top"
                                 IsVisible="{Binding LoadError}"
                                 Margin="0,14,10,0" Width="17" Height="17">
                                 <controls:InfoBadge.IconSource>
                                     <controls:FontIconSource Glyph="&#xEDAE;"
-                                                             Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                                             Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                 </controls:InfoBadge.IconSource>
                             </controls:InfoBadge>
 
                             <TextBlock FontWeight="SemiBold" FontSize="14" Margin="0,2,0,0"
-                                       Text="{Binding TrimString(Name, 45)}"
+                                       Text="{Binding Name}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center" />
 
@@ -82,13 +82,19 @@
                               CornerRadius="{Binding ExpanderThickness}"
                               IsExpanded="{Binding IsLoaded}" ExpandDirection="Down"
                               Expanding="Expander_Expanding" Grid.Row="0"
-                              Collapsed="{Binding PlayCollapsingSound}"
                               VerticalAlignment="Top"
                               HorizontalAlignment="Stretch"
                               HorizontalContentAlignment="Stretch">
 
+                        <Interaction.Behaviors>
+                            <EventTriggerBehavior EventName="Collapsed">
+                                <InvokeCommandAction
+                                    Command="{Binding PlayCollapsingSoundCommand}" />
+                            </EventTriggerBehavior>
+                        </Interaction.Behaviors>
+                        
                         <Expander.Content>
-                            <StackPanel Orientation="Vertical" Width="650" Padding="0,8,0,10">
+                            <StackPanel Orientation="Vertical" Width="650">
                                 <controls:InfoBar
                                     Severity="Informational" Margin="-14,-10,-14,5"
                                     Opacity="{Binding Uninstalling, Converter={StaticResource BoolToOpacityConverter}}"
@@ -99,11 +105,13 @@
                                     <controls:InfoBar.ActionButton>
                                         <Button HorizontalAlignment="Right" Margin="0,0,-8,0"
                                                 Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                                Click="{Binding CancelPluginUninstallCommand}" />
+                                                Command="{Binding CancelPluginUninstallCommand}" />
                                     </controls:InfoBar.ActionButton>
                                     <controls:InfoBar.Title>
                                         <utils:Translate Key='/PluginStore/Titles/Uninstalling/Notice'>
-                                            <Binding Path="Name" />
+                                            <utils:Translate.Arguments>
+                                                <Binding Path="Name" />
+                                            </utils:Translate.Arguments>
                                         </utils:Translate>
                                     </controls:InfoBar.Title>
                                 </controls:InfoBar>
@@ -117,7 +125,7 @@
                                                   BorderThickness="0,0,0,1">
                                     <controls:InfoBar.ActionButton>
                                         <Button HorizontalAlignment="Right" Margin="0,0,-8,0"
-                                                Click="{Binding ExecuteAppRestartCommand}"
+                                                Command="{Binding ExecuteAppRestartCommand}"
                                                 Content="{utils:Translate '/DevicesPage/Devices/Manager/Buttons/Update'}" />
                                     </controls:InfoBar.ActionButton>
                                 </controls:InfoBar>
@@ -184,11 +192,10 @@
                                                FontWeight="SemiBold" Opacity="0.5"
                                                Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Location'}" />
 
-                                    <TextBlock VerticalAlignment="Center" Grid.Column="1"
+                                    <HyperlinkButton VerticalAlignment="Center" Grid.Column="1"
                                                FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis"
-                                               Text="{Binding Folder}"
-                                               Tapped="{Binding ShowDeviceFolder}" />
+                                               Content="{Binding Folder}" 
+                                               Command="{Binding ShowDeviceFolderCommand}" />
                                 </Grid>
 
                                 <Grid ColumnSpacing="7"
@@ -205,7 +212,7 @@
                                     <TextBlock VerticalAlignment="Center" Grid.Column="1"
                                                TextTrimming="CharacterEllipsis">
                                         <HyperlinkButton NavigateUri="{Binding WebsiteUri}"
-                                                         Foreground="{ThemeResource SystemFillColorAttentionBrush}"
+                                                         Foreground="{StaticResource SystemFillColorAttentionBrush}"
                                                          FontWeight="SemiBold">
                                             <Run Text="{Binding Website}" />
                                         </HyperlinkButton>
@@ -260,13 +267,13 @@
                                     Grid.Column="1"
                                     IsEnabled="{Binding InstallHandler.AllowUserInput}"
                                     IsVisible="{Binding InstallHandler.DependenciesReadyToInstall}"
-                                    Click="{Binding InstallPluginDependenciesCommand}" />
+                                    Command="{Binding InstallPluginDependenciesCommand}" />
 
                             <Button Margin="10,0,0,0" VerticalAlignment="Center"
                                     Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
                                     Grid.Column="1" IsVisible="{Binding InstallHandler.InstallingDependencies}"
                                     IsEnabled="{Binding InstallHandler.AllowUserInput}"
-                                    Click="{Binding CancelDependencyInstallationCommand}" />
+                                    Command="{Binding CancelDependencyInstallationCommand}" />
                         </Grid>
                     </StackPanel>
 

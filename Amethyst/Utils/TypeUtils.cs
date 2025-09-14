@@ -527,18 +527,6 @@ public static class ExceptionExtensions
 
 public static class RestExtensions
 {
-    public static Task<RestResponse<T>> ExecuteGetAsync<T>(this RestClient client, string baseUrl, RestRequest request)
-    {
-        client.Options.BaseUrl = new Uri(baseUrl);
-        return client.ExecuteGetAsync<T>(request);
-    }
-
-    public static Task<RestResponse> ExecuteGetAsync(this RestClient client, string baseUrl, RestRequest request)
-    {
-        client.Options.BaseUrl = new Uri(baseUrl);
-        return client.ExecuteGetAsync(request);
-    }
-
     public static Task<RestResponse> GetAsyncAuthorized(this RestClient client, RestRequest request)
     {
         if (AppData.Settings.GitHubToken.Valid)
@@ -546,18 +534,6 @@ public static class RestExtensions
                 $"bearer {AppData.Settings.GitHubToken.Token.Decrypt()}");
 
         return client.GetAsync(request);
-    }
-
-    public static Task<byte[]> ExecuteDownloadDataAsync(this RestClient client, string baseUrl, RestRequest request)
-    {
-        client.Options.BaseUrl = new Uri(baseUrl);
-        return client.DownloadDataAsync(request);
-    }
-
-    public static Task<Stream> ExecuteDownloadStreamAsync(this RestClient client, string baseUrl, RestRequest request)
-    {
-        client.Options.BaseUrl = new Uri(baseUrl);
-        return client.DownloadStreamAsync(request);
     }
 }
 
@@ -666,6 +642,8 @@ public static class UriExtensions
 
     public static async Task Launch(this string uri)
     {
+        return; // TODO
+        
         try
         {
             // If we've found who asked
@@ -747,6 +725,23 @@ public class OpacityBoolConverter : IValueConverter
     {
         if (value is double d)
             return d > 0.0;
+        return Avalonia.Data.BindingOperations.DoNothing;
+    }
+}
+
+public class OpacityBoolInvertedConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool b)
+            return !b ? 1.0 : 0.0;
+        return Avalonia.Data.BindingOperations.DoNothing;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is double d)
+            return d < 1.0;
         return Avalonia.Data.BindingOperations.DoNothing;
     }
 }

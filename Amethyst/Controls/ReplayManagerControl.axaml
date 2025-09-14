@@ -63,12 +63,12 @@
                      MaxWidth="370" MinWidth="370" AcceptsReturn="False" TextWrapping="NoWrap" />
 
             <SplitButton Click="RecordingPlayButton_OnClick" IsEnabled="{Binding RecordingValid}"
-                         IsVisible="{Binding ShowPlayButton}"
+                         IsVisible="{Binding ShowPlayButton}" x:Name="RecordingPlayButton"
                          Content="{utils:Translate '/Recordings/Buttons/Play'}"
                          HorizontalAlignment="Right" VerticalAlignment="Top"
                          Grid.Row="0" Margin="0,-2,0,0">
                 <SplitButton.Flyout>
-                    <Flyout Placement="Bottom" x:Name="RecordingRemoveFlyout">
+                    <Flyout Placement="Bottom">
                         <StackPanel Orientation="Vertical" Spacing="8">
                             <Button Click="ExportRecording_OnClick" IsEnabled="{Binding RecordingValid}"
                                     HorizontalAlignment="Stretch"
@@ -134,7 +134,7 @@
 
                     <Border Grid.Row="2" Width="90" Height="90" CornerRadius="100"
                             BorderThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center"
-                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                             x:Name="PointCaptureStabilityBorder" />
 
                     <TextBlock x:Name="InstructionsLabelPrimary" Grid.Row="3" Text="{Binding InstructionsText[0]}"

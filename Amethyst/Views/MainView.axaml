@@ -14,7 +14,7 @@
               Background="Transparent">
             <Image Margin="12 4"
                    IsHitTestVisible="False"
-                   Source="/Assets/FAIcon.ico"
+                   Source="/Assets/ktvr.ico"
                    Width="18" Height="18"
                    DockPanel.Dock="Left"
                    Name="MainWindowIcon"

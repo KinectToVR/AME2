@@ -12,7 +12,7 @@
 
     <Grid>
         <Grid Margin="0,0,0,3" VerticalAlignment="Top" HorizontalAlignment="Left">
-            <Image Source="ms-appx:///Assets/ktvr.png"
+            <Image Source="/Assets/ktvr.png"
                    HorizontalAlignment="Left"
                    Width="18" Height="18"
                    Margin="16,12,0,0" />
@@ -26,7 +26,7 @@
                        TextWrapping="NoWrap" Margin="110,14,0,0"
                        Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
                        FontSize="10" FontWeight="SemiLight" IsVisible="True"
-                       Foreground="{ThemeResource SystemFillColorNeutralBrush}">
+                       Foreground="{StaticResource SystemFillColorNeutralBrush}">
             </TextBlock>
         </Grid>
 
@@ -57,7 +57,7 @@
                 </Viewbox>
 
                 <Grid Grid.Row="5" Height="30"
-                      IsVisible="{Binding Error.HasAction, Converter={StaticResource InversionVisibilityConverter}}" />
+                      IsVisible="{Binding Error.HasAction, Converter={StaticResource InverseBoolConverter}}" />
 
                 <TextBlock Grid.Row="6" FontSize="15"
                            Text="{Binding Error.Message}" TextWrapping="Wrap"
@@ -73,30 +73,19 @@
                            TextTrimming="CharacterEllipsis" Opacity="0.5"
                            TextDecorations="Underline" Tapped="ContinueTextBlock_Tapped"
                            HorizontalAlignment="Center" Margin="0,12">
-                    <TextBlock.Resources>
-                        <controls:TeachingTip x:Name="ContextTeachingTip"
-                                     Title="{Binding Error.TipTitle}"
-                                     Subtitle="{Binding Error.TipMessage}"
-                                     ActionButtonContent="{utils:Translate '/Installer/Views/SetupError/Continue'}"
-                                     ActionButtonClick="ContextTeachingTip_ActionButtonClick"
-                                     Closing="ContextTeachingTip_Closing"
-                                     PreferredPlacement="Bottom"
-                                     PlacementMargin="20"
-                                     IsLightDismissEnabled="True" />
-                    </TextBlock.Resources>
                 </TextBlock>
             </Grid>
 
-            <Button Margin="10"
+            <Button Margin="10" x:Name="LanguageOptionButton"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom">
                 <controls:FontIcon Glyph="&#xF2B7;" />
 
                 <Button.Flyout>
-                    <Flyout x:Name="LanguageComboFlyout"
-                            Placement="TopEdgeAlignedRight"
-                            Opened="OptionBox_DropDownOpened"
-                            Closed="OptionBox_DropDownClosed">
+                    <Flyout
+                        Placement="TopEdgeAlignedRight"
+                        Opened="OptionBox_DropDownOpened"
+                        Closed="OptionBox_DropDownClosed">
                         <ComboBox HorizontalAlignment="Right" VerticalAlignment="Center" SelectedIndex="0"
                                   Height="35" MinWidth="150" FontSize="15" FontWeight="SemiBold"
 
@@ -109,6 +98,18 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
+        </Grid>
+
+        <Grid>
+            <controls:TeachingTip x:Name="ContextTeachingTip"
+                                  Title="{Binding Error.TipTitle}"
+                                  Subtitle="{Binding Error.TipMessage}"
+                                  ActionButtonContent="{utils:Translate '/Installer/Views/SetupError/Continue'}"
+                                  ActionButtonClick="ContextTeachingTip_ActionButtonClick"
+                                  Closing="ContextTeachingTip_Closing"
+                                  PreferredPlacement="Bottom"
+                                  PlacementMargin="20"
+                                  IsLightDismissEnabled="True" />
         </Grid>
     </Grid>
 </UserControl>

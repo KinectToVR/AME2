@@ -43,18 +43,6 @@
                           Margin="40,20,0,0">
                         <TextBlock FontWeight="SemiBold" FontSize="25"
                                    Text="{utils:Translate '/DevicesPage/Titles/Devices'}">
-                            <TextBlock.Resources>
-                                <controls1:TeachingTip x:Name="DevicesListTeachingTip"
-                                                       Target="{Binding ElementName=DevicesListTipDummyContextDummy}"
-                                                       Title="{utils:Translate '/NUX/Tip8/Title'}"
-                                                       Subtitle="{utils:Translate '/NUX/Tip8/Content'}"
-                                                       CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                       ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                       PreferredPlacement="BottomRight"
-                                                       IsLightDismissEnabled="False"
-                                                       ActionButtonClick="DevicesListTeachingTip_ActionButtonClick"
-                                                       CloseButtonClick="DevicesListTeachingTip_CloseButtonClick" />
-                            </TextBlock.Resources>
                         </TextBlock>
                     </Grid>
 
@@ -82,7 +70,7 @@
                                         <Setter Property="Margin" Value="30,15,0,0" />
                                         <Setter Property="CornerRadius" Value="8" />
                                         <Setter Property="Background"
-                                                Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                     </ControlTheme>
                                 </Flyout.FlyoutPresenterTheme>
 
@@ -108,39 +96,39 @@
                                         Margin="0,-15,15,0"
                                         IsVisible="{Binding ServiceNotRelay}"
                                         Opacity="{Binding IsBase, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                        BorderBrush="{ThemeResource SystemFillColorAttentionBrush}"
-                                        Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                        BorderBrush="{StaticResource SystemFillColorAttentionBrush}"
+                                        Background="{StaticResource SystemFillColorAttentionBrush}"
                                         VerticalAlignment="Top" HorizontalAlignment="Right">
                                     <TextBlock
                                         Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
                                         FontWeight="Medium" Margin="0,-2,0,0"
-                                        Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                        Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                 </Border>
 
                                 <Border Height="20" CornerRadius="3" Padding="5,0"
                                         Margin="0,-15,15,0"
                                         IsVisible="{Binding ServiceNotRelay}"
                                         Opacity="{Binding Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                        BorderBrush="{ThemeResource SystemFillColorAttentionBrush}"
-                                        Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                        BorderBrush="{StaticResource SystemFillColorAttentionBrush}"
+                                        Background="{StaticResource SystemFillColorAttentionBrush}"
                                         VerticalAlignment="Top" HorizontalAlignment="Right">
                                     <TextBlock
                                         Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
                                         FontWeight="Medium" Margin="0,-2,0,0"
-                                        Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                        Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                 </Border>
 
                                 <Border Height="20" CornerRadius="3" Padding="5,0"
                                         Margin="0,0,15,-18"
                                         IsVisible="{Binding ServiceNotRelay}"
                                         Opacity="{Binding BoolToOpacityMultipleValue, FallbackValue=0.0}"
-                                        BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
-                                        Background="{ThemeResource SystemFillColorCriticalBrush}"
+                                        BorderBrush="{StaticResource SystemFillColorCriticalBrush}"
+                                        Background="{StaticResource SystemFillColorCriticalBrush}"
                                         VerticalAlignment="Bottom" HorizontalAlignment="Right">
                                     <TextBlock
                                         Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
                                         FontWeight="Medium" Margin="0,-2,0,0"
-                                        Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                        Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                 </Border>
 
                                 <StackPanel Orientation="Vertical">
@@ -188,19 +176,6 @@
                         <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="40,20,0,0">
                             <TextBlock FontWeight="SemiBold" Text="E_UNKNOWN" VerticalAlignment="Top"
                                        x:Name="SelectedDeviceNameLabel" FontSize="25" Margin="0,4,0,0">
-
-                                <TextBlock.Resources>
-                                    <controls1:TeachingTip x:Name="DeviceStatusTeachingTip"
-                                                           Target="{Binding ElementName=SelectedDeviceNameLabel}"
-                                                           Title="{utils:Translate '/NUX/Tip9/Title'}"
-                                                           Subtitle="{utils:Translate '/NUX/Tip9/Content'}"
-                                                           CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                           ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                           PreferredPlacement="LeftBottom"
-                                                           IsLightDismissEnabled="False"
-                                                           ActionButtonClick="DeviceStatusTeachingTip_ActionButtonClick"
-                                                           CloseButtonClick="DeviceStatusTeachingTip_CloseButtonClick" />
-                                </TextBlock.Resources>
                             </TextBlock>
                         </StackPanel>
 
@@ -218,7 +193,7 @@
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="{utils:Translate '/DevicesPage/Titles/DeviceStatus'}"
-                                               Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                               Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}" />
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="Connection error!" Margin="55,0,0,0"
@@ -230,27 +205,14 @@
                                                  Content="{utils:Translate '/DevicesPage/Buttons/Reconnect'}"
                                                  x:Name="ReconnectDeviceButton" Click="ReconnectDeviceButton_Click">
 
-                                        <SplitButton.Resources>
-                                            <controls1:TeachingTip x:Name="DeviceControlsTeachingTip"
-                                                                   Target="{Binding ElementName=ReconnectDeviceButton}"
-                                                                   Title="{utils:Translate '/NUX/Tip10/Title'}"
-                                                                   Subtitle="{utils:Translate '/NUX/Tip10/Content'}"
-                                                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                                   PreferredPlacement="LeftBottom"
-                                                                   IsLightDismissEnabled="False"
-                                                                   ActionButtonClick="DeviceControlsTeachingTip_ActionButtonClick"
-                                                                   CloseButtonClick="DeviceControlsTeachingTip_CloseButtonClick" />
-                                        </SplitButton.Resources>
-
                                         <SplitButton.Flyout>
-                                            <Flyout Placement="Bottom" x:Name="AlternativeConnectionOptionsFlyout"
+                                            <Flyout Placement="Bottom"
                                                     Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
                                                 <Flyout.FlyoutPresenterTheme>
                                                     <ControlTheme TargetType="FlyoutPresenter">
                                                         <Setter Property="CornerRadius" Value="8" />
                                                         <Setter Property="Background"
-                                                                Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                                     </ControlTheme>
                                                 </Flyout.FlyoutPresenterTheme>
 
@@ -281,7 +243,7 @@
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="{utils:Translate '/DevicesPage/Titles/SetAsDevice'}"
-                                               Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                               Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}" />
 
                                     <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
                                             Margin="0,0,3,0" CornerRadius="4"
@@ -291,13 +253,13 @@
                                             HorizontalAlignment="Right" VerticalAlignment="Top">
 
                                         <Button.Flyout>
-                                            <Flyout Placement="Bottom" x:Name="SetDeviceTypeFlyout"
+                                            <Flyout Placement="Bottom"
                                                     Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
                                                 <Flyout.FlyoutPresenterTheme>
                                                     <ControlTheme TargetType="FlyoutPresenter">
                                                         <Setter Property="CornerRadius" Value="8" />
                                                         <Setter Property="Background"
-                                                                Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                                     </ControlTheme>
                                                 </Flyout.FlyoutPresenterTheme>
 
@@ -321,13 +283,13 @@
                                     </Button>
 
                                     <FlyoutBase.AttachedFlyout>
-                                        <Flyout x:Name="NoJointsFlyout" Opening="MenuFlyout_Opening"
+                                        <Flyout Opening="MenuFlyout_Opening"
                                                 Closing="MenuFlyout_Closing">
                                             <Flyout.FlyoutPresenterTheme>
                                                 <ControlTheme TargetType="FlyoutPresenter">
                                                     <Setter Property="CornerRadius" Value="8" />
                                                     <Setter Property="Background"
-                                                            Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                            Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                                 </ControlTheme>
                                             </Flyout.FlyoutPresenterTheme>
 
@@ -407,24 +369,24 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <Border Background="{ThemeResource ControlDisplayBackgroundBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="{ThemeResource ControlExampleDisplayBorderThickness}"
+                                    <Border Background="{StaticResource ControlDisplayBackgroundBrush}"
+                                            BorderBrush="{StaticResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
 
-                                            Padding="0,0,5,10" Width="Auto" Grid.Column="0"
-                                            MinHeight="115" Height="Auto" CornerRadius="4">
+                                            Padding="0,0,5,10" Grid.Column="0"
+                                            MinHeight="115" CornerRadius="4">
 
                                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
                                             <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                        FontWeight="SemiBold" Text="[INVALID]" FontFamily="Consolas"
                                                        x:Name="TrackingDeviceErrorLabel" Margin="10,7,0,0"
-                                                       Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                                       Foreground="{StaticResource SystemFillColorAttentionBrush}" />
 
                                             <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                        FontWeight="SemiBold" Text="[UNKNOWN]"
                                                        x:Name="ErrorWhatText" Margin="10,30,5,0"
-                                                       Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                                       Foreground="{StaticResource ControlDisplayTextBrush}"
                                                        TextWrapping="Wrap" />
                                         </Grid>
                                     </Border>
@@ -509,19 +471,46 @@
                                                                Header="{utils:Translate '/DevicesPage/Titles/Joints/Other'}"
                                                                Trackers="{Binding AdditionalTrackers}" />
                                 </StackPanel>
-
                             </StackPanel>
-
                         </StackPanel>
-
                     </Grid>
-
                 </Grid>
-
             </ScrollViewer>
-
         </Grid>
 
-    </Grid>
+        <Grid>
+            <controls1:TeachingTip x:Name="DevicesListTeachingTip"
+                                   Target="{Binding ElementName=DevicesListTipDummyContextDummy}"
+                                   Title="{utils:Translate '/NUX/Tip8/Title'}"
+                                   Subtitle="{utils:Translate '/NUX/Tip8/Content'}"
+                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                   PreferredPlacement="BottomRight"
+                                   IsLightDismissEnabled="False"
+                                   ActionButtonClick="DevicesListTeachingTip_ActionButtonClick"
+                                   CloseButtonClick="DevicesListTeachingTip_CloseButtonClick" />
 
+            <controls1:TeachingTip x:Name="DeviceControlsTeachingTip"
+                                   Target="{Binding ElementName=ReconnectDeviceButton}"
+                                   Title="{utils:Translate '/NUX/Tip10/Title'}"
+                                   Subtitle="{utils:Translate '/NUX/Tip10/Content'}"
+                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                   PreferredPlacement="LeftBottom"
+                                   IsLightDismissEnabled="False"
+                                   ActionButtonClick="DeviceControlsTeachingTip_ActionButtonClick"
+                                   CloseButtonClick="DeviceControlsTeachingTip_CloseButtonClick" />
+
+            <controls1:TeachingTip x:Name="DeviceStatusTeachingTip"
+                                   Target="{Binding ElementName=SelectedDeviceNameLabel}"
+                                   Title="{utils:Translate '/NUX/Tip9/Title'}"
+                                   Subtitle="{utils:Translate '/NUX/Tip9/Content'}"
+                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                   PreferredPlacement="LeftBottom"
+                                   IsLightDismissEnabled="False"
+                                   ActionButtonClick="DeviceStatusTeachingTip_ActionButtonClick"
+                                   CloseButtonClick="DeviceStatusTeachingTip_CloseButtonClick" />
+        </Grid>
+    </Grid>
 </UserControl>

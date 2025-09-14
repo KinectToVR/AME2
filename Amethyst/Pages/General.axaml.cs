@@ -177,7 +177,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         }
     }
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
@@ -983,7 +983,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         }
     }
 
-    private void CalibrationTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private void CalibrationTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -996,7 +996,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         ToggleTrackersTeachingTip.IsOpen = true;
     }
 
-    private void CalibrationTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private void CalibrationTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1282,7 +1282,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         OnPropertyChanged(); // Refresh the UI
     }
 
-    private void ToggleTrackersTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private void ToggleTrackersTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1294,7 +1294,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         MainPage.InitializerTeachingTip.IsOpen = true;
     }
 
-    private void ToggleTrackersTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private void ToggleTrackersTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1303,7 +1303,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         CalibrationTeachingTip.IsOpen = true;
     }
 
-    private void StatusTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private void StatusTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1316,7 +1316,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         CalibrationTeachingTip.IsOpen = true;
     }
 
-    private async void StatusTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private async void StatusTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1750,7 +1750,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         }
     }
 
-    private void CameraToggleButton_Click(object sender, object args)
+    private void CameraToggleButton_Click(object sender, RoutedEventArgs args)
     {
         // Don't even care if we're not set up yet
         if (!Shared.General.GeneralTabSetupFinished) return;
@@ -1763,7 +1763,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppData.Settings.CameraPreviewEnabled ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
-    private void ToggleButtonFlyout_Opening(object sender, object e)
+    private void ToggleButtonFlyout_Opening(object sender, EventArgs e)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
@@ -1791,7 +1791,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
     private void DismissSetErrorButton_Click(object sender, RoutedEventArgs e)
     {
-        SetErrorFlyout.Hide();
+        FlyoutBase.GetAttachedFlyout(PreviewContainerGrid)?.Hide();
     }
 
     private void OffsetsValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)

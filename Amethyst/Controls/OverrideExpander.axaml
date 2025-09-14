@@ -16,7 +16,7 @@
               IsExpanded="False" ExpandDirection="Down" x:Name="OverridesItemsExpander"
               HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch"
               Expanding="OverridesItemsExpander_Expanding"
-              Collapsed="OverrideTrackerCombo_OnDropDownClosed">
+              Collapsed="OverrideTrackerCombo_OnDropDownCollapsed">
         <Expander.Header>
             <TextBlock Text="{Binding Header}" FontWeight="SemiBold" />
         </Expander.Header>
@@ -94,14 +94,14 @@
                                            Text="{Binding TrackerName}" />
 
                                 <controls:InfoBadge
-                                    Grid.Column="2" Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                    Grid.Column="2" Background="{StaticResource SystemFillColorAttentionBrush}"
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
                                     Margin="3,0,0,-10" Width="17" Height="17"
 
                                     Opacity="{Binding IsOverriddenByOtherDevice, Converter={StaticResource BoolToOpacityConverter}}">
                                     <controls:InfoBadge.IconSource>
                                         <controls:FontIconSource
-                                            Foreground="{ThemeResource NoThemeColorSolidColorBrush}"
+                                            Foreground="{StaticResource NoThemeColorSolidColorBrush}"
                                             Glyph="&#xEDAD;" />
                                     </controls:InfoBadge.IconSource>
                                 </controls:InfoBadge>

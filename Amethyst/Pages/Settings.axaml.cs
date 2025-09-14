@@ -8,6 +8,7 @@ using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
@@ -235,7 +236,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     }
 
     // MVVM stuff
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void ResubscribeListeners()
     {
@@ -367,7 +368,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Shared.Devices.DevicesJointsValid = true;
     }
 
-    private void OptionBox_DropDownOpened(object sender, object e)
+    private void OptionBox_DropDownOpened(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!Shared.Settings.SettingsTabSetupFinished) return;
@@ -376,7 +377,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void OptionBox_DropDownClosed(object sender, object e)
+    private void OptionBox_DropDownClosed(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!Shared.Settings.SettingsTabSetupFinished) return;
@@ -431,7 +432,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(checkBox.IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
-    private async void AutoStartTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private async void AutoStartTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -449,7 +450,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AddTrackersTeachingTip.IsOpen = true;
     }
 
-    private async void AutoStartTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private async void AutoStartTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -529,7 +530,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void MenuFlyout_Opening(object sender, object e)
+    private void MenuFlyout_Opening(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!Shared.Settings.SettingsTabSetupFinished) return;
@@ -560,7 +561,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppData.Settings.SaveSettings();
     }
 
-    private async void ManageTrackersTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private async void ManageTrackersTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -584,7 +585,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         GeneralPage.StatusTeachingTip.IsOpen = true;
     }
 
-    private async void ManageTrackersTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private async void ManageTrackersTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -603,10 +604,10 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         DimGrid.Opacity = 0.35;
         DimGrid.IsHitTestVisible = true;
 
-        LearnAboutFiltersFlyout.ShowAt(LearnAboutFiltersButton);
+        FlyoutBase.ShowAttachedFlyout(LearnAboutFiltersButton);
     }
 
-    private void LearnAboutFiltersFlyout_Closed(object sender, object e)
+    private void LearnAboutFiltersFlyout_Closed(object sender, EventArgs e)
     {
         DimGrid.Opacity = 0.0;
         DimGrid.IsHitTestVisible = false;
@@ -617,7 +618,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // ignored
     }
 
-    private async void AddTrackersTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private async void AddTrackersTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -635,7 +636,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         ManageTrackersTeachingTip.IsOpen = true;
     }
 
-    private async void AddTrackersTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+    private async void AddTrackersTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -745,7 +746,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
     private void DismissSetErrorButton_Click(object sender, RoutedEventArgs e)
     {
-        SetErrorFlyout.Hide();
+        FlyoutBase.GetAttachedFlyout(MainStackPanel)?.Hide();
     }
 
     public void OnPropertyChanged(string propName = null)
@@ -818,7 +819,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
         Logger.Info("Requesting a check for already-added trackers...");
         Interfacing.AlreadyAddedTrackersScanRequested = true;
-        ToggleTrackersFlyout.Hide(); // Hide the flyout
+        TrackerConfigButton.Flyout?.Hide(); // Hide the flyout
 
         await Task.Delay(10);
         AppData.Settings.OnPropertyChanged();
@@ -840,7 +841,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
         // Reload pages for the new changes
         AppData.Settings.OnPropertyChanged();
-        ToggleTrackersFlyout.Hide(); // Hide the flyout
+        TrackerConfigButton.Flyout?.Hide(); // Hide the flyout
 
         await Task.Delay(10);
         AppData.Settings.OnPropertyChanged();
@@ -862,7 +863,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Update other components (may be moved to MVVM)
         AppPlugins.HandleDeviceRefresh(false);
         AppPlugins.UpdateTrackingDevicesInterface();
-        AlternativeConnectionOptionsFlyout.Hide();
+        AlternativeConnectionOptionsButton.Flyout?.Hide();
 
         // Set up the co/re/disconnect button
         Shared.General.ToggleTrackersButton.IsChecked = false;
@@ -912,7 +913,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Update other components (may be moved to MVVM)
         AppPlugins.HandleDeviceRefresh(false);
         AppPlugins.UpdateTrackingDevicesInterface();
-        AlternativeConnectionOptionsFlyout.Hide();
+        AlternativeConnectionOptionsButton.Flyout?.Hide();
 
         // Set up the co/re/disconnect button
         Shared.General.ToggleTrackersButton.IsChecked = false;
@@ -1085,12 +1086,12 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         }
     }
 
-    private void ServiceCombo_OnDropDownOpened(object sender, object e)
+    private void ServiceCombo_OnDropDownOpened(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void ServiceCombo_OnDropDownClosed(object sender, object e)
+    private void ServiceCombo_OnDropDownClosed(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
@@ -1100,7 +1101,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void ReplayFlyout_OnOpening(object sender, object e)
+    private void ReplayFlyout_OnOpening(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }

@@ -34,7 +34,7 @@ public static class SystemShellImpl
 
     public static void OpenFolderAndSelectItem(Uri path)
     {
-        OpenFolderAndSelectItem(path.ToString());
+        OpenFolderAndSelectItem(path.AbsolutePath);
     }
 }
 

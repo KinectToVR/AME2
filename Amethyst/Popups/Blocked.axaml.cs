@@ -80,7 +80,7 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
     private string BlockedMessageText => Interfacing.LocalizedJsonString(
         "/BlockedPage/Contents/Blocked").Format(BlockedPluginName);
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void ProcessOnExited(object sender, DoWorkEventArgs e)
     {
@@ -127,7 +127,7 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
             }).Count <= 0) return;
 
         // Mark as ready to go
-        LanguageComboFlyout.Hide();
+        LanguageOptionButton.Flyout?.Hide();
         _blockHiddenSoundOnce = true;
         _blockedPageSetupFinished = true;
 
@@ -161,7 +161,7 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
         OnPropertyChanged();
     }
 
-    private void OptionBox_DropDownOpened(object sender, object e)
+    private void OptionBox_DropDownOpened(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_blockedPageSetupFinished) return;
@@ -170,7 +170,7 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void OptionBox_DropDownClosed(object sender, object e)
+    private void OptionBox_DropDownClosed(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_blockedPageSetupFinished) return;
@@ -199,7 +199,7 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
         if (process.IsElevated)
         {
             IndexProcess = process.Process; // Reference the process for children views
-            PermissionsFlyout_Open.ShowAt(((Button)sender).Parent as Control);
+            (Resources["PermissionsFlyout_Open"] as Flyout)?.ShowAt(((Button)sender).Parent as Control);
         }
 
         // Else try to kill it
@@ -222,8 +222,8 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
 
     private void CancelElevationButton_Click(object sender, RoutedEventArgs e)
     {
-        // Hide the flyout, cancelled by user
-        PermissionsFlyout_Open.Hide();
+        // Hide the flyout, canceled by user
+        (Resources["PermissionsFlyout_Open"] as Flyout)?.Hide();
     }
 
     private void ElevatedKillButton_Click(object sender, RoutedEventArgs e)

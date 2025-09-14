@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Pages;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -13,6 +14,9 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
 {
     private List<AppTracker> _trackers = [];
 
+    public static readonly StyledProperty<IList<AppTracker>> TrackersProperty =
+        AvaloniaProperty.Register<OverrideExpander, IList<AppTracker>>(nameof(Trackers));
+    
     public OverrideExpander()
     {
         InitializeComponent();
@@ -42,7 +46,7 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
     private bool IsAnyTrackerEnabled => AppPlugins.IsOverride(
         AppData.Settings.SelectedTrackingDeviceGuid) && Trackers.Any(x => x.IsActive);
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void ResubscribeListeners()
     {
@@ -113,13 +117,19 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
         Trackers.ForEach(x => x.OnPropertyChanged());
     }
 
-    private void OverrideTrackerCombo_OnDropDownOpened(object sender, object e)
+    private void OverrideTrackerCombo_OnDropDownOpened(object sender, EventArgs e)
     {
         if (!Devices.DisableJointExpanderSounds)
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void OverrideTrackerCombo_OnDropDownClosed(object sender, object e)
+    private void OverrideTrackerCombo_OnDropDownClosed(object sender, EventArgs e)
+    {
+        if (!Devices.DisableJointExpanderSounds)
+            AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
+    }
+
+    private void OverrideTrackerCombo_OnDropDownCollapsed(object sender, RoutedEventArgs e)
     {
         if (!Devices.DisableJointExpanderSounds)
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);

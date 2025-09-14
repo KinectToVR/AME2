@@ -48,7 +48,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
 
     public ICustomSplash Splash { get; set; }
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private async void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
@@ -110,7 +110,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
             }).Count <= 0) return;
 
         // Mark as ready to go
-        LanguageComboFlyout.Hide();
+        LanguageComboButton.Flyout?.Hide();
         _blockHiddenSoundOnce = true;
         _pageSetupFinished = true;
 
@@ -148,7 +148,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
         OnPropertyChanged();
     }
 
-    private void OptionBox_DropDownOpened(object sender, object e)
+    private void OptionBox_DropDownOpened(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
@@ -157,7 +157,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void OptionBox_DropDownClosed(object sender, object e)
+    private void OptionBox_DropDownClosed(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;

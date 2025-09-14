@@ -23,8 +23,9 @@ public partial class MainWindow : AppWindow
         SplashScreen = new MainAppSplashScreen(this);
         TitleBar.ExtendsContentIntoTitleBar = true;
         TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
-        
-        Application.Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;
+
+        if (Application.Current != null) 
+            Application.Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;
     }
 
     protected override void OnOpened(EventArgs e)
@@ -1605,7 +1606,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //             async (x, _) => await x.CheckUpdates());
 //     }
 //
-//     private void InitializerTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+//     private void InitializerTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
 //     {
 //         // Play a sound
 //         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1619,7 +1620,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         Interfacing.IsNuxPending = false;
 //     }
 //
-//     private void InitializerTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+//     private void InitializerTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
 //     {
 //         // Play a sound
 //         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1777,7 +1778,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         throw new Exception($"Failed to load page{e.SourcePageType.AssemblyQualifiedName}");
 //     }
 //
-//     private void ButtonFlyout_Opening(object sender, object e)
+//     private void ButtonFlyout_Opening(object sender, EventArgs e)
 //     {
 //         // Play a sound
 //         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
@@ -1860,7 +1861,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         LicensesFlyout.ShowAt(MainGrid);
 //     }
 //
-//     private void LicensesFlyout_Opening(object sender, object e)
+//     private void LicensesFlyout_Opening(object sender, EventArgs e)
 //     {
 //         Shared.Main.InterfaceBlockerGrid.Opacity = 0.35;
 //         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
@@ -1876,7 +1877,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
 //     }
 //
-//     private void LicensesFlyout_Closed(object sender, object e)
+//     private void LicensesFlyout_Closed(object sender, EventArgs e)
 //     {
 //         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
 //         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
@@ -1884,7 +1885,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         Interfacing.IsNuxPending = false;
 //     }
 //
-//     private void EulaFlyout_Opening(object sender, object e)
+//     private void EulaFlyout_Opening(object sender, EventArgs e)
 //     {
 //         Shared.Main.InterfaceBlockerGrid.Opacity = 0.35;
 //         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
@@ -1898,7 +1899,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
 //     }
 //
-//     private void EulaFlyout_Closed(object sender, object e)
+//     private void EulaFlyout_Closed(object sender, EventArgs e)
 //     {
 //         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
 //         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
@@ -2104,7 +2105,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
 //     }
 //
-//     private void HelpFlyout_Opening(object sender, object e)
+//     private void HelpFlyout_Opening(object sender, EventArgs e)
 //     {
 //         // Play a sound
 //         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
@@ -2146,7 +2147,7 @@ internal class MainAppSplashScreen : IApplicationSplashScreen
 //         AppData.Settings.SaveSettings();
 //     }
 //
-//     private async void EndingTeachingTip_CloseButtonClick(TeachingTip sender, object args)
+//     private async void EndingTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
 //     {
 //         // Play a sound
 //         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);

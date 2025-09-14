@@ -47,7 +47,7 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
     public ICustomError Error { get; set; }
     public RaisedEvent ContinueEvent { get; set; }
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs routedEventArgs)
     {
@@ -101,7 +101,7 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
             }).Count <= 0) return;
 
         // Mark as ready to go
-        LanguageComboFlyout.Hide();
+        LanguageOptionButton.Flyout?.Hide();
         _blockHiddenSoundOnce = true;
         _pageSetupFinished = true;
 
@@ -135,7 +135,7 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
         OnPropertyChanged();
     }
 
-    private void OptionBox_DropDownOpened(object sender, object e)
+    private void OptionBox_DropDownOpened(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
@@ -144,7 +144,7 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void OptionBox_DropDownClosed(object sender, object e)
+    private void OptionBox_DropDownClosed(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
@@ -178,7 +178,7 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
 
-    private async void ContextTeachingTip_ActionButtonClick(TeachingTip sender, object args)
+    private async void ContextTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
 

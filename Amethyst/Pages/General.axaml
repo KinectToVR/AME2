@@ -14,22 +14,9 @@
     Loaded="Page_Loaded" Unloaded="Page_OnUnloaded"
     mc:Ignorable="d" Background="Transparent">
 
-    <UserControl.Resources>
-        <controls:TeachingTip x:Name="NoCalibrationTeachingTip"
-                              Closed="NoCalibrationTeachingTip_Closed"
-                              PreferredPlacement="Top"
-                              IsLightDismissEnabled="True"
-                              Title="{utils:Translate '/GeneralPage/Tips/NoCalibration/Header'}"
-                              Subtitle="{utils:Translate '/GeneralPage/Tips/NoCalibration/Footer'}">
-            <controls:TeachingTip.IconSource>
-                <controls:FontIconSource Glyph="&#xE7BA;" />
-            </controls:TeachingTip.IconSource>
-        </controls:TeachingTip>
-    </UserControl.Resources>
-
     <Grid Background="Transparent">
-        <SplitView Canvas.ZIndex="1" x:Name="OffsetsView"
-                   PaneBackground="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+        <SplitView ZIndex="1" x:Name="OffsetsView"
+                   PaneBackground="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
                    CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
             <SplitView.Pane>
@@ -44,7 +31,7 @@
                     <!--        SelectionChanged="OffsetsControlPivot_SelectionChanged"> -->
                     <!-- 	<Pivot.HeaderTemplate> -->
                     <!-- 		<DataTemplate x:DataType="classes:AppTracker"> -->
-                    <!-- 			<TextBlock Style="{ThemeResource SubheaderTextBlockStyle}" -->
+                    <!-- 			<TextBlock Style="{StaticResource SubheaderTextBlockStyle}" -->
                     <!-- 			           FontSize="26" FontWeight="Normal" Text="{Binding TrackerName}" /> -->
                     <!-- 		</DataTemplate> -->
                     <!-- 	</Pivot.HeaderTemplate> -->
@@ -243,8 +230,8 @@
             </SplitView.Pane>
         </SplitView>
 
-        <SplitView Canvas.ZIndex="1" x:Name="CalibrationDeviceSelectView"
-                   PaneBackground="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+        <SplitView ZIndex="1" x:Name="CalibrationDeviceSelectView"
+                   PaneBackground="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
                    CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
             <SplitView.Pane>
@@ -282,37 +269,37 @@
                                             <Border Height="20" CornerRadius="3" Padding="5,0"
                                                     Margin="0,-15,15,0"
                                                     Opacity="{Binding IsBase, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{ThemeResource SystemFillColorAttentionBrush}"
-                                                    Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                                    BorderBrush="{StaticResource SystemFillColorAttentionBrush}"
+                                                    Background="{StaticResource SystemFillColorAttentionBrush}"
                                                     VerticalAlignment="Top" HorizontalAlignment="Right">
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                                    Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                             </Border>
 
                                             <Border Height="20" CornerRadius="3" Padding="5,0"
                                                     Margin="0,-15,15,0"
                                                     Opacity="{Binding IsOverride, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{ThemeResource SystemFillColorAttentionBrush}"
-                                                    Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                                    BorderBrush="{StaticResource SystemFillColorAttentionBrush}"
+                                                    Background="{StaticResource SystemFillColorAttentionBrush}"
                                                     VerticalAlignment="Top" HorizontalAlignment="Right">
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                                    Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                             </Border>
 
                                             <Border Height="20" CornerRadius="3" Padding="5,0"
                                                     Margin="0,0,15,-18"
                                                     Opacity="{Binding StatusError, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
-                                                    Background="{ThemeResource SystemFillColorCriticalBrush}"
+                                                    BorderBrush="{StaticResource SystemFillColorCriticalBrush}"
+                                                    Background="{StaticResource SystemFillColorCriticalBrush}"
                                                     VerticalAlignment="Bottom" HorizontalAlignment="Right">
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                                    Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                             </Border>
 
                                             <TextBlock Text="{Binding Name}"
@@ -332,8 +319,8 @@
             </SplitView.Pane>
         </SplitView>
 
-        <SplitView Canvas.ZIndex="2" x:Name="CalibrationModeSelectView"
-                   PaneBackground="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+        <SplitView ZIndex="2" x:Name="CalibrationModeSelectView"
+                   PaneBackground="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
                    CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
             <SplitView.Pane>
@@ -362,13 +349,13 @@
                                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="435"
                                       Opacity="1.0">
                                     <Border Height="20" CornerRadius="3" Padding="5,0"
-                                            BorderBrush="{ThemeResource SystemFillColorAttentionBrush}"
-                                            Background="{ThemeResource SystemFillColorAttentionBrush}"
+                                            BorderBrush="{StaticResource SystemFillColorAttentionBrush}"
+                                            Background="{StaticResource SystemFillColorAttentionBrush}"
                                             VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,7,0,0">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Captions/Recommended'}"
                                             FontWeight="Medium"
-                                            Foreground="{ThemeResource NoThemeColorSolidColorBrush}" />
+                                            Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
                                     </Border>
 
                                     <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
@@ -387,19 +374,19 @@
                                             <Grid>
                                                 <Path
                                                     Data="M90.5967 17.9605L77.6543 10.1026L94.2944 0L94.2944 2.36035L94.2945 2.36035L94.2945 27.7164C99.7823 28.5016 104.001 33.2211 104.001 38.9261C104.001 45.1805 98.9305 50.2506 92.6761 50.2506C86.4216 50.2506 81.3516 45.1805 81.3516 38.9261C81.3516 33.3819 85.3354 28.7685 90.5967 27.7921L90.5967 17.9605Z"
-                                                    Fill="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                                                     Stroke="#00000000" />
                                                 <Path
                                                     Data="M26.3479 40.5435L26.3479 36.8457L36.9795 36.8457L36.9795 40.5435L26.3479 40.5435L26.3479 40.5435ZM67.0241 40.5435L77.6553 40.5435L77.6553 36.8457L67.0241 36.8457L67.0241 40.5435L67.0241 40.5435Z"
-                                                    Fill="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                                                     Stroke="#00000000" />
                                                 <Path
                                                     Data="M11.3245 27.6016C5.07003 27.6016 0 32.6716 0 38.9261C0 45.1805 5.07003 50.2506 11.3245 50.2506C17.579 50.2506 22.649 45.1805 22.649 38.9261C22.649 32.6716 17.579 27.6016 11.3245 27.6016L11.3245 27.6016ZM11.3253 30.8369C6.85784 30.8369 3.23633 34.4584 3.23633 38.9258C3.23633 43.3933 6.85784 47.0148 11.3253 47.0148C15.7927 47.0148 19.4142 43.3933 19.4142 38.9258C19.4142 34.4584 15.7927 30.8369 11.3253 30.8369L11.3253 30.8369Z"
-                                                    Fill="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                                                     Stroke="#00000000" />
                                                 <Path
                                                     Data="M52.0003 27.6016C45.7458 27.6016 40.6758 32.6716 40.6758 38.9261C40.6758 45.1805 45.7458 50.2506 52.0003 50.2506C58.2548 50.2506 63.3248 45.1805 63.3248 38.9261C63.3248 32.6716 58.2548 27.6016 52.0003 27.6016L52.0003 27.6016ZM52.001 30.8369C47.5336 30.8369 43.9121 34.4584 43.9121 38.9258C43.9121 43.3933 47.5336 47.0148 52.001 47.0148C56.4685 47.0148 60.09 43.3933 60.09 38.9258C60.09 34.4584 56.4685 30.8369 52.001 30.8369L52.001 30.8369Z"
-                                                    Fill="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                                                     Stroke="#00000000" />
                                             </Grid>
                                         </Viewbox>
@@ -432,7 +419,7 @@
                                     <Viewbox Width="80" Grid.Row="1">
                                         <Path
                                             Data="M19.0293 13.5186L24.6152 7.46973L24.6152 24.9775L7.46387 24.9775L13.5215 19.3828L11.0127 16.667L2.72168 24.3232L2.68945 24.2939L2.31836 24.6953L1.53906 25.416L0.180664 26.6699L0 26.8447L0.180664 27.0107L2.31836 28.9844L2.68945 29.3867L2.72168 29.3564L11.0127 37.0137L13.5215 34.2969L7.43457 28.6758L24.6152 28.6758L24.6152 45.9316L19.0479 39.9033L16.3311 42.4121L23.9883 50.7041L23.959 50.7354L24.3584 51.1035L25.0801 51.8857L26.335 53.2441L26.5039 53.4102L26.6758 53.2441L28.6523 51.1035L29.0508 50.7354L29.0215 50.7041L36.6787 42.4121L33.9619 39.9033L28.3125 46.0205L28.3125 28.6758L45.4082 28.6758L39.3516 34.2695L41.8604 36.9854L50.1514 29.3291L50.1836 29.3584L50.5547 28.957L51.334 28.2373L52.6924 26.9824L52.8721 26.8066L52.6924 26.6426L50.5547 24.668L50.1836 24.2656L50.1514 24.2959L41.8604 16.6387L39.3516 19.3555L45.4395 24.9775L28.3125 24.9775L28.3125 7.42188L33.9434 13.5186L36.6602 11.0098L29.0029 2.71875L29.0322 2.6875L28.6328 2.31836L27.9111 1.53613L26.6563 0.178711L26.4883 0L26.3154 0.178711L24.3389 2.31836L23.9404 2.6875L23.9697 2.71875L16.3125 11.0098L19.0293 13.5186L19.0293 13.5186Z"
-                                            Fill="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                                            Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                                             Stroke="#00000000" />
                                     </Viewbox>
 
@@ -456,8 +443,8 @@
             </SplitView.Pane>
         </SplitView>
 
-        <SplitView Canvas.ZIndex="3" x:Name="CalibrationRunningView"
-                   PaneBackground="{ThemeResource SystemControlBackgroundChromeMediumLowBrush}"
+        <SplitView ZIndex="3" x:Name="CalibrationRunningView"
+                   PaneBackground="{StaticResource SystemControlBackgroundChromeMediumLowBrush}"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
                    CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
             <SplitView.Pane>
@@ -480,7 +467,7 @@
                             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"
                                        Text="{utils:Translate '/GeneralPage/Calibration/Subs/RotationOnly'}"
                                        Margin="0,-4,0,-6" FontSize="16"
-                                       Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                       Foreground="{StaticResource ControlDisplayTextBrush}" />
                         </Grid>
 
                         <Grid Grid.Row="2" Margin="0,20,0,20">
@@ -516,7 +503,7 @@
                                             VerticalAlignment="Bottom" Grid.Row="0"
 
                                             CornerRadius="0,0,3,3"
-                                            Background="{ThemeResource CalibrationPaneBackgroundAcrylicBrush}">
+                                            Background="{StaticResource CalibrationPaneBackgroundAcrylicBrush}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="80" />
@@ -526,7 +513,7 @@
                                             <TextBlock x:Name="CalibrationCountdownLabel" HorizontalAlignment="Stretch"
                                                        Opacity="{Binding CaptureModeManualOpacity}"
                                                        VerticalAlignment="Stretch"
-                                                       Foreground="{ThemeResource SystemFillColorAttentionBrush}"
+                                                       Foreground="{StaticResource SystemFillColorAttentionBrush}"
                                                        Margin="0,3,0,0" Grid.Column="0"
                                                        TextAlignment="Center"
                                                        Text="~" FontSize="48" FontWeight="Bold">
@@ -540,7 +527,7 @@
                                                     Opacity="{Binding CaptureModeAutomaticOpacity}"
                                                     BorderThickness="4" HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
-                                                    BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                                                    BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                                                     x:Name="PointCaptureStabilityBorder">
                                             </Border>
 
@@ -582,16 +569,6 @@
                                         <!--                         Margin="-1,-2,0,0" Symbol="Communication24" -->
                                         <!--                         Foreground="{Binding CaptureToggleOnBrush}" /> -->
                                     </Grid>
-
-                                    <ToggleButton.Resources>
-                                        <controls:TeachingTip x:Name="CaptureModeTeachingTip"
-                                                              Target="{Binding ElementName=CalibrationCaptureModeToggleButton}"
-                                                              Title="{utils:Translate '/NUX/CaptureTip/Title'}"
-                                                              Subtitle="{utils:Translate '/NUX/CaptureTip/Content'}"
-                                                              PreferredPlacement="Top"
-                                                              IsLightDismissEnabled="False"
-                                                              Closing="CaptureModeTeachingTip_OnClosing" />
-                                    </ToggleButton.Resources>
                                 </ToggleButton>
                             </Grid>
 
@@ -612,7 +589,7 @@
                                 <controls:NumberBox Minimum="3" Maximum="5" Value="3" Grid.Column="1"
                                                     x:Name="CalibrationPointsNumberBox"
                                                     SpinButtonPlacementMode="Inline"
-                                                    Foreground="{ThemeResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Foreground="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                                                     ValueChanged="CalibrationPointsNumberBox_ValueChanged"
                                                     FontSize="26" FontWeight="Normal" SmallChange="1" LargeChange="1" />
 
@@ -623,7 +600,7 @@
                                   IsVisible="{Binding CalibrationNormalMode}">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="{utils:Translate '/GeneralPage/Calibration/Captions/Points'}"
-                                           Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                           Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}"
                                            TextWrapping="Wrap" />
                             </Grid>
 
@@ -632,7 +609,7 @@
                                   IsVisible="{Binding CalibrationRotationOnly}">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="{utils:Translate '/GeneralPage/Calibration/Captions/RotationOnly/Top'}"
-                                           Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                           Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}"
                                            TextWrapping="Wrap" />
                             </Grid>
 
@@ -641,7 +618,7 @@
                                   IsVisible="{Binding CalibrationRotationOnly}">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="SemiBold"
                                            Text="{utils:Translate '/GeneralPage/Calibration/Captions/RotationOnly/Bottom'}"
-                                           Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                           Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}"
                                            TextWrapping="Wrap" />
                             </Grid>
 
@@ -683,7 +660,7 @@
                                     VerticalAlignment="Bottom" Grid.Row="0"
 
                                     CornerRadius="4"
-                                    Background="{ThemeResource CalibrationPaneBackgroundAcrylicBrush}">
+                                    Background="{StaticResource CalibrationPaneBackgroundAcrylicBrush}">
 
                                 <Grid Margin="10,0" VerticalAlignment="Stretch"
                                       HorizontalAlignment="Stretch">
@@ -695,7 +672,7 @@
                                     <Border Margin="0,0,0,0" Width="50" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="100" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Brief/Left'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -714,7 +691,7 @@
                                     VerticalAlignment="Bottom" Grid.Row="1"
 
                                     CornerRadius="4"
-                                    Background="{ThemeResource CalibrationPaneBackgroundAcrylicBrush}">
+                                    Background="{StaticResource CalibrationPaneBackgroundAcrylicBrush}">
 
                                 <Grid Margin="10,0" VerticalAlignment="Stretch"
                                       HorizontalAlignment="Stretch">
@@ -726,7 +703,7 @@
                                     <Border Margin="0,0,0,0" Width="50" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="100" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Brief/Right'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -745,7 +722,7 @@
                                     VerticalAlignment="Bottom" Grid.Row="2"
 
                                     CornerRadius="4"
-                                    Background="{ThemeResource CalibrationPaneBackgroundAcrylicBrush}">
+                                    Background="{StaticResource CalibrationPaneBackgroundAcrylicBrush}">
 
                                 <Grid Margin="10,0" VerticalAlignment="Stretch"
                                       HorizontalAlignment="Stretch">
@@ -755,10 +732,10 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Border x:Name="LabelFineTuneNormal" IsVisible="True"
-                                            Margin="0,0,0,0" Padding="5,0" Width="Auto" Height="50"
+                                            Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Left'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -766,10 +743,10 @@
                                     </Border>
 
                                     <Border x:Name="LabelFineTuneVive" IsVisible="False"
-                                            Margin="0,0,0,0" Padding="5,0" Width="Auto" Height="50"
+                                            Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Left'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -788,7 +765,7 @@
                                     VerticalAlignment="Bottom" Grid.Row="3"
 
                                     CornerRadius="4"
-                                    Background="{ThemeResource CalibrationPaneBackgroundAcrylicBrush}">
+                                    Background="{StaticResource CalibrationPaneBackgroundAcrylicBrush}">
 
                                 <Grid Margin="10,0" VerticalAlignment="Stretch"
                                       HorizontalAlignment="Stretch">
@@ -798,10 +775,10 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Border IsVisible="{Binding ElementName=LabelFineTuneNormal, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Width="Auto" Height="50"
+                                            Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Right'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -809,10 +786,10 @@
                                     </Border>
 
                                     <Border IsVisible="{Binding ElementName=LabelFineTuneVive, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Width="Auto" Height="50"
+                                            Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Right'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -831,7 +808,7 @@
                                     VerticalAlignment="Bottom" Grid.Row="4"
 
                                     CornerRadius="4"
-                                    Background="{ThemeResource CalibrationPaneBackgroundAcrylicBrush}">
+                                    Background="{StaticResource CalibrationPaneBackgroundAcrylicBrush}">
 
                                 <Grid Margin="10,0" VerticalAlignment="Stretch"
                                       HorizontalAlignment="Stretch">
@@ -841,10 +818,10 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Border IsVisible="{Binding ElementName=LabelFineTuneNormal, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Width="Auto" Height="50"
+                                            Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Both'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -852,10 +829,10 @@
                                     </Border>
 
                                     <Border IsVisible="{Binding ElementName=LabelFineTuneVive, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Width="Auto" Height="50"
+                                            Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{ThemeResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Both'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -873,7 +850,7 @@
                                   HorizontalAlignment="Stretch" Grid.Row="6">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/InputsNotice'}"
-                                           Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                           Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}"
                                            TextWrapping="Wrap" />
                             </Grid>
 
@@ -923,43 +900,43 @@
                         <controls:ItemsRepeater ItemsSource="{Binding SelectedDevices}">
                             <controls:ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="mvvm:TrackingDevice">
-                                    <Border Background="{ThemeResource ControlDisplayBackgroundBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="{ThemeResource ControlExampleDisplayBorderThickness}"
+                                    <Border Background="{StaticResource ControlDisplayBackgroundBrush}"
+                                            BorderBrush="{StaticResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
                                             Padding="0,3,5,13"
-                                            Width="440" Height="Auto" Margin="0,6,0,6" CornerRadius="4">
+                                            Width="440" Margin="0,6,0,6" CornerRadius="4">
                                         <StackPanel Orientation="Vertical" Margin="10,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                            FontWeight="SemiBold"
                                                            Text="{Binding Name}" Margin="0,5,0,0"
-                                                           Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                                           Foreground="{StaticResource SystemFillColorAttentionBrush}" />
 
                                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                            FontWeight="SemiBold"
                                                            Text="{Binding DeviceStatusSplit[1]}"
                                                            IsVisible="{Binding StatusError}"
                                                            Margin="10,7,0,0" FontFamily="Consolas"
-                                                           Foreground="{ThemeResource SystemFillColorNeutralBrush}" />
+                                                           Foreground="{StaticResource SystemFillColorNeutralBrush}" />
                                             </StackPanel>
 
                                             <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                        FontWeight="SemiBold"
                                                        TextWrapping="Wrap" Margin="0,5,5,0"
                                                        IsVisible="{Binding StatusError}"
-                                                       Foreground="{ThemeResource SystemFillColorNeutralBrush}"
+                                                       Foreground="{StaticResource SystemFillColorNeutralBrush}"
                                                        Text="{Binding DeviceStatusSplit[2]}" />
 
                                             <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                        FontWeight="SemiBold"
                                                        TextWrapping="Wrap" Margin="0,5,5,0"
                                                        IsVisible="{Binding StatusOk}"
-                                                       Foreground="{ThemeResource SystemFillColorNeutralBrush}"
+                                                       Foreground="{StaticResource SystemFillColorNeutralBrush}"
                                                        Text="{Binding DeviceJointsCount}" />
 
                                             <Button Height="40" HorizontalAlignment="Stretch"
                                                     VerticalAlignment="Stretch"
-                                                    Click="{Binding ViewDeviceSettingsCommand}"
+                                                    Command="{Binding ViewDeviceSettingsCommand}"
                                                     Content="{Binding DeviceSettingsText}"
                                                     Classes="Accent" FontWeight="SemiBold"
                                                     Margin="0,10,0,0" FontSize="15"
@@ -991,19 +968,6 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Grid.Resources>
-                            <controls:TeachingTip x:Name="CalibrationTeachingTip"
-                                                  Target="{Binding ElementName=ContextGridContainer}"
-                                                  Title="{utils:Translate '/NUX/Tip3/Title'}"
-                                                  Subtitle="{utils:Translate '/NUX/Tip3/Content'}"
-                                                  CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                  ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                  PreferredPlacement="Bottom"
-                                                  IsLightDismissEnabled="False"
-                                                  ActionButtonClick="CalibrationTeachingTip_ActionButtonClick"
-                                                  CloseButtonClick="CalibrationTeachingTip_CloseButtonClick" />
-                        </Grid.Resources>
-
                         <Button FontSize="15" x:Name="CalibrationButton" Click="CalibrationButton_Click"
                                 IsVisible="True" IsEnabled="{Binding AllowCalibration}"
                                 Content="{utils:Translate '/GeneralPage/Buttons/Calibration/Begin'}"
@@ -1017,35 +981,12 @@
                                       Click="ToggleFreezeButton_Click" FontWeight="SemiBold" IsTabStop="False"
                                       IsEnabled="{Binding ElementName=CalibrationButton,Path=IsEnabled, TargetNullValue=False}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch" FontSize="16">
-
-                            <ToggleButton.Resources>
-                                <controls:TeachingTip x:Name="FreezeTrackingTeachingTip"
-                                                      Closed="NoCalibrationTeachingTip_Closed"
-                                                      Target="{Binding ElementName=ToggleFreezeButton}"
-                                                      PreferredPlacement="Top"
-                                                      IsLightDismissEnabled="True"
-                                                      Title="[CONTENT NOT SET]"
-                                                      Subtitle="[CONTENT NOT SET]">
-                                    <controls:TeachingTip.IconSource>
-                                        <controls:FontIconSource Glyph="&#xE946;" />
-                                    </controls:TeachingTip.IconSource>
-                                </controls:TeachingTip>
-                            </ToggleButton.Resources>
                         </ToggleButton>
 
                         <Button FontWeight="SemiBold" VerticalAlignment="Stretch" Width="65" Height="65"
                                 Click="Button_ClickSound"
                                 IsEnabled="{Binding ElementName=CalibrationButton,Path=IsEnabled, TargetNullValue=False}"
                                 Margin="10" CornerRadius="4" Grid.Column="2" HorizontalAlignment="Stretch">
-
-                            <Button.Resources>
-                                <ResourceDictionary>
-                                    <ResourceDictionary.ThemeDictionaries>
-                                        <ResourceDictionary x:Key="Dark" />
-                                        <ResourceDictionary x:Key="Default" />
-                                    </ResourceDictionary.ThemeDictionaries>
-                                </ResourceDictionary>
-                            </Button.Resources>
 
                             <Viewbox Margin="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                 <avalonia:SymbolIcon Symbol="MoreHorizontal" />
@@ -1094,19 +1035,6 @@
                                 </ProgressBar>
                             </Grid>
                         </ToggleButton.Content>
-
-                        <ToggleButton.Resources>
-                            <controls:TeachingTip x:Name="ToggleTrackersTeachingTip"
-                                                  Target="{Binding ElementName=ToggleTrackersButton}"
-                                                  Title="{utils:Translate '/NUX/Tip2/Title'}"
-                                                  Subtitle="{Binding AutoStartTipText}"
-                                                  CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                  ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                  PreferredPlacement="Bottom"
-                                                  IsLightDismissEnabled="False"
-                                                  ActionButtonClick="ToggleTrackersTeachingTip_ActionButtonClick"
-                                                  CloseButtonClick="ToggleTrackersTeachingTip_CloseButtonClick" />
-                        </ToggleButton.Resources>
                     </ToggleButton>
                 </Grid>
 
@@ -1117,19 +1045,6 @@
 
                         <StackPanel Orientation="Vertical" VerticalAlignment="Bottom" Margin="0,0,5,0"
                                     IsVisible="{Binding ServiceNotRelay}">
-                            <StackPanel.Resources>
-                                <controls:TeachingTip x:Name="StatusTeachingTip"
-                                                      Target="{Binding ElementName=DeviceTitleContainer}"
-                                                      Title="{utils:Translate '/NUX/Tip4/Title'}"
-                                                      Subtitle="{utils:Translate '/NUX/Tip4/Content'}"
-                                                      CloseButtonContent="{utils:Translate '/NUX/Next'}"
-                                                      ActionButtonContent="{utils:Translate '/NUX/Prev'}"
-                                                      PreferredPlacement="Top"
-                                                      IsLightDismissEnabled="False"
-                                                      ActionButtonClick="StatusTeachingTip_ActionButtonClick"
-                                                      CloseButtonClick="StatusTeachingTip_CloseButtonClick" />
-                            </StackPanel.Resources>
-
                             <Grid x:Name="DeviceTitleContainer" HorizontalAlignment="Stretch">
                                 <TextBlock FontWeight="SemiBold" FontSize="25"
                                            Text="{utils:Translate '/GeneralPage/Titles/Device'}"
@@ -1141,7 +1056,7 @@
                             <StackPanel Orientation="Horizontal" Margin="40,0,20,0">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="{utils:Translate '/GeneralPage/Captions/Device/Name'}"
-                                           Margin="0,0,0,0" Foreground="{ThemeResource SystemFillColorNeutralBrush}" />
+                                           Margin="0,0,0,0" Foreground="{StaticResource SystemFillColorNeutralBrush}" />
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="[DUM_DEVICE]" Margin="5,0,0,0"
                                            x:Name="SelectedDeviceNameLabel" />
@@ -1150,28 +1065,28 @@
                             <StackPanel Orientation="Horizontal" Margin="40,5,20,0">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="{utils:Translate '/GeneralPage/Captions/Device/Status'}"
-                                           Margin="0,0,0,0" Foreground="{ThemeResource SystemFillColorNeutralBrush}" />
+                                           Margin="0,0,0,0" Foreground="{StaticResource SystemFillColorNeutralBrush}" />
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="[DUM_STATUS]" Margin="5,0,0,0" x:Name="TrackingDeviceStatusLabel" />
                             </StackPanel>
 
-                            <Border Background="{ThemeResource ControlDisplayBackgroundBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="{ThemeResource ControlExampleDisplayBorderThickness}"
+                            <Border Background="{StaticResource ControlDisplayBackgroundBrush}"
+                                    BorderBrush="{StaticResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
 
                                     Padding="0,0,5,10"
-                                    Width="440" Height="Auto" Margin="0,5,0,0" CornerRadius="4" x:Name="ErrorWhatGrid">
+                                    Width="440" Margin="0,5,0,0" CornerRadius="4" x:Name="ErrorWhatGrid">
 
                                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="SemiBold"
                                                Text="[DUM_STATUS_CODE]" Margin="10,7,0,0" FontFamily="Consolas"
                                                x:Name="TrackingDeviceErrorLabel"
-                                               Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                               Foreground="{StaticResource SystemFillColorAttentionBrush}" />
 
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="SemiBold"
                                                x:Name="ErrorWhatText" TextWrapping="Wrap"
                                                Margin="10,30,5,0"
-                                               Foreground="{ThemeResource SystemFillColorNeutralBrush}">
+                                               Foreground="{StaticResource SystemFillColorNeutralBrush}">
                                         <TextBlock.Text>
                                             There is either a problem with your adapter/cables or with the Kinect device driver registration in Windows.
                                         </TextBlock.Text>
@@ -1196,7 +1111,7 @@
                                        Text="{utils:Translate '/GeneralPage/Captions/OtherErrors/Line1'}"
                                        Margin="40,10,20,0" HorizontalAlignment="Left" IsVisible="False"
                                        Tapped="AdditionalDeviceErrorsHyperlink_Tapped" FontWeight="SemiBold"
-                                       Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                       Foreground="{StaticResource SystemFillColorAttentionBrush}" />
 
                             <TextBlock
                                 Text="{utils:Translate '/GeneralPage/Captions/OtherErrors/Line2'}"
@@ -1205,7 +1120,7 @@
                                                     Path=IsVisible, TargetNullValue=Collapsed}"
                                 Tapped="AdditionalDeviceErrorsHyperlink_Tapped"
                                 FontWeight="SemiBold" TextDecorations="Underline"
-                                Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                Foreground="{StaticResource SystemFillColorAttentionBrush}" />
                         </StackPanel>
 
                         <Grid Height="60" VerticalAlignment="Bottom">
@@ -1218,17 +1133,17 @@
                             <StackPanel Orientation="Horizontal" Margin="40,0,20,0">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="{Binding ServiceStatusLabel}"
-                                           Margin="0,0,0,0" Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                           Margin="0,0,0,0" Foreground="{StaticResource ControlDisplayTextBrush}" />
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Margin="5,0,0,0" x:Name="ServerStatusLabel"
                                            Text="{Binding ServiceStatusText[0]}" />
                             </StackPanel>
 
-                            <Border Background="{ThemeResource ControlDisplayBackgroundBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="{ThemeResource ControlExampleDisplayBorderThickness}"
+                            <Border Background="{StaticResource ControlDisplayBackgroundBrush}"
+                                    BorderBrush="{StaticResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
 
-                                    Padding="0,0,5,10" Width="440" Height="Auto"
+                                    Padding="0,0,5,10" Width="440" 
                                     Margin="0,5,0,0" CornerRadius="4"
                                     IsVisible="{Binding ServiceStatusError}"
                                     x:Name="ServerErrorWhatGrid">
@@ -1238,13 +1153,13 @@
                                                Margin="10,7,0,0" FontFamily="Consolas"
                                                x:Name="ServerErrorLabel" Text="{Binding ServiceStatusText[1]}"
                                                IsVisible="{Binding ServiceStatusError}"
-                                               Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                               Foreground="{StaticResource SystemFillColorAttentionBrush}" />
 
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="SemiBold"
                                                IsVisible="{Binding ServiceStatusError}"
                                                x:Name="ServerErrorWhatText"
                                                Text="{Binding ServiceStatusText[2]}"
-                                               Foreground="{ThemeResource ControlDisplayTextBrush}"
+                                               Foreground="{StaticResource ControlDisplayTextBrush}"
                                                Margin="10,30,5,0" TextWrapping="Wrap" />
                                 </Grid>
                             </Border>
@@ -1260,7 +1175,7 @@
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Margin="0,0,0,0"
                                            Text="{utils:Translate '/GeneralPage/Captions/VersionText'}"
-                                           Foreground="{ThemeResource ControlDisplayTextBrush}" />
+                                           Foreground="{StaticResource ControlDisplayTextBrush}" />
 
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
                                            Text="[DUM_VERSION_STRING]" Margin="5,0,0,0" x:Name="VersionLabel" />
@@ -1275,7 +1190,7 @@
             </Grid>
 
             <!--Skeleton canvas-->
-            <Viewbox Grid.Column="1" Canvas.ZIndex="-1" Stretch="UniformToFill"
+            <Viewbox Grid.Column="1" ZIndex="-1" Stretch="UniformToFill"
                      HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid x:Name="DrawingContainerGrid">
                     <Canvas HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="640" Height="480"
@@ -1287,23 +1202,23 @@
 
                     <Image x:Name="CameraImage" Opacity="0.0" Stretch="Uniform"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                           SizeChanged="CameraImage_OnSizeChanged" Canvas.ZIndex="-1">
+                           SizeChanged="CameraImage_OnSizeChanged" ZIndex="-1">
                     </Image>
                 </Grid>
             </Viewbox>
 
             <!--Background-->
-            <Grid Background="Black" Grid.Column="1" Canvas.ZIndex="-2"
+            <Grid Background="Black" Grid.Column="1" ZIndex="-2"
                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
             <!--No Skeleton-->
             <Viewbox Grid.Column="1" HorizontalAlignment="Stretch" Margin="20"
                      VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
                 <Border Padding="35, 20,35,23" CornerRadius="25" x:Name="NoSkeletonNotice">
-                    <Grid.Background>
+                    <Border.Background>
                         <!-- <media:BackdropBlurBrush Amount="25.0" /> -->
                         <SolidColorBrush Color="#80000000" />
-                    </Grid.Background>
+                    </Border.Background>
 
                     <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Margin="0,-10,0,0">
@@ -1324,10 +1239,10 @@
             <Viewbox Grid.Column="1" HorizontalAlignment="Stretch" Margin="20"
                      VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
                 <Border Padding="35, 20,35,23" CornerRadius="25" x:Name="PreviewDisabledNotice">
-                    <Grid.Background>
+                    <Border.Background>
                         <!-- <media:BackdropBlurBrush Amount="25.0" /> -->
                         <SolidColorBrush Color="#80000000" />
-                    </Grid.Background>
+                    </Border.Background>
 
                     <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Margin="0,-10,0,0">
@@ -1391,13 +1306,12 @@
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0" HorizontalAlignment="Right">
                     <TextBlock Foreground="White" FontSize="13" FontWeight="SemiBold" Margin="0,0,8,2"
                                Text="{utils:Translate '/GeneralPage/Labels/Inferred'}" />
-                    <Border Height="16" Width="16" Background="{ThemeResource SystemFillColorAttentionBrush}"
+                    <Border Height="16" Width="16" Background="{StaticResource SystemFillColorAttentionBrush}"
                             CornerRadius="10" />
                 </StackPanel>
             </StackPanel>
 
-
-            <Grid Background="Transparent" Grid.Column="1">
+            <Grid x:Name="PreviewContainerGrid" Background="Transparent" Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="20" />
                     <RowDefinition Height="35" />
@@ -1426,7 +1340,7 @@
                                     <ControlTheme TargetType="FlyoutPresenter">
                                         <Setter Property="CornerRadius" Value="8" />
                                         <Setter Property="Background"
-                                                Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                     </ControlTheme>
                                 </Flyout.FlyoutPresenterTheme>
 
@@ -1465,13 +1379,14 @@
 
                 <!--Flyout for manifest and reregister errors-->
                 <FlyoutBase.AttachedFlyout>
-                    <Flyout x:Name="SetErrorFlyout" Placement="RightEdgeAlignedBottom"
+                    <Flyout Placement="RightEdgeAlignedBottom"
                             Opening="ToggleButtonFlyout_Opening"
                             Closing="ToggleButtonFlyout_Closing">
                         <Flyout.FlyoutPresenterTheme>
                             <ControlTheme TargetType="FlyoutPresenter">
                                 <Setter Property="CornerRadius" Value="8" />
-                                <Setter Property="Background" Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                <Setter Property="Background"
+                                        Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                             </ControlTheme>
                         </Flyout.FlyoutPresenterTheme>
 
@@ -1509,6 +1424,72 @@
                 </FlyoutBase.AttachedFlyout>
 
             </Grid>
+        </Grid>
+
+        <Grid>
+            <controls:TeachingTip x:Name="NoCalibrationTeachingTip"
+                                  Closed="NoCalibrationTeachingTip_Closed"
+                                  PreferredPlacement="Top"
+                                  IsLightDismissEnabled="True"
+                                  Title="{utils:Translate '/GeneralPage/Tips/NoCalibration/Header'}"
+                                  Subtitle="{utils:Translate '/GeneralPage/Tips/NoCalibration/Footer'}">
+                <controls:TeachingTip.IconSource>
+                    <controls:FontIconSource Glyph="&#xE7BA;" />
+                </controls:TeachingTip.IconSource>
+            </controls:TeachingTip>
+
+            <controls:TeachingTip x:Name="CaptureModeTeachingTip"
+                                  Target="{Binding ElementName=CalibrationCaptureModeToggleButton}"
+                                  Title="{utils:Translate '/NUX/CaptureTip/Title'}"
+                                  Subtitle="{utils:Translate '/NUX/CaptureTip/Content'}"
+                                  PreferredPlacement="Top"
+                                  IsLightDismissEnabled="False"
+                                  Closing="CaptureModeTeachingTip_OnClosing" />
+
+            <controls:TeachingTip x:Name="CalibrationTeachingTip"
+                                  Target="{Binding ElementName=ContextGridContainer}"
+                                  Title="{utils:Translate '/NUX/Tip3/Title'}"
+                                  Subtitle="{utils:Translate '/NUX/Tip3/Content'}"
+                                  CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                  ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                  PreferredPlacement="Bottom"
+                                  IsLightDismissEnabled="False"
+                                  ActionButtonClick="CalibrationTeachingTip_ActionButtonClick"
+                                  CloseButtonClick="CalibrationTeachingTip_CloseButtonClick" />
+
+            <controls:TeachingTip x:Name="FreezeTrackingTeachingTip"
+                                  Closed="NoCalibrationTeachingTip_Closed"
+                                  Target="{Binding ElementName=ToggleFreezeButton}"
+                                  PreferredPlacement="Top"
+                                  IsLightDismissEnabled="True"
+                                  Title="[CONTENT NOT SET]"
+                                  Subtitle="[CONTENT NOT SET]">
+                <controls:TeachingTip.IconSource>
+                    <controls:FontIconSource Glyph="&#xE946;" />
+                </controls:TeachingTip.IconSource>
+            </controls:TeachingTip>
+
+            <controls:TeachingTip x:Name="ToggleTrackersTeachingTip"
+                                  Target="{Binding ElementName=ToggleTrackersButton}"
+                                  Title="{utils:Translate '/NUX/Tip2/Title'}"
+                                  Subtitle="{Binding AutoStartTipText}"
+                                  CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                  ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                  PreferredPlacement="Bottom"
+                                  IsLightDismissEnabled="False"
+                                  ActionButtonClick="ToggleTrackersTeachingTip_ActionButtonClick"
+                                  CloseButtonClick="ToggleTrackersTeachingTip_CloseButtonClick" />
+
+            <controls:TeachingTip x:Name="StatusTeachingTip"
+                                  Target="{Binding ElementName=DeviceTitleContainer}"
+                                  Title="{utils:Translate '/NUX/Tip4/Title'}"
+                                  Subtitle="{utils:Translate '/NUX/Tip4/Content'}"
+                                  CloseButtonContent="{utils:Translate '/NUX/Next'}"
+                                  ActionButtonContent="{utils:Translate '/NUX/Prev'}"
+                                  PreferredPlacement="Top"
+                                  IsLightDismissEnabled="False"
+                                  ActionButtonClick="StatusTeachingTip_ActionButtonClick"
+                                  CloseButtonClick="StatusTeachingTip_CloseButtonClick" />
         </Grid>
     </Grid>
 </UserControl>

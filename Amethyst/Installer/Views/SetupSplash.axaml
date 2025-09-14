@@ -13,11 +13,11 @@
         <!--                     Stretch="UniformToFill" AreTransportControlsEnabled="False" -->
         <!--                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch" -->
         <!--                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center" -->
-        <!--                     AutoPlay="True" Source="ms-appx:///Assets/SetupPost.mp4" -->
+        <!--                     AutoPlay="True" Source="/Assets/SetupPost.mp4" -->
         <!--                     Opacity="{Binding ElementName=MainGrid, Path=Opacity}" /> -->
 
         <Grid Margin="0,0,0,3" VerticalAlignment="Top" HorizontalAlignment="Left">
-            <Image Source="ms-appx:///Assets/ktvr.png"
+            <Image Source="/Assets/ktvr.png"
                    HorizontalAlignment="Left"
                    Width="18" Height="18"
                    Margin="16,12,0,0" />
@@ -31,7 +31,7 @@
                        TextWrapping="NoWrap" Margin="110,14,0,0"
                        Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
                        FontSize="10" FontWeight="SemiLight" IsVisible="True"
-                       Foreground="{ThemeResource SystemFillColorNeutralBrush}">
+                       Foreground="{StaticResource SystemFillColorNeutralBrush}">
             </TextBlock>
         </Grid>
 
@@ -74,11 +74,12 @@
                 <Button HorizontalAlignment="Center" Content="{Binding Splash.ActionMessage}"
                         IsVisible="{Binding Splash.HasAction}" Click="ActionButton_Click" />
 
-                <Button HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                <Button HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                        x:Name="LanguageComboButton">
                     <controls:FontIcon Glyph="&#xF2B7;" />
 
                     <Button.Flyout>
-                        <Flyout x:Name="LanguageComboFlyout"
+                        <Flyout
                                 Placement="TopEdgeAlignedRight"
                                 Opened="OptionBox_DropDownOpened"
                                 Closed="OptionBox_DropDownClosed">

@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using Amethyst.Classes;
+using Amethyst.Contract;
 using Amethyst.Pages;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -13,6 +15,12 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
 {
     private bool _areChangesValid;
     private List<AppTracker> _trackers = [];
+
+    public static readonly StyledProperty<string> HeaderProperty =
+        AvaloniaProperty.Register<JointSelectorExpander, string>(nameof(Header));
+
+    public static readonly StyledProperty<IList<AppTracker>> TrackersProperty =
+        AvaloniaProperty.Register<JointSelectorExpander, IList<AppTracker>>(nameof(Trackers));
 
     public JointSelectorExpander()
     {
@@ -104,13 +112,13 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
         }
     }
 
-    private void JointTrackerCombo_OnDropDownOpened(object sender, object e)
+    private void JointTrackerCombo_OnDropDownOpened(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
         _areChangesValid = true; // Begin changes
     }
 
-    private void JointTrackerCombo_OnDropDownClosed(object sender, object e)
+    private void JointTrackerCombo_OnDropDownClosed(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
         _areChangesValid = false; // End changes

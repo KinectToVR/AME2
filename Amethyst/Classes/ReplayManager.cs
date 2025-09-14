@@ -272,7 +272,7 @@ public class ReplayManager : INotifyPropertyChanged
                     }
 
                     var recording = JsonConvert.DeserializeObject<TrackingRecording>(
-                        await File.ReadAllTextAsync(settingsFile.Path.ToString()));
+                        await File.ReadAllTextAsync(settingsFile.Path.AbsolutePath));
                     if (recording is null)
                     {
                         Logger.Warn($"Settings.json of {subfolder.Name} was invalid!");
@@ -313,10 +313,10 @@ public class ReplayManager : INotifyPropertyChanged
                 {
                     var saveFolder = await recordingsFolder!.CreateFolderAsync(recording.FolderName);
 
-                    await File.WriteAllTextAsync((await saveFolder!.CreateFileAsync("settings.json"))!.Path.ToString(),
+                    await File.WriteAllTextAsync((await saveFolder!.CreateFileAsync("settings.json"))!.Path.AbsolutePath,
                         JsonConvert.SerializeObject(recording, Formatting.Indented));
 
-                    VmdParser.Save(recording.Motion, (await saveFolder.CreateFileAsync("motion.vmd"))!.Path.ToString());
+                    VmdParser.Save(recording.Motion, (await saveFolder.CreateFileAsync("motion.vmd"))!.Path.AbsolutePath);
                 }
                 catch (Exception ex)
                 {

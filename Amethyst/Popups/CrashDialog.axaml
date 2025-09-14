@@ -6,9 +6,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:utils="using:Amethyst.Utils">
 
-    <Grid Background="{ThemeResource ContentDialogSmokeFill}" IsTabStop="True">
+    <Grid Background="{StaticResource ContentDialogSmokeFill}" IsTabStop="True">
         <Border
-            Background="{ThemeResource ContentDialogBackground}"
+            Background="{StaticResource ContentDialogBackground}"
             BackgroundSizing="InnerBorderEdge"
             RenderTransformOrigin="0.5,0.5">
             <Grid>
@@ -22,7 +22,7 @@
                     Margin="{StaticResource ContentDialogContentScrollViewerMargin}"
                     HorizontalScrollBarVisibility="Disabled"
                     IsTabStop="False">
-                    <Grid Background="{ThemeResource ContentDialogTopOverlay}">
+                    <Grid Background="{StaticResource ContentDialogTopOverlay}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -37,7 +37,7 @@
                                 x:Name="DialogTitle"
                                 FontSize="20"
                                 FontWeight="SemiBold"
-                                Foreground="{ThemeResource ContentDialogForeground}"
+                                Foreground="{StaticResource ContentDialogForeground}"
                                 IsTabStop="False">
                                 <ContentControl.Template>
                                     <ControlTemplate TargetType="ContentControl">
@@ -57,8 +57,8 @@
                                 Margin="{StaticResource ContentDialogContentMargin}"
                                 HorizontalAlignment="Stretch" x:Name="DialogContent"
                                 FontFamily="{StaticResource ContentControlThemeFontFamily}"
-                                FontSize="{ThemeResource ContentControlFontSize}"
-                                Foreground="{ThemeResource ContentDialogForeground}"
+                                FontSize="{StaticResource ContentControlFontSize}"
+                                Foreground="{StaticResource ContentDialogForeground}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
@@ -68,8 +68,8 @@
                             HorizontalAlignment="Stretch"
                             x:Name="DialogFooter"
                             FontFamily="{StaticResource ContentControlThemeFontFamily}"
-                            FontSize="{ThemeResource ContentControlFontSize}"
-                            Foreground="{ThemeResource ContentDialogForeground}"
+                            FontSize="{StaticResource ContentControlFontSize}"
+                            Foreground="{StaticResource ContentDialogForeground}"
                             TextWrapping="Wrap">
                             <ContentPresenter.Child>
                                 <TextBlock>
@@ -89,11 +89,11 @@
                 <Grid Grid.Row="1"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Bottom"
-                      Background="{ThemeResource ContentDialogBackground}">
+                      Background="{StaticResource ContentDialogBackground}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition x:Name="AdditionalSpace" Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition />
-                        <ColumnDefinition Width="{ThemeResource ContentDialogButtonSpacing}" />
+                        <ColumnDefinition Width="{StaticResource ContentDialogButtonSpacing}" />
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
 
@@ -107,12 +107,12 @@
                         VerticalContentAlignment="Center" Height="33">
 
                         <FlyoutBase.AttachedFlyout>
-                            <Flyout x:Name="ConfirmationFlyout" Closing="ConfirmationFlyout_Closing">
+                            <Flyout Closing="ConfirmationFlyout_Closing">
                                 <Flyout.FlyoutPresenterTheme>
                                     <ControlTheme TargetType="FlyoutPresenter">
                                         <Setter Property="CornerRadius" Value="8" />
                                         <Setter Property="Background"
-                                                Value="{ThemeResource AcrylicInAppFillColorDefaultBrush}" />
+                                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
                                     </ControlTheme>
                                 </Flyout.FlyoutPresenterTheme>
 

@@ -6,14 +6,14 @@
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid x:Name="RGrid">
-        <Grid Canvas.ZIndex="1">
+        <Grid ZIndex="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="28" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
             <Grid Background="Transparent" VerticalAlignment="Stretch"
-                  HorizontalAlignment="Stretch" x:Name="DragElement" Canvas.ZIndex="1" />
+                  HorizontalAlignment="Stretch" x:Name="DragElement" ZIndex="1" />
         </Grid>
     </Grid>
 </Window>

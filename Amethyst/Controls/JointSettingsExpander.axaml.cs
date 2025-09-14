@@ -17,6 +17,9 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
 {
     private bool _blockPropertyToggleSignals;
 
+    public static readonly StyledProperty<TrackerType> RoleProperty =
+        AvaloniaProperty.Register<JointSettingsExpander, TrackerType>(nameof(Role));
+    
     public JointSettingsExpander()
     {
         InitializeComponent();
@@ -131,7 +134,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             :
             Trackers.Count(x => x.IsSupported);
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
     private void ResubscribeListeners()
     {
@@ -159,12 +162,12 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         return !v;
     }
 
-    private void TrackerCombo_OnDropDownOpened(object sender, object e)
+    private void TrackerCombo_OnDropDownOpened(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private void TrackerCombo_OnDropDownClosed(object sender, object e)
+    private void TrackerCombo_OnDropDownClosed(object sender, EventArgs e)
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
@@ -339,7 +342,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         AppData.Settings.SaveSettings();
     }
 
-    private void ButtonFlyout_Opening(object sender, object e)
+    private void ButtonFlyout_Opening(object sender, EventArgs e)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);

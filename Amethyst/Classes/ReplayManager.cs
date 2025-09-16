@@ -1,14 +1,14 @@
 ﻿using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Numerics;
+using System.Text;
+using System.Text.RegularExpressions;
 using Amethyst.Contract;
 using Amethyst.Utils;
-using Newtonsoft.Json;
-using System.Diagnostics;
-using LibMMD;
-using System.Text.RegularExpressions;
-using System.Text;
 using Avalonia.Platform.Storage;
+using LibMMD;
+using Newtonsoft.Json;
 using static Amethyst.Classes.Shared.Events;
 
 // ReSharper disable MethodSupportsCancellation
@@ -18,6 +18,10 @@ namespace Amethyst.Classes;
 
 public class ReplayManager : INotifyPropertyChanged
 {
+    private bool _isWorking;
+
+    public SemaphoreSlim RecordingSemaphore = new(0);
+
     public ReplayManager()
     {
         // Read [Recordings] from data
@@ -26,15 +30,16 @@ public class ReplayManager : INotifyPropertyChanged
 
     public bool IsPlaying { get; private set; }
     public bool IsRecording { get; private set; }
-    public string RecordingName => Recording?.Name;
 
-    public SemaphoreSlim RecordingSemaphore = new(0);
+    public string RecordingName
+    {
+        get => Recording?.Name;
+    }
+
     private Publisher CancelEvent { get; set; } = new();
     private TrackingRecording Recording { get; set; }
     public RecordingKeyframe Frame { get; set; }
     public List<TrackingRecording> Recordings { get; private set; }
-
-    private bool _isWorking;
 
     public bool IsWorking
     {
@@ -68,9 +73,7 @@ public class ReplayManager : INotifyPropertyChanged
             Recording = recording;
 
             Logger.Info("[Replay] Setting up the data...");
-            var frames = Recording.PreloadData
-                ? (await Recording.Frames.ToListAsync()).AsEnumerable()
-                : Recording.Frames; // Don't preload if not requested to
+            var frames = Recording.PreloadData ? (await Recording.Frames.ToListAsync()).AsEnumerable() : Recording.Frames; // Don't preload if not requested to
 
             Logger.Info("[Replay] Starting the replay...");
             foreach (var frame in frames.TakeWhile(_ =>
@@ -192,10 +195,10 @@ public class ReplayManager : INotifyPropertyChanged
 
         Vector3? positionOffset =
             Recording.MatchPosition && value.Any(x => x.Role is TrackedJointType.JointHead) &&
-            (fallback?.Any(x => x.Role is TrackedJointType.JointHead) ?? false)
-                ? fallback.First(x => x.Role is TrackedJointType.JointHead).Position -
-                  value.First(x => x.Role is TrackedJointType.JointHead).Position
-                : null;
+            (fallback?.Any(x => x.Role is TrackedJointType.JointHead) ?? false) ?
+                fallback.First(x => x.Role is TrackedJointType.JointHead).Position -
+                value.First(x => x.Role is TrackedJointType.JointHead).Position :
+                null;
 
         Quaternion? rotationOffset =
             Recording.MatchOrientation ? Recording.Rotation : null;
@@ -217,10 +220,10 @@ public class ReplayManager : INotifyPropertyChanged
 
         Vector3? positionOffset =
             Recording.MatchPosition && Frame.HeadsetPose.HasValue &&
-            AppPlugins.CurrentServiceEndpoint.HeadsetPoseInternal.HasValue
-                ? AppPlugins.CurrentServiceEndpoint.HeadsetPoseInternal.Value.Position -
-                  Frame.HeadsetPose.Value
-                : null;
+            AppPlugins.CurrentServiceEndpoint.HeadsetPoseInternal.HasValue ?
+                AppPlugins.CurrentServiceEndpoint.HeadsetPoseInternal.Value.Position -
+                Frame.HeadsetPose.Value :
+                null;
 
         Quaternion? rotationOffset =
             Recording.MatchOrientation ? Recording.Rotation : null;
@@ -241,7 +244,7 @@ public class ReplayManager : INotifyPropertyChanged
         if (!IsRecording || Recording?.Motion?.BoneKeyFrames is null) return;
 
         if (_loopStopWatch.IsRunning && _loopStopWatch.ElapsedMilliseconds < 25) return;
-        else _loopStopWatch.Restart(); // We're recording the data in 30fps
+        _loopStopWatch.Restart(); // We're recording the data in 30fps
 
         foreach (var (key, device) in AppPlugins.TrackingDevicesList.Where(x => x.Value.IsUsed))
             Recording.PutJoints(key, device.TrackedJoints); // Also rescan tracked joints
@@ -259,10 +262,11 @@ public class ReplayManager : INotifyPropertyChanged
 
             Recordings = []; // Empty the cached recordings prior to any operations
             await foreach (var item in recordingsFolder!.GetItemsAsync())
+            {
                 try
                 {
                     if (item is not IStorageFolder subfolder) continue;
-                    
+
                     var settingsFile = await subfolder.TryGetFileAsync("settings.json");
                     var motionFile = await subfolder.TryGetFileAsync("motion.vmd");
                     if (settingsFile is null || motionFile is null)
@@ -295,6 +299,7 @@ public class ReplayManager : INotifyPropertyChanged
                 {
                     Logger.Error($"Error reading {item.Name}! Message: {e.Message}");
                 }
+            }
         }
         catch (Exception e)
         {
@@ -309,6 +314,7 @@ public class ReplayManager : INotifyPropertyChanged
             var recordingsFolder = await Interfacing.LocalFolder.CreateFolderAsync("Recordings");
 
             foreach (var recording in Recordings.ToList())
+            {
                 try
                 {
                     var saveFolder = await recordingsFolder!.CreateFolderAsync(recording.FolderName);
@@ -322,6 +328,7 @@ public class ReplayManager : INotifyPropertyChanged
                 {
                     Logger.Error(ex);
                 }
+            }
         }
         catch (Exception e)
         {
@@ -372,6 +379,23 @@ public class TrackingRecording : TrackingRecordingBase
 
     public Dictionary<int, string> GuidSet { get; set; } = [];
 
+    [JsonIgnore]
+    public int FrameCount
+    {
+        get => Interfacing.ReplayManager.IsRecording ?
+            0 // Don't enumerate anything while recording
+            :
+            Motion?.BoneKeyFrames?.Max(x => x.FrameIndex) ?? 0;
+    }
+
+    [JsonIgnore]
+    public IEnumerable<RecordingKeyframe> Frames
+    {
+        get => Interfacing.ReplayManager.IsRecording ? [] // Don't enumerate anything while recording
+            : Motion?.BoneKeyFrames is not null ? Enumerable.Range(0, Motion.BoneKeyFrames.Max(x => x.FrameIndex)).Select(GetFrame)
+            : null; // Get subsequent frames from the recording as IEnumerable
+    }
+
     private RecordingKeyframe GetFrame(int index)
     {
         if (Interfacing.ReplayManager.IsRecording) return new RecordingKeyframe();
@@ -382,19 +406,6 @@ public class TrackingRecording : TrackingRecordingBase
             Joints = this.GetJoints(index, out var joints) ? joints : null
         };
     }
-
-    [JsonIgnore]
-    public int FrameCount => Interfacing.ReplayManager.IsRecording
-        ? 0 // Don't enumerate anything while recording
-        : Motion?.BoneKeyFrames?.Max(x => x.FrameIndex) ?? 0;
-
-    [JsonIgnore]
-    public IEnumerable<RecordingKeyframe> Frames =>
-        Interfacing.ReplayManager.IsRecording
-            ? [] // Don't enumerate anything while recording
-            : Motion?.BoneKeyFrames is not null
-                ? Enumerable.Range(0, Motion.BoneKeyFrames.Max(x => x.FrameIndex)).Select(GetFrame)
-                : null; // Get subsequent frames from the recording as IEnumerable
 }
 
 public class RecordingKeyframe
@@ -447,6 +458,7 @@ public static partial class VmdExtensions
                 }).ToList();
 
             if (!result.Any())
+            {
                 result = vmd.BoneKeyFrames
                     .Where(x => x.FrameIndex == frame)
                     .Where(x => TypeUtils.MmdTrackerTypeDictionary.ContainsKey(x.Name))
@@ -460,6 +472,7 @@ public static partial class VmdExtensions
                         ConnectionState = true,
                         TrackingState = TrackedJointState.StateTracked
                     }).ToList();
+            }
 
             trackers = result;
             return result.Any();
@@ -495,17 +508,15 @@ public static partial class VmdExtensions
                         Position = y.Position.Vec(),
                         Orientation = y.RotationQuaternion.Vec(),
                         TrackingState = TrackedJointState.StateTracked,
-                        Role = y.Name.Extract(out _, out var name)
-                            ? TypeUtils.MmdJointTypeDictionaryInternal[name]
-                            : TrackedJointType.JointManual
+                        Role = y.Name.Extract(out _, out var name) ? TypeUtils.MmdJointTypeDictionaryInternal[name] : TrackedJointType.JointManual
                     }).ToList());
 
             if (!result.Any())
+            {
                 result = new Dictionary<string, List<TrackedJoint>>
                 {
                     {
-                        AppPlugins.BaseTrackingDevice.Guid,
-                        vmd.BoneKeyFrames
+                        AppPlugins.BaseTrackingDevice.Guid, vmd.BoneKeyFrames
                             .Where(x => x.FrameIndex == frame)
                             .Where(x => TypeUtils.MmdJointTypeDictionary.ContainsKey(x.Name))
                             .Select(x => new TrackedJoint
@@ -517,6 +528,7 @@ public static partial class VmdExtensions
                             }).ToList()
                     }
                 };
+            }
 
             joints = result;
             return result.Any();
@@ -615,13 +627,12 @@ public static partial class VmdExtensions
         if (vmd is null) return;
 
         if (head is not null)
+        {
             vmd.BoneKeyFrames.Add(new VmdBoneKeyFrame
             {
-                Name = "{Head}",
-                FrameIndex = vmd.FrameIndex,
-                Position = new Vec3f(head.Value),
-                RotationQuaternion = new Vec4f(Quaternion.Identity)
+                Name = "{Head}", FrameIndex = vmd.FrameIndex, Position = new Vec3f(head.Value), RotationQuaternion = new Vec4f(Quaternion.Identity)
             });
+        }
 
         vmd.FrameIndex += 1;
     }
@@ -655,11 +666,13 @@ public static partial class VmdExtensions
 
         var match = MmdStringRegex().Match(input);
         if (match.Success)
+        {
             if (int.TryParse(match.Groups[1].Value, out x))
             {
                 something = match.Groups[2].Value;
                 return true;
             }
+        }
 
         return false;
     }

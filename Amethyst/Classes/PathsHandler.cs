@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 
 namespace Amethyst.Classes;
@@ -20,8 +21,7 @@ public static class PathsHandler
 
         await LocalSettings.ReadSettingsAsync(silent: true);
     }
-
-
+    
     public static AppDataContainer LocalSettings = new();
 
     public static FileInfo ProgramLocation => new(Assembly.GetEntryAssembly()?.Location ?? Environment.ProcessPath ?? "");

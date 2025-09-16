@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Amethyst.Classes;
+using Amethyst.Controls;
 using Amethyst.Installer.ViewModels;
 using Amethyst.MVVM;
 using Amethyst.Utils;
@@ -20,8 +21,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
     public Devices()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         Shared.Devices.DeviceNameLabel = SelectedDeviceNameLabel;
@@ -105,12 +105,12 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         });
     }
 
-    private bool RelayDeviceExists =>
+    public bool RelayDeviceExists =>
         AppPlugins.TrackingDevicesList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var device) && device.SettingsInterfaceRoot is not null;
 
-    private bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
+    public bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
 
-    private UserControl RelayDeviceSettingsPage =>
+    public UserControl RelayDeviceSettingsPage =>
         AppPlugins.TrackingDevicesList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var device) ? device.SettingsInterfaceRoot as UserControl : null;
 
     // Waist, LR Foot
@@ -570,18 +570,18 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    public void OnPropertyChanged(string propName = null)
+    private void OnPropertyChanged(string propName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
 
-    public bool CombineVisibility(bool v1, bool v2, bool v3)
+    private bool CombineVisibility(params List<Control> expanders)
     {
-        return new[] { v1, v2, v3 }.Contains(true);
+        return expanders.Any(x=>x?.IsVisible ?? false);
     }
 
-    public bool CombinedVisibility1 => CombineVisibility(WaistAndFeetTrackersExpander.IsVisible, KneesAndElbowsTrackersExpander.IsVisible, AdditionalTrackersExpander.IsVisible);
-    public bool CombinedVisibility2 => CombineVisibility(WaistAndFeetOverridesExpander.IsVisible, KneesAndElbowsOverridesExpander.IsVisible, AdditionalOverridesExpander.IsVisible);
+    public bool CombinedVisibility1 => CombineVisibility(WaistAndFeetTrackersExpander, KneesAndElbowsTrackersExpander, AdditionalTrackersExpander);
+    public bool CombinedVisibility2 => CombineVisibility(WaistAndFeetOverridesExpander, KneesAndElbowsOverridesExpander, AdditionalOverridesExpander);
 
     private void ButtonFlyout_Opening(object sender, EventArgs e)
     {

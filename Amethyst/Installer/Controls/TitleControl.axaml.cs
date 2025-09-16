@@ -7,7 +7,6 @@ namespace Amethyst.Installer.Controls
         public TitleControl()
         {
             this.InitializeComponent();
-            DataContext = this;
         }
     }
 }

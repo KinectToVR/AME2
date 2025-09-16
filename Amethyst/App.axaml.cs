@@ -15,6 +15,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -169,17 +170,30 @@ public partial class App : Application
         switch (ApplicationLifetime)
         {
             case ISingleViewApplicationLifetime singleView:
-                singleView.MainView = new UserControl
-                {
-                    Content = "Why?"
-                };
+                singleView.MainView = new UserControl { Content = "Why?" };
                 break;
             case IClassicDesktopStyleApplicationLifetime desktop:
             {
-                desktop.MainWindow = new MainWindow { Width = 1000, Height = 700 };
+                desktop.MainWindow = new Window()
+                {
+                    Content = new Grid()
+                    {
+                        Background = new SolidColorBrush(Colors.Red),
+                        Children =
+                        {
+                            new TextBlock()
+                            {
+                                Text = "Why?",
+                                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                                Foreground = Brushes.White
+                            }
+                        }
+                    }
+                };
 
                 Shared.Main.Window = desktop.MainWindow;
-                
+
                 SetupCoreApplication();
                 var args = desktop.Args;
 
@@ -973,14 +987,26 @@ public partial class App : Application
                             return; // That's all!
                         }
 
-                        Logger.Info("Creating a new MainWindow view...");
-                        _mWindow = new MainWindow(); // Create a new window
+                        Logger.Info("Updating the MainWindow view...");
+                        
+                        try
+                        {
+                            _mWindow = new MainWindow(); // Create a new window
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine(ex);
+                            throw;
+                        }
+
+                        desktop.MainWindow = _mWindow;
+                        Shared.Main.Window = _mWindow;
 
                         Logger.Info($"Activating {_mWindow.GetType()}...");
                         _mWindow.Activate(); // Activate the main window
 
                         // Check for any additional work
-                        if (!_hostViews.Any()) return;
+                        if (_hostViews.Count is 0) return;
 
                         Logger.Info($"Waiting for {_mWindow.GetType()} to show up...");
                         await Task.Delay(1000); // Assume this will be enough

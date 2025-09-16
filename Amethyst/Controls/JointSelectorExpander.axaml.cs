@@ -26,7 +26,6 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
     {
         InitializeComponent();
         ResubscribeListeners(); // Register for any pending changes
-        DataContext = this;
 
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
         Shared.Events.RequestJointSelectorExpandersCollapseEvent += (_, _) =>
@@ -48,7 +47,7 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
         }
     }
 
-    private bool IsAnyTrackerEnabled =>
+    public bool IsAnyTrackerEnabled =>
         AppData.Settings.SelectedTrackingDeviceGuid == AppData.Settings.TrackingDeviceGuid &&
         Trackers.Any(x => x.IsActive && x.IsManuallyManaged);
 

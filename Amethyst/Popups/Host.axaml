@@ -1,5 +1,3 @@
 <Window x:Class="Amethyst.Popups.Host"
-        xmlns:local="using:Amethyst.Popups"
-        x:DataType="local:Host"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />

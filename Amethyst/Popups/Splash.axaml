@@ -1,6 +1,5 @@
 <UserControl x:Class="Amethyst.Popups.Splash"
-             xmlns:local="using:Amethyst.Popups"
-             x:DataType="local:Splash" MinHeight="150" MinWidth="150"
+             MinHeight="150" MinWidth="150"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia">

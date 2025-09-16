@@ -21,8 +21,7 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
     public SetupError()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
                     $"reload handler for '{GetType().FullName}'...");

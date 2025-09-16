@@ -1,39 +1,33 @@
 <UserControl
     x:Class="Amethyst.Pages.Info"
-    xmlns:local="using:Amethyst.Pages"
-    x:DataType="local:Info"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:utils="clr-namespace:Amethyst.Utils" xmlns:classes="using:Amethyst.Classes"
+    xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    d:DesignHeight="700" x:Name="Root"
     mc:Ignorable="d" Loaded="Page_Loaded" Background="Transparent">
 
-    <Grid Background="Transparent">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="700" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-
+    <Grid Background="Transparent" ColumnDefinitions="*,700,*,Auto">
         <Grid HorizontalAlignment="Left"
               VerticalAlignment="Bottom"
               x:Name="HelpButtonDummyGrid"
               Margin="0,18" Grid.Column="0">
 
             <Grid.Resources>
-                <Flyout x:Key="CommandFlyout" ShowMode="TransientWithDismissOnPointerMoveAway"
+                <Flyout x:Key="CommandFlyout" ShowMode="Standard"
                         Placement="Top" Opening="CommandFlyout_Opening" Closing="CommandFlyout_Closing">
                     <Flyout.FlyoutPresenterTheme>
                         <ControlTheme TargetType="FlyoutPresenter">
-                            <Setter Property="MinHeight" Value="60" />
+                            <Setter Property="MinHeight" Value="35" />
+                            <Setter Property="MaxHeight" Value="35" />
                             <Setter Property="MaxWidth" Value="735" />
                             <Setter Property="MinWidth" Value="735" />
                             <Setter Property="Margin" Value="7,0,0,0" />
                             <Setter Property="CornerRadius" Value="8" />
                             <Setter Property="VerticalAlignment" Value="Center" />
+                            <Setter Property="Background" Value="Transparent" />
                         </ControlTheme>
                     </Flyout.FlyoutPresenterTheme>
 
@@ -48,7 +42,7 @@
               VerticalAlignment="Bottom" HorizontalAlignment="Stretch" />
 
         <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                      Grid.Column="1" Padding="20,-20" Margin="-20,20,-20,20">
+                      Grid.Column="1" Padding="20,0" Margin="-20,0">
 
             <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical"
                         Margin="0,0,0,20">
@@ -74,105 +68,116 @@
                 <TextBlock FontWeight="SemiBold" FontSize="25" Margin="0,50,0,0"
                            Text="{utils:Translate '/InfoPage/Credits/Header'}" />
 
-                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/MainTeam/Title'}"
                            Margin="0,17,0,0" />
 
+                <!--#MainTeam-->
                 <Grid HorizontalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="50" />
+                        <ColumnDefinition Width="20" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel HorizontalAlignment="Stretch"
-                                Grid.Column="0" Orientation="Vertical">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run
-                                Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Akaya'}" />
-                            <Run />
-                            <HyperlinkButton NavigateUri="https://github.com/KimihikoAkayasaki">KimihikoAkayasaki</HyperlinkButton>
-                        </TextBlock>
+                    <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Akaya'}"
+                               FontWeight="SemiBold" Grid.Row="0" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/KimihikoAkayasaki"
+                                     FontWeight="SemiBold" Grid.Row="0" Grid.Column="2">
+                        KimihikoAkayasaki
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="0" Grid.Column="4"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">"Akaya"</Run>
+                    </TextBlock>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run
-                                Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Noelle'}" />
-                            <Run />
-                            <HyperlinkButton NavigateUri="https://github.com/AuroraNemoia">AuroraNemoia</HyperlinkButton>
-                        </TextBlock>
+                    <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Noelle'}"
+                               FontWeight="SemiBold" Grid.Row="1" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/AuroraNemoia"
+                                     FontWeight="SemiBold" Grid.Row="1" Grid.Column="2">
+                        AuroraNemoia
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="1" Grid.Column="4"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">"Noelle"</Run>
+                    </TextBlock>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run
-                                Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Hekky'}" />
-                            <Run />
-                            <HyperlinkButton NavigateUri="https://github.com/hyblocker">hyblocker</HyperlinkButton>
-                        </TextBlock>
+                    <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Hekky'}"
+                               FontWeight="SemiBold" Grid.Row="2" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/hyblocker"
+                                     FontWeight="SemiBold" Grid.Row="2" Grid.Column="2">
+                        hyblocker
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="2" Grid.Column="4"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">"Hekky"</Run>
+                    </TextBlock>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run
-                                Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Himbeer'}" />
-                            <Run />
-                            <HyperlinkButton NavigateUri="https://github.com/HimbeersaftLP">himbeersaft</HyperlinkButton>
-                        </TextBlock>
+                    <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Himbeer'}"
+                               FontWeight="SemiBold" Grid.Row="3" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/HimbeersaftLP"
+                                     FontWeight="SemiBold" Grid.Row="3" Grid.Column="2">
+                        himbeersaft
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="3" Grid.Column="4"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">"Himbeer"</Run>
+                    </TextBlock>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run
-                                Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Artemis'}" />
-                            <Run />
-                            <HyperlinkButton NavigateUri="https://github.com/ArtemisMax">ArtemisMax</HyperlinkButton>
-                        </TextBlock>
+                    <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Artemis'}"
+                               FontWeight="SemiBold" Grid.Row="4" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/ArtemisMax"
+                                     FontWeight="SemiBold" Grid.Row="4" Grid.Column="2">
+                        ArtemisMax
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="4" Grid.Column="4"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">"Artemis"</Run>
+                    </TextBlock>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run
-                                Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Artemis'}" />
-                            <Run />
-                            <HyperlinkButton NavigateUri="https://github.com/Stiggimy">Stiggimy</HyperlinkButton>
-                        </TextBlock>
+                    <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Artemis'}"
+                               FontWeight="SemiBold" Grid.Row="5" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/Stiggimy"
+                                     FontWeight="SemiBold" Grid.Row="5" Grid.Column="2">
+                        Stiggimy
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="5" Grid.Column="4"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">"Stiggimy"</Run>
+                    </TextBlock>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run
-                                Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Aria'}" />
-                            <Run />
-                            <HyperlinkButton NavigateUri="https://github.com/conatsera">conatsera</HyperlinkButton>
-                        </TextBlock>
-                    </StackPanel>
-
-                    <!--#MainTeam-->
-                    <StackPanel HorizontalAlignment="Stretch"
-                                Grid.Column="2" Orientation="Vertical">
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run xml:space="preserve">"Akaya"</Run>
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run xml:space="preserve">"Noelle"</Run>
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run xml:space="preserve">"Hekky"</Run>
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run xml:space="preserve">"Himbeer"</Run>
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run xml:space="preserve">"Artemis"</Run>
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run xml:space="preserve">"Stiggimy"</Run>
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run xml:space="preserve">"Ene"</Run>
-                        </TextBlock>
-                    </StackPanel>
+                    <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Aria'}"
+                               FontWeight="SemiBold" Grid.Row="6" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/conatsera"
+                                     FontWeight="SemiBold" Grid.Row="6" Grid.Column="2">
+                        conatsera
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="6" Grid.Column="4"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">"Ene"</Run>
+                    </TextBlock>
                 </Grid>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Translators/Title'}"
                            Margin="0,17,0,0" />
 
@@ -187,7 +192,7 @@
                     <Run xml:space="preserve">FiresonZ    </Run>
                 </TextBlock>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Helpers/Title'}"
                            Margin="0,17,0,0" />
 
@@ -204,7 +209,7 @@
                     <Run xml:space="preserve">vexa (vexatag)    </Run>
                 </TextBlock>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Donators/Title'}"
                            Margin="0,17,0,0" />
 
@@ -218,7 +223,7 @@
                     <Run xml:space="preserve">Enzo Bergström</Run>
                 </TextBlock>
 
-                <TextBlock FontWeight="SemiBold" Foreground="{StaticResource ControlDisplayTextBrush}"
+                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
                            Text="{utils:Translate '/InfoPage/Credits/Special/Title'}"
                            Margin="0,17,0,0" />
 
@@ -232,80 +237,70 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel HorizontalAlignment="Stretch"
-                                Grid.Column="0" Orientation="Vertical">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                        <TextBlock FontWeight="SemiBold">
-                            <Run Text="korejan" />
-                            <Run />
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run Text="lucasg" />
-                            <Run />
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run Text="Rado!" />
-                            <Run />
-                        </TextBlock>
-                    </StackPanel>
-
-                    <StackPanel HorizontalAlignment="Stretch"
-                                Grid.Column="2" Orientation="Vertical">
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run Text="ー" />
-                            <Run />
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run Text="ー" />
-                            <Run />
-                        </TextBlock>
-
-                        <TextBlock FontWeight="SemiBold">
-                            <Run Text="ー" />
-                            <Run />
-                        </TextBlock>
-                    </StackPanel>
-
-                    <!--#MainTeam-->
-                    <StackPanel HorizontalAlignment="Stretch"
-                                Grid.Column="4" Orientation="Vertical">
-
-                        <TextBlock FontWeight="SemiBold">
-                            <HyperlinkButton NavigateUri="https://github.com/korejan/rigid_transform_3D_cpp">Calibration Algorithm</HyperlinkButton>
-                        </TextBlock>
-                        <TextBlock FontWeight="SemiBold">
-                            <HyperlinkButton NavigateUri="https://github.com/lucasg/Dependencies">Dependencies (Scanner)</HyperlinkButton>
-                        </TextBlock>
-                        <TextBlock FontWeight="SemiBold">
-                            <HyperlinkButton
-                                NavigateUri="https://learn.microsoft.com/en-us/archive/msdn-magazine/2012/september/kinect-working-with-kinect-studio#conclusion">
-                                Kinect v2.0 Emulation
-                            </HyperlinkButton>
-                        </TextBlock>
-                    </StackPanel>
+                    <TextBlock Text="korejan"
+                               FontWeight="SemiBold" Grid.Row="0" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/korejan/rigid_transform_3D_cpp"
+                                     FontWeight="SemiBold" Grid.Row="0" Grid.Column="4">
+                        Calibration Algorithm
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="0" Grid.Column="2"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">ー</Run>
+                    </TextBlock>
+                    
+                    <TextBlock Text="lucasg"
+                               FontWeight="SemiBold" Grid.Row="1" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://github.com/lucasg/Dependencies"
+                                     FontWeight="SemiBold" Grid.Row="1" Grid.Column="4">
+                        Dependencies (Scanner)
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="1" Grid.Column="2"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">ー</Run>
+                    </TextBlock>
+                    
+                    <TextBlock Text="Rado!"
+                               FontWeight="SemiBold" Grid.Row="2" Grid.Column="0"
+                               VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <HyperlinkButton NavigateUri="https://learn.microsoft.com/en-us/archive/msdn-magazine/2012/september/kinect-working-with-kinect-studio#conclusion"
+                                     FontWeight="SemiBold" Grid.Row="2" Grid.Column="4">
+                        Kinect v2.0 Emulation
+                    </HyperlinkButton>
+                    <TextBlock FontWeight="SemiBold" Grid.Row="2" Grid.Column="2"
+                               VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Run xml:space="preserve">ー</Run>
+                    </TextBlock>
                 </Grid>
-
+                
                 <!--#Other-->
                 <TextBlock FontWeight="SemiBold" Margin="0,17,0,0"
                            Text="{utils:Translate '/InfoPage/Credits/Community'}" />
 
                 <TextBlock Opacity="0.5" FontWeight="Light" Margin="0,3,0,0">
-                    <Run>Amethyst.NET</Run> <Run Text="{Binding Version}" />
+                    <Run>AME2</Run> <Run Text="{Binding #Root.Version}" />
                     <!--AZ_COMMIT_DATA<Run>(</Run>
                     <Hyperlink NavigateUri="AZ_COMMIT_LINK">AZ_COMMIT_SHA</Hyperlink>
                     <Run>)</Run>AZ_COMMIT_DATA-->
                 </TextBlock>
 
                 <TextBlock FontWeight="Light" Margin="0,10,0,0" Tapped="TelemetryTextBlock_Tapped"
-                           Foreground="{StaticResource SystemFillColorAttentionBrush}" FontSize="15"
+                           Foreground="{DynamicResource SystemFillColorAttentionBrush}" FontSize="15"
                            Text="{utils:Translate '/InfoPage/Telemetry/Header'}" />
             </StackPanel>
         </ScrollViewer>
-        
+
         <controls:TeachingTip x:Name="HelpTeachingTip" Grid.Column="3"
                               Target="{Binding ElementName=HelpButtonDummyGrid}"
                               Title="{utils:Translate '/NUX/Tip11/Title'}"
@@ -322,20 +317,14 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <Flyout x:Key="TelemetryFlyout" Opening="TelemetryFlyout_Opening" Closing="TelemetryFlyout_Closing">
-                <Flyout.FlyoutPresenterTheme>
-                    <ControlTheme TargetType="FlyoutPresenter">
-                        <Setter Property="MinWidth" Value="470" />
-                        <Setter Property="MaxWidth" Value="470" />
-                        <Setter Property="CornerRadius" Value="8" />
-                        <Setter Property="Background"
-                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
-                    </ControlTheme>
-                </Flyout.FlyoutPresenterTheme>
-
-                <StackPanel Orientation="Vertical" MaxWidth="440" MinWidth="440">
-                    <TextBlock FontWeight="Normal" TextWrapping="Wrap" MaxWidth="440"
+                <StackPanel Orientation="Vertical" MaxWidth="420" MinWidth="420">
+                    <TextBlock FontWeight="Normal" TextWrapping="Wrap" MaxWidth="420"
+                               HorizontalAlignment="Left"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                Text="{utils:Translate '/InfoPage/Telemetry/Notice'}" />
-                    <TextBlock FontWeight="ExtraLight" TextWrapping="Wrap" MaxWidth="440" Margin="0,7,0,0"
+                    <TextBlock FontWeight="ExtraLight" TextWrapping="Wrap" MaxWidth="400" Margin="0,7,0,0"
+                               HorizontalAlignment="Left"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                Text="{utils:Translate '/InfoPage/Telemetry/Switch'}" />
 
                     <ToggleSwitch FontWeight="SemiBold" IsChecked="False" IsEnabled="False"

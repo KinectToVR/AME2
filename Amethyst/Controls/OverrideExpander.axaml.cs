@@ -17,12 +17,14 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
     public static readonly StyledProperty<IList<AppTracker>> TrackersProperty =
         AvaloniaProperty.Register<OverrideExpander, IList<AppTracker>>(nameof(Trackers));
     
+    public static readonly StyledProperty<string> HeaderProperty =
+        AvaloniaProperty.Register<OverrideExpander, string>(nameof(Header));
+    
     public OverrideExpander()
     {
         InitializeComponent();
         ResubscribeListeners(); // Register for any pending changes
-        DataContext = this;
-
+        
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
         Shared.Events.RequestOverrideExpandersCollapseEvent += (_, _) =>
         {
@@ -43,7 +45,7 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
         }
     }
 
-    private bool IsAnyTrackerEnabled => AppPlugins.IsOverride(
+    public bool IsAnyTrackerEnabled => AppPlugins.IsOverride(
         AppData.Settings.SelectedTrackingDeviceGuid) && Trackers.Any(x => x.IsActive);
 
     public new event PropertyChangedEventHandler PropertyChanged;

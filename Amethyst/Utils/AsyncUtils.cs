@@ -65,7 +65,7 @@ public static class AsyncUtils
         SynchronizationContext.SetSynchronizationContext(oldContext);
         return ret;
     }
-    
+
     public static void RunSync(this Task task)
     {
         RunSync(async () => await task);
@@ -75,7 +75,7 @@ public static class AsyncUtils
     {
         return RunSync(async () => await task);
     }
-    
+
     private class ExclusiveSynchronizationContext : SynchronizationContext
     {
         private readonly Queue<Tuple<SendOrPostCallback, object>> _items = new();

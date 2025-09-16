@@ -21,8 +21,7 @@ public sealed partial class Host : Window
         Logger.Info($"Constructing a new {GetType()}...");
         Logger.Info("Initializing shared XAML components...");
         InitializeComponent();
-        DataContext = this;
-
+        
         if (Single) Closing += Host_Closed;
 
         Logger.Info("Making the app window available for children views... (XAML UI Window)");

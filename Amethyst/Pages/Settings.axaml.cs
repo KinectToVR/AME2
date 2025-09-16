@@ -25,7 +25,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     public Settings()
     {
         InitializeComponent();
-        DataContext = this;
+        DataContext = AppData.Settings;
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
@@ -107,41 +107,40 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     }
 
     // MVVM stuff: service settings and its status
-    private IEnumerable<UserControl> ServiceSettingsPage
+    public IEnumerable<Control> ServiceSettingsPage
     {
         get =>
         [
-            AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as UserControl
+            AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as Control
         ];
     }
 
-    private IEnumerable<string> LoadedServiceNames
+    public IEnumerable<string> LoadedServiceNames
     {
         get => AppPlugins.ServiceEndpointsList.Values.Select(service => service.Name);
     }
 
-    private int SelectedServiceIndex
+    public int SelectedServiceIndex
     {
         get => AppPlugins.ServiceEndpointsList.Values.ToList().IndexOf(AppPlugins.CurrentServiceEndpoint);
     }
 
-    private bool ServiceStatusError
+    public bool ServiceStatusError
     {
         get => AppPlugins.CurrentServiceEndpoint.StatusError;
     }
 
-    private bool ServiceSupportsSettings
+    public bool ServiceSupportsSettings
     {
-        get => AppPlugins.CurrentServiceEndpoint.IsSettingsDaemonSupported &&
-               AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot is UserControl;
+        get => AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot is Control;
     }
 
-    private bool CanAutoStartAmethyst
+    public bool CanAutoStartAmethyst
     {
         get => AppPlugins.CurrentServiceEndpoint.CanAutoStartAmethyst && ServiceNotRelay;
     }
 
-    private string[] ServiceStatusText
+    public string[] ServiceStatusText
     {
         get
         {
@@ -152,7 +151,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         }
     }
 
-    private bool ServiceNeedsRestart
+    public bool ServiceNeedsRestart
     {
         get => AppPlugins.CurrentServiceEndpoint.IsRestartOnChangesNeeded;
     }
@@ -164,7 +163,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     }
 
     // MVVM stuff: bound strings with placeholders
-    private string RestartServiceText
+    public string RestartServiceText
     {
         get
         {
@@ -177,48 +176,48 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         }
     }
 
-    private string RestartServiceNoteL1
+    public string RestartServiceNoteL1
     {
         get => Interfacing.LocalizedJsonString(
             "/SettingsPage/Captions/TrackersRestart/Line1").Format(AppPlugins.CurrentServiceEndpoint.Name);
     }
 
-    private string RestartServiceNoteL2
+    public string RestartServiceNoteL2
     {
         get => Interfacing.LocalizedJsonString(
             "/SettingsPage/Captions/TrackersRestart/Line2").Format(AppPlugins.CurrentServiceEndpoint.Name);
     }
 
-    private string AutoStartLabelText
+    public string AutoStartLabelText
     {
         get => Interfacing.LocalizedJsonString(
             "/SettingsPage/Captions/AutoStart").Format(AppPlugins.CurrentServiceEndpoint.Name);
     }
 
-    private string AutoStartTipText
+    public string AutoStartTipText
     {
         get => Interfacing.LocalizedJsonString(
             "/NUX/Tip7/Title").Format(AppPlugins.CurrentServiceEndpoint.Name);
     }
 
-    private string AutoStartTipContent
+    public string AutoStartTipContent
     {
         get => Interfacing.LocalizedJsonString(
             "/NUX/Tip7/Content").Format(AppPlugins.CurrentServiceEndpoint.Name);
     }
 
-    private string FlipDropDownHeader
+    public string FlipDropDownHeader
     {
         get => Interfacing.LocalizedJsonString(
             "/SettingsPage/Captions/SkeletonFlip").Format(AppPlugins.BaseTrackingDevice.Name);
     }
 
-    private bool ServiceNotRelay
+    public bool ServiceNotRelay
     {
         get => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
     }
 
-    private string ManageTrackersText
+    public string ManageTrackersText
     {
         get
         {
@@ -286,38 +285,41 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         _languageList.Clear();
 
         // Push all the found languages
-        if (Interfacing.GetAvailableResourceLanguages(entry =>
-            {
-                _languageList.Add(Path.GetFileNameWithoutExtension(entry));
-                LanguageOptionBox.Items.Add(Interfacing.GetLocalizedLanguageName(
-                    Path.GetFileNameWithoutExtension(entry)));
+        if (!Design.IsDesignMode)
+        {
+            if (Interfacing.GetAvailableResourceLanguages(entry =>
+                {
+                    _languageList.Add(Path.GetFileNameWithoutExtension(entry));
+                    LanguageOptionBox.Items.Add(Interfacing.GetLocalizedLanguageName(
+                        Path.GetFileNameWithoutExtension(entry)));
 
-                if (Path.GetFileNameWithoutExtension(entry) == AppData.Settings.AppLanguage)
-                    LanguageOptionBox.SelectedIndex = LanguageOptionBox.Items.Count - 1;
-            }).Count <= 0) return;
+                    if (Path.GetFileNameWithoutExtension(entry) == AppData.Settings.AppLanguage)
+                        LanguageOptionBox.SelectedIndex = LanguageOptionBox.Items.Count - 1;
+                }).Count <= 0) return;
 
-        // Clear available themes' list
-        AppThemeOptionBox.Items.Clear();
+            // Clear available themes' list
+            AppThemeOptionBox.Items.Clear();
 
-        // Push all the available themes
-        AppThemeOptionBox.Items.Add(Interfacing.LocalizedJsonString("/SettingsPage/Themes/System"));
-        AppThemeOptionBox.Items.Add(Interfacing.LocalizedJsonString("/SettingsPage/Themes/Dark"));
-        AppThemeOptionBox.Items.Add(Interfacing.LocalizedJsonString("/SettingsPage/Themes/White"));
+            // Push all the available themes
+            AppThemeOptionBox.Items.Add(Interfacing.LocalizedJsonString("/SettingsPage/Themes/System"));
+            AppThemeOptionBox.Items.Add(Interfacing.LocalizedJsonString("/SettingsPage/Themes/Dark"));
+            AppThemeOptionBox.Items.Add(Interfacing.LocalizedJsonString("/SettingsPage/Themes/White"));
 
-        // Select the current theme
-        AppThemeOptionBox.SelectedIndex = (int)AppData.Settings.AppTheme;
+            // Select the current theme
+            AppThemeOptionBox.SelectedIndex = (int)AppData.Settings.AppTheme;
 
-        // Check for autostart
-        AutoStartCheckBox.IsChecked = AppPlugins.CurrentServiceEndpoint.AutoStartAmethyst;
-        Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
+            // Check for autostart
+            AutoStartCheckBox.IsChecked = AppPlugins.CurrentServiceEndpoint.AutoStartAmethyst;
+            Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
 
-        // Optionally show the foreign language grid
-        if (!File.Exists(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Assets", "Strings",
-                CultureInfo.CurrentUICulture.TwoLetterISOLanguageName + ".json")))
-            ForeignLangGrid.IsVisible = true;
+            // Optionally show the foreign language grid
+            if (!File.Exists(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Assets", "Strings",
+                    CultureInfo.CurrentUICulture.TwoLetterISOLanguageName + ".json")))
+                ForeignLangGrid.IsVisible = true;
 
-        // Enable/Disable Ext/Flip
-        AppPlugins.CheckFlipSupport();
+            // Enable/Disable Ext/Flip
+            AppPlugins.CheckFlipSupport();
+        }
 
         // Notify of the setup's end
         OnPropertyChanged(); // Just everything
@@ -972,12 +974,17 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
     private async void SelectedServiceComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if ((sender as ComboBox)!.SelectedIndex < 0)
-            (sender as ComboBox)!.SelectedItem = e.RemovedItems[0];
+        if (sender is not ComboBox { IsLoaded: true } comboBox) return;
+
+        if (comboBox.SelectedIndex < 0)
+        {
+            comboBox.SelectedItem = e.RemovedItems[0];
+            return;
+        }
 
         // Get the selected device by its vector index
         var selectedService = AppPlugins.ServiceEndpointsList.Values
-            .ElementAt((sender as ComboBox)!.SelectedIndex);
+            .ElementAt(comboBox.SelectedIndex);
 
         // Check if not null
         if (selectedService is null)

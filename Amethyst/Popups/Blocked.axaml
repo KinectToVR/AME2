@@ -1,12 +1,10 @@
 <UserControl x:Class="Amethyst.Popups.Blocked"
-             xmlns:local="using:Amethyst.Popups"
-             x:DataType="local:Blocked"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:popups="using:Amethyst.Popups"
              xmlns:utils="clr-namespace:Amethyst.Utils"
              xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
-             Loaded="Page_Loaded">
+             Loaded="Page_Loaded" x:Name="Root">
 
     <Grid Margin="15,0">
         <Grid.RowDefinitions>
@@ -35,18 +33,18 @@
                            Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
                            FontSize="10" FontWeight="SemiLight" x:Name="PreviewBadgeLabel"
                            IsVisible="False"
-                           Foreground="{StaticResource SystemFillColorNeutralBrush}">
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}">
                 </TextBlock>
             </Grid>
 
-            <ScrollViewer Grid.Row="1" Padding="20,-20" Margin="-20,20,-20,20">
+            <ScrollViewer Grid.Row="1" Padding="20,0" Margin="-20,0">
                 <StackPanel Orientation="Vertical">
                     <TextBlock Margin="0,15,0,0" TextWrapping="Wrap"
-                               Text="{Binding BlockedHeaderText}" />
+                               Text="{Binding #Root.BlockedHeaderText}" />
                     <TextBlock Margin="0,8" TextWrapping="Wrap"
-                               Text="{Binding BlockedMessageText}" />
+                               Text="{Binding #Root.BlockedMessageText}" />
 
-                    <controls:ItemsRepeater ItemsSource="{Binding Blockers}">
+                    <controls:ItemsRepeater ItemsSource="{Binding #Root.Blockers}">
                         <controls:ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="popups:BlockingProcess">
                                 <StackPanel Margin="0,8,0,0">
@@ -105,16 +103,16 @@
             <Button HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     Click="CancelUpdateButton_Click"
-                    Content="{Binding SkipUpdatingText}" />
+                    Content="{Binding #Root.SkipUpdatingText}" />
 
             <Button Grid.Column="1" Margin="5,0,0,0" x:Name="LanguageOptionButton">
                 <controls:FontIcon Glyph="&#xF2B7;" />
 
                 <Button.Flyout>
                     <Flyout
-                            Placement="TopEdgeAlignedRight"
-                            Opened="OptionBox_DropDownOpened"
-                            Closed="OptionBox_DropDownClosed">
+                        Placement="TopEdgeAlignedRight"
+                        Opened="OptionBox_DropDownOpened"
+                        Closed="OptionBox_DropDownClosed">
                         <ComboBox HorizontalAlignment="Right" VerticalAlignment="Center" SelectedIndex="0"
                                   Height="35" MinWidth="150" FontSize="15" FontWeight="SemiBold"
 

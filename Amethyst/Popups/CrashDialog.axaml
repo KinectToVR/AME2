@@ -1,14 +1,11 @@
 <UserControl
     x:Class="Amethyst.Popups.CrashDialog"
-    xmlns:local="using:Amethyst.Popups"
-    x:DataType="local:CrashDialog"
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:utils="using:Amethyst.Utils">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid Background="{StaticResource ContentDialogSmokeFill}" IsTabStop="True">
+    <Grid Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" IsTabStop="True">
         <Border
-            Background="{StaticResource ContentDialogBackground}"
+            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
             BackgroundSizing="InnerBorderEdge"
             RenderTransformOrigin="0.5,0.5">
             <Grid>
@@ -22,7 +19,7 @@
                     Margin="{StaticResource ContentDialogContentScrollViewerMargin}"
                     HorizontalScrollBarVisibility="Disabled"
                     IsTabStop="False">
-                    <Grid Background="{StaticResource ContentDialogTopOverlay}">
+                    <Grid Background="{DynamicResource SystemFillColorCriticalBrush}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -37,7 +34,7 @@
                                 x:Name="DialogTitle"
                                 FontSize="20"
                                 FontWeight="SemiBold"
-                                Foreground="{StaticResource ContentDialogForeground}"
+                                Foreground="{DynamicResource LayerFillColorDefaultBrush}"
                                 IsTabStop="False">
                                 <ContentControl.Template>
                                     <ControlTemplate TargetType="ContentControl">
@@ -58,7 +55,7 @@
                                 HorizontalAlignment="Stretch" x:Name="DialogContent"
                                 FontFamily="{StaticResource ContentControlThemeFontFamily}"
                                 FontSize="{StaticResource ContentControlFontSize}"
-                                Foreground="{StaticResource ContentDialogForeground}"
+                                Foreground="{DynamicResource LayerFillColorDefaultBrush}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
@@ -69,7 +66,7 @@
                             x:Name="DialogFooter"
                             FontFamily="{StaticResource ContentControlThemeFontFamily}"
                             FontSize="{StaticResource ContentControlFontSize}"
-                            Foreground="{StaticResource ContentDialogForeground}"
+                            Foreground="{DynamicResource LayerFillColorDefaultBrush}"
                             TextWrapping="Wrap">
                             <ContentPresenter.Child>
                                 <TextBlock>
@@ -89,7 +86,7 @@
                 <Grid Grid.Row="1"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Bottom"
-                      Background="{StaticResource ContentDialogBackground}">
+                      Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition />
@@ -112,7 +109,7 @@
                                     <ControlTheme TargetType="FlyoutPresenter">
                                         <Setter Property="CornerRadius" Value="8" />
                                         <Setter Property="Background"
-                                                Value="{StaticResource AcrylicInAppFillColorDefaultBrush}" />
+                                                Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
                                     </ControlTheme>
                                 </Flyout.FlyoutPresenterTheme>
 

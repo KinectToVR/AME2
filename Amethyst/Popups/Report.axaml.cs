@@ -25,8 +25,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
     public Report(List<AppDataFile> dataFiles = null)
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         CollectedFiles = new ObservableCollection<AppDataFile>(dataFiles ?? []);
 
@@ -50,11 +49,11 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
         });
     }
 
-    private bool IsElevated => FileUtils.IsCurrentProcessElevated();
-    private bool IsNotElevated => !IsElevated;
-    private double DragGridOpacity => IsElevated ? 0.5 : 1.0;
+    public bool IsElevated => FileUtils.IsCurrentProcessElevated();
+    public bool IsNotElevated => !IsElevated;
+    public double DragGridOpacity => IsElevated ? 0.5 : 1.0;
 
-    private string DragCaption => IsElevated ?
+    public string DragCaption => IsElevated ?
         Interfacing.LocalizedJsonString("/ReportPage/Captions/Elevated") :
         Interfacing.LocalizedJsonString("/ReportPage/Captions/Drop");
 

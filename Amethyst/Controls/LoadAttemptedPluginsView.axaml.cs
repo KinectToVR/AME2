@@ -20,8 +20,7 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
     public LoadAttemptedPluginsView()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         FixesFlyout = new MenuFlyout();
     }
 

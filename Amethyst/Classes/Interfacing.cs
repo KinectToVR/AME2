@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using System.Web;
 using Amethyst.Utils;
+using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -215,11 +217,7 @@ public static class Interfacing
 
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    Arguments = $"amethyst-app:crash-notification#{header}+{text}",
-                    FileName = "explorer.exe"
-                });
+                Process.Start(new ProcessStartInfo { Arguments = $"amethyst-app:crash-notification#{header}+{text}", FileName = "explorer.exe" });
             }
             catch (Exception e)
             {
@@ -453,10 +451,12 @@ public static class Interfacing
 
     public static bool IsCurrentWindowActive()
     {
-        if (Shared.Main.AppWindow is null)
-            return true; // Give up k?
+        // if (Shared.Main.AppWindow is null)
+        //     return true; // Give up k?
+        //
+        // return GetActiveWindow() == Shared.Main.AppWindowId;
 
-        return GetActiveWindow() == Shared.Main.AppWindowId;
+        return true; // TODO
     }
 
     // Return a language name by code
@@ -539,7 +539,7 @@ public static class Interfacing
             var resourcePath = Path.Join(
                 AppDirectoryName, "Assets", "Strings", languageKey + ".json");
 
-            if (File.Exists(GetAppDataFilePath("Localization.json")))
+            if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
                 try
                 {
                     // Parse the loaded json
@@ -600,24 +600,19 @@ public static class Interfacing
     {
         get
         {
-#if DEBUG
             try
             {
-                // DirectoryName -> REPO_ROOT\Amethyst\bin\x64\Debug\net7.0\win10-x64\AppX
-                if (!Debugger.IsAttached) return ProgramLocation.DirectoryName;
-                var results = Directory.GetParent(ProgramLocation.DirectoryName!)!
-                    .Parent!.Parent!.Parent!.Parent!;
+                var location = Directory.GetParent(Assembly.GetExecutingAssembly().Location)!.FullName;
+                if (!Debugger.IsAttached && !Design.IsDesignMode) return location;
 
-                var result = results.FullName;
-                return Directory.Exists(result) ? result : ProgramLocation.DirectoryName;
+                var results = Directory.GetParent(location)!.Parent!.Parent!;
+                var result = results.FullName.Replace("Amethyst.Desktop", "Amethyst");
+                return Directory.Exists(result) ? result : location;
             }
             catch (Exception)
             {
                 return ProgramLocation.DirectoryName;
             }
-#else
-            return ProgramLocation.DirectoryName;
-#endif
         }
     }
 
@@ -671,7 +666,7 @@ public static class Interfacing
             var resourcePath = Path.Join(
                 AppDirectoryName, "Assets", "Strings", "en.json");
 
-            if (File.Exists(GetAppDataFilePath("Localization.json")))
+            if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
                 try
                 {
                     // Parse the loaded json
@@ -695,7 +690,7 @@ public static class Interfacing
             // If failed again, just give up
             if (!File.Exists(resourcePath))
             {
-                Logger.Warn("Could not load language resources at \"{resourcePath}\", " +
+                Logger.Warn($"Could not load language resources at \"{resourcePath}\", " +
                             "falling back to the current one! The app interface may be broken!");
 
                 // Override the current english resource tree
@@ -706,6 +701,7 @@ public static class Interfacing
             // If everything's ok, load the resources into the current resource tree
 
             // Parse the loaded json
+            Logger.Info($"Trying to load data from {resourcePath}...");
             _englishResources = JsonConvert.DeserializeObject<LocalisationFileJson>(File.ReadAllText(resourcePath));
 
             // Check if the resource root is fine
@@ -729,8 +725,8 @@ public static class Interfacing
         {
             // Check if the resource root is fine
             if (_localResources?.Messages?.Any() ?? false)
-                return _localResources.Messages.FirstOrDefault(x => x.Id == resourceKey, new LocalizedMessage
-                    { Translation = EnglishJsonString(resourceKey, lineNumber, filePath, memberName) }).Translation;
+                return _localResources.Messages.FirstOrDefault(x => x.Id == resourceKey,
+                    new LocalizedMessage { Translation = EnglishJsonString(resourceKey, lineNumber, filePath, memberName) }).Translation;
 
             Logger.Error("The current resource root is empty! App interface will be broken!");
             return resourceKey; // Just give up
@@ -794,8 +790,7 @@ public static class Interfacing
 
             var info = new ProcessStartInfo
             {
-                FileName = filenameOverride ?? ProgramLocation.FullName.Replace(".dll", ".exe"),
-                Arguments = parameters // Pass same args
+                FileName = filenameOverride ?? ProgramLocation.FullName.Replace(".dll", ".exe"), Arguments = parameters // Pass same args
             };
 
             if (admin)
@@ -926,7 +921,7 @@ public static class Interfacing
                     return false; // Just give up
                 }
 
-                if (File.Exists(GetAppDataFilePath("Localization.json")))
+                if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
                     try
                     {
                         // Parse the loaded json

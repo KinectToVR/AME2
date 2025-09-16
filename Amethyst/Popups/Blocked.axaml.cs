@@ -22,8 +22,7 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
     public Blocked(string blockedPluginName, List<BlockingProcess> blockers)
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         BlockedPluginName = blockedPluginName;
@@ -71,13 +70,13 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
 
     private Process IndexProcess { get; set; }
 
-    private string SkipUpdatingText => Interfacing.LocalizedJsonString(
+    public string SkipUpdatingText => Interfacing.LocalizedJsonString(
         "/BlockedPage/Buttons/Skip").Format(BlockedPluginName);
 
-    private string BlockedHeaderText => Interfacing.LocalizedJsonString(
+    public string BlockedHeaderText => Interfacing.LocalizedJsonString(
         "/BlockedPage/Headers/Blocked").Format(BlockedPluginName);
 
-    private string BlockedMessageText => Interfacing.LocalizedJsonString(
+    public string BlockedMessageText => Interfacing.LocalizedJsonString(
         "/BlockedPage/Contents/Blocked").Format(BlockedPluginName);
 
     public new event PropertyChangedEventHandler PropertyChanged;

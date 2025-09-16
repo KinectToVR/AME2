@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Avalonia.Controls;
 
 namespace Amethyst.Utils;
 
@@ -99,6 +100,8 @@ public static partial class Logger
     /// </summary>
     public static void Init(string filePath = "")
     {
+        if (Design.IsDesignMode) return;
+
         LogFilePath = filePath == ""
             ? $"{Assembly.GetCallingAssembly().GetName()}" +
               $"_{DateTime.Now:yyyyMMdd-HHmmss.ffffff}.log"
@@ -137,6 +140,8 @@ public static partial class Logger
     {
         Console.ResetColor();
         Console.WriteLine(message);
+        
+        if (Design.IsDesignMode) return;
 
         if (LogFilePath is null)
             throw new InvalidOperationException("Tried logging something without calling Logger.Init()! Aborting...");
@@ -159,6 +164,9 @@ public static partial class Logger
     {
         Console.ForegroundColor = color;
         Console.WriteLine(message);
+        
+        if (Design.IsDesignMode) return;
+
         if (LogFilePath is null)
             throw new InvalidOperationException("Tried logging something without calling Logger.Init()! Aborting...");
 
@@ -180,6 +188,9 @@ public static partial class Logger
     {
         Console.ForegroundColor = color;
         Console.WriteLine(message);
+        
+        if (Design.IsDesignMode) return;
+        
         if (LogFilePath is null)
             throw new InvalidOperationException("Tried logging something without calling Logger.Init()! Aborting...");
 

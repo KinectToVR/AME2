@@ -29,8 +29,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
     public Plugins()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         Shared.TeachingTips.PluginsPage.ManagerTeachingTip = PluginsListTeachingTip;

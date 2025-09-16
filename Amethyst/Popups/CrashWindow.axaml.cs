@@ -194,11 +194,13 @@ public sealed partial class CrashWindow : Window
         // Check if there's any launch arguments
         Logger.Info("Validating activation arguments...");
         var activationUri = args.Length > 1 && args[1].StartsWith("amethyst-app:") &&
-              Uri.TryCreate(args[1], UriKind.RelativeOrAbsolute, out var au) ? au
-            : null;
+                            Uri.TryCreate(args[1], UriKind.RelativeOrAbsolute, out var au) ?
+            au :
+            null;
 
         Logger.Info($"Activated via uri of: {activationUri}");
         if (activationUri is not null && activationUri.Segments.Length > 0)
+        {
             CrashHandlerMode = activationUri.Segments.First() switch
             {
                 "crash-already-running" => HandlerMode.AlreadyRunning,
@@ -208,6 +210,7 @@ public sealed partial class CrashWindow : Window
                 "crash-notification" => HandlerMode.Notification,
                 _ => CrashHandlerMode // In any other case
             };
+        }
 
         // If we're OK then don't use recovery mode
         //    and wait + optionally parse the crash
@@ -244,9 +247,11 @@ public sealed partial class CrashWindow : Window
                     {
                         // Overwrite the _latest.log log file
                         if (!string.IsNullOrEmpty(logFileLocation))
+                        {
                             File.Copy(logFileLocation, Path.Combine(
                                 Directory.GetParent(logFileLocation)?.ToString() ?? string.Empty,
                                 "_latest.log"), true);
+                        }
                     }
                     catch (Exception e)
                     {
@@ -419,7 +424,7 @@ public sealed partial class CrashWindow : Window
         {
             // ignored
         }
-        
+
         // SetWindowSize(WindowNative
         //     .GetWindowHandle(this), width, height);
         //

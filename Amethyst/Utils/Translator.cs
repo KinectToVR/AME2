@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
 using Amethyst.Classes;
+using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Markup.Xaml;
@@ -16,7 +17,16 @@ public class Translator : INotifyPropertyChanged
 
     public string String(string key)
     {
-        return Interfacing.LocalizedJsonString(key);
+        if (!Design.IsDesignMode)
+            return Interfacing.LocalizedJsonString(key);
+
+        if (Interfacing.EnglishJsonString(key) == key)
+        {
+            Interfacing.LoadJsonStringResources("en");
+            Interfacing.LoadJsonStringResourcesEnglish();
+        }
+
+        return Interfacing.EnglishJsonString(key);
     }
 
     public string this[string key] => String(key);
@@ -67,17 +77,9 @@ public class TranslateExtension : MarkupExtension
 
     public override object ProvideValue(IServiceProvider serviceProvider)
     {
-        var multi = new MultiBinding
-        {
-            Converter = new TranslateConverter(Key)
-        };
+        var multi = new MultiBinding { Converter = new TranslateConverter(Key) };
 
-        multi.Bindings.Add(new Binding
-        {
-            Source = Translator.Get,
-            Path = nameof(Translator.Culture),
-            Mode = BindingMode.OneWay
-        });
+        multi.Bindings.Add(new Binding { Source = Translator.Get, Path = nameof(Translator.Culture), Mode = BindingMode.OneWay });
 
         foreach (var arg in Arguments)
             multi.Bindings.Add(arg);

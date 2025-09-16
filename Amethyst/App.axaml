@@ -2,10 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sty="using:FluentAvalonia.Styling"
              x:Class="Amethyst.App"
-             xmlns:local="using:Amethyst"
              xmlns:utils="clr-namespace:Amethyst.Utils"
-             xmlns:fluent="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
-             x:DataType="local:App">
+             xmlns:fluent="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent">
     <Application.Resources>
         <ResourceDictionary>
             <utils:InverseBoolConverter x:Key="InverseBoolConverter" />
@@ -14,28 +12,26 @@
             <utils:OpacityHalfBoolConverter x:Key="BoolToOpacityHalfConverter" />
             <utils:OpacityHalfBoolInvertedConverter x:Key="BoolToOpacityHalfInvertedConverter" />
 
-            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="AcrylicBackgroundFillColorBaseBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="AcrylicInAppFillColorDefaultBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="ControlDisplayBackgroundBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="ControlDisplayTextBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="HotPink" />
-            <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumLowBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="SystemFillColorAttentionBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="SystemFillColorNeutralBrush" Color="HotPink" />
-            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="HotPink" />
-            <SolidColorBrush x:Key="AccentButtonBackground" Color="HotPink" />
-            <SolidColorBrush x:Key="AccentButtonForeground" Color="HotPink" />
-            <SolidColorBrush x:Key="CardBackgroundFillColorDefault" Color="HotPink" />
-            <SolidColorBrush x:Key="ContentDialogBackground" Color="HotPink" />
-            <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="HotPink" />
-            <SolidColorBrush x:Key="ContentDialogForeground" Color="HotPink" />
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <!-- <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" -->
+                    <!--               TintOpacity="0.1" TintLuminosityOpacity="0.1" -->
+                    <!--               TintColor="#FF000000" FallbackColor="#20000000" /> -->
+
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="White" />
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="Black" />
+                    <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <!-- <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" -->
+                    <!--               TintOpacity="0.1" TintLuminosityOpacity="0.2" -->
+                    <!--               TintColor="#FF000000" FallbackColor="#33000000" /> -->
+
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="Black" />
+                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="White" />
+                    <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
 
             <Color x:Key="SystemAccentColor">HotPink</Color>
             <GridLength x:Key="ContentDialogButtonSpacing">Auto</GridLength>
@@ -45,6 +41,14 @@
 
             <fluent:SymbolIconSource Symbol="Home" x:Key="HomeIcon" />
             <fluent:SymbolIconSource Symbol="HomeHeart" x:Key="HomeIconFilled" />
+            <fluent:SymbolIconSource Symbol="Settings" x:Key="SettingsIcon" />
+            <fluent:SymbolIconSource Symbol="DocumentSettings" x:Key="SettingsIconFilled" />
+            <fluent:SymbolIconSource Symbol="UsbPlug" x:Key="DevicesIcon" />
+            <fluent:SymbolIconSource Symbol="PlugConnected" x:Key="DevicesIconFilled" />
+            <fluent:SymbolIconSource Symbol="Info" x:Key="InfoIcon" />
+            <fluent:SymbolIconSource Symbol="InfoSparkle" x:Key="InfoIconFilled" />
+            <fluent:SymbolIconSource Symbol="PuzzlePiece" x:Key="PluginsIcon" />
+            <fluent:SymbolIconSource Symbol="PuzzleCube" x:Key="PluginsIconFilled" />
 
             <!-- -->
             <!--     ~1~ Other app resources here @1@ -->
@@ -90,7 +94,7 @@
             <!--         <Setter Property="CornerRadius" Value="4,4,0,0" /> -->
             <!--         <Setter Property="Padding" Value="12" /> -->
             <!--         <Setter Property="BorderThickness" Value="1" /> -->
-            <!--         <Setter Property="BorderBrush" Value="{StaticResource CardStrokeColorDefaultBrush}" /> -->
+            <!--         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" /> -->
             <!--         <Setter Property="Background" Value="{StaticResource CardBackgroundFillColorDefaultBrush}" /> -->
             <!--     </Style> -->
             <!-- -->
@@ -98,7 +102,7 @@
             <!--         <Setter Property="CornerRadius" Value="0,0,0,0" /> -->
             <!--         <Setter Property="Padding" Value="12" /> -->
             <!--         <Setter Property="BorderThickness" Value="1,0,1,1" /> -->
-            <!--         <Setter Property="BorderBrush" Value="{StaticResource CardStrokeColorDefaultBrush}" /> -->
+            <!--         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" /> -->
             <!--         <Setter Property="Background" Value="{StaticResource CardBackgroundFillColorSecondaryBrush}" /> -->
             <!--     </Style> -->
             <!-- -->
@@ -106,7 +110,7 @@
             <!--         <Setter Property="CornerRadius" Value="0,0,4,4" /> -->
             <!--         <Setter Property="Padding" Value="12" /> -->
             <!--         <Setter Property="BorderThickness" Value="1,0,1,1" /> -->
-            <!--         <Setter Property="BorderBrush" Value="{StaticResource CardStrokeColorDefaultBrush}" /> -->
+            <!--         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" /> -->
             <!--         <Setter Property="Background" Value="{StaticResource CardBackgroundFillColorSecondaryBrush}" /> -->
             <!--     </Style> -->
             <!-- -->
@@ -114,7 +118,7 @@
             <!--         <Setter Property="CornerRadius" Value="4" /> -->
             <!--         <Setter Property="Padding" Value="12" /> -->
             <!--         <Setter Property="BorderThickness" Value="1" /> -->
-            <!--         <Setter Property="BorderBrush" Value="{StaticResource CardStrokeColorDefaultBrush}" /> -->
+            <!--         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" /> -->
             <!--         <Setter Property="Background" Value="{StaticResource CardBackgroundFillColorSecondaryBrush}" /> -->
             <!--     </Style> -->
             <!-- -->
@@ -122,7 +126,7 @@
             <!--         <Setter Property="CornerRadius" Value="4" /> -->
             <!--         <Setter Property="Padding" Value="12" /> -->
             <!--         <Setter Property="BorderThickness" Value="1" /> -->
-            <!--         <Setter Property="BorderBrush" Value="{StaticResource CardStrokeColorDefaultBrush}" /> -->
+            <!--         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" /> -->
             <!--         <Setter Property="Background" Value="{StaticResource CardBackgroundFillColorSecondaryBrush}" /> -->
             <!--     </Style> -->
             <!-- -->
@@ -130,56 +134,17 @@
             <!--         <Setter Property="CornerRadius" Value="0,0,4,4" /> -->
             <!--         <Setter Property="Padding" Value="12" /> -->
             <!--         <Setter Property="BorderThickness" Value="1,0,1,1" /> -->
-            <!--         <Setter Property="BorderBrush" Value="{StaticResource CardStrokeColorDefaultBrush}" /> -->
+            <!--         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" /> -->
             <!--         <Setter Property="Background" Value="{StaticResource CardBackgroundFillColorSecondaryBrush}" /> -->
             <!--     </Style> -->
             <!-- -->
-            <!--     ~1~From WinUI-Gallery@1@ -->
-            <!--     <ResourceDictionary.ThemeDictionaries> -->
-            <!--         <ResourceDictionary x:Key="Light"> -->
-            <!--             ~1~ <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" @1@ -->
-            <!--             ~1~               TintOpacity="0.1" TintLuminosityOpacity="0.1" @1@ -->
-            <!--             ~1~               TintColor="#FF000000" FallbackColor="#20000000" /> @1@ -->
-            <!-- -->
-            <!--             <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="White" /> -->
-            <!--             <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="Black" /> -->
-            <!-- -->
-            <!--             <StaticResource x:Key="ControlDisplayBackgroundBrush" -->
-            <!--                             ResourceKey="SolidBackgroundFillColorBaseBrush" /> -->
-            <!--             <StaticResource x:Key="ControlDisplayTextBrush" ResourceKey="SystemFillColorNeutralBrush" /> -->
-            <!--             <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness> -->
-            <!--         </ResourceDictionary> -->
-            <!--         <ResourceDictionary x:Key="Dark"> -->
-            <!--             ~1~ <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" @1@ -->
-            <!--             ~1~               TintOpacity="0.1" TintLuminosityOpacity="0.2" @1@ -->
-            <!--             ~1~               TintColor="#FF000000" FallbackColor="#33000000" /> @1@ -->
-            <!-- -->
-            <!--             <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="Black" /> -->
-            <!--             <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="White" /> -->
-            <!-- -->
-            <!--             <StaticResource x:Key="ControlDisplayBackgroundBrush" -->
-            <!--                             ResourceKey="SolidBackgroundFillColorBaseBrush" /> -->
-            <!--             <StaticResource x:Key="ControlDisplayTextBrush" ResourceKey="SystemFillColorNeutralBrush" /> -->
-            <!--             <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness> -->
-            <!--         </ResourceDictionary> -->
-            <!--         <ResourceDictionary x:Key="HighContrast"> -->
-            <!--             ~1~ <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" @1@ -->
-            <!--             ~1~               TintOpacity="0.1" TintLuminosityOpacity="0.2" @1@ -->
-            <!--             ~1~               TintColor="#FF000000" FallbackColor="#55000000" /> @1@ -->
-            <!-- -->
-            <!--             <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="Black" /> -->
-            <!--             <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="White" /> -->
-            <!-- -->
-            <!--             <SolidColorBrush x:Key="ControlDisplayBackgroundBrush" -->
-            <!--                              Color="{StaticResource SystemColorWindowColor}" /> -->
-            <!--             <SolidColorBrush x:Key="ControlDisplayTextBrush" Color="{StaticResource SystemColorWindowTextColor}" /> -->
-            <!--             <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness> -->
-            <!--         </ResourceDictionary> -->
-            <!--     </ResourceDictionary.ThemeDictionaries> -->
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
         <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="True" />
+        <Style Selector=":is(TopLevel)">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
     </Application.Styles>
 </Application>

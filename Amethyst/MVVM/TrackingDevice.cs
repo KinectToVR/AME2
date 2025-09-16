@@ -100,15 +100,6 @@ public partial class TrackingDevice : INotifyPropertyChanged
     // Mark this as false ALSO if your device supports 360 tracking by itself
     public bool IsFlipSupported => Device.IsFlipSupported;
 
-    // To support settings daemon and register the layout root,
-    // the device must properly report it first
-    // -> will lead to showing an additional 'settings' button
-    // Note: each device has to save its settings independently
-    //       and may use the K2AppData from the Paths' class
-    // Tip: you can hide your device's settings by marking this as 'false',
-    //      and change it back to 'true' when you're ready
-    public bool IsSettingsDaemonSupported => Device.IsSettingsDaemonSupported;
-
     // Should be set up at construction
     // This will allow Amethyst to calculate rotations by itself, additionally
     public bool IsAppOrientationSupported =>

@@ -23,8 +23,6 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
     public JointSettingsExpander()
     {
         InitializeComponent();
-        DataContext = this;
-
         ResubscribeListeners(); // Register for any pending changes
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
     }
@@ -49,17 +47,17 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         }
     }
 
-    private string Header => Interfacing.LocalizedJsonString(
+    public string Header => Interfacing.LocalizedJsonString(
         $"/SharedStrings/Joints/{(TrackersCount > 1 ? "Pairs" : "Enum")}/" +
         $"{(int)(Trackers.FirstOrDefault(x => x.Role == Role)?.Role ?? TrackerType.TrackerHanded)}");
 
-    private bool IsActive => Trackers.All(x => x.IsActive);
+    public bool IsActive => Trackers.All(x => x.IsActive);
 
-    private bool IsSupported => Trackers.All(x => x.IsSupported);
+    public bool IsSupported => Trackers.All(x => x.IsSupported);
 
-    private bool ShowBindingsSection => Trackers.Any(x => x.AvailableInputActions.Count > 0);
+    public bool ShowBindingsSection => Trackers.Any(x => x.AvailableInputActions.Count > 0);
 
-    private bool IsActiveEnabled
+    public bool IsActiveEnabled
     {
         get => Trackers.All(x => x.IsActiveEnabled);
         set
@@ -69,13 +67,13 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         }
     }
 
-    private bool IsTrackerExpanderOpen
+    public bool IsTrackerExpanderOpen
     {
         get => Trackers.FirstOrDefault()?.IsTrackerExpanderOpen ?? false;
         set => Trackers.FirstOrDefault(new AppTracker()).IsTrackerExpanderOpen = value;
     }
 
-    private int PositionTrackingDisplayOption
+    public int PositionTrackingDisplayOption
     {
         get => NoPositionFilteringRequested ? -1 : Trackers.FirstOrDefault()?.PositionTrackingDisplayOption ?? -1;
         set
@@ -90,17 +88,17 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         }
     }
 
-    private int OrientationTrackingDisplayOption
+    public int OrientationTrackingDisplayOption
     {
         get => Trackers.FirstOrDefault()?.OrientationTrackingDisplayOption ?? -1;
         set => Trackers.ToList().ForEach(x => x.OrientationTrackingDisplayOption = value);
     }
 
-    private string ManagingDevicePlaceholder => Trackers.FirstOrDefault()?.ManagingDevicePlaceholder ?? "INVALID";
-    private bool NoPositionFilteringRequested => Trackers.Any(x => x.NoPositionFilteringRequested);
-    private bool AppOrientationSupported => Trackers.All(x => x.AppOrientationSupported);
+    public string ManagingDevicePlaceholder => Trackers.FirstOrDefault()?.ManagingDevicePlaceholder ?? "INVALID";
+    public bool NoPositionFilteringRequested => Trackers.Any(x => x.NoPositionFilteringRequested);
+    public bool AppOrientationSupported => Trackers.All(x => x.AppOrientationSupported);
 
-    private bool Show
+    public bool Show
     {
         get
         {
@@ -123,11 +121,11 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         }
     }
 
-    private string NotSupportedText =>
+    public string NotSupportedText =>
         Interfacing.LocalizedJsonString("/SharedStrings/Joints/NotSupported/Tooltip")
             .Format(AppPlugins.CurrentServiceEndpoint.Name);
 
-    private int TrackersCount =>
+    public int TrackersCount =>
         Trackers.All(x => x.IsSupported) ||
         Trackers.All(x => !x.IsSupported) ?
             Trackers.Count // All the same -> standard
@@ -155,11 +153,6 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(
             propName is string ? propName.ToString() : null));
-    }
-
-    private bool InvertBool(bool v)
-    {
-        return !v;
     }
 
     private void TrackerCombo_OnDropDownOpened(object sender, EventArgs e)

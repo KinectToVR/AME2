@@ -4,12 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
-             x:Class="Amethyst.Views.MainView"
-             xmlns:local="using:Amethyst.Views"
-             x:DataType="local:MainView">
+             x:Class="Amethyst.Views.MainView">
     
     <Grid RowDefinitions="Auto,*">
-        <Grid Name="TitleBarHost"
+        <Grid Name="TitleBarHost" ZIndex="1"
               ColumnDefinitions="Auto,Auto,*,Auto"
               Background="Transparent">
             <Image Margin="12 4"
@@ -39,10 +37,11 @@
             </TextBlock>
 
             <Border Grid.Column="2" Padding="6">
-                <AutoCompleteBox Name="SearchBox" MaxWidth="500" Watermark="Search" />
+                <AutoCompleteBox ZIndex="1" Name="SearchBox" MaxWidth="500" Watermark="Search" />
             </Border>
         </Grid>
 
+        <!-- ReSharper disable once Xaml.MissingGridIndex -->
         <ui:NavigationView AlwaysShowHeader="False"
                            PaneDisplayMode="Left"
                            Grid.RowSpan="2"

@@ -57,10 +57,12 @@ public static class AppPlugins
     public static AppPluginSettings PluginSettings { get; set; } = new();
 
     // Get the base tracking provider device
-    public static TrackingDevice BaseTrackingDevice => TrackingDevicesList[AppData.Settings.TrackingDeviceGuid];
+    public static TrackingDevice BaseTrackingDevice =>
+        TrackingDevicesList.TryGetValue(AppData.Settings.TrackingDeviceGuid, out var result) ? result : DeviceStub.Instance;
 
     // Get the currently in-operation tracking service
-    public static ServiceEndpoint CurrentServiceEndpoint => ServiceEndpointsList[AppData.Settings.ServiceEndpointGuid];
+    public static ServiceEndpoint CurrentServiceEndpoint =>
+        ServiceEndpointsList.TryGetValue(AppData.Settings.ServiceEndpointGuid, out var result) ? result : ServiceStub.Instance;
 
     // Get a <exists, tracking device> by guid
     public static (bool Exists, TrackingDevice Device) GetDevice(string guid)
@@ -114,35 +116,34 @@ public static class AppPlugins
         }
 
         General.AdditionalDeviceErrorsHyperlinkTappedEvent =
-            new Task(() => Dispatcher.UIThread.Post(
-                async () =>
-                {
-                    // Play a sound
-                    AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+            new Task(() => Dispatcher.UIThread.Post(async () =>
+            {
+                // Play a sound
+                AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
 
-                    // Navigate to the devices page
-                    Shared.Main.MainNavigationView.SelectedItem =
-                        Shared.Main.MainNavigationView.MenuItems[2];
+                // Navigate to the devices page
+                Shared.Main.MainNavigationView.SelectedItem =
+                    Shared.Main.MainNavigationView.MenuItems[2];
 
-                    Shared.Main.NavigateToPage("devices",
-                        new EntranceNavigationTransitionInfo());
+                Shared.Main.NavigateToPage("devices",
+                    new EntranceNavigationTransitionInfo());
 
-                    await Task.Delay(500);
+                await Task.Delay(500);
 
-                    // Should already be init-ed after 500ms, but check anyway
-                    if (Devices.DevicesTreeView is null) return;
-                    var devicesListIndex = TrackingDevicesList.Keys.ToList().IndexOf(failingOverrideGuid);
-                    var devicesListNode = Devices.DevicesTreeView.Items[devicesListIndex];
+                // Should already be init-ed after 500ms, but check anyway
+                if (Devices.DevicesTreeView is null) return;
+                var devicesListIndex = TrackingDevicesList.Keys.ToList().IndexOf(failingOverrideGuid);
+                var devicesListNode = Devices.DevicesTreeView.Items[devicesListIndex];
 
-                    var skipAnimation = Devices.DevicesTreeView.SelectedItem == devicesListNode;
-                    Devices.DevicesTreeView.SelectedItem = devicesListNode;
+                var skipAnimation = Devices.DevicesTreeView.SelectedItem == devicesListNode;
+                Devices.DevicesTreeView.SelectedItem = devicesListNode;
 
-                    AppData.Settings.PreviousSelectedTrackingDeviceGuid = failingOverrideGuid;
-                    AppData.Settings.SelectedTrackingDeviceGuid = failingOverrideGuid;
+                AppData.Settings.PreviousSelectedTrackingDeviceGuid = failingOverrideGuid;
+                AppData.Settings.SelectedTrackingDeviceGuid = failingOverrideGuid;
 
-                    await Devices.ReloadSelectedDevice(skipAnimation);
-                    Shared.Events.ReloadDevicesPageEvent?.Set(); // Full reload
-                }));
+                await Devices.ReloadSelectedDevice(skipAnimation);
+                Shared.Events.ReloadDevicesPageEvent?.Set(); // Full reload
+            }));
 
         // Update general tab
         if (General.ErrorWhatText is not null)
@@ -172,8 +173,9 @@ public static class AppPlugins
                 !General.CalibrationButton.IsEnabled || // Don't dim if disabled
                 AppData.Settings.OverrideDevicesGuidMap.Count > 0 ||
                 baseStatusOk // Don't dim if we have overrides or just are OK
-                    ? 1.0
-                    : 0.5;
+                    ?
+                    1.0 :
+                    0.5;
 
             // -- or the single set base device doesn't match the service
             if (AppData.Settings.OverrideDevicesGuidMap.Count <= 0 && baseStatusOk &&
@@ -201,9 +203,10 @@ public static class AppPlugins
                 Interfacing.CurrentAppState =
                     Devices.DevicesTreeView is not null && overrideStatusOk &&
                     AppData.Settings.OverrideDevicesGuidMap
-                        .Contains(AppData.Settings.SelectedTrackingDeviceGuid)
-                        ? "overrides" // Currently managing overrides
-                        : "devices"; // Currently viewing tracking devices
+                        .Contains(AppData.Settings.SelectedTrackingDeviceGuid) ?
+                        "overrides" // Currently managing overrides
+                        :
+                        "devices"; // Currently viewing tracking devices
         }
 
         // Update settings tab
@@ -212,9 +215,10 @@ public static class AppPlugins
         // Overwritten a bit earlier
         Settings.FlipToggle.IsEnabled = currentDevice.IsFlipSupported;
         Settings.FlipDropDown.IsEnabled = currentDevice.IsFlipSupported;
-        Settings.FlipDropDownGrid.Opacity = currentDevice.IsFlipSupported
-            ? 1.0 // If supported : display as normal
-            : 0.5; // IF not : dim a bit (and probably hide)
+        Settings.FlipDropDownGrid.Opacity = currentDevice.IsFlipSupported ?
+            1.0 // If supported : display as normal
+            :
+            0.5; // IF not : dim a bit (and probably hide)
 
         // Update extflip
         CheckFlipSupport();
@@ -251,10 +255,10 @@ public static class AppPlugins
 
         // Update device-provided settings
         Devices.SelectedDeviceSettingsRootLayoutPanel.IsVisible =
-            currentDevice.Device.IsSettingsDaemonSupported ? true : false;
+            currentDevice.Device.SettingsInterfaceRoot is Control;
 
         Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Clear();
-        if (currentDevice.Device.SettingsInterfaceRoot is UserControl root)
+        if (currentDevice.Device.SettingsInterfaceRoot is Control root)
             Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Add(root);
 
         // We're done
@@ -292,9 +296,9 @@ public static class AppPlugins
         Settings.FlipDropDownGrid.Opacity = Settings.FlipToggle.IsEnabled ? 1.0 : 0.5;
         Settings.FlipDropDownContainer.IsVisible =
             CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY" &&
-            Settings.FlipToggle.IsEnabled
-                ? true
-                : false;
+            Settings.FlipToggle.IsEnabled ?
+                true :
+                false;
 
         if (!AppData.Settings.IsFlipEnabled)
         {

@@ -23,8 +23,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
     public SetupSplash()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
                     $"reload handler for '{GetType().FullName}'...");

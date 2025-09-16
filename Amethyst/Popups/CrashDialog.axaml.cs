@@ -37,8 +37,7 @@ public sealed partial class CrashDialog : UserControl
     )
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         DialogTitle.Content = title;
         DialogContent.Text = content;
 

@@ -25,8 +25,8 @@ namespace Amethyst.Pages;
 public sealed partial class General : UserControl, INotifyPropertyChanged
 {
     public static bool IsPreviewActive { get; set; }
-    private bool CalibrationRotationOnly { get; set; }
-    private bool CalibrationNormalMode => !CalibrationRotationOnly;
+    public bool CalibrationRotationOnly { get; set; }
+    public bool CalibrationNormalMode => !CalibrationRotationOnly;
 
     private static string _calibratingDeviceGuid = "";
     private bool _autoCalibrationStillPending;
@@ -47,8 +47,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     public General()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         Shared.General.ToggleTrackersButton = ToggleTrackersButton;
@@ -112,33 +111,33 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     private List<Line> BoneLines { get; } = new(24);
     private List<Ellipse> JointPoints { get; } = new(60);
 
-    private string ServiceSettingsText => Interfacing.LocalizedJsonString(
+    public string ServiceSettingsText => Interfacing.LocalizedJsonString(
         "/SettingsPage/Buttons/ServiceSettings").Format(AppPlugins.CurrentServiceEndpoint.Name);
 
-    private string DeviceSettingsText => Interfacing.LocalizedJsonString(
+    public string DeviceSettingsText => Interfacing.LocalizedJsonString(
         "/GeneralPage/Buttons/DeviceSettings").Format(AppPlugins.BaseTrackingDevice.Name);
 
-    private string AutoStartTipText => Interfacing.LocalizedJsonString(
+    public string AutoStartTipText => Interfacing.LocalizedJsonString(
         "/NUX/Tip2/Content").Format(AppPlugins.CurrentServiceEndpoint.Name);
 
-    private string ServiceStatusLabel => Interfacing.LocalizedJsonString(
+    public string ServiceStatusLabel => Interfacing.LocalizedJsonString(
         "/GeneralPage/Captions/DriverStatus/Label").Format(AppPlugins.CurrentServiceEndpoint.Name);
 
-    private bool AllowCalibration => Interfacing.AppTrackersInitialized && ServiceStatusOk && ServiceNotRelay;
+    public bool AllowCalibration => Interfacing.AppTrackersInitialized && ServiceStatusOk && ServiceNotRelay;
 
-    private bool ServiceStatusError => AppPlugins.CurrentServiceEndpoint.StatusError;
+    public bool ServiceStatusError => AppPlugins.CurrentServiceEndpoint.StatusError;
 
-    private bool ServiceStatusOk => AppPlugins.CurrentServiceEndpoint.StatusOk;
+    public bool ServiceStatusOk => AppPlugins.CurrentServiceEndpoint.StatusOk;
 
-    private bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
+    public bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
 
-    private bool ServiceIsRelay => AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
+    public bool ServiceIsRelay => AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
 
-    private bool DeviceSupportsCamera => AppPlugins.BaseTrackingDevice.IsCameraSupported;
+    public bool DeviceSupportsCamera => AppPlugins.BaseTrackingDevice.IsCameraSupported;
 
     private SolidColorBrush CaptureToggleOnBrush => new(_captureToggleEnabled ? Colors.Black : Colors.White);
 
-    private bool CaptureModeAutomatic
+    public bool CaptureModeAutomatic
     {
         get => AppData.Settings.PoseCaptureAutomatic;
         set
@@ -152,21 +151,21 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         }
     }
 
-    private bool CaptureModeManual => !CaptureModeAutomatic;
+    public bool CaptureModeManual => !CaptureModeAutomatic;
 
-    private double CaptureModeAutomaticOpacity => CaptureModeAutomatic ? 1.0 : 0.0;
+    public double CaptureModeAutomaticOpacity => CaptureModeAutomatic ? 1.0 : 0.0;
 
-    private double CaptureModeManualOpacity => CaptureModeAutomatic ? 0.0 : 1.0;
+    public double CaptureModeManualOpacity => CaptureModeAutomatic ? 0.0 : 1.0;
 
-    private IEnumerable<TrackingDevice> SelectedDevices => new List<TrackingDevice>()
+    public IEnumerable<TrackingDevice> SelectedDevices => new List<TrackingDevice>()
         .Append(AppPlugins.BaseTrackingDevice).Concat(
             AppData.Settings.OverrideDevicesGuidMap.Select(overrideGuid =>
                 AppPlugins.GetDevice(overrideGuid).Device));
 
-    private GridLength TrackingControlsGridHeight => ServiceIsRelay ? new GridLength(1, GridUnitType.Star) : new GridLength(170);
-    private GridLength DeviceControlsGridHeight => ServiceIsRelay ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+    public GridLength TrackingControlsGridHeight => ServiceIsRelay ? new GridLength(1, GridUnitType.Star) : new GridLength(170);
+    public GridLength DeviceControlsGridHeight => ServiceIsRelay ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
 
-    private string[] ServiceStatusText
+    public string[] ServiceStatusText
     {
         get
         {

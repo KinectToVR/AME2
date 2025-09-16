@@ -1,17 +1,15 @@
 ﻿<UserControl
     x:Class="Amethyst.Pages.Plugins"
-    xmlns:local="using:Amethyst.Pages"
-    x:DataType="local:Plugins"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:utils="clr-namespace:Amethyst.Utils"
-    xmlns:classes="using:Amethyst.Classes"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:controls1="clr-namespace:Amethyst.Controls"
-    Loaded="Page_Loaded" mc:Ignorable="d" Background="Transparent">
+    Loaded="Page_Loaded" mc:Ignorable="d" Background="Transparent"
+    x:Name="Root">
 
     <Grid Background="Transparent">
         <Grid SizeChanged="Grid_SizeChanged">
@@ -65,15 +63,15 @@
                                 </Grid.RowDefinitions>
 
                                 <controls:ProgressRing
-                                    IsVisible="{Binding LoadingData}"
-                                    Opacity="{Binding LoadingData, Converter={StaticResource BoolToOpacityConverter}}"
+                                    IsVisible="{Binding #Root.LoadingData}"
+                                    Opacity="{Binding #Root.LoadingData, Converter={StaticResource BoolToOpacityConverter}}"
                                     Width="50" Height="50" Margin="30"
                                     HorizontalAlignment="Center">
                                 </controls:ProgressRing>
 
                                 <Grid Grid.Row="0"
-                                      IsVisible="{Binding FinishedLoadingData}"
-                                      Opacity="{Binding FinishedLoadingData, Converter={StaticResource BoolToOpacityConverter}}">
+                                      IsVisible="{Binding #Root.FinishedLoadingData}"
+                                      Opacity="{Binding #Root.FinishedLoadingData, Converter={StaticResource BoolToOpacityConverter}}">
 
                                     <TextBlock FontWeight="SemiBold" x:Name="PluginStoreTipDummyContextDummy"
                                                Text="Devices"
@@ -152,7 +150,7 @@
                                                     HorizontalAlignment="Center" Margin="0,-55,0,0">
                                             <TextBlock FontSize="90" Margin="0,0,0,15"
                                                        TextWrapping="Wrap" x:Name="DeviceCodeTextBlock"
-                                                       Foreground="{StaticResource SystemFillColorAttentionBrush}"
+                                                       Foreground="{DynamicResource SystemFillColorAttentionBrush}"
                                                        FontFamily="Consolas" />
                                             <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap"
                                                        FontSize="14"
@@ -208,7 +206,7 @@
                                                       HorizontalAlignment="Stretch">
                                             <controls:ItemsRepeater HorizontalAlignment="Stretch"
                                                                     Margin="0,0,0,20"
-                                                                    ItemsSource="{Binding FoundStorePluginsList}">
+                                                                    ItemsSource="{Binding #Root.FoundStorePluginsList}">
 
                                                 <controls:ItemsRepeater.ItemTemplate>
                                                     <DataTemplate x:DataType="mvvm:StorePlugin">
@@ -224,7 +222,7 @@
                                                                             Orientation="Horizontal">
 
                                                                     <controls:InfoBadge
-                                                                        Background="{StaticResource SystemFillColorAttentionBrush}"
+                                                                        Background="{DynamicResource SystemFillColorAttentionBrush}"
                                                                         HorizontalAlignment="Left"
                                                                         VerticalAlignment="Top"
                                                                         IsVisible="{Binding Official}"
@@ -635,7 +633,7 @@
                                             <Run
                                                 Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/RateTip/Link'}"
                                                 TextDecorations="Underline"
-                                                Foreground="{StaticResource SystemFillColorAttentionBrush}" />
+                                                Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
                                             <Run
                                                 Text="{utils:Translate '/SharedStrings/Plugins/Store/Headers/RateTip/End'}" />
                                         </TextBlock>
@@ -667,11 +665,11 @@
 
                             <controls1:LoadAttemptedPluginsView
                                 x:Name="LoadedPluginsView"
-                                DisplayedPlugins="{Binding LoadedPluginsList}" />
+                                DisplayedPlugins="{Binding #Root.LoadedPluginsList}" />
 
                             <controls1:LoadAttemptedPluginsView
                                 x:Name="ErredPluginsView"
-                                DisplayedPlugins="{Binding ErrorPluginsList}" />
+                                DisplayedPlugins="{Binding #Root.ErrorPluginsList}" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

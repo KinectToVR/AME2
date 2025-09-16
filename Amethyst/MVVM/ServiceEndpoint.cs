@@ -31,15 +31,6 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
     // Underlying service handler
     public IServiceEndpoint Service { get; } = service;
 
-    // To support settings daemon and register the layout root,
-    // the device must properly report it first
-    // -> will lead to showing an additional 'settings' button
-    // Note: each device has to save its settings independently
-    //       and may use the K2AppData from the Paths' class
-    // Tip: you can hide your device's settings by marking this as 'false',
-    //      and change it back to 'true' when you're ready
-    public bool IsSettingsDaemonSupported => Service.IsSettingsDaemonSupported;
-
     // Settings UI root / MUST BE OF TYPE Microsoft.UI.Xaml.Controls.Page
     // Return new() of your implemented Page, and that's basically it!
     public object SettingsInterfaceRoot => Service.SettingsInterfaceRoot;

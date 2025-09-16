@@ -1,7 +1,5 @@
 ﻿<UserControl
     x:Class="Amethyst.Installer.Controls.TitleControl"
-    xmlns:local="using:Amethyst.Installer.Controls"
-    x:DataType="local:TitleControl"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:utils="clr-namespace:Amethyst.Utils">

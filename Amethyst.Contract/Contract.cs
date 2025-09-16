@@ -100,18 +100,6 @@ public interface ITrackingDevice
     bool IsAppOrientationSupported { get; }
 
     /// <summary>
-    ///     To support settings daemon and register the layout root,
-    ///     the device must properly report it first
-    ///     -> will lead to showing an additional 'settings' button
-    ///     Note: each device has to save its settings independently
-    ///     and may use the K2AppData from the Paths' class
-    ///     Tip: you can hide your device's settings by marking this as 'false',
-    ///     and change it back to 'true' when you're ready
-    /// </summary>
-    [DefaultValue(false)]
-    bool IsSettingsDaemonSupported { get; }
-
-    /// <summary>
     ///     Settings UI root / MUST BE OF TYPE Avalonia.Controls.UserControl
     ///     Return new() of your implemented Page, and that's basically it!
     /// </summary>
@@ -174,18 +162,6 @@ public interface ITrackingDevice
 /// </summary>
 public interface IServiceEndpoint
 {
-    /// <summary>
-    ///     To support settings daemon and register the layout root,
-    ///     the device must properly report it first
-    ///     -> will lead to showing an additional 'settings' button
-    ///     Note: each device has to save its settings independently
-    ///     and may use the K2AppData from the Paths' class
-    ///     Tip: you can hide your device's settings by marking this as 'false',
-    ///     and change it back to 'true' when you're ready
-    /// </summary>
-    [DefaultValue(false)]
-    bool IsSettingsDaemonSupported { get; }
-
     /// <summary>
     ///     Settings UI root / MUST BE OF TYPE Microsoft.UI.Xaml.Controls.Page
     ///     Return new() of your implemented Page, and that's basically it!

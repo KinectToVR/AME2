@@ -24,8 +24,7 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
     public SetupDevices()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
                     $"reload handler for '{GetType().FullName}'...");

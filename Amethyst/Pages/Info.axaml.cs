@@ -22,8 +22,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
     public Info()
     {
         InitializeComponent();
-        DataContext = this;
-
+        
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Shared.TeachingTips.InfoPage.HelpTeachingTip = HelpTeachingTip;
 

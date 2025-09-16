@@ -7,14 +7,18 @@ using Avalonia.Threading;
 using DesktopNotifications;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
-using FluentAvalonia.UI.Windowing;
 using Markdown.Avalonia;
+using Symbol = FluentIcons.Common.Symbol;
+using SymbolIcon = FluentIcons.Avalonia.SymbolIcon;
 
 namespace Amethyst.Classes;
 
 public static class Shared
 {
-    public static IStorageProvider Storage => Main.Window?.StorageProvider;
+    public static IStorageProvider Storage
+    {
+        get => Main.Window?.StorageProvider;
+    }
 
     public static class Events
     {
@@ -65,8 +69,6 @@ public static class Shared
 
     public static class Main
     {
-        public static TopLevel TopLevel => TopLevel.GetTopLevel(Window);
-        
         // Vector of std.pair holding the Navigation Tag and the relative Navigation Page.
         public static List<(string Tag, Type Page)> Pages;
 
@@ -75,10 +77,6 @@ public static class Shared
         public static bool MainWindowLoaded = false;
 
         public static Window Window;
-        public static AppWindow AppWindow;
-        public static IntPtr AppWindowId;
-
-        public static Dispatcher Dispatcher => Dispatcher.UIThread; // TODO
 
         public static Grid
             InterfaceBlockerGrid, NavigationBlockerGrid, MainGrid;
@@ -106,12 +104,14 @@ public static class Shared
         public static SemaphoreSlim EulaFlyoutClosed = new(0);
         public static INotificationManager NotificationManager; // TODO
 
-        public class DispatcherHelper
+        public static TopLevel TopLevel
         {
-            public void TryEnqueue(Action action, DispatcherPriority priority = default)
-            {
-                Dispatcher.UIThread.Post(action, priority);
-            }
+            get => TopLevel.GetTopLevel(Window);
+        }
+
+        public static Dispatcher Dispatcher
+        {
+            get => Dispatcher.UIThread; // TODO
         }
 
         // Navigate the main view (w/ animations)
@@ -127,60 +127,65 @@ public static class Shared
             if (page is null || preNavPageType == page) return;
 
             if (Pages.Any(p => p.Page == preNavPageType))
+            {
                 AppSounds.PlayAppSound(
                     Pages.IndexOf(Pages.First(p => p.Page == page)) >=
-                    Pages.IndexOf(Pages.First(p => p.Page == preNavPageType))
-                        ? AppSounds.AppSoundType.MoveNext
-                        : AppSounds.AppSoundType.MovePrevious);
+                    Pages.IndexOf(Pages.First(p => p.Page == preNavPageType)) ?
+                        AppSounds.AppSoundType.MoveNext :
+                        AppSounds.AppSoundType.MovePrevious);
+            }
 
             // Switch bring back the current item to the base state
             if (!string.IsNullOrEmpty(preNavPageType?.Name))
+            {
                 switch (preNavPageType.FullName)
                 {
                     case "Amethyst.Pages.General":
                         NavigationItems.NavViewGeneralButtonLabel.Opacity = 1.0;
 
                         NavigationItems.NavViewGeneralButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewGeneralButtonIcon.Symbol = FluentIcons.Common.Symbol.Home;
+                        NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
                         break;
                     case "Amethyst.Pages.Settings":
                         NavigationItems.NavViewSettingsButtonLabel.Opacity = 1.0;
 
                         NavigationItems.NavViewSettingsButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewSettingsButtonIcon.Symbol = FluentIcons.Common.Symbol.Settings;
+                        NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
                         break;
                     case "Amethyst.Pages.Devices":
                         NavigationItems.NavViewDevicesButtonLabel.Opacity = 1.0;
 
                         NavigationItems.NavViewDevicesButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewDevicesButtonIcon.Symbol = FluentIcons.Common.Symbol.PlugDisconnected;
+                        NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugDisconnected;
                         break;
                     case "Amethyst.Pages.Info":
                         NavigationItems.NavViewInfoButtonLabel.Opacity = 1.0;
 
                         NavigationItems.NavViewInfoButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewInfoButtonIcon.Symbol = FluentIcons.Common.Symbol.Info;
+                        NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
                         break;
                     case "Amethyst.Pages.Plugins":
                         NavigationItems.NavViewPluginsButtonLabel.Opacity = 1.0;
 
                         NavigationItems.NavViewPluginsButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewPluginsButtonIcon.Symbol = FluentIcons.Common.Symbol.PuzzlePiece;
+                        NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
                         break;
                 }
+            }
 
             // Switch the next navview item to the active state
             if (!string.IsNullOrEmpty(page.Name))
+            {
                 switch (page.FullName)
                 {
                     case "Amethyst.Pages.General":
-                        NavigationItems.NavViewGeneralButtonIcon.Symbol = FluentIcons.Common.Symbol.Home;
+                        NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
                         NavigationItems.NavViewGeneralButtonIcon.Foreground = AttentionBrush;
 
                         NavigationItems.NavViewGeneralButtonLabel.Opacity = 0.0;
                         break;
                     case "Amethyst.Pages.Settings":
-                        NavigationItems.NavViewSettingsButtonIcon.Symbol = FluentIcons.Common.Symbol.Settings;
+                        NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
                         NavigationItems.NavViewSettingsButtonIcon.Foreground = AttentionBrush;
 
                         NavigationItems.NavViewSettingsButtonLabel.Opacity = 0.0;
@@ -189,10 +194,10 @@ public static class Shared
                         NavigationItems.NavViewDevicesButtonLabel.Opacity = 0.0;
 
                         NavigationItems.NavViewDevicesButtonIcon.Foreground = AttentionBrush;
-                        NavigationItems.NavViewDevicesButtonIcon.Symbol = FluentIcons.Common.Symbol.PlugConnected;
+                        NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugConnected;
                         break;
                     case "Amethyst.Pages.Info":
-                        NavigationItems.NavViewInfoButtonIcon.Symbol = FluentIcons.Common.Symbol.Info;
+                        NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
                         NavigationItems.NavViewInfoButtonIcon.Foreground = AttentionBrush;
 
                         NavigationItems.NavViewInfoButtonLabel.Opacity = 0.0;
@@ -201,9 +206,10 @@ public static class Shared
                         NavigationItems.NavViewPluginsButtonLabel.Opacity = 0.0;
 
                         NavigationItems.NavViewPluginsButtonIcon.Foreground = AttentionBrush;
-                        NavigationItems.NavViewPluginsButtonIcon.Symbol = FluentIcons.Common.Symbol.PuzzlePiece; // TODO filled ones
+                        NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece; // TODO filled ones
                         break;
                 }
+            }
 
             Interfacing.CurrentPageTag = navItemTag; // Cache the current page tag
             Interfacing.CurrentPageClass = page.FullName; // Cache the current page tag
@@ -211,9 +217,17 @@ public static class Shared
             MainContentFrame.Navigate(page, null, transitionInfo);
         }
 
+        public class DispatcherHelper
+        {
+            public void TryEnqueue(Action action, DispatcherPriority priority = default)
+            {
+                Dispatcher.UIThread.Post(action, priority);
+            }
+        }
+
         public static class NavigationItems
         {
-            public static FluentIcons.Avalonia.SymbolIcon
+            public static SymbolIcon
                 NavViewGeneralButtonIcon,
                 NavViewSettingsButtonIcon,
                 NavViewDevicesButtonIcon,

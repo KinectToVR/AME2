@@ -1,6 +1,4 @@
 <Grid x:Class="Amethyst.Controls.ReplayManagerControl"
-      xmlns:local="using:Amethyst.Controls"
-      x:DataType="local:ReplayManagerControl"
       xmlns="https://github.com/avaloniaui"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:classes="using:Amethyst.Classes"
@@ -9,7 +7,8 @@
       xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
       VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
       MaxWidth="790" MinWidth="790" MaxHeight="475" MinHeight="475"
-      Loaded="ReplayManagerControl_OnLoaded">
+      Loaded="ReplayManagerControl_OnLoaded"
+      x:Name="Root">
 
     <!--Inner grid-->
     <Grid VerticalAlignment="Stretch" MaxWidth="790" MinWidth="790"
@@ -23,8 +22,8 @@
                           Padding="20,0, 13, 0" Margin="-20,0, -15, 0">
                 <ListBox x:Name="RecordingsListView"
                          SelectionChanged="RecordingsListView_OnSelectionChanged"
-                         IsEnabled="{Binding AllowInteractions}"
-                         ItemsSource="{Binding Recordings}">
+                         IsEnabled="{Binding #Root.AllowInteractions}"
+                         ItemsSource="{Binding #Root.Recordings}">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="classes:TrackingRecordingBase">
                             <TextBlock Text="{Binding Name}" />
@@ -35,9 +34,9 @@
 
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
                 <controls:MenuFlyoutItem Text="{utils:Translate '/Recordings/Picker/Options/New'}"
-                                         Click="NewRecordingItem_OnClick" IsEnabled="{Binding AllowInteractions}" />
+                                         Click="NewRecordingItem_OnClick" IsEnabled="{Binding #Root.AllowInteractions}" />
                 <Button Grid.Column="1" Click="ImportRecordingItem_OnClick" Height="36"
-                        IsEnabled="{Binding AllowInteractions}"
+                        IsEnabled="{Binding #Root.AllowInteractions}"
                         BorderThickness="0" Background="Transparent">
                     <Viewbox MaxHeight="16" MaxWidth="16">
                         <avalonia:SymbolIcon Symbol="ArrowDownload" />
@@ -49,31 +48,31 @@
         <!--The preview part-->
         <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*"
               Margin="-8,0,0,-2" x:Name="PreviewGrid">
-            <TextBlock FontWeight="SemiBold" Text="{Binding SelectedRecordingName}"
-                       IsVisible="{Binding IsAddingNewRecordingInverse}"
+            <TextBlock FontWeight="SemiBold" Text="{Binding #Root.SelectedRecordingName}"
+                       IsVisible="{Binding #Root.IsAddingNewRecordingInverse}"
                        VerticalAlignment="Top" HorizontalAlignment="Left" MaxWidth="370"
                        FontSize="26" Margin="0,-7,0,0" TextTrimming="CharacterEllipsis" />
 
-            <TextBox Grid.Row="0" FontWeight="SemiBold" Text="{Binding SelectedRecordingName, Mode=TwoWay}"
-                     IsEnabled="{Binding AllowInteractions}"
-                     IsVisible="{Binding IsAddingNewRecording}"
+            <TextBox Grid.Row="0" FontWeight="SemiBold" Text="{Binding #Root.SelectedRecordingName, Mode=TwoWay}"
+                     IsEnabled="{Binding #Root.AllowInteractions}"
+                     IsVisible="{Binding #Root.IsAddingNewRecording}"
                      Watermark="{utils:Translate '/SettingsPage/Placeholders/NewRecording'}"
                      VerticalAlignment="Top" HorizontalAlignment="Left"
                      FontSize="20" Margin="0,-5,0,5" Background="Transparent"
                      MaxWidth="370" MinWidth="370" AcceptsReturn="False" TextWrapping="NoWrap" />
 
-            <SplitButton Click="RecordingPlayButton_OnClick" IsEnabled="{Binding RecordingValid}"
-                         IsVisible="{Binding ShowPlayButton}" x:Name="RecordingPlayButton"
+            <SplitButton Click="RecordingPlayButton_OnClick" IsEnabled="{Binding #Root.RecordingValid}"
+                         IsVisible="{Binding #Root.ShowPlayButton}" x:Name="RecordingPlayButton"
                          Content="{utils:Translate '/Recordings/Buttons/Play'}"
                          HorizontalAlignment="Right" VerticalAlignment="Top"
                          Grid.Row="0" Margin="0,-2,0,0">
                 <SplitButton.Flyout>
                     <Flyout Placement="Bottom">
                         <StackPanel Orientation="Vertical" Spacing="8">
-                            <Button Click="ExportRecording_OnClick" IsEnabled="{Binding RecordingValid}"
+                            <Button Click="ExportRecording_OnClick" IsEnabled="{Binding #Root.RecordingValid}"
                                     HorizontalAlignment="Stretch"
                                     Content="{utils:Translate '/Recordings/Buttons/Export'}" />
-                            <Button Click="RemoveRecording_OnClick" IsEnabled="{Binding RecordingValid}"
+                            <Button Click="RemoveRecording_OnClick" IsEnabled="{Binding #Root.RecordingValid}"
                                     HorizontalAlignment="Stretch"
                                     Content="{utils:Translate '/Recordings/Buttons/Remove'}" />
                         </StackPanel>
@@ -81,29 +80,29 @@
                 </SplitButton.Flyout>
             </SplitButton>
 
-            <Button Click="StartRecordingButton_OnClick" IsEnabled="{Binding RecordingValid}"
-                    Content="{Binding ActionButtonContent}"
+            <Button Click="StartRecordingButton_OnClick" IsEnabled="{Binding #Root.RecordingValid}"
+                    Content="{Binding #Root.ActionButtonContent}"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Opacity="{Binding ActionButtonOpacity}"
-                    IsVisible="{Binding IsAddingNewRecording}"
+                    Opacity="{Binding #Root.ActionButtonOpacity}"
+                    IsVisible="{Binding #Root.IsAddingNewRecording}"
                     Grid.Row="0" Margin="0,-2,0,0" />
 
             <Button Click="CancelButton_OnClick"
-                    Content="{Binding CancelButtonText}"
+                    Content="{Binding #Root.CancelButtonText}"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Opacity="{Binding CancelButtonOpacity}"
-                    IsHitTestVisible="{Binding ShowCancelButton}"
+                    Opacity="{Binding #Root.CancelButtonOpacity}"
+                    IsHitTestVisible="{Binding #Root.ShowCancelButton}"
                     Grid.Row="0" Margin="0,-2,0,0" />
 
             <Button IsEnabled="False"
                     Content="{utils:Translate '/Recordings/Buttons/SettingUp'}"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                    Opacity="{Binding BlockedButtonOpacity}"
-                    IsHitTestVisible="{Binding ShowBlockedButton}"
+                    Opacity="{Binding #Root.BlockedButtonOpacity}"
+                    IsHitTestVisible="{Binding #Root.ShowBlockedButton}"
                     Grid.Row="0" Margin="0,-2,0,0" />
 
             <!--"Select to preview" grid-->
-            <Grid Grid.Row="2" Opacity="0.75" IsVisible="{Binding SelectionInvalid}">
+            <Grid Grid.Row="2" Opacity="0.75" IsVisible="{Binding #Root.SelectionInvalid}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="8*" MinWidth="250" MaxWidth="500" />
@@ -123,24 +122,24 @@
             <Grid Grid.Row="2" RowDefinitions="Auto, *" RowSpacing="12">
 
                 <HyperlinkButton HorizontalAlignment="Left"
-                                 IsVisible="{Binding ShowFolderName}"
+                                 IsVisible="{Binding #Root.ShowFolderName}"
                                  Click="FolderName_OnTapped" Margin="2,0,0,0"
                                  FontSize="14" Grid.Row="0" HorizontalContentAlignment="Left"
-                                 Content="{Binding SelectedRecordingFilename}" Opacity="0.75" />
+                                 Content="{Binding #Root.SelectedRecordingFilename}" Opacity="0.75" />
 
                 <!--New recording stuff-->
                 <Grid Grid.Row="1" RowDefinitions="2*, Auto, Auto, Auto, 3*" RowSpacing="12"
-                      IsVisible="{Binding IsAddingNewRecording}">
+                      IsVisible="{Binding #Root.IsAddingNewRecording}">
 
                     <Border Grid.Row="2" Width="90" Height="90" CornerRadius="100"
                             BorderThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center"
                             BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}"
                             x:Name="PointCaptureStabilityBorder" />
 
-                    <TextBlock x:Name="InstructionsLabelPrimary" Grid.Row="3" Text="{Binding InstructionsText[0]}"
+                    <TextBlock x:Name="InstructionsLabelPrimary" Grid.Row="3" Text="{Binding #Root.InstructionsText[0]}"
                                VerticalAlignment="Center" Margin="0,5,0,-6"
                                HorizontalAlignment="Center" FontSize="21" FontWeight="SemiBold" />
-                    <TextBlock x:Name="InstructionsLabelSecondary" Grid.Row="4" Text="{Binding InstructionsText[1]}"
+                    <TextBlock x:Name="InstructionsLabelSecondary" Grid.Row="4" Text="{Binding #Root.InstructionsText[1]}"
                                VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="15"
                                FontWeight="Normal" />
                 </Grid>

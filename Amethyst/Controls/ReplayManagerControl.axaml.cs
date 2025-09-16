@@ -20,8 +20,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     public ReplayManagerControl()
     {
         InitializeComponent();
-        DataContext = this;
-    }
+            }
 
     public TrackingRecording SelectedRecording { get; set; }
     public RecordingStageType RecordingStage { get; set; } = RecordingStageType.Waiting;
@@ -31,7 +30,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     public bool RecordingValid => !string.IsNullOrEmpty(SelectedRecording?.Name) && AllowInteractions;
     public bool AllowInteractions => !Manager.IsWorking && !BlockInteractions;
     public double ActionButtonOpacity => IsAddingNewRecording && AllowInteractions ? 1.0 : 0.0;
-    private bool BlockInteractions { get; set; }
+    public bool BlockInteractions { get; set; }
     private Exception ServiceException { get; set; }
     public bool SelectionInvalid => SelectedRecording is null;
     public bool ShowPlayButton => !IsAddingNewRecording && !BlockInteractions;
@@ -46,7 +45,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     public IEnumerable<TrackingRecordingBase> Recordings =>
         Manager.Recordings.Select(TrackingRecordingBase (x) => x);
 
-    private string CancelButtonText => Interfacing.LocalizedJsonString(
+    public string CancelButtonText => Interfacing.LocalizedJsonString(
         Manager.IsRecording ? "/GeneralPage/Buttons/Cancel" : "/Main/InfoBars/Playback/Stop");
 
     public string ActionButtonContent => Interfacing.LocalizedJsonString(

@@ -1,14 +1,10 @@
 ﻿<UserControl
     x:Class="Amethyst.Installer.Views.SetupError"
-    xmlns:local="using:Amethyst.Installer.Views"
-    x:DataType="local:SetupError"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-
     xmlns:utils="clr-namespace:Amethyst.Utils"
-    xmlns:viewModels="using:Amethyst.Installer.ViewModels"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
-    Loaded="Page_Loaded">
+    Loaded="Page_Loaded" x:Name="Root">
 
     <Grid>
         <Grid Margin="0,0,0,3" VerticalAlignment="Top" HorizontalAlignment="Left">
@@ -26,7 +22,7 @@
                        TextWrapping="NoWrap" Margin="110,14,0,0"
                        Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
                        FontSize="10" FontWeight="SemiLight" IsVisible="True"
-                       Foreground="{StaticResource SystemFillColorNeutralBrush}">
+                       Foreground="{DynamicResource TextFillColorTertiaryBrush}">
             </TextBlock>
         </Grid>
 
@@ -47,29 +43,29 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="1" FontSize="47" MaxWidth="700" TextWrapping="Wrap"
-                           Text="{Binding Error.Title}" TextAlignment="Center"
+                           Text="{Binding #Root.Error.Title}" TextAlignment="Center"
                            HorizontalAlignment="Center" Margin="0,0,0,20" />
 
-                <Viewbox Grid.Row="3" IsVisible="{Binding Error.HasIcon}"
+                <Viewbox Grid.Row="3" IsVisible="{Binding #Root.Error.HasIcon}"
                          Height="150" Width="150" Margin="-28,0,0,0" Stretch="Uniform">
                     <!-- <icons:FluentIconElement HorizontalAlignment="Center" -->
                     <!--                          Symbol="{Binding Error.Icon.Symbol}" /> -->
                 </Viewbox>
 
                 <Grid Grid.Row="5" Height="30"
-                      IsVisible="{Binding Error.HasAction, Converter={StaticResource InverseBoolConverter}}" />
+                      IsVisible="{Binding #Root.Error.HasAction, Converter={StaticResource InverseBoolConverter}}" />
 
                 <TextBlock Grid.Row="6" FontSize="15"
-                           Text="{Binding Error.Message}" TextWrapping="Wrap"
+                           Text="{Binding #Root.Error.Message}" TextWrapping="Wrap"
                            HorizontalAlignment="Center" MaxWidth="700" />
 
                 <Button Grid.Row="8" Classes="Accent"
-                        HorizontalAlignment="Center" Content="{Binding Error.ActionMessage}"
-                        IsVisible="{Binding Error.HasAction}" Click="ActionButton_Click" />
+                        HorizontalAlignment="Center" Content="{Binding #Root.Error.ActionMessage}"
+                        IsVisible="{Binding #Root.Error.HasAction}" Click="ActionButton_Click" />
 
                 <TextBlock Grid.Row="10"
                            Text="{utils:Translate '/Installer/Views/SetupError/Continue'}"
-                           IsVisible="{Binding Error.CanContinue}"
+                           IsVisible="{Binding #Root.Error.CanContinue}"
                            TextTrimming="CharacterEllipsis" Opacity="0.5"
                            TextDecorations="Underline" Tapped="ContinueTextBlock_Tapped"
                            HorizontalAlignment="Center" Margin="0,12">
@@ -102,8 +98,8 @@
 
         <Grid>
             <controls:TeachingTip x:Name="ContextTeachingTip"
-                                  Title="{Binding Error.TipTitle}"
-                                  Subtitle="{Binding Error.TipMessage}"
+                                  Title="{Binding #Root.Error.TipTitle}"
+                                  Subtitle="{Binding #Root.Error.TipMessage}"
                                   ActionButtonContent="{utils:Translate '/Installer/Views/SetupError/Continue'}"
                                   ActionButtonClick="ContextTeachingTip_ActionButtonClick"
                                   Closing="ContextTeachingTip_Closing"

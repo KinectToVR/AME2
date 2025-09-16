@@ -1,17 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-
 <Window x:Class="Amethyst.Popups.CrashWindow"
-    xmlns:local="using:Amethyst.Popups"
-    x:DataType="local:CrashWindow"
         xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid x:Name="RGrid">
-        <Grid ZIndex="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="28" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
+        <Grid ZIndex="1" RowDefinitions="28,*">
             <Grid Background="Transparent" VerticalAlignment="Stretch"
                   HorizontalAlignment="Stretch" x:Name="DragElement" ZIndex="1" />
         </Grid>

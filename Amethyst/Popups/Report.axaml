@@ -3,14 +3,11 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:utils="clr-namespace:Amethyst.Utils"
-             xmlns:popups="using:Amethyst.Popups"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="1200"
              x:Class="Amethyst.Popups.Report"
-             xmlns:local="using:Amethyst.Popups"
              xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
-             x:DataType="local:Report"
              x:CompileBindings="True"
-             Loaded="Page_Loaded">
+             Loaded="Page_Loaded" x:Name="Root">
 
     <Grid Margin="15,0" IsTabStop="True">
         <Grid.RowDefinitions>
@@ -44,7 +41,7 @@
                            Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
                            FontSize="10" FontWeight="SemiLight" x:Name="PreviewBadgeLabel"
                            IsVisible="False"
-                           Foreground="{StaticResource SystemFillColorNeutralBrush}">
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}">
                     <TextBlock.Transitions>
                         <Transitions>
                             <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
@@ -53,7 +50,7 @@
                 </TextBlock>
             </Grid>
 
-            <ScrollViewer Grid.Row="1" Padding="20,-20" Margin="-20,20,-20,20">
+            <ScrollViewer Grid.Row="1" Padding="20,0" Margin="-20,0">
                 <Grid HorizontalAlignment="Stretch">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -73,9 +70,9 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Border Background="{StaticResource CardBackgroundFillColorDefault}"
+                            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                                   HorizontalAlignment="Center" CornerRadius="4" BorderThickness="1"
-                                  Opacity="{Binding DragGridOpacity}">
+                                  Opacity="{Binding #Root.DragGridOpacity}">
                                 
                                 <!-- <GridView IsEnabled="{Binding IsNotElevated}" -->
                                 <!--           ItemsSource="{Binding CollectedFiles}" -->
@@ -105,7 +102,7 @@
                             </Border>
 
                             <TextBlock Margin="0,20,0,0" TextWrapping="Wrap"
-                                       Grid.Row="1" Opacity="0.8" Text="{Binding DragCaption}" />
+                                       Grid.Row="1" Opacity="0.8" Text="{Binding #Root.DragCaption}" />
                         </Grid>
                     </StackPanel>
 

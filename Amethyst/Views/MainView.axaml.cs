@@ -1,17 +1,16 @@
 using Amethyst.MVVM;
 using Amethyst.Pages;
 using Amethyst.Services;
+using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using FluentAvalonia.Core;
 using FluentAvalonia.UI.Controls;
-using FluentAvalonia.UI.Media.Animation;
 using FluentAvalonia.UI.Navigation;
 using FluentAvalonia.UI.Windowing;
 
@@ -19,10 +18,14 @@ namespace Amethyst.Views;
 
 public partial class MainView : UserControl
 {
+    private bool _isDesktop;
+
     public MainView()
     {
+        Logger.Info($"Constructing a new {GetType()}...");
+        Logger.Info("Initializing shared XAML components...");
+
         InitializeComponent();
-        DataContext = this;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -36,7 +39,7 @@ public partial class MainView : UserControl
         FrameView.NavigationPageFactory = new NavigationFactory(vm);
         NavigationService.Instance.SetFrame(FrameView);
         // NavigationService.Instance.SetOverlayHost(OverlayHost);
-        
+
         // On desktop, the window will call this during the splashscreen
         if (e.Root is AppWindow aw)
         {
@@ -67,17 +70,10 @@ public partial class MainView : UserControl
 
     public void InitializeNavigationPages()
     {
-        string GetControlsList(string name)
-        {
-            using (var stream = AssetLoader.Open(new Uri(name)))
-            using (StreamReader reader = new StreamReader(stream))
-            {
-                return reader.ReadToEnd();
-            }
-        }
-
-        var mainPages = new List<string> { "Home" }.Select(x => new MainPageViewModelBase { Tag = x, NavHeader = x, IconKey = $"{x}Icon" });
-        var footerPages = new List<string> { "Home" }.Select(x => new MainPageViewModelBase { Tag = x, NavHeader = x, IconKey = $"{x}Icon", ShowsInFooter = true });
+        var mainPages = new List<string> { "Home", "Settings", "Devices", "Info" }
+            .Select(x => new MainPageViewModelBase { Tag = x, NavHeader = x, IconKey = $"{x}Icon" });
+        var footerPages = new List<string> { "Plugins" }
+            .Select(x => new MainPageViewModelBase { Tag = x, NavHeader = x, IconKey = $"{x}Icon", ShowsInFooter = true });
 
         var pages = mainPages.Concat(footerPages).ToList();
 
@@ -158,11 +154,11 @@ public partial class MainView : UserControl
             //     ((cpb.TargetType == null && nvi.Tag is CoreControlsPageViewModel) ||
             //      (cpb.TargetType != null && nvi.Tag is FAControlsOverviewPageViewModel)))
             // {
-            var info = new SuppressNavigationTransitionInfo();
+            // var info = new SuppressNavigationTransitionInfo();
             // }
             // else
             // {
-            //     info = e.RecommendedNavigationTransitionInfo;
+            var info = e.RecommendedNavigationTransitionInfo;
             // }
 
             NavigationService.Instance.NavigateFromContext(nvi.Tag, info);
@@ -226,7 +222,6 @@ public partial class MainView : UserControl
 
         if (t is MainPageViewModelBase model)
             item.IconSource = this.TryFindResource(selected ? model.IconFilledKey : model.IconKey, out var value) ? (IconSource)value : null;
-        
     }
 
     private async void AnimateContentForBackButton(bool show)
@@ -279,10 +274,7 @@ public partial class MainView : UserControl
             await ani.RunAsync(MainWindowIcon);
         }
     }
-
-    private bool _isDesktop;
 }
-
 
 public class NavigationFactory : INavigationPageFactory
 {
@@ -300,13 +292,19 @@ public class NavigationFactory : INavigationPageFactory
 
     public Control GetPageFromObject(object target)
     {
-        if (target is MainPageViewModelBase)
+        if (target is MainPageViewModelBase vm)
         {
-            return new Info();
+            return vm.Tag switch
+            {
+                "Home" => new General(),
+                "Settings" => new Settings(),
+                "Devices" => new Devices(),
+                "Info" => new Info(),
+                "Plugins" => new Plugins(),
+                _ => new UserControl { Content = new TextBlock { Text = "Not found." } }
+            };
         }
-        else
-        {
-            return new UserControl() { Content = new TextBlock { Text = "Not found." } };
-        }
+
+        return new UserControl { Content = new TextBlock { Text = "Unknown type." } };
     }
 }

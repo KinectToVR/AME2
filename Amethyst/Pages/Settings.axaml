@@ -11,7 +11,7 @@
     xmlns:controls="using:Amethyst.Controls"
     xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     Loaded="Page_Loaded" x:Name="Root"
-    d:DesignWidth="800" d:DesignHeight="800"
+    d:DesignWidth="1000" d:DesignHeight="800"
     mc:Ignorable="d" Background="Transparent">
 
     <Grid Background="Transparent">
@@ -290,21 +290,25 @@
                                             <Setter Property="MaxHeight" Value="615" />
                                             <Setter Property="MaxWidth" Value="720" />
                                             <Setter Property="MinWidth" Value="720" />
-                                            <Setter Property="Margin" Value="30,15,0,0" />
+                                            <!-- <Setter Property="Margin" Value="30,15,0,0" /> -->
+                                            <Setter Property="HorizontalAlignment" Value="Center" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
                                             <Setter Property="CornerRadius" Value="8" />
                                             <Setter Property="Background"
                                                     Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
+                                            <Setter Property="Foreground"
+                                                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
                                         </ControlTheme>
                                     </Flyout.FlyoutPresenterTheme>
 
+                                    <ScrollViewer>
                                     <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch"
                                                 VerticalAlignment="Stretch"
-                                                Margin="10,0" MaxWidth="660">
+                                                Margin="10,15" MaxWidth="660">
 
                                         <TextBlock
                                             Text="{utils:Translate '/SettingsLearn/Titles/TrackerConfig'}"
-                                            FontSize="24"
-                                            FontWeight="SemiBold" Margin="0,10,0,20" />
+                                            FontSize="24" FontWeight="SemiBold" Margin="0,10,0,20" />
 
                                         <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10"
                                                    Text="{utils:Translate '/SettingsLearn/Captions/TrackerConfig'}" />
@@ -411,7 +415,8 @@
                                         <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10"
                                                    Text="{Binding #Root.ManageTrackersText}" />
                                     </StackPanel>
-
+                                    </ScrollViewer>
+                                    
                                 </Flyout>
                             </FlyoutBase.AttachedFlyout>
 
@@ -487,7 +492,7 @@
                     <Button Grid.Column="1" Grid.Row="0" Padding="15,0" Height="40"
                             IsVisible="{Binding #Root.ServiceNeedsRestart}"
                             Content="{Binding #Root.RestartServiceText}"
-                            Classes="Accent" x:Name="RestartButton"
+                            Classes="accent" x:Name="RestartButton"
                             Click="RestartButton_Click" FontWeight="SemiBold"
                             HorizontalAlignment="Stretch" VerticalAlignment="Center"
                             FontSize="16" IsEnabled="False" />
@@ -624,7 +629,7 @@
                                         Margin="0,0,0,5" CornerRadius="4"
                                         Content="{utils:Translate '/DevicesPage/Buttons/ViewDocs'}"
                                         Click="OpenDocsButton_Click" Height="55" Width="160"
-                                        Classes="Accent"
+                                        Classes="accent"
                                         HorizontalAlignment="Right" VerticalAlignment="Top" />
 
                                 <Button VerticalContentAlignment="Center" FontWeight="SemiBold"

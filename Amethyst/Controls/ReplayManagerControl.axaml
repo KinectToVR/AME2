@@ -133,7 +133,7 @@
 
                     <Border Grid.Row="2" Width="90" Height="90" CornerRadius="100"
                             BorderThickness="4" HorizontalAlignment="Center" VerticalAlignment="Center"
-                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
                             x:Name="PointCaptureStabilityBorder" />
 
                     <TextBlock x:Name="InstructionsLabelPrimary" Grid.Row="3" Text="{Binding #Root.InstructionsText[0]}"

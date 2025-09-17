@@ -59,7 +59,7 @@
                            Text="{Binding #Root.Error.Message}" TextWrapping="Wrap"
                            HorizontalAlignment="Center" MaxWidth="700" />
 
-                <Button Grid.Row="8" Classes="Accent"
+                <Button Grid.Row="8" Classes="accent"
                         HorizontalAlignment="Center" Content="{Binding #Root.Error.ActionMessage}"
                         IsVisible="{Binding #Root.Error.HasAction}" Click="ActionButton_Click" />
 

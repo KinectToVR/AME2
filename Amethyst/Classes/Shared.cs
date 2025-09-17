@@ -135,86 +135,100 @@ public static class Shared
                         AppSounds.AppSoundType.MovePrevious);
             }
 
-            // Switch bring back the current item to the base state
-            if (!string.IsNullOrEmpty(preNavPageType?.Name))
-            {
-                switch (preNavPageType.FullName)
-                {
-                    case "Amethyst.Pages.General":
-                        NavigationItems.NavViewGeneralButtonLabel.Opacity = 1.0;
-
-                        NavigationItems.NavViewGeneralButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
-                        break;
-                    case "Amethyst.Pages.Settings":
-                        NavigationItems.NavViewSettingsButtonLabel.Opacity = 1.0;
-
-                        NavigationItems.NavViewSettingsButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
-                        break;
-                    case "Amethyst.Pages.Devices":
-                        NavigationItems.NavViewDevicesButtonLabel.Opacity = 1.0;
-
-                        NavigationItems.NavViewDevicesButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugDisconnected;
-                        break;
-                    case "Amethyst.Pages.Info":
-                        NavigationItems.NavViewInfoButtonLabel.Opacity = 1.0;
-
-                        NavigationItems.NavViewInfoButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
-                        break;
-                    case "Amethyst.Pages.Plugins":
-                        NavigationItems.NavViewPluginsButtonLabel.Opacity = 1.0;
-
-                        NavigationItems.NavViewPluginsButtonIcon.Foreground = NeutralBrush;
-                        NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
-                        break;
-                }
-            }
-
-            // Switch the next navview item to the active state
-            if (!string.IsNullOrEmpty(page.Name))
-            {
-                switch (page.FullName)
-                {
-                    case "Amethyst.Pages.General":
-                        NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
-                        NavigationItems.NavViewGeneralButtonIcon.Foreground = AttentionBrush;
-
-                        NavigationItems.NavViewGeneralButtonLabel.Opacity = 0.0;
-                        break;
-                    case "Amethyst.Pages.Settings":
-                        NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
-                        NavigationItems.NavViewSettingsButtonIcon.Foreground = AttentionBrush;
-
-                        NavigationItems.NavViewSettingsButtonLabel.Opacity = 0.0;
-                        break;
-                    case "Amethyst.Pages.Devices":
-                        NavigationItems.NavViewDevicesButtonLabel.Opacity = 0.0;
-
-                        NavigationItems.NavViewDevicesButtonIcon.Foreground = AttentionBrush;
-                        NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugConnected;
-                        break;
-                    case "Amethyst.Pages.Info":
-                        NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
-                        NavigationItems.NavViewInfoButtonIcon.Foreground = AttentionBrush;
-
-                        NavigationItems.NavViewInfoButtonLabel.Opacity = 0.0;
-                        break;
-                    case "Amethyst.Pages.Plugins":
-                        NavigationItems.NavViewPluginsButtonLabel.Opacity = 0.0;
-
-                        NavigationItems.NavViewPluginsButtonIcon.Foreground = AttentionBrush;
-                        NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece; // TODO filled ones
-                        break;
-                }
-            }
-
             Interfacing.CurrentPageTag = navItemTag; // Cache the current page tag
             Interfacing.CurrentPageClass = page.FullName; // Cache the current page tag
 
+            ReloadNavigationIcons();
+            
             MainContentFrame.Navigate(page, null, transitionInfo);
+        }
+
+        public static void ReloadNavigationIcons()
+        {
+            if (Interfacing.CurrentPageClass == "Amethyst.Pages.General")
+            {
+                NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
+                NavigationItems.NavViewGeneralButtonIcon.Foreground = AttentionBrush;
+
+                NavigationItems.NavViewGeneralButtonLabel.Opacity = 0.0;
+                NavigationItems.NavViewGeneralButtonIcon.RenderTransform = new TranslateTransform();
+            }
+            else
+            {
+                NavigationItems.NavViewGeneralButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewGeneralButtonLabel.Opacity = 1.0;
+
+                NavigationItems.NavViewGeneralButtonIcon.Foreground = NeutralBrush;
+                NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
+            }
+
+            if (Interfacing.CurrentPageClass == "Amethyst.Pages.Settings")
+            {
+                NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
+                NavigationItems.NavViewSettingsButtonIcon.Foreground = AttentionBrush;
+
+                NavigationItems.NavViewSettingsButtonLabel.Opacity = 0.0;
+                NavigationItems.NavViewSettingsButtonIcon.RenderTransform = new TranslateTransform();
+            }
+            else
+            {
+                NavigationItems.NavViewSettingsButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewSettingsButtonLabel.Opacity = 1.0;
+
+                NavigationItems.NavViewSettingsButtonIcon.Foreground = NeutralBrush;
+                NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
+            }
+
+            if (Interfacing.CurrentPageClass == "Amethyst.Pages.Devices")
+            {
+                NavigationItems.NavViewDevicesButtonLabel.Opacity = 0.0;
+                NavigationItems.NavViewDevicesButtonIcon.RenderTransform = new TranslateTransform();
+
+                NavigationItems.NavViewDevicesButtonIcon.Foreground = AttentionBrush;
+                NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugConnected;
+            }
+            else
+            {
+                NavigationItems.NavViewDevicesButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewDevicesButtonLabel.Opacity = 1.0;
+
+                NavigationItems.NavViewDevicesButtonIcon.Foreground = NeutralBrush;
+                NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugDisconnected;
+            }
+
+            if (Interfacing.CurrentPageClass == "Amethyst.Pages.Info")
+            {
+                NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
+                NavigationItems.NavViewInfoButtonIcon.Foreground = AttentionBrush;
+
+                NavigationItems.NavViewInfoButtonLabel.Opacity = 0.0;
+                NavigationItems.NavViewInfoButtonIcon.RenderTransform = new TranslateTransform();
+            }
+            else
+            {
+                NavigationItems.NavViewInfoButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewInfoButtonLabel.Opacity = 1.0;
+
+                NavigationItems.NavViewInfoButtonIcon.Foreground = NeutralBrush;
+                NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
+            }
+
+            if (Interfacing.CurrentPageClass == "Amethyst.Pages.Plugins")
+            {
+                NavigationItems.NavViewPluginsButtonLabel.Opacity = 0.0;
+                NavigationItems.NavViewPluginsButtonIcon.RenderTransform = new TranslateTransform();
+
+                NavigationItems.NavViewPluginsButtonIcon.Foreground = AttentionBrush;
+                NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
+            }
+            else
+            {
+                NavigationItems.NavViewPluginsButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewPluginsButtonLabel.Opacity = 1.0;
+
+                NavigationItems.NavViewPluginsButtonIcon.Foreground = NeutralBrush;
+                NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
+            }
         }
 
         public class DispatcherHelper

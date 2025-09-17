@@ -8,6 +8,7 @@
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
+    xmlns:pages="clr-namespace:Amethyst.Pages"
 
     Loaded="Page_Loaded" Unloaded="Page_OnUnloaded"
     mc:Ignorable="d" Background="Transparent"
@@ -15,10 +16,9 @@
     x:Name="Root">
 
     <Grid Background="Transparent">
-        <SplitView ZIndex="1" x:Name="OffsetsView" IsVisible="False"
-                   PaneBackground="{DynamicResource LayerFillColorDefaultBrush}"
+        <SplitView ZIndex="1" x:Name="OffsetsView"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
+                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
             <SplitView.Pane>
 
                 <Grid Margin="40,15" x:Name="OffsetsControlHostGrid">
@@ -26,6 +26,180 @@
                         <RowDefinition Height="*" MinHeight="560" />
                         <RowDefinition Height="75" />
                     </Grid.RowDefinitions>
+
+                    <TabControl Grid.Row="0" ItemsSource="{Binding #Root.EnabledTrackers}"
+                                SelectionChanged="OffsetsControlPivot_SelectionChanged">
+                        <TabControl.ItemTemplate>
+                            <DataTemplate x:DataType="classes:AppTracker">
+                                <TextBlock FontSize="26" FontWeight="Normal" Text="{Binding TrackerName}" />
+                            </DataTemplate>
+                        </TabControl.ItemTemplate>
+                        <TabControl.ContentTemplate>
+                            <DataTemplate DataType="classes:AppTracker">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="40" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+
+                                        <RowDefinition Height="30" />
+                                        <RowDefinition Height="40" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Text="{utils:Translate '/DevicesPage/Titles/Set/Orientation'}"
+                                        Grid.Row="1" Grid.Column="0" FontSize="20" FontWeight="Medium" />
+
+                                    <Grid Grid.Column="0" Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Z'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                            FontSize="26" FontWeight="Normal"
+                                                            Maximum="360" Minimum="0"
+                                                            Value="{Binding OrientationOffsetZ, Mode=TwoWay}"
+                                                            pages:AttachedString.AttachedString="OZ"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            Increment="1" FormatString="0"
+                                                            Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Y'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                            FontSize="26" FontWeight="Normal"
+                                                            Maximum="360" Minimum="0"
+                                                            Value="{Binding OrientationOffsetY, Mode=TwoWay}"
+                                                            pages:AttachedString.AttachedString="OY"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            Increment="1" FormatString="0"
+                                                            Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/X'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                            FontSize="26" FontWeight="Normal"
+                                                            Maximum="360" Minimum="0"
+                                                            Value="{Binding OrientationOffsetX, Mode=TwoWay}"
+                                                            pages:AttachedString.AttachedString="OX"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            Increment="1" FormatString="0"
+                                                            Margin="10,0,0,0" />
+                                    </Grid>
+
+                                    <TextBlock
+                                        Text="{utils:Translate '/DevicesPage/Titles/Set/Position'}"
+                                        Grid.Row="8" Grid.Column="0" FontSize="20" FontWeight="Medium" />
+
+                                    <Grid Grid.Column="0" Grid.Row="9">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/X'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                            FontSize="26" FontWeight="Normal"
+                                                            Maximum="1000" Minimum="-1000"
+                                                            Value="{Binding PositionOffsetX}"
+                                                            pages:AttachedString.AttachedString="PX"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            Increment="0.01" FormatString="0.00"
+                                                            Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="11">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Y'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                            FontSize="26" FontWeight="Normal"
+                                                            Maximum="1000" Minimum="-1000"
+                                                            Value="{Binding PositionOffsetY}"
+                                                            pages:AttachedString.AttachedString="PY"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            Increment="0.01" FormatString="0.00"
+                                                            Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="13">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Z'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                            FontSize="26" FontWeight="Normal"
+                                                            Maximum="1000" Minimum="-1000"
+                                                            Value="{Binding PositionOffsetZ}"
+                                                            pages:AttachedString.AttachedString="PZ"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Stretch"
+                                                            Increment="0.01" FormatString="0.00"
+                                                            Margin="10,0,0,0" />
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </TabControl.ContentTemplate>
+                    </TabControl>
 
                     <!-- <Pivot Grid.Row="0" ItemsSource="{Binding EnabledTrackers}" -->
                     <!--        SelectionChanged="OffsetsControlPivot_SelectionChanged"> -->
@@ -207,13 +381,7 @@
                     <!-- 	</Pivot.ItemTemplate> -->
                     <!-- </Pivot> -->
 
-                    <Grid Grid.Row="1" Margin="0,0,0,10" VerticalAlignment="Top">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="7" />
-                        </Grid.ColumnDefinitions>
-
+                    <Grid Grid.Row="1" Margin="0,0,0,10" VerticalAlignment="Top" ColumnDefinitions="*,*,7">
                         <Button Click="DiscardOffsetsButton_Click" Grid.Column="0"
                                 Content="{utils:Translate '/GeneralPage/Buttons/Discard'}"
                                 FontSize="14" HorizontalAlignment="Stretch" Height="50" FontWeight="Medium"
@@ -221,19 +389,16 @@
 
                         <Button Click="SaveOffsetsButton_Click" CornerRadius="4"
                                 Content="{utils:Translate '/GeneralPage/Buttons/Save'}"
-                                FontSize="14" Height="50" Grid.Column="1" Classes="Accent"
+                                FontSize="14" Height="50" Grid.Column="1" Classes="accent"
                                 FontWeight="Medium" Margin="10,0,5,0" HorizontalAlignment="Stretch" />
                     </Grid>
-
                 </Grid>
-
             </SplitView.Pane>
         </SplitView>
 
-        <SplitView ZIndex="1" x:Name="CalibrationDeviceSelectView" IsVisible="False"
-                   PaneBackground="{DynamicResource LayerFillColorDefaultBrush}"
+        <SplitView ZIndex="1" x:Name="CalibrationDeviceSelectView"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
+                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
             <SplitView.Pane>
                 <Grid>
                     <Grid>
@@ -275,7 +440,7 @@
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
+                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                             </Border>
 
                                             <Border Height="20" CornerRadius="3" Padding="5,0"
@@ -287,7 +452,7 @@
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
+                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                             </Border>
 
                                             <Border Height="20" CornerRadius="3" Padding="5,0"
@@ -299,7 +464,7 @@
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
+                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                             </Border>
 
                                             <TextBlock Text="{Binding Name}"
@@ -319,10 +484,9 @@
             </SplitView.Pane>
         </SplitView>
 
-        <SplitView ZIndex="2" x:Name="CalibrationModeSelectView" IsVisible="False"
-                   PaneBackground="{DynamicResource LayerFillColorDefaultBrush}"
+        <SplitView ZIndex="2" x:Name="CalibrationModeSelectView"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
+                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
             <SplitView.Pane>
                 <Grid>
                     <Grid>
@@ -355,7 +519,7 @@
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Captions/Recommended'}"
                                             FontWeight="Medium"
-                                            Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
+                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                     </Border>
 
                                     <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
@@ -374,19 +538,19 @@
                                             <Grid>
                                                 <Path
                                                     Data="M90.5967 17.9605L77.6543 10.1026L94.2944 0L94.2944 2.36035L94.2945 2.36035L94.2945 27.7164C99.7823 28.5016 104.001 33.2211 104.001 38.9261C104.001 45.1805 98.9305 50.2506 92.6761 50.2506C86.4216 50.2506 81.3516 45.1805 81.3516 38.9261C81.3516 33.3819 85.3354 28.7685 90.5967 27.7921L90.5967 17.9605Z"
-                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     Stroke="#00000000" />
                                                 <Path
                                                     Data="M26.3479 40.5435L26.3479 36.8457L36.9795 36.8457L36.9795 40.5435L26.3479 40.5435L26.3479 40.5435ZM67.0241 40.5435L77.6553 40.5435L77.6553 36.8457L67.0241 36.8457L67.0241 40.5435L67.0241 40.5435Z"
-                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     Stroke="#00000000" />
                                                 <Path
                                                     Data="M11.3245 27.6016C5.07003 27.6016 0 32.6716 0 38.9261C0 45.1805 5.07003 50.2506 11.3245 50.2506C17.579 50.2506 22.649 45.1805 22.649 38.9261C22.649 32.6716 17.579 27.6016 11.3245 27.6016L11.3245 27.6016ZM11.3253 30.8369C6.85784 30.8369 3.23633 34.4584 3.23633 38.9258C3.23633 43.3933 6.85784 47.0148 11.3253 47.0148C15.7927 47.0148 19.4142 43.3933 19.4142 38.9258C19.4142 34.4584 15.7927 30.8369 11.3253 30.8369L11.3253 30.8369Z"
-                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     Stroke="#00000000" />
                                                 <Path
                                                     Data="M52.0003 27.6016C45.7458 27.6016 40.6758 32.6716 40.6758 38.9261C40.6758 45.1805 45.7458 50.2506 52.0003 50.2506C58.2548 50.2506 63.3248 45.1805 63.3248 38.9261C63.3248 32.6716 58.2548 27.6016 52.0003 27.6016L52.0003 27.6016ZM52.001 30.8369C47.5336 30.8369 43.9121 34.4584 43.9121 38.9258C43.9121 43.3933 47.5336 47.0148 52.001 47.0148C56.4685 47.0148 60.09 43.3933 60.09 38.9258C60.09 34.4584 56.4685 30.8369 52.001 30.8369L52.001 30.8369Z"
-                                                    Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     Stroke="#00000000" />
                                             </Grid>
                                         </Viewbox>
@@ -419,7 +583,7 @@
                                     <Viewbox Width="80" Grid.Row="1">
                                         <Path
                                             Data="M19.0293 13.5186L24.6152 7.46973L24.6152 24.9775L7.46387 24.9775L13.5215 19.3828L11.0127 16.667L2.72168 24.3232L2.68945 24.2939L2.31836 24.6953L1.53906 25.416L0.180664 26.6699L0 26.8447L0.180664 27.0107L2.31836 28.9844L2.68945 29.3867L2.72168 29.3564L11.0127 37.0137L13.5215 34.2969L7.43457 28.6758L24.6152 28.6758L24.6152 45.9316L19.0479 39.9033L16.3311 42.4121L23.9883 50.7041L23.959 50.7354L24.3584 51.1035L25.0801 51.8857L26.335 53.2441L26.5039 53.4102L26.6758 53.2441L28.6523 51.1035L29.0508 50.7354L29.0215 50.7041L36.6787 42.4121L33.9619 39.9033L28.3125 46.0205L28.3125 28.6758L45.4082 28.6758L39.3516 34.2695L41.8604 36.9854L50.1514 29.3291L50.1836 29.3584L50.5547 28.957L51.334 28.2373L52.6924 26.9824L52.8721 26.8066L52.6924 26.6426L50.5547 24.668L50.1836 24.2656L50.1514 24.2959L41.8604 16.6387L39.3516 19.3555L45.4395 24.9775L28.3125 24.9775L28.3125 7.42188L33.9434 13.5186L36.6602 11.0098L29.0029 2.71875L29.0322 2.6875L28.6328 2.31836L27.9111 1.53613L26.6563 0.178711L26.4883 0L26.3154 0.178711L24.3389 2.31836L23.9404 2.6875L23.9697 2.71875L16.3125 11.0098L19.0293 13.5186L19.0293 13.5186Z"
-                                            Fill="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                                            Fill="{DynamicResource FocusStrokeColorOuterBrush}"
                                             Stroke="#00000000" />
                                     </Viewbox>
 
@@ -443,10 +607,9 @@
             </SplitView.Pane>
         </SplitView>
 
-        <SplitView ZIndex="3" x:Name="CalibrationRunningView" IsVisible="False"
-                   PaneBackground="{DynamicResource LayerFillColorDefaultBrush}"
+        <SplitView ZIndex="3" x:Name="CalibrationRunningView"
                    PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Inline" CornerRadius="10,0,0,0">
+                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
             <SplitView.Pane>
                 <Grid>
                     <Grid x:Name="AutoCalibrationPane">
@@ -527,7 +690,7 @@
                                                     Opacity="{Binding #Root.CaptureModeAutomaticOpacity}"
                                                     BorderThickness="4" HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
-                                                    BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                                                    BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     x:Name="PointCaptureStabilityBorder">
                                             </Border>
 
@@ -553,7 +716,7 @@
                                         HorizontalAlignment="Stretch" Height="50" Grid.Column="0"
                                         CornerRadius="4,0,0,4"
                                         Content="{utils:Translate '/GeneralPage/Buttons/Calibration/Begin'}"
-                                        Classes="Accent" FontWeight="SemiBold" />
+                                        Classes="accent" FontWeight="SemiBold" />
 
                                 <Separator Grid.Column="1" />
 
@@ -590,7 +753,7 @@
                                 <controls:NumberBox Minimum="3" Maximum="5" Value="3" Grid.Column="1"
                                                     x:Name="CalibrationPointsNumberBox"
                                                     SpinButtonPlacementMode="Inline"
-                                                    Foreground="{StaticResource NoThemeColorSolidColorBrushOpposite}"
+                                                    Foreground="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     ValueChanged="CalibrationPointsNumberBox_ValueChanged"
                                                     FontSize="26" FontWeight="Normal" SmallChange="1" LargeChange="1" />
 
@@ -673,7 +836,7 @@
                                     <Border Margin="0,0,0,0" Width="50" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="100" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Brief/Left'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -704,7 +867,7 @@
                                     <Border Margin="0,0,0,0" Width="50" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="100" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Brief/Right'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -736,7 +899,7 @@
                                             Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Left'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -747,7 +910,7 @@
                                             Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Left'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -779,7 +942,7 @@
                                             Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Right'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -790,7 +953,7 @@
                                             Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Right'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -822,7 +985,7 @@
                                             Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Both'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -833,7 +996,7 @@
                                             Margin="0,0,0,0" Padding="5,0" Height="50"
                                             HorizontalAlignment="Center" VerticalAlignment="Center"
                                             Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{StaticResource NoThemeColorSolidColorBrushOpposite}">
+                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
                                         <TextBlock
                                             Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Both'}"
                                             FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
@@ -940,7 +1103,7 @@
                                                     VerticalAlignment="Stretch"
                                                     Command="{Binding ViewDeviceSettingsCommand}"
                                                     Content="{Binding DeviceSettingsText}"
-                                                    Classes="Accent" FontWeight="SemiBold"
+                                                    Classes="accent" FontWeight="SemiBold"
                                                     Margin="0,10,0,0" FontSize="15"
                                                     IsVisible="{Binding StatusError}" />
                                         </StackPanel>
@@ -976,7 +1139,7 @@
                                 VerticalContentAlignment="Center" FontWeight="SemiBold" Grid.Column="0"
                                 Padding="55,0" Margin="10,10,10,10" CornerRadius="4"
                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                Classes="Accent">
+                                Classes="accent">
                         </Button>
 
                         <ToggleButton Margin="10,10,10,10" CornerRadius="4" Grid.Column="1"
@@ -1113,7 +1276,7 @@
                                 <Button Height="40" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                         x:Name="DeviceSettingsButton" Click="DeviceSettingsButton_Click"
                                         Content="{Binding #Root.DeviceSettingsText}"
-                                        Classes="Accent" FontWeight="SemiBold"
+                                        Classes="accent" FontWeight="SemiBold"
                                         Margin="40,0" FontSize="15" IsVisible="True" />
                             </Grid>
 
@@ -1184,7 +1347,7 @@
                                     x:Name="ServiceSettingsButton" Click="ServiceSettingsButton_Click"
                                     IsVisible="{Binding #Root.ServiceStatusError}"
                                     Content="{Binding #Root.ServiceSettingsText}"
-                                    Classes="Accent"
+                                    Classes="accent"
                                     FontWeight="SemiBold" Margin="40,10" FontSize="15" />
 
                             <StackPanel Orientation="Horizontal" Margin="40,5,20,0">
@@ -1351,11 +1514,7 @@
                             <Flyout Placement="Bottom"
                                     Opening="ToggleButtonFlyout_Opening"
                                     Closing="ToggleButtonFlyout_Closing">
-                                <Grid Margin="0,0,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="9*" />
-                                        <ColumnDefinition Width="2*" />
-                                    </Grid.ColumnDefinitions>
+                                <Grid Margin="0,0,0,0" ColumnDefinitions="9*,2*">
 
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="1"
                                                FontWeight="Medium" Margin="30,0,0,0"

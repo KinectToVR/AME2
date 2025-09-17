@@ -8,7 +8,7 @@
         xmlns:utils="clr-namespace:Amethyst.Utils"
         xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        x:Name="Root">
+        Background="Transparent" TransparencyLevelHint="Mica,Transparent" x:Name="Root">
 
     <Grid RowDefinitions="Auto,*">
         <Grid Name="TitleBarHost" ZIndex="1"
@@ -57,8 +57,7 @@
 
         <!--Note: Change {StaticResource AcrylicBackgroundFillColorBaseBrush} to Transparent if Mica is supported-->
         <!-- ReSharper disable once Xaml.MissingGridIndex -->
-        <Grid Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
-              Loaded="MainGrid_Loaded" x:Name="MainGrid"
+        <Grid Loaded="MainGrid_Loaded" x:Name="MainGrid"
               MinHeight="650" MinWidth="1000" IsTabStop="True"
               Grid.RowSpan="2">
 
@@ -177,7 +176,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                
+
                 <!-- <controls:InfoBar x:Name="PluginsUpdateInfoBar" Grid.Row="0" Opacity="0.0" -->
                 <!--                   IsOpen="False" IsClosable="False" Margin="3,-5,3,3" Severity="Informational" -->
                 <!--                   Title="{utils:Translate '/SharedStrings/Updates/PluginUpdates/Title'}" -->
@@ -185,7 +184,7 @@
                 <!-- -->
                 <!--     <controls:InfoBar.ActionButton> -->
                 <!--         <Button HorizontalAlignment="Right" Click="PluginsUpdateButton_Click" -->
-                <!--                 Classes="Accent" -->
+                <!--                 Classes="accent" -->
                 <!--                 Content="{utils:Translate '/SharedStrings/Buttons/PluginUpdates/Inspect'}" /> -->
                 <!--     </controls:InfoBar.ActionButton> -->
                 <!-- </controls:InfoBar> -->
@@ -217,7 +216,7 @@
                 <!-- -->
                 <!--         <controls:InfoBar.ActionButton> -->
                 <!--             <Button HorizontalAlignment="Right" Click="InstallNowButton_Click" -->
-                <!--                     Classes="Accent" -->
+                <!--                     Classes="accent" -->
                 <!--                     Content="{utils:Translate '/SharedStrings/Buttons/Updates/Install'}" /> -->
                 <!--         </controls:InfoBar.ActionButton> -->
                 <!--     </controls:InfoBar> -->
@@ -248,7 +247,7 @@
                 <!-- -->
                 <!--         <controls:InfoBar.ActionButton> -->
                 <!--             <Button HorizontalAlignment="Right" Click="PluginsInstallButton_Click" -->
-                <!--                     Classes="Accent" -->
+                <!--                     Classes="accent" -->
                 <!--                     Content="{utils:Translate '/SharedStrings/Updates/PluginInstall/Action'}" /> -->
                 <!--         </controls:InfoBar.ActionButton> -->
                 <!--     </controls:InfoBar> -->
@@ -264,7 +263,7 @@
                 <!-- -->
                 <!--         <controls:InfoBar.ActionButton> -->
                 <!--             <Button HorizontalAlignment="Right" Click="PluginsInstallButton_Click" -->
-                <!--                     Classes="Accent" -->
+                <!--                     Classes="accent" -->
                 <!--                     Content="{utils:Translate '/SharedStrings/Updates/PluginUninstall/Action'}" /> -->
                 <!--         </controls:InfoBar.ActionButton> -->
                 <!--     </controls:InfoBar> -->
@@ -382,7 +381,8 @@
                                                      Foreground="{DynamicResource SystemFillColorAttentionBrush}"
                                                      x:Name="NavViewGeneralButtonIcon" FontSize="22" />
 
-                                <Viewbox Margin="2,27,0,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
+                                         StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" Opacity="0.0"
                                                x:Name="NavViewGeneralButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/General'}"
@@ -400,7 +400,8 @@
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                      x:Name="NavViewSettingsButtonIcon" FontSize="22" />
 
-                                <Viewbox Margin="2,27,0,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
+                                         StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewSettingsButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Settings'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
@@ -417,7 +418,8 @@
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                      x:Name="NavViewDevicesButtonIcon" FontSize="20" />
 
-                                <Viewbox Margin="2,27,0,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
+                                         StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewDevicesButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Devices'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
@@ -434,7 +436,8 @@
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                      x:Name="NavViewInfoButtonIcon" FontSize="22" />
 
-                                <Viewbox Margin="2,27,0,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
+                                         StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewInfoButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Info'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
@@ -453,7 +456,8 @@
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                      x:Name="NavViewPluginsButtonIcon" FontSize="22" />
 
-                                <Viewbox Margin="2,27,0,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
+                                         StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewPluginsButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Plugins'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
@@ -472,11 +476,16 @@
 
                                 <Grid Margin="-10" HorizontalAlignment="Center">
                                     <Grid x:Name="HelpIconGrid">
-                                        <avalonia:SymbolIcon x:Name="HelpIcon" Symbol="QuestionCircle" FontSize="20"
+                                        <Grid.RenderTransform>
+                                            <TranslateTransform X="0" Y="-8" />
+                                        </Grid.RenderTransform>
+
+                                        <avalonia:SymbolIcon x:Name="HelpIcon" Symbol="QuestionCircle" FontSize="22"
                                                              Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                                     </Grid>
 
-                                    <Viewbox Margin="2,27,0,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                    <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
+                                             StretchDirection="DownOnly">
                                         <TextBlock Opacity="1.0" HorizontalAlignment="Center" x:Name="HelpIconText"
                                                    Text="{utils:Translate '/SharedStrings/Buttons/Help/Header'}"
                                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}">
@@ -579,7 +588,7 @@
                                       Width="690" Height="610">
 
                                     <Button HorizontalAlignment="Right" VerticalAlignment="Top"
-                                            Classes="Accent"
+                                            Classes="accent"
                                             Click="AcceptEulaButton_Click" ZIndex="1"
                                             Content="Accept" Margin="0,22,15,0" />
 

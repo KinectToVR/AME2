@@ -47,7 +47,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     public General()
     {
         InitializeComponent();
-        
+
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         Shared.General.ToggleTrackersButton = ToggleTrackersButton;
@@ -105,8 +105,14 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         });
     }
 
-    private IEnumerable<AppTracker> EnabledTrackers =>
-        AppData.Settings.TrackersVector.Where(x => x.IsActive);
+    public IEnumerable<AppTracker> EnabledTrackers =>
+        Design.IsDesignMode ?
+            [
+                new AppTracker(),
+                new AppTracker(),
+                new AppTracker()
+            ] :
+            AppData.Settings.TrackersVector.Where(x => x.IsActive);
 
     private List<Line> BoneLines { get; } = new(24);
     private List<Ellipse> JointPoints { get; } = new(60);
@@ -321,7 +327,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
     private void CancelPaneClosing(object o, CancelRoutedEventArgs args)
     {
-        args.Cancel = true;
+        // args.Cancel = true;
     }
 
     private void DiscardOffsetsButton_Click(object sender, RoutedEventArgs e)
@@ -1793,52 +1799,6 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         FlyoutBase.GetAttachedFlyout(PreviewContainerGrid)?.Hide();
     }
 
-    private void OffsetsValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
-    {
-        // Don't even care if we're not set up yet
-        if (!sender.IsLoaded) return;
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
-
-        // Fix and reload the offset value
-        if (double.IsNaN(sender.Value))
-            sender.Value = 0; // Reset to 0, auto-updates
-
-        // Round the value (floats are kinda bad...)
-        sender.Value = sender.GetValue(AttachedString
-                .AttachedStringProperty).ToString()![0] switch
-            {
-                'P' => Math.Round(sender.Value, 0),
-                'O' or _ => Math.Round(sender.Value, 0)
-            };
-
-        var tracker = AppData.Settings.TrackersVector.Where(x => x.Role == (sender.DataContext as AppTracker)!.Role).ToList()[0];
-
-        // Manually overwrite the offset, use the custom property
-        switch (sender.GetValue(AttachedString.AttachedStringProperty))
-        {
-            case "OZ":
-                tracker.OrientationOffset.Z = (float)sender.Value;
-                break;
-            case "OY":
-                tracker.OrientationOffset.Y = (float)sender.Value;
-                break;
-            case "OX":
-                tracker.OrientationOffset.X = (float)sender.Value;
-                break;
-            case "PX":
-                tracker.PositionOffset.X = (float)(sender.Value / 100.0);
-                break;
-            case "PY":
-                tracker.PositionOffset.Y = (float)(sender.Value / 100.0);
-                break;
-            case "PZ":
-                tracker.PositionOffset.Z = (float)(sender.Value / 100.0);
-                break;
-        }
-    }
-
     private void SkPoint(Ellipse ellipse, TrackedJoint joint,
         (bool Position, bool Orientation) overrideStatus)
     {
@@ -1869,7 +1829,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         var multiply = .7 * (normalDistance /
                              (joint.Position.Z > 0.0 ? joint.Position.Z : 3.0));
 
-        var a = new SolidColorBrush((Color)Application.Current.FindResource("SystemAccentColor")!);
+        var a = Shared.Main.AttentionBrush;
 
         ellipse.StrokeThickness = normalEllipseStrokeSize;
         ellipse.Width = normalEllipseSize;
@@ -1961,7 +1921,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         line.StrokeThickness = normalLineStrokeSize;
         if (fromJoint.TrackingState != TrackedJointState.StateTracked ||
             toJoint.TrackingState != TrackedJointState.StateTracked)
-            line.Stroke = new SolidColorBrush((Color)Application.Current.FindResource("SystemAccentColor")!);
+            line.Stroke = Shared.Main.AttentionBrush;
         else
             line.Stroke = new SolidColorBrush(Colors.White);
 
@@ -2398,6 +2358,11 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
         CaptureModeTeachingTip.IsOpen = true;
         AppData.Settings.PoseCaptureTipShown = true;
+    }
+
+    private void OffsetsControlPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // TODO
     }
 }
 

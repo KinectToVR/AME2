@@ -3,7 +3,8 @@
              xmlns:sty="using:FluentAvalonia.Styling"
              x:Class="Amethyst.App"
              xmlns:utils="clr-namespace:Amethyst.Utils"
-             xmlns:fluent="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent">
+             xmlns:fluent="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia">
     <Application.Resources>
         <ResourceDictionary>
             <utils:InverseBoolConverter x:Key="InverseBoolConverter" />
@@ -33,7 +34,6 @@
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
-            <Color x:Key="SystemAccentColor">HotPink</Color>
             <GridLength x:Key="ContentDialogButtonSpacing">Auto</GridLength>
             <x:Double x:Key="ContentControlFontSize">15</x:Double>
             <Thickness x:Key="ControlExampleDisplayBorderThickness">0</Thickness>
@@ -144,7 +144,18 @@
     <Application.Styles>
         <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="True" />
         <Style Selector=":is(TopLevel)">
-            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontFamily" Value="Segoe UI" />
+        </Style>
+        <Style Selector="controls|FontIcon">
+            <Setter Property="FontFamily" Value="avares://Amethyst/Assets/Fonts#Symbols" />
+        </Style>
+        <Style Selector=":is(Window)[ActualTransparencyLevel=Mica][IsActive=True]">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.5" />
+                </Transitions>
+            </Setter>
         </Style>
     </Application.Styles>
 </Application>

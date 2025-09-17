@@ -595,7 +595,7 @@
                                                                                     <Button Grid.Column="1"
                                                                                         Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
                                                                                         Margin="15,0"
-                                                                                        Classes="Accent"
+                                                                                        Classes="accent"
                                                                                         Command="{Binding SchedulePluginInstallCommand}" />
                                                                                 </Grid>
                                                                             </Grid>

@@ -1240,90 +1240,7 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
 
     private void ReloadNavigationIcons()
     {
-        if (Interfacing.CurrentPageClass == "Amethyst.Pages.General")
-        {
-            Shared.Main.NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
-            Shared.Main.NavigationItems.NavViewGeneralButtonIcon.Foreground = Shared.Main.AttentionBrush;
-
-            Shared.Main.NavigationItems.NavViewGeneralButtonLabel.Opacity = 0.0;
-            // Shared.Main.NavigationItems.NavViewGeneralButtonIcon.Translation = Vector3.Zero;
-        }
-        else
-        {
-            // Shared.Main.NavigationItems.NavViewGeneralButtonIcon.Translation = new Vector3(0, -8, 0);
-            Shared.Main.NavigationItems.NavViewGeneralButtonLabel.Opacity = 1.0;
-
-            Shared.Main.NavigationItems.NavViewGeneralButtonIcon.Foreground = Shared.Main.NeutralBrush;
-            Shared.Main.NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
-        }
-
-        if (Interfacing.CurrentPageClass == "Amethyst.Pages.Settings")
-        {
-            Shared.Main.NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
-            Shared.Main.NavigationItems.NavViewSettingsButtonIcon.Foreground = Shared.Main.AttentionBrush;
-
-            Shared.Main.NavigationItems.NavViewSettingsButtonLabel.Opacity = 0.0;
-            // Shared.Main.NavigationItems.NavViewSettingsButtonIcon.Translation = Vector3.Zero;
-        }
-        else
-        {
-            // Shared.Main.NavigationItems.NavViewSettingsButtonIcon.Translation = new Vector3(0, -8, 0);
-            Shared.Main.NavigationItems.NavViewSettingsButtonLabel.Opacity = 1.0;
-
-            Shared.Main.NavigationItems.NavViewSettingsButtonIcon.Foreground = Shared.Main.NeutralBrush;
-            Shared.Main.NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
-        }
-
-        if (Interfacing.CurrentPageClass == "Amethyst.Pages.Devices")
-        {
-            Shared.Main.NavigationItems.NavViewDevicesButtonLabel.Opacity = 0.0;
-            // Shared.Main.NavigationItems.NavViewDevicesButtonIcon.Translation = Vector3.Zero;
-
-            Shared.Main.NavigationItems.NavViewDevicesButtonIcon.Foreground = Shared.Main.AttentionBrush;
-            Shared.Main.NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugConnected;
-        }
-        else
-        {
-            // Shared.Main.NavigationItems.NavViewDevicesButtonIcon.Translation = new Vector3(0, -8, 0);
-            Shared.Main.NavigationItems.NavViewDevicesButtonLabel.Opacity = 1.0;
-
-            Shared.Main.NavigationItems.NavViewDevicesButtonIcon.Foreground = Shared.Main.NeutralBrush;
-            Shared.Main.NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugDisconnected;
-        }
-
-        if (Interfacing.CurrentPageClass == "Amethyst.Pages.Info")
-        {
-            Shared.Main.NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
-            Shared.Main.NavigationItems.NavViewInfoButtonIcon.Foreground = Shared.Main.AttentionBrush;
-
-            Shared.Main.NavigationItems.NavViewInfoButtonLabel.Opacity = 0.0;
-            // Shared.Main.NavigationItems.NavViewInfoButtonIcon.Translation = Vector3.Zero;
-        }
-        else
-        {
-            // Shared.Main.NavigationItems.NavViewInfoButtonIcon.Translation = new Vector3(0, -8, 0);
-            Shared.Main.NavigationItems.NavViewInfoButtonLabel.Opacity = 1.0;
-
-            Shared.Main.NavigationItems.NavViewInfoButtonIcon.Foreground = Shared.Main.NeutralBrush;
-            Shared.Main.NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
-        }
-
-        if (Interfacing.CurrentPageClass == "Amethyst.Pages.Plugins")
-        {
-            Shared.Main.NavigationItems.NavViewPluginsButtonLabel.Opacity = 0.0;
-            // Shared.Main.NavigationItems.NavViewPluginsButtonIcon.Translation = Vector3.Zero;
-
-            Shared.Main.NavigationItems.NavViewPluginsButtonIcon.Foreground = Shared.Main.AttentionBrush;
-            Shared.Main.NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
-        }
-        else
-        {
-            // Shared.Main.NavigationItems.NavViewPluginsButtonIcon.Translation = new Vector3(0, -8, 0);
-            Shared.Main.NavigationItems.NavViewPluginsButtonLabel.Opacity = 1.0;
-
-            Shared.Main.NavigationItems.NavViewPluginsButtonIcon.Foreground = Shared.Main.NeutralBrush;
-            Shared.Main.NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
-        }
+        Shared.Main.ReloadNavigationIcons();
 
         HelpIcon.Foreground = Shared.Main.NeutralBrush;
         HelpIcon.Symbol = Symbol.QuestionCircle;
@@ -1887,7 +1804,7 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
 
         HelpIcon.Foreground = Shared.Main.AttentionBrush;
         HelpIcon.Symbol = Symbol.QuestionCircle;
-        // HelpIconGrid.Translation = Vector3.Zero;
+        HelpIconGrid.RenderTransform = new TranslateTransform();
         HelpIconText.Opacity = 0.0;
     }
 
@@ -1898,7 +1815,7 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
 
         HelpIcon.Foreground = Shared.Main.NeutralBrush;
         HelpIcon.Symbol = Symbol.BranchRequestClosed;
-        // HelpIconGrid.Translation = new Vector3(0, -8, 0);
+        HelpIconGrid.RenderTransform = new TranslateTransform(0, -8);
         HelpIconText.Opacity = 1.0;
     }
 

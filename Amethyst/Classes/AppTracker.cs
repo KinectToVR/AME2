@@ -66,8 +66,6 @@ public class AppTracker : INotifyPropertyChanged
     // OnPropertyChanged listener for containers
     [JsonIgnore] public EventHandler PropertyChangedEvent;
 
-    [JsonIgnore] public Vector3 PositionOffsetRound => PositionOffset * 100;
-
     [JsonIgnore] public Vector3 PoseVelocity { get; set; } = new(0, 0, 0);
     [JsonIgnore] public Vector3 PoseAcceleration { get; set; } = new(0, 0, 0);
     [JsonIgnore] public Vector3 PoseAngularAcceleration { get; set; } = new(0, 0, 0);
@@ -228,26 +226,18 @@ public class AppTracker : INotifyPropertyChanged
     // Note: "used" can also mean that the action is shown & disabled by the user
     [JsonIgnore]
     public Dictionary<InputActionEndpoint, bool> AvailableInputActions =>
-        AppPlugins.CurrentServiceEndpoint?.SupportedInputActions?.TryGetValue(Role, out var actions) ?? false
-            ? actions.ToDictionary(x => new InputActionEndpoint { Tracker = Role, Guid = x.Guid },
-                x => InputActionsMap.Keys.Any(y => y.Tracker == Role && y.Guid == x.Guid && y.IsValid))
-            : [];
+        AppPlugins.CurrentServiceEndpoint?.SupportedInputActions?.TryGetValue(Role, out var actions) ?? false ?
+            actions.ToDictionary(x => new InputActionEndpoint { Tracker = Role, Guid = x.Guid },
+                x => InputActionsMap.Keys.Any(y => y.Tracker == Role && y.Guid == x.Guid && y.IsValid)) :
+            [];
 
     [JsonIgnore]
     public IEnumerable<InputActionEntry> InputActionEntries =>
-        AvailableInputActions.Select(x => new InputActionEntry
-        {
-            Action = x.Key,
-            IsEnabled = x.Value
-        }).OrderBy(x => x.Name);
+        AvailableInputActions.Select(x => new InputActionEntry { Action = x.Key, IsEnabled = x.Value }).OrderBy(x => x.Name);
 
     [JsonIgnore]
     public IEnumerable<InputActionBindingEntry> InputActionBindingEntries =>
-        InputActionsMap.Select(x => new InputActionBindingEntry
-        {
-            Action = x.Key,
-            Source = x.Value
-        }).OrderBy(x => x.ActionName);
+        InputActionsMap.Select(x => new InputActionBindingEntry { Action = x.Key, Source = x.Value }).OrderBy(x => x.ActionName);
 
     [JsonIgnore] public bool OverridePhysics { get; set; }
 
@@ -363,11 +353,10 @@ public class AppTracker : INotifyPropertyChanged
         // '+ 1' and '- 1' cause '0' is 'No Override' in this case
         // Note: use OverrideJointId for the "normal" (non-ui) one
         // Note: -1 replaced with 0 cuz disabled joints are hidden
-        get => IsActive
-            ? IsManagedBy(AppData.Settings.SelectedTrackingDeviceGuid)
-                ? (int)_overrideJointId + 1
-                : 0 // Not overridden by this device
-            : 0; // -1; // Disabled or not supported
+        get => IsActive ?
+            IsManagedBy(AppData.Settings.SelectedTrackingDeviceGuid) ? (int)_overrideJointId + 1 : 0 // Not overridden by this device
+            :
+            0; // -1; // Disabled or not supported
         set
         {
             // Don't parse any invalid changed
@@ -521,8 +510,9 @@ public class AppTracker : INotifyPropertyChanged
     {
         var computedFilter =
             NoPositionFilteringRequested // If filtering is force-disabled
-                ? JointPositionTrackingOption.NoPositionTrackingFilter
-                : filter ?? _positionTrackingFilterOption;
+                ?
+                JointPositionTrackingOption.NoPositionTrackingFilter :
+                filter ?? _positionTrackingFilterOption;
 
         return computedFilter switch
         {
@@ -542,8 +532,9 @@ public class AppTracker : INotifyPropertyChanged
     {
         var computedFilter =
             NoPositionFilteringRequested // If filtering is force-disabled
-                ? RotationTrackingFilterOption.NoOrientationTrackingFilter
-                : filter ?? _orientationTrackingFilterOption;
+                ?
+                RotationTrackingFilterOption.NoOrientationTrackingFilter :
+                filter ?? _orientationTrackingFilterOption;
 
         return computedFilter switch
         {
@@ -661,20 +652,8 @@ public class AppTracker : INotifyPropertyChanged
             TrackingState = TrackingState,
             Role = Role,
             Serial = Serial,
-
-            Position = new Vector3
-            {
-                X = fullPosition.X,
-                Y = fullPosition.Y,
-                Z = fullPosition.Z
-            },
-            Orientation = new Quaternion
-            {
-                W = fullOrientation.W,
-                X = fullOrientation.X,
-                Y = fullOrientation.Y,
-                Z = fullOrientation.Z
-            }
+            Position = new Vector3 { X = fullPosition.X, Y = fullPosition.Y, Z = fullPosition.Z },
+            Orientation = new Quaternion { W = fullOrientation.W, X = fullOrientation.X, Y = fullOrientation.Y, Z = fullOrientation.Z }
         };
 
         if (!OverridePhysics) return trackerBase;
@@ -684,30 +663,10 @@ public class AppTracker : INotifyPropertyChanged
         var fullAngularVelocity = GetCalibratedVector(PoseAngularVelocity);
         var fullAngularAcceleration = GetCalibratedVector(PoseAngularAcceleration);
 
-        trackerBase.Velocity = new Vector3
-        {
-            X = fullVelocity.X,
-            Y = fullVelocity.Y,
-            Z = fullVelocity.Z
-        };
-        trackerBase.Acceleration = new Vector3
-        {
-            X = fullAcceleration.X,
-            Y = fullAcceleration.Y,
-            Z = fullAcceleration.Z
-        };
-        trackerBase.AngularVelocity = new Vector3
-        {
-            X = fullAngularVelocity.X,
-            Y = fullAngularVelocity.Y,
-            Z = fullAngularVelocity.Z
-        };
-        trackerBase.AngularAcceleration = new Vector3
-        {
-            X = fullAngularAcceleration.X,
-            Y = fullAngularAcceleration.Y,
-            Z = fullAngularAcceleration.Z
-        };
+        trackerBase.Velocity = new Vector3 { X = fullVelocity.X, Y = fullVelocity.Y, Z = fullVelocity.Z };
+        trackerBase.Acceleration = new Vector3 { X = fullAcceleration.X, Y = fullAcceleration.Y, Z = fullAcceleration.Z };
+        trackerBase.AngularVelocity = new Vector3 { X = fullAngularVelocity.X, Y = fullAngularVelocity.Y, Z = fullAngularVelocity.Z };
+        trackerBase.AngularAcceleration = new Vector3 { X = fullAngularAcceleration.X, Y = fullAngularAcceleration.Y, Z = fullAngularAcceleration.Z };
 
         return trackerBase;
     }
@@ -747,9 +706,7 @@ public class AppTracker : INotifyPropertyChanged
             Orientation = Orientation,
             Position = Position,
             Velocity = PoseVelocity,
-            TrackingState = IsActive
-                ? TrackedJointState.StateTracked
-                : TrackedJointState.StateNotTracked
+            TrackingState = IsActive ? TrackedJointState.StateTracked : TrackedJointState.StateNotTracked
         };
     }
 
@@ -774,6 +731,15 @@ public class AppTracker : INotifyPropertyChanged
     }
 
     public double IsOverriddenOpacity => BoolToOpacity(IsOverridden);
+
+    // For bindings
+    public float OrientationOffsetZ { get => OrientationOffset.Z; set => OrientationOffset.Z = value; }
+    public float OrientationOffsetY { get => OrientationOffset.Y; set => OrientationOffset.Y = value; }
+    public float OrientationOffsetX { get => OrientationOffset.X; set => OrientationOffset.X = value; }
+
+    public float PositionOffsetX { get => PositionOffset.X; set => PositionOffset.X = value; }
+    public float PositionOffsetY { get => PositionOffset.Y; set => PositionOffset.Y = value; }
+    public float PositionOffsetZ { get => PositionOffset.Z; set => PositionOffset.Z = value; }
 }
 
 [JsonArray]

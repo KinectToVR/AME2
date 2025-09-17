@@ -30,28 +30,34 @@ internal class Program
 
 public static class AppBuilderExtensions
 {
-    private static ISystemShell Shell { get; } = new SystemShell();
+    private static ISystemShell Shell { get; set; }
 
     public static AppBuilder SetupDesktopNotifications(this AppBuilder builder, out INotificationManager manager)
     {
-        if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+        if (OperatingSystem.IsWindows()) Shell = new SystemShell();
+
+        // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
+        switch (Environment.OSVersion.Platform)
         {
-            var context = WindowsApplicationContext.FromCurrentProcess();
-            manager = new WindowsNotificationManager(context);
-        }
-        else if (Environment.OSVersion.Platform == PlatformID.Unix)
-        {
-            var context = FreeDesktopApplicationContext.FromCurrentProcess();
-            manager = new FreeDesktopNotificationManager(context);
-        }
-        else
-        {
-            // TODO: OSX once implemented/stable
-            manager = null;
-            return builder;
+            case PlatformID.Win32NT:
+            {
+                var context = WindowsApplicationContext.FromCurrentProcess();
+                manager = new WindowsNotificationManager(context);
+                break;
+            }
+            case PlatformID.Unix:
+            {
+                var context = FreeDesktopApplicationContext.FromCurrentProcess();
+                manager = new FreeDesktopNotificationManager(context);
+                break;
+            }
+            default:
+                // TODO: OSX once implemented/stable
+                manager = null;
+                return builder;
         }
 
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        if (!OperatingSystem.IsMacCatalyst() && !OperatingSystem.IsMacOS())
             manager.Initialize().GetAwaiter().GetResult();
 
         var notificationManager = manager;

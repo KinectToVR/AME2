@@ -3,13 +3,23 @@ using Splat;
 
 public interface ISystemShell
 {
-    public static ISystemShell Instance => Locator.Current.GetService<ISystemShell>();
+    public static ISystemShell Instance => Locator.Current.GetService<ISystemShell>() ?? StubShell.Instance;
 
     uint TimeBeginPeriod(uint uMilliseconds);
     uint TimeEndPeriod(uint uMilliseconds);
     void OpenFolderAndSelectItem(string path);
     void OpenFolderAndSelectItem(Uri path);
     Bitmap GetFileIcon(string path);
+}
+
+public class StubShell : ISystemShell
+{
+    public static StubShell Instance { get; } = new();
+    public uint TimeBeginPeriod(uint uMilliseconds) => 0;
+    public uint TimeEndPeriod(uint uMilliseconds) => 0;
+    public void OpenFolderAndSelectItem(string path) { }
+    public void OpenFolderAndSelectItem(Uri path) { }
+    public Bitmap GetFileIcon(string path) => null;
 }
 
 #if FALSE

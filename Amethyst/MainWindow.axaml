@@ -8,7 +8,9 @@
         xmlns:utils="clr-namespace:Amethyst.Utils"
         xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        Background="Transparent" TransparencyLevelHint="Mica,Transparent" x:Name="Root">
+        Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" 
+        TransparencyLevelHint="Mica,Transparent" 
+        x:Name="Root">
 
     <Grid RowDefinitions="Auto,*">
         <Grid Name="TitleBarHost" ZIndex="1"

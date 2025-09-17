@@ -87,6 +87,9 @@ public partial class MainWindow : AppWindow, INotifyPropertyChanged
 
     private void TryEnableMicaEffect()
     {
+        if (OperatingSystem.IsWindows())
+            Background = new SolidColorBrush(Colors.Transparent);
+        
         return;
         // TransparencyBackgroundFallback = Brushes.Transparent;
         // TransparencyLevelHint = WindowTransparencyLevel.Mica;

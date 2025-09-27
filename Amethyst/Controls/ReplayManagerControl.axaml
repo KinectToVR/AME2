@@ -16,34 +16,37 @@
           ColumnDefinitions="170,40,*" x:Name="OuterGrid">
 
         <!--The selector part-->
-        <Grid Grid.Column="0" RowDefinitions="*,Auto" Margin="-20">
-            <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          VerticalScrollBarVisibility="Visible" Grid.Row="0"
-                          Padding="20,0, 13, 0" Margin="-20,0, -15, 0">
-                <ListBox x:Name="RecordingsListView"
-                         SelectionChanged="RecordingsListView_OnSelectionChanged"
-                         IsEnabled="{Binding #Root.AllowInteractions}"
-                         ItemsSource="{Binding #Root.Recordings}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="classes:TrackingRecordingBase">
-                            <TextBlock Text="{Binding Name}" />
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </ScrollViewer>
+        <Border Grid.Column="0" Margin="-20" Classes="cardSingle">
+            <Grid RowDefinitions="*,Auto">
+                <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                              VerticalScrollBarVisibility="Visible" Grid.Row="0"
+                              Padding="20,0, 13, 0" Margin="-20,0, -15, 0">
+                    <ListBox x:Name="RecordingsListView"
+                             SelectionChanged="RecordingsListView_OnSelectionChanged"
+                             IsEnabled="{Binding #Root.AllowInteractions}"
+                             ItemsSource="{Binding #Root.Recordings}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="classes:TrackingRecordingBase">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
 
-            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                <controls:MenuFlyoutItem Text="{utils:Translate '/Recordings/Picker/Options/New'}"
-                                         Click="NewRecordingItem_OnClick" IsEnabled="{Binding #Root.AllowInteractions}" />
-                <Button Grid.Column="1" Click="ImportRecordingItem_OnClick" Height="36"
-                        IsEnabled="{Binding #Root.AllowInteractions}"
-                        BorderThickness="0" Background="Transparent">
-                    <Viewbox MaxHeight="16" MaxWidth="16">
-                        <avalonia:SymbolIcon Symbol="ArrowDownload" />
-                    </Viewbox>
-                </Button>
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                    <controls:MenuFlyoutItem Text="{utils:Translate '/Recordings/Picker/Options/New'}"
+                                             Click="NewRecordingItem_OnClick"
+                                             IsEnabled="{Binding #Root.AllowInteractions}" />
+                    <Button Grid.Column="1" Click="ImportRecordingItem_OnClick" Height="36"
+                            IsEnabled="{Binding #Root.AllowInteractions}"
+                            BorderThickness="0" Background="Transparent">
+                        <Viewbox MaxHeight="16" MaxWidth="16">
+                            <avalonia:SymbolIcon Symbol="ArrowDownload" />
+                        </Viewbox>
+                    </Button>
+                </Grid>
             </Grid>
-        </Grid>
+        </Border>
 
         <!--The preview part-->
         <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*"
@@ -136,10 +139,12 @@
                             BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
                             x:Name="PointCaptureStabilityBorder" />
 
-                    <TextBlock x:Name="InstructionsLabelPrimary" Grid.Row="3" Text="{Binding #Root.InstructionsText[0]}"
+                    <TextBlock x:Name="InstructionsLabelPrimary" Grid.Row="3"
+                               Text="{Binding #Root.InstructionsText[0]}"
                                VerticalAlignment="Center" Margin="0,5,0,-6"
                                HorizontalAlignment="Center" FontSize="21" FontWeight="SemiBold" />
-                    <TextBlock x:Name="InstructionsLabelSecondary" Grid.Row="4" Text="{Binding #Root.InstructionsText[1]}"
+                    <TextBlock x:Name="InstructionsLabelSecondary" Grid.Row="4"
+                               Text="{Binding #Root.InstructionsText[1]}"
                                VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="15"
                                FontWeight="Normal" />
                 </Grid>

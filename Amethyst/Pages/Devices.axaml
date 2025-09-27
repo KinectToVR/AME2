@@ -9,7 +9,8 @@
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     Loaded="Page_Loaded" x:Name="Root"
-    mc:Ignorable="d" Background="Transparent">
+    mc:Ignorable="d" Background="Transparent"
+    d:DesignHeight="800" d:DesignWidth="1000">
 
     <Grid Background="Transparent">
         <Grid>
@@ -80,75 +81,80 @@
                     </Button>
                 </Grid>
 
-                <TreeView x:Name="TrackingDeviceTreeView" CornerRadius="5"
-                          VerticalAlignment="Top" HorizontalAlignment="Left" Grid.Row="1"
+                <ListBox x:Name="TrackingDeviceTreeView" CornerRadius="5"
+                         VerticalAlignment="Top" HorizontalAlignment="Left" Grid.Row="1"
+                         Width="370" FontSize="16" FontWeight="Bold" Margin="40,10,0,0"
+                         SelectionChanged="TrackingDeviceTreeView_OnSelectionChanged">
 
-                          Width="370" FontSize="16" FontWeight="Bold" Margin="40,10,0,0"
-                          SelectionChanged="TrackingDeviceTreeView_OnSelectionChanged">
-
-                    <TreeView.ItemTemplate>
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical" Spacing="6" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    
+                    <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="mvvm:TrackingDevice">
+                            <Border Height="60" Margin="-15,0,-11,0" Padding="18,5,3,5" CornerRadius="4"
+                                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
+                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                    <Border Height="20" CornerRadius="3" Padding="5,0"
+                                            IsVisible="{Binding ServiceNotRelay}"
+                                            Opacity="{Binding IsBase, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
+                                            BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
+                                            Background="{DynamicResource SystemFillColorAttentionBrush}"
+                                            VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock
+                                            Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
+                                            FontWeight="Medium" Margin="0,-1,0,0"
+                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    </Border>
 
-                            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                <Border Height="20" CornerRadius="3" Padding="5,0"
-                                        Margin="0,-15,15,0"
-                                        IsVisible="{Binding ServiceNotRelay}"
-                                        Opacity="{Binding IsBase, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                        BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                        Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                        VerticalAlignment="Top" HorizontalAlignment="Right">
-                                    <TextBlock
-                                        Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
-                                        FontWeight="Medium" Margin="0,-2,0,0"
-                                        Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
-                                </Border>
+                                    <Border Height="20" CornerRadius="3" Padding="5,0"
+                                            IsVisible="{Binding ServiceNotRelay}"
+                                            Opacity="{Binding IsOverride, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
+                                            BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
+                                            Background="{DynamicResource SystemFillColorAttentionBrush}"
+                                            VerticalAlignment="Top" HorizontalAlignment="Right">
+                                        <TextBlock
+                                            Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
+                                            FontWeight="Medium" Margin="0,-1,0,0"
+                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    </Border>
 
-                                <Border Height="20" CornerRadius="3" Padding="5,0"
-                                        Margin="0,-15,15,0"
-                                        IsVisible="{Binding ServiceNotRelay}"
-                                        Opacity="{Binding Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                        BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                        Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                        VerticalAlignment="Top" HorizontalAlignment="Right">
-                                    <TextBlock
-                                        Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
-                                        FontWeight="Medium" Margin="0,-2,0,0"
-                                        Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
-                                </Border>
+                                    <Border Height="20" CornerRadius="3" Padding="5,0"
+                                            IsVisible="{Binding ServiceNotRelay}"
+                                            Opacity="{Binding BoolToOpacityMultipleValue, FallbackValue=0.0}"
+                                            BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
+                                            Background="{DynamicResource SystemFillColorCriticalBrush}"
+                                            VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                                        <TextBlock
+                                            Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
+                                            FontWeight="Medium" Margin="0,-1,0,0"
+                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    </Border>
 
-                                <Border Height="20" CornerRadius="3" Padding="5,0"
-                                        Margin="0,0,15,-18"
-                                        IsVisible="{Binding ServiceNotRelay}"
-                                        Opacity="{Binding BoolToOpacityMultipleValue, FallbackValue=0.0}"
-                                        BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
-                                        Background="{DynamicResource SystemFillColorCriticalBrush}"
-                                        VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                    <TextBlock
-                                        Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
-                                        FontWeight="Medium" Margin="0,-2,0,0"
-                                        Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
-                                </Border>
+                                    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Left"
+                                          RowDefinitions="*, Auto, Auto, *" Margin="0,0,0,2">
+                                        <TextBlock Text="{Binding Name}" Grid.Row="1"
+                                                   FontSize="15" TextTrimming="CharacterEllipsis" />
 
-                                <StackPanel Orientation="Vertical">
-                                    <TextBlock Text="{Binding Name}"
-                                               TextTrimming="CharacterEllipsis" />
-
-                                    <TextBlock Text="{Binding RelayText}"
-                                               IsVisible="{Binding IsFromRelay}"
-                                               TextTrimming="CharacterEllipsis" Opacity="0.5"
-                                               FontSize="12" FontWeight="SemiLight" />
-                                </StackPanel>
-                            </Grid>
+                                        <TextBlock Text="{Binding RelayText}" Grid.Row="2"
+                                                   IsVisible="{Binding IsFromRelay}"
+                                                   TextTrimming="CharacterEllipsis" Opacity="0.5"
+                                                   FontSize="12" FontWeight="SemiLight" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
                         </DataTemplate>
-                    </TreeView.ItemTemplate>
-                </TreeView>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
             </Grid>
 
             <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Column="2"
-                          x:Name="DevicesMainContentScrollViewer"
+                          x:Name="DevicesMainContentScrollViewer" 
                           VerticalScrollBarVisibility="Visible" Padding="20,0" Margin="-20,0">
-
+                
                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                       x:Name="DevicesMainContentGridOuter" Margin="0,0,0,15">
 
@@ -191,7 +197,8 @@
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="{utils:Translate '/DevicesPage/Titles/DeviceStatus'}"
-                                               Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
+                                               Margin="0,0,0,0"
+                                               Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="Connection error!" Margin="55,0,0,0"
@@ -214,18 +221,16 @@
                                                     </ControlTheme>
                                                 </Flyout.FlyoutPresenterTheme>
 
-                                                <StackPanel Orientation="Vertical">
-                                                    <Button CornerRadius="4" Height="35" HorizontalAlignment="Stretch"
+                                                <StackPanel Orientation="Vertical" MinWidth="160">
+                                                    <Button CornerRadius="4" HorizontalAlignment="Stretch" Margin="15,10"
                                                             Content="{utils:Translate '/DevicesPage/Buttons/Disconnect'}"
                                                             x:Name="DisconnectDeviceButton" FontWeight="SemiBold"
                                                             Click="DisconnectDeviceButton_Click" />
                                                 </StackPanel>
                                             </Flyout>
                                         </SplitButton.Flyout>
-
                                     </SplitButton>
                                 </Grid>
-
                             </Grid>
 
                             <!--Changer Part-->
@@ -241,7 +246,8 @@
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                                FontWeight="SemiBold"
                                                Text="{utils:Translate '/DevicesPage/Titles/SetAsDevice'}"
-                                               Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
+                                               Margin="0,0,0,0"
+                                               Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
 
                                     <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
                                             Margin="0,0,3,0" CornerRadius="4"
@@ -391,7 +397,7 @@
 
                                     <StackPanel Grid.Column="2" Orientation="Vertical">
                                         <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                                Margin="0,0,3,5" CornerRadius="4"
+                                                Margin="0,0,3,5" CornerRadius="4" Classes="accent"
                                                 Content="{utils:Translate '/DevicesPage/Buttons/ViewDocs'}"
                                                 Click="OpenDocsButton_Click" Height="55" Width="160"
                                                 HorizontalAlignment="Right" VerticalAlignment="Top" />

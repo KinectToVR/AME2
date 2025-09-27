@@ -15,16 +15,20 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
     public static readonly StyledProperty<IList<LoadAttemptedPlugin>> DisplayedPluginsProperty =
         AvaloniaProperty.Register<LoadAttemptedPluginsView, IList<LoadAttemptedPlugin>>(nameof(DisplayedPlugins));
 
-    private MenuFlyout FixesFlyout { get; set; }
+    private FAMenuFlyout FixesFlyout { get; set; }
 
     public LoadAttemptedPluginsView()
     {
         InitializeComponent();
         
-        FixesFlyout = new MenuFlyout();
+        FixesFlyout = new FAMenuFlyout();
     }
 
-    public IEnumerable<LoadAttemptedPlugin> DisplayedPlugins { get; set; }
+    public IEnumerable<LoadAttemptedPlugin> DisplayedPlugins
+    {
+        get => GetValue(DisplayedPluginsProperty) ?? [];
+        set => SetValue(DisplayedPluginsProperty, value);
+    }
 
     private void Expander_Expanding(object o, CancelRoutedEventArgs cancelRoutedEventArgs)
     {

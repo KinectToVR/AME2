@@ -17,8 +17,8 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
 {
     private bool _blockPropertyToggleSignals;
 
-    public static readonly StyledProperty<TrackerType> RoleProperty =
-        AvaloniaProperty.Register<JointSettingsExpander, TrackerType>(nameof(Role));
+    public static readonly StyledProperty<TrackerType?> RoleProperty =
+        AvaloniaProperty.Register<JointSettingsExpander, TrackerType?>(nameof(Role));
     
     public JointSettingsExpander()
     {
@@ -27,7 +27,17 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
     }
 
-    public TrackerType Role { get; set; }
+    public TrackerType Role
+    {
+        get => GetValue(RoleProperty) ?? TrackerType.TrackerHanded;
+        set => SetValue(RoleProperty, value);
+    }
+
+    private static ObservableCollection<AppTracker> TrackersVector
+    {
+        get => Design.IsDesignMode ? [new AppTracker()] : AppData.Settings.TrackersVector;
+        set => AppData.Settings.TrackersVector = value;
+    }
 
     public List<AppTracker> Trackers
     {
@@ -38,7 +48,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             // If they appear to be mixed, return only the supported ones (see the upper line)
             // And if that fails, return only the non-supported trackers (not to pair mixed)
 
-            var trackers = AppData.Settings.TrackersVector.Where(x => x.Role == Role || (
+            var trackers = TrackersVector.Where(x => x.Role == Role || (
                 AppData.Settings.UseTrackerPairs && x.Role == TypeUtils.PairedTrackerTypeDictionary[Role])).ToList();
 
             return trackers.All(x => x.IsSupported) || trackers.All(x => !x.IsSupported) ? trackers // All the same -> standard
@@ -107,7 +117,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             // If they appear to be mixed, return only the supported ones (see the upper line)
             // And if that fails, return only the non-supported trackers (not to pair mixed)
 
-            AppData.Settings.TrackersVector.GroupBy(x =>
+            TrackersVector.GroupBy(x =>
                     x.IsSupported == Trackers.FirstOrDefault()?.IsSupported &&
                     (x.Role == Trackers.FirstOrDefault()?.Role ||
                      x.Role == TypeUtils.PairedTrackerTypeDictionaryReverse[
@@ -138,13 +148,13 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
     {
         // Unregister all reload events
         AppData.Settings.PropertyChanged -= OnPropertyChanged;
-        AppData.Settings.TrackersVector.CollectionChanged -= OnPropertyChanged;
+        TrackersVector.CollectionChanged -= OnPropertyChanged;
         Shared.Events.RequestJointSettingsRefreshEvent -= OnPropertyChanged;
         Trackers.ForEach(x => x.PropertyChanged -= OnPropertyChanged);
 
         // Register for any pending changes
         AppData.Settings.PropertyChanged += OnPropertyChanged;
-        AppData.Settings.TrackersVector.CollectionChanged += OnPropertyChanged;
+        TrackersVector.CollectionChanged += OnPropertyChanged;
         Shared.Events.RequestJointSettingsRefreshEvent += OnPropertyChanged;
         Trackers.ForEach(x => x.PropertyChanged += OnPropertyChanged);
     }
@@ -172,7 +182,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             _blockPropertyToggleSignals) return;
 
         // Check if any trackers are enabled
-        if ((!(sender as ToggleSwitch)!.IsChecked ?? false) && !AppData.Settings.TrackersVector
+        if ((!(sender as ToggleSwitch)!.IsChecked ?? false) && !TrackersVector
                 .Where(x => Trackers.All(tracker => tracker.Role != x.Role)).Any(x => x.IsActive))
         {
             Logger.Warn("All supported trackers have been disabled, force-re-enabling!");

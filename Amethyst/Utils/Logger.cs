@@ -14,6 +14,7 @@ namespace Amethyst.Utils;
 public static partial class Logger
 {
     public static string LogFilePath { get; set; }
+    public static EventHandler<string> OnLogMessage { get; set; }
 
     #region Log Functions
 
@@ -21,30 +22,35 @@ public static partial class Logger
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(text, "I", lineNumber, filePath, memberName));
+        OnLogMessage?.Invoke(null, text);
     }
 
     public static void Info(object obj, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(obj.ToString(), "I", lineNumber, filePath, memberName));
+        OnLogMessage?.Invoke(null, obj.ToString());
     }
 
     public static void Warn(string text, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(text, "W", lineNumber, filePath, memberName), ConsoleColor.Yellow);
+        OnLogMessage?.Invoke(null, text);
     }
 
     public static void Warn(object obj, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(obj.ToString(), "W", lineNumber, filePath, memberName), ConsoleColor.Yellow);
+        OnLogMessage?.Invoke(null, obj.ToString());
     }
 
     public static void Error(string text, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(text, "E", lineNumber, filePath, memberName), ConsoleColor.Red);
+        OnLogMessage?.Invoke(null, text);
     }
 
     public static void Error(Exception exception, [CallerLineNumber] int lineNumber = 0,
@@ -54,18 +60,21 @@ public static partial class Logger
             $"Exception occurred! {exception.GetType().Name} " +
             $"in {exception.Source}: {exception.Message}\n{exception.StackTrace}",
             "E", lineNumber, filePath, memberName), ConsoleColor.Red);
+        OnLogMessage?.Invoke(null, exception.ToString());
     }
 
     public static void Error(object obj, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(obj.ToString(), "E", lineNumber, filePath, memberName), ConsoleColor.Red);
+        OnLogMessage?.Invoke(null, obj.ToString());
     }
 
     public static void Fatal(string text, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(text, "F", lineNumber, filePath, memberName), ConsoleColor.DarkRed);
+        OnLogMessage?.Invoke(null, text);
     }
 
     public static void Fatal(Exception exception, [CallerLineNumber] int lineNumber = 0,
@@ -75,12 +84,14 @@ public static partial class Logger
             $"Exception occurred! {exception.GetType().Name} " +
             $"in {exception.Source}: {exception.Message}\n{exception.StackTrace}",
             "F", lineNumber, filePath, memberName), ConsoleColor.DarkRed);
+        OnLogMessage?.Invoke(null, exception.ToString());
     }
 
     public static void Fatal(object obj, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
         [CallerMemberName] string memberName = "")
     {
         LogInternal(FormatToLogMessage(obj.ToString(), "F", lineNumber, filePath, memberName), ConsoleColor.DarkRed);
+        OnLogMessage?.Invoke(null, obj.ToString());
     }
 
     internal static void PrivateDoNotUseLogExecption(string message, string displayString,
@@ -102,10 +113,10 @@ public static partial class Logger
     {
         if (Design.IsDesignMode) return;
 
-        LogFilePath = filePath == ""
-            ? $"{Assembly.GetCallingAssembly().GetName()}" +
-              $"_{DateTime.Now:yyyyMMdd-HHmmss.ffffff}.log"
-            : filePath;
+        LogFilePath = filePath == "" ?
+            $"{Assembly.GetCallingAssembly().GetName()}" +
+            $"_{DateTime.Now:yyyyMMdd-HHmmss.ffffff}.log" :
+            filePath;
 
         LogFilePath = Path.GetFullPath(filePath);
         var dir = Path.GetFullPath(Path.GetDirectoryName(LogFilePath) ?? string.Empty);
@@ -140,7 +151,7 @@ public static partial class Logger
     {
         Console.ResetColor();
         Console.WriteLine(message);
-        
+
         if (Design.IsDesignMode) return;
 
         if (LogFilePath is null)
@@ -164,7 +175,7 @@ public static partial class Logger
     {
         Console.ForegroundColor = color;
         Console.WriteLine(message);
-        
+
         if (Design.IsDesignMode) return;
 
         if (LogFilePath is null)
@@ -188,9 +199,9 @@ public static partial class Logger
     {
         Console.ForegroundColor = color;
         Console.WriteLine(message);
-        
+
         if (Design.IsDesignMode) return;
-        
+
         if (LogFilePath is null)
             throw new InvalidOperationException("Tried logging something without calling Logger.Init()! Aborting...");
 

@@ -308,7 +308,7 @@ public class SetupPlugin : INotifyPropertyChanged
                 });
 
             var result = true; // Treat "not supported" the same as "success"
-            if (!FileUtils.IsCurrentProcessElevated() && Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV1")
+            if (!ISystemShell.Instance.IsCurrentProcessElevated() && Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV1")
             {
                 Logger.Warn("Amethyst is not elevated, but the fix will likely " +
                             "require administrative privileges! Just so you know...");

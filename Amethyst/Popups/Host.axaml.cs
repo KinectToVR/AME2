@@ -10,12 +10,6 @@ namespace Amethyst.Popups;
 /// </summary>
 public sealed partial class Host : Window
 {
-    // private DesktopAcrylicController _acrylicController;
-    // private SystemBackdropConfiguration _configurationSource;
-    // private MicaController _micaController;
-    //
-    // private WindowsSystemDispatcherQueueHelper _wsdqHelper; // See separate sample below for implementation
-
     public Host(int width = 500, int height = 500)
     {
         Logger.Info($"Constructing a new {GetType()}...");
@@ -78,20 +72,6 @@ public sealed partial class Host : Window
         {
             // Mark as mostly done
             Interfacing.IsExitPending = true;
-
-            // Make sure any Mica/Acrylic controller is disposed so it doesn't try to
-            // use this closed window.
-            // if (_micaController is not null)
-            // {
-            //     _micaController.Dispose();
-            //     _micaController = null;
-            // }
-            //
-            // if (_acrylicController is not null)
-            // {
-            //     _acrylicController.Dispose();
-            //     _acrylicController = null;
-            // }
 
             Activated -= Window_Activated;
             // _configurationSource = null;

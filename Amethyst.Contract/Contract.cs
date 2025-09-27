@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Avalonia.Platform.Storage;
 
 namespace Amethyst.Contract;
 
@@ -338,6 +339,11 @@ public interface IServiceEndpoint
 public interface IAmethystHost
 {
     /// <summary>
+    ///     Get the app storage handler
+    /// </summary>
+    IStorageProvider StorageProvider { get; }
+
+    /// <summary>
     ///     Helper to get all joints' positions from the app, which are added in Amethyst.
     ///     Note: if joint's off, its trackingState will be ITrackedJointState::State_NotTracked
     ///     Note: [AppJointPoses] will always be returned raw and w/o tweaks/offsets
@@ -536,6 +542,11 @@ public interface IDependencyInstaller
         ///     Get Amethyst Docs (web) language
         /// </summary>
         string DocsLanguageCode { get; }
+
+        /// <summary>
+        ///     Get the app storage handler
+        /// </summary>
+        IStorageProvider StorageProvider { get; }
 
         /// <summary>
         ///     Log a message to Amethyst logs : handler

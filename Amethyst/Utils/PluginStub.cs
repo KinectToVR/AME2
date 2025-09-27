@@ -11,7 +11,8 @@ namespace Amethyst.Utils;
 
 public class DeviceStub : ITrackingDevice
 {
-    public static TrackingDevice Instance { get; } = new("Stub", "AME-STUB", "", new Version(), new DeviceStub());
+    public static TrackingDevice Get(string guid) =>
+        new(guid, guid.Replace(" ", "-").ToUpper(), "", new Version(), new DeviceStub());
 
     public bool IsInitialized { get; private set; }
     public bool IsSkeletonTracked => IsInitialized;
@@ -74,7 +75,8 @@ public class DeviceStub : ITrackingDevice
 
 public class ServiceStub : IServiceEndpoint
 {
-    public static ServiceEndpoint Instance { get; } = new("Stub", "AME-STUB", "", new Version(), new ServiceStub());
+    public static ServiceEndpoint Get(string guid) =>
+        new(guid, guid.Replace(" ", "-").ToUpper(), "", new Version(), new ServiceStub());
 
     private bool IsInitialized { get; set; }
     public bool IsRestartOnChangesNeeded => false;

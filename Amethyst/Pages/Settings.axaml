@@ -104,6 +104,13 @@
 
                               Grid.Column="2" Grid.Row="0" Margin="0,0,0,0">
                         <ComboBoxItem Content="INVALID" />
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Stretch">
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
                     </ComboBox>
 
                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
@@ -120,6 +127,13 @@
 
                               Grid.Column="2" Grid.Row="1" Margin="0,0,0,0">
                         <ComboBoxItem Content="INVALID" />
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Stretch">
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
                     </ComboBox>
 
                 </Grid>
@@ -175,7 +189,7 @@
                             <ToggleSwitch IsChecked="{Binding IsFlipEnabled, Mode=TwoWay}"
                                           IsCheckedChanged="FlipToggle_Toggled"
                                           x:Name="FlipToggle"
-                                          Grid.Column="1" Margin="0,0,35,0"
+                                          Grid.Column="1" Margin="0,0,36,0"
                                           OnContent="" OffContent=""
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Right">
@@ -190,35 +204,32 @@
 
                             <Expander.Content>
                                 <StackPanel Orientation="Vertical">
+                                    <Grid Margin="0,-5,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="9*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                                    <StackPanel Orientation="Horizontal" x:Name="ExternalFlipStackPanel"
-                                                Margin="0,-25,0,-20">
+                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                   FontWeight="Medium"
+                                                   Text="{utils:Translate '/SettingsPage/Titles/ExtFlip'}"
+                                                   x:Name="ExternalFlipCheckBoxLabel" Margin="30,0,0,10"
+                                                   Grid.Column="0" />
+                                        <CheckBox Grid.Column="0" x:Name="ExternalFlipCheckBox"
+                                                  IsCheckedChanged="CheckBox_ToggledSound"
+                                                  IsChecked="{Binding IsExternalFlipEnabled, Mode=TwoWay}"
+                                                  HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                  MinWidth="0" MinHeight="0" Margin="0,0,0,7" />
 
-                                        <Grid Margin="0,5,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="9*" />
-                                                <ColumnDefinition Width="2*" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                       FontWeight="Medium"
-                                                       Text="{utils:Translate '/SettingsPage/Titles/ExtFlip'}"
-                                                       x:Name="ExternalFlipCheckBoxLabel" Margin="30,0,0,10"
-                                                       Grid.Column="0" />
-                                            <CheckBox x:Name="ExternalFlipCheckBox"
-                                                      IsCheckedChanged="CheckBox_ToggledSound"
-                                                      IsChecked="{Binding IsExternalFlipEnabled, Mode=TwoWay}"
-                                                      HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                      MinWidth="0" MinHeight="0" Margin="0,0,0,7" />
-                                        </Grid>
-
-                                        <Button Width="35" Height="65" Margin="5,17,0,0"
-                                                x:Name="ExtFlipAppBarButton"
-
+                                        <Button Width="35" Height="35" Margin="0,5,0,0"
+                                                x:Name="ExtFlipAppBarButton" Grid.Column="1"
                                                 IsEnabled="{Binding ElementName=ExternalFlipCheckBox, Path=IsChecked,TargetNullValue=False}">
+                                            <Button.Content>
+                                                <controls1:SymbolIcon Symbol="Setting" />
+                                            </Button.Content>
                                             <Button.Flyout>
-                                                <MenuFlyout Opening="MenuFlyout_Opening"
-                                                            Closing="MenuFlyout_Closing">
+                                                <controls1:FAMenuFlyout Opening="MenuFlyout_Opening"
+                                                                        Closing="MenuFlyout_Closing">
                                                     <controls1:MenuFlyoutItem
                                                         Text="{utils:Translate '/SettingsPage/Captions/FaceTheKinect'}"
                                                         FontWeight="Medium" IsHitTestVisible="False" />
@@ -226,11 +237,10 @@
                                                         Text="{utils:Translate '/SettingsPage/Captions/CalibrateExtFlip'}"
                                                         Tag="Calibrate"
                                                         Click="CalibrateExternalFlipMenuFlyoutItem_Click" />
-                                                </MenuFlyout>
+                                                </controls1:FAMenuFlyout>
                                             </Button.Flyout>
                                         </Button>
-
-                                    </StackPanel>
+                                    </Grid>
 
                                     <StackPanel Orientation="Horizontal" Margin="30,0,0,5"
                                                 x:Name="ExtFlipStatusStackPanel">
@@ -302,121 +312,121 @@
                                     </Flyout.FlyoutPresenterTheme>
 
                                     <ScrollViewer>
-                                    <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch"
-                                                VerticalAlignment="Stretch"
-                                                Margin="10,15" MaxWidth="660">
+                                        <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch"
+                                                    VerticalAlignment="Stretch"
+                                                    Margin="10,15" MaxWidth="660">
 
-                                        <TextBlock
-                                            Text="{utils:Translate '/SettingsLearn/Titles/TrackerConfig'}"
-                                            FontSize="24" FontWeight="SemiBold" Margin="0,10,0,20" />
+                                            <TextBlock
+                                                Text="{utils:Translate '/SettingsLearn/Titles/TrackerConfig'}"
+                                                FontSize="24" FontWeight="SemiBold" Margin="0,10,0,20" />
 
-                                        <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10"
-                                                   Text="{utils:Translate '/SettingsLearn/Captions/TrackerConfig'}" />
+                                            <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10"
+                                                       Text="{utils:Translate '/SettingsLearn/Captions/TrackerConfig'}" />
 
-                                        <TextBlock TextWrapping="Wrap" FontSize="15"
-                                                   Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                   Text="{utils:Translate '/SettingsLearn/Captions/TrackerConfigNote'}" />
+                                            <TextBlock TextWrapping="Wrap" FontSize="15"
+                                                       Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                       Text="{utils:Translate '/SettingsLearn/Captions/TrackerConfigNote'}" />
 
-                                        <TextBlock FontSize="20"
-                                                   Text="{utils:Translate '/SettingsLearn/Titles/FilterSettings'}"
-                                                   FontWeight="SemiBold" Margin="0,20,0,20" />
+                                            <TextBlock FontSize="20"
+                                                       Text="{utils:Translate '/SettingsLearn/Titles/FilterSettings'}"
+                                                       FontWeight="SemiBold" Margin="0,20,0,20" />
 
-                                        <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10">
+                                            <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10">
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/LERP'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/LERP'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/LERP'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/LERP'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/LowPass'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/LowPass'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/LowPass'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/LowPass'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/EKF'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/EKF'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/EKF'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/EKF'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/None'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Filters/Names/None'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/None'}" />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Filters/Explanations/None'}" />
 
-                                        </TextBlock>
-                                        <TextBlock
-                                            Text="{utils:Translate '/SettingsLearn/Titles/RotationSettings'}"
-                                            FontSize="20"
-                                            FontWeight="SemiBold" Margin="0,20,0,20" />
+                                            </TextBlock>
+                                            <TextBlock
+                                                Text="{utils:Translate '/SettingsLearn/Titles/RotationSettings'}"
+                                                FontSize="20"
+                                                FontWeight="SemiBold" Margin="0,20,0,20" />
 
-                                        <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10">
+                                            <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10">
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Introduction'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Introduction'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/Default'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/Default'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/Default'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/Default'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/MathBased'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/MathBased'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/MathBased'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/MathBased'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/MathBasedV2'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/MathBasedV2'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/MathBasedV2'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/MathBasedV2'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/HMD'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/HMD'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/HMD'}" />
-                                            <LineBreak /><LineBreak />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/HMD'}" />
+                                                <LineBreak /><LineBreak />
 
-                                            <Run
-                                                Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/None'}" />
-                                            <LineBreak />
+                                                <Run
+                                                    Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Names/None'}" />
+                                                <LineBreak />
 
-                                            <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                 Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/None'}" />
+                                                <Run Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                     Text="{utils:Translate '/SettingsLearn/Captions/Orientation/Explanations/None'}" />
 
-                                        </TextBlock>
+                                            </TextBlock>
 
-                                        <TextBlock
-                                            Text="{utils:Translate '/SettingsLearn/Titles/ManageTrackers'}"
-                                            FontSize="20"
-                                            FontWeight="SemiBold" Margin="0,20,0,20" />
+                                            <TextBlock
+                                                Text="{utils:Translate '/SettingsLearn/Titles/ManageTrackers'}"
+                                                FontSize="20"
+                                                FontWeight="SemiBold" Margin="0,20,0,20" />
 
-                                        <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10"
-                                                   Text="{Binding #Root.ManageTrackersText}" />
-                                    </StackPanel>
+                                            <TextBlock TextWrapping="Wrap" FontSize="15" Margin="0,0,0,10"
+                                                       Text="{Binding #Root.ManageTrackersText}" />
+                                        </StackPanel>
                                     </ScrollViewer>
-                                    
+
                                 </Flyout>
                             </FlyoutBase.AttachedFlyout>
 
@@ -425,9 +435,9 @@
                 </Grid>
 
                 <!--For the waist & pair trackers' expanders-->
-                <StackPanel x:Name="JointExpanderHostStackPanel" HorizontalAlignment="Stretch"
+                <StackPanel HorizontalAlignment="Stretch"
                             IsVisible="{Binding #Root.ServiceNotRelay}"
-                            VerticalAlignment="Stretch" Orientation="Vertical" Margin="0,10,0,0">
+                            VerticalAlignment="Stretch" Orientation="Vertical">
 
                     <!--<StackPanel.Transitions>
                         <TransitionCollection>
@@ -438,13 +448,13 @@
                         </TransitionCollection>
                     </StackPanel.Transitions>-->
 
-                    <controls1:ItemsRepeater ItemsSource="{Binding TrackersVector}">
-                        <controls1:ItemsRepeater.ItemTemplate>
+                    <ItemsControl ItemsSource="{Binding #Root.TrackersVector}">
+                        <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="classes:AppTracker">
                                 <controls:JointSettingsExpander Role="{Binding Role}" />
                             </DataTemplate>
-                        </controls1:ItemsRepeater.ItemTemplate>
-                    </controls1:ItemsRepeater>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <Grid Margin="0,10,0,0" IsVisible="{Binding #Root.ServiceNotRelay}">
@@ -468,24 +478,8 @@
                         </Button.Content>
 
                         <Button.Flyout>
-                            <Flyout>
-                                <StackPanel Orientation="Vertical">
-                                    <controls1:ItemsRepeater ItemsSource="{Binding #Root.ToggleableTrackerEntries}">
-                                        <controls1:ItemsRepeater.ItemTemplate>
-                                            <DataTemplate x:DataType="mvvm:AppTrackerEntry">
-                                                <controls1:ToggleMenuFlyoutItem Text="{Binding Name}"
-                                                    IsChecked="{Binding IsEnabled}"
-                                                    Click="TrackerToggleMenuFlyoutItem_Click" />
-                                            </DataTemplate>
-                                        </controls1:ItemsRepeater.ItemTemplate>
-                                    </controls1:ItemsRepeater>
-                                    <Separator />
-                                    <controls1:ToggleMenuFlyoutItem
-                                        Text="{utils:Translate '/SettingsPage/Captions/TrackerPairs'}"
-                                        IsChecked="{Binding UseTrackerPairs, Mode=TwoWay}"
-                                        x:Name="PairsToggleMenuFlyoutItem" Click="PairsToggleMenuFlyoutItem_Click" />
-                                </StackPanel>
-                            </Flyout>
+                            <controls1:FAMenuFlyout ItemsSource="{Binding #Root.TrackerConfigItems}"
+                                                    ItemTemplate="{Binding #Root.TemplateSelector}" />
                         </Button.Flyout>
                     </Button>
 
@@ -522,18 +516,18 @@
                         <CheckBox x:Name="CheckOverlapsCheckBox" IsCheckedChanged="CheckBox_ToggledSound"
                                   IsChecked="{Binding CheckForOverlappingTrackers, Mode=TwoWay}"
                                   HorizontalAlignment="Left" VerticalAlignment="Center"
-                                  MinWidth="0" MinHeight="0" Margin="0,0,0,7" 
+                                  MinWidth="0" MinHeight="0" Margin="0,0,0,7"
                                   Content="{utils:Translate '/SettingsPage/Captions/TrackersAutoCheck'}" />
                     </Grid>
                 </Grid>
 
-                <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical"
-                            x:Name="ServiceDropDownContainer" Margin="0,20,0,10">
+                <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Orientation="Vertical" Margin="0,20,0,10">
 
                     <TextBlock FontWeight="SemiBold" FontSize="25"
                                Text="{utils:Translate '/SettingsPage/Titles/Services'}" />
 
-                    <StackPanel Margin="0,10,0,0">
+                    <Border Margin="0,10,0,0" Classes="cardTop">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="2*" />
@@ -552,98 +546,109 @@
                                       DropDownOpened="ServiceCombo_OnDropDownOpened"
                                       DropDownClosed="ServiceCombo_OnDropDownClosed"
                                       ItemsSource="{Binding #Root.LoadedServiceNames}"
-                                      SelectedIndex="{Binding #Root.SelectedServiceIndex}" />
+                                      SelectedIndex="{Binding #Root.SelectedServiceIndex}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid VerticalAlignment="Stretch">
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </Grid>
-                    </StackPanel>
+                    </Border>
 
-                    <StackPanel>
-                        <Grid Margin="5,15,0,0" HorizontalAlignment="Stretch">
-                            <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
-                                       Text="{utils:Translate '/DevicesPage/Titles/DeviceStatus'}"
-                                       Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
+                    <Border Classes.cardMiddle="{Binding #SettingsStackPanel.IsVisible}"
+                            Classes.cardBottom="{Binding !#SettingsStackPanel.IsVisible}">
+                        <StackPanel>
+                            <Grid Margin="5,0,0,0" HorizontalAlignment="Stretch">
+                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
+                                           Text="{utils:Translate '/DevicesPage/Titles/DeviceStatus'}"
+                                           Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
 
-                            <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                       FontWeight="SemiBold" Text="{Binding #Root.ServiceStatusText[0]}"
-                                       Margin="55,0,0,0" />
+                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           FontWeight="SemiBold" Text="{Binding #Root.ServiceStatusText[0]}"
+                                           Margin="55,0,0,0" />
 
-                            <SplitButton VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                         CornerRadius="4" Height="35" MinWidth="160"
-                                         HorizontalAlignment="Right" VerticalAlignment="Top"
-                                         Content="{utils:Translate '/DevicesPage/Buttons/Reconnect'}"
-                                         x:Name="AlternativeConnectionOptionsButton"
-                                         Click="RefreshServiceButton_Click">
+                                <SplitButton VerticalContentAlignment="Center" FontWeight="SemiBold"
+                                             CornerRadius="4" Height="35" MinWidth="160"
+                                             HorizontalAlignment="Right" VerticalAlignment="Top"
+                                             Content="{utils:Translate '/DevicesPage/Buttons/Reconnect'}"
+                                             x:Name="AlternativeConnectionOptionsButton"
+                                             Click="RefreshServiceButton_Click">
 
-                                <SplitButton.Flyout>
-                                    <Flyout Placement="Bottom"
-                                            Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
-                                        <Flyout.FlyoutPresenterTheme>
-                                            <ControlTheme TargetType="FlyoutPresenter">
-                                                <Setter Property="CornerRadius" Value="8" />
-                                                <Setter Property="Background"
-                                                        Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                            </ControlTheme>
-                                        </Flyout.FlyoutPresenterTheme>
+                                    <SplitButton.Flyout>
+                                        <Flyout Placement="Bottom"
+                                                Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
+                                            <Flyout.FlyoutPresenterTheme>
+                                                <ControlTheme TargetType="FlyoutPresenter">
+                                                    <Setter Property="CornerRadius" Value="8" />
+                                                    <Setter Property="Background"
+                                                            Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
+                                                </ControlTheme>
+                                            </Flyout.FlyoutPresenterTheme>
 
-                                        <StackPanel Orientation="Vertical">
-                                            <Button CornerRadius="4" Height="35" HorizontalAlignment="Stretch"
-                                                    Content="{utils:Translate '/DevicesPage/Buttons/Disconnect'}"
-                                                    FontWeight="SemiBold" Click="ShutdownServiceButton_Click" />
-                                        </StackPanel>
-                                    </Flyout>
-                                </SplitButton.Flyout>
-                            </SplitButton>
-                        </Grid>
+                                            <StackPanel Orientation="Vertical">
+                                                <Button CornerRadius="4" Height="35" HorizontalAlignment="Stretch"
+                                                        Content="{utils:Translate '/DevicesPage/Buttons/Disconnect'}"
+                                                        FontWeight="SemiBold" Click="ShutdownServiceButton_Click" />
+                                            </StackPanel>
+                                        </Flyout>
+                                    </SplitButton.Flyout>
+                                </SplitButton>
+                            </Grid>
 
-                        <Grid Margin="0,5,0,0" HorizontalAlignment="Stretch"
-                              IsVisible="{Binding #Root.ServiceStatusError}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="38" MinWidth="0" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                            <Grid Margin="0,5,0,0" HorizontalAlignment="Stretch"
+                                  IsVisible="{Binding #Root.ServiceStatusError}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="38" MinWidth="0" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                            <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
+                                <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
 
-                                    Padding="0,0,5,10" Grid.Column="0"
-                                    MinHeight="115" CornerRadius="4">
+                                        Padding="0,0,5,10" Grid.Column="0"
+                                        MinHeight="115" CornerRadius="4">
 
-                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
-                                               FontWeight="SemiBold" FontFamily="Consolas"
-                                               Text="{Binding #Root.ServiceStatusText[1]}"
-                                               x:Name="TrackingDeviceErrorLabel" Margin="10,7,0,0"
-                                               Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
+                                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                   FontWeight="SemiBold" FontFamily="Consolas"
+                                                   Text="{Binding #Root.ServiceStatusText[1]}"
+                                                   x:Name="TrackingDeviceErrorLabel" Margin="10,7,0,0"
+                                                   Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
 
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
-                                               FontWeight="SemiBold" Margin="10,30,5,0"
-                                               Text="{Binding #Root.ServiceStatusText[2]}"
-                                               Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                               TextWrapping="Wrap" />
-                                </Grid>
-                            </Border>
+                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                   FontWeight="SemiBold" Margin="10,30,5,0"
+                                                   Text="{Binding #Root.ServiceStatusText[2]}"
+                                                   Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
 
-                            <StackPanel Grid.Column="2" Orientation="Vertical">
-                                <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                        Margin="0,0,0,5" CornerRadius="4"
-                                        Content="{utils:Translate '/DevicesPage/Buttons/ViewDocs'}"
-                                        Click="OpenDocsButton_Click" Height="55" Width="160"
-                                        Classes="accent"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="2" Orientation="Vertical">
+                                    <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
+                                            Margin="0,0,0,5" CornerRadius="4" Classes="accent"
+                                            Content="{utils:Translate '/DevicesPage/Buttons/ViewDocs'}"
+                                            Click="OpenDocsButton_Click" Height="55" Width="160"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" />
 
-                                <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                        Margin="0,0,0,0" CornerRadius="4"
-                                        Content="{utils:Translate '/DevicesPage/Buttons/JoinDiscord'}"
-                                        Height="55" Width="160" Click="OpenDiscordButton_Click"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
+                                    <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
+                                            Margin="0,0,0,0" CornerRadius="4"
+                                            Content="{utils:Translate '/DevicesPage/Buttons/JoinDiscord'}"
+                                            Height="55" Width="160" Click="OpenDiscordButton_Click"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-                    <StackPanel IsVisible="{Binding #Root.ServiceSupportsSettings}">
+                    <Border x:Name="SettingsStackPanel" Classes="cardBottom"
+                            IsVisible="{Binding #Root.ServiceSupportsSettings}">
                         <ItemsControl ItemsSource="{Binding #Root.ServiceSettingsPage}" />
-                    </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <TextBlock
@@ -800,4 +805,19 @@
                                    CloseButtonClick="AutoStartTeachingTip_CloseButtonClick" />
         </Grid>
     </Grid>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="mvvm:AppTrackerEntry">
+            <controls1:ToggleMenuFlyoutItem Text="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                            Click="TrackerToggleMenuFlyoutItem_Click" />
+        </DataTemplate>
+        <DataTemplate DataType="x:Int32">
+            <controls1:MenuFlyoutSeparator />
+        </DataTemplate>
+        <DataTemplate DataType="x:Boolean">
+            <controls1:ToggleMenuFlyoutItem
+                Text="{utils:Translate '/SettingsPage/Captions/TrackerPairs'}" IsChecked="{Binding Mode=OneWay}"
+                x:Name="PairsToggleMenuFlyoutItem" Click="PairsToggleMenuFlyoutItem_Click" />
+        </DataTemplate>
+    </UserControl.DataTemplates>
 </UserControl>

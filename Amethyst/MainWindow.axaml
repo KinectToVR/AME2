@@ -1,18 +1,16 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        x:Class="Amethyst.MainWindow"
-        xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
-        xmlns:mdxaml="https://github.com/whistyun/Markdown.Avalonia.Tight"
-        xmlns:utils="clr-namespace:Amethyst.Utils"
-        xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" 
-        TransparencyLevelHint="Mica,Transparent" 
-        x:Name="Root">
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             x:Class="Amethyst.MainWindow"
+             xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:mdxaml="https://github.com/whistyun/Markdown.Avalonia.Tight"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Name="Root">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*">
         <Grid Name="TitleBarHost" ZIndex="1"
               ColumnDefinitions="Auto,Auto,*,Auto"
               Background="Transparent">
@@ -381,7 +379,17 @@
                             <Grid Margin="-10" HorizontalAlignment="Center">
                                 <avalonia:SymbolIcon Symbol="Home"
                                                      Foreground="{DynamicResource SystemFillColorAttentionBrush}"
-                                                     x:Name="NavViewGeneralButtonIcon" FontSize="22" />
+                                                     x:Name="NavViewGeneralButtonIcon" FontSize="22">
+                                    <avalonia:SymbolIcon.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                              Easing="CircularEaseInOut" />
+                                            <TransformOperationsTransition Property="RenderTransform"
+                                                                           Duration="0:0:0.2"
+                                                                           Easing="CircularEaseInOut" />
+                                        </Transitions>
+                                    </avalonia:SymbolIcon.Transitions>
+                                </avalonia:SymbolIcon>
 
                                 <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
                                          StretchDirection="DownOnly">
@@ -389,6 +397,15 @@
                                                x:Name="NavViewGeneralButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/General'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                        <TextBlock.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                  Easing="CircularEaseInOut" />
+                                                <TransformOperationsTransition Property="RenderTransform"
+                                                                               Duration="0:0:0.3"
+                                                                               Easing="CircularEaseInOut" />
+                                            </Transitions>
+                                        </TextBlock.Transitions>
                                     </TextBlock>
                                 </Viewbox>
                             </Grid>
@@ -400,13 +417,32 @@
                             <Grid Margin="-10" HorizontalAlignment="Center">
                                 <avalonia:SymbolIcon Symbol="Settings"
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                                     x:Name="NavViewSettingsButtonIcon" FontSize="22" />
+                                                     x:Name="NavViewSettingsButtonIcon" FontSize="22">
+                                    <avalonia:SymbolIcon.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                              Easing="CircularEaseInOut" />
+                                            <TransformOperationsTransition Property="RenderTransform"
+                                                                           Duration="0:0:0.2"
+                                                                           Easing="CircularEaseInOut" />
+                                        </Transitions>
+                                    </avalonia:SymbolIcon.Transitions>
+                                </avalonia:SymbolIcon>
 
                                 <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
                                          StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewSettingsButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Settings'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                        <TextBlock.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                  Easing="CircularEaseInOut" />
+                                                <TransformOperationsTransition Property="RenderTransform"
+                                                                               Duration="0:0:0.3"
+                                                                               Easing="CircularEaseInOut" />
+                                            </Transitions>
+                                        </TextBlock.Transitions>
                                     </TextBlock>
                                 </Viewbox>
                             </Grid>
@@ -418,13 +454,32 @@
                             <Grid Margin="-10" HorizontalAlignment="Center">
                                 <avalonia:SymbolIcon Symbol="PlugDisconnected"
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                                     x:Name="NavViewDevicesButtonIcon" FontSize="20" />
+                                                     x:Name="NavViewDevicesButtonIcon" FontSize="20">
+                                    <avalonia:SymbolIcon.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                              Easing="CircularEaseInOut" />
+                                            <TransformOperationsTransition Property="RenderTransform"
+                                                                           Duration="0:0:0.2"
+                                                                           Easing="CircularEaseInOut" />
+                                        </Transitions>
+                                    </avalonia:SymbolIcon.Transitions>
+                                </avalonia:SymbolIcon>
 
                                 <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
                                          StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewDevicesButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Devices'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                        <TextBlock.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                  Easing="CircularEaseInOut" />
+                                                <TransformOperationsTransition Property="RenderTransform"
+                                                                               Duration="0:0:0.3"
+                                                                               Easing="CircularEaseInOut" />
+                                            </Transitions>
+                                        </TextBlock.Transitions>
                                     </TextBlock>
                                 </Viewbox>
                             </Grid>
@@ -436,13 +491,32 @@
                             <Grid Margin="-10" HorizontalAlignment="Center">
                                 <avalonia:SymbolIcon Symbol="Info"
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                                     x:Name="NavViewInfoButtonIcon" FontSize="22" />
+                                                     x:Name="NavViewInfoButtonIcon" FontSize="22">
+                                    <avalonia:SymbolIcon.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                              Easing="CircularEaseInOut" />
+                                            <TransformOperationsTransition Property="RenderTransform"
+                                                                           Duration="0:0:0.2"
+                                                                           Easing="CircularEaseInOut" />
+                                        </Transitions>
+                                    </avalonia:SymbolIcon.Transitions>
+                                </avalonia:SymbolIcon>
 
                                 <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
                                          StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewInfoButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Info'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                        <TextBlock.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                  Easing="CircularEaseInOut" />
+                                                <TransformOperationsTransition Property="RenderTransform"
+                                                                               Duration="0:0:0.3"
+                                                                               Easing="CircularEaseInOut" />
+                                            </Transitions>
+                                        </TextBlock.Transitions>
                                     </TextBlock>
                                 </Viewbox>
                             </Grid>
@@ -456,13 +530,32 @@
                             <Grid Margin="-10" HorizontalAlignment="Center">
                                 <avalonia:SymbolIcon Symbol="PuzzlePiece"
                                                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                                     x:Name="NavViewPluginsButtonIcon" FontSize="22" />
+                                                     x:Name="NavViewPluginsButtonIcon" FontSize="22">
+                                    <avalonia:SymbolIcon.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                              Easing="CircularEaseInOut" />
+                                            <TransformOperationsTransition Property="RenderTransform"
+                                                                           Duration="0:0:0.2"
+                                                                           Easing="CircularEaseInOut" />
+                                        </Transitions>
+                                    </avalonia:SymbolIcon.Transitions>
+                                </avalonia:SymbolIcon>
 
                                 <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
                                          StretchDirection="DownOnly">
                                     <TextBlock HorizontalAlignment="Center" x:Name="NavViewPluginsButtonLabel"
                                                Text="{utils:Translate '/SharedStrings/Buttons/Plugins'}"
                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                        <TextBlock.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                  Easing="CircularEaseInOut" />
+                                                <TransformOperationsTransition Property="RenderTransform"
+                                                                               Duration="0:0:0.3"
+                                                                               Easing="CircularEaseInOut" />
+                                            </Transitions>
+                                        </TextBlock.Transitions>
                                     </TextBlock>
                                 </Viewbox>
                             </Grid>
@@ -482,8 +575,18 @@
                                             <TranslateTransform X="0" Y="-8" />
                                         </Grid.RenderTransform>
 
-                                        <avalonia:SymbolIcon x:Name="HelpIcon" Symbol="QuestionCircle" FontSize="22"
-                                                             Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                        <avalonia:SymbolIcon x:Name="HelpIcon" Symbol="QuestionCircle"
+                                                             FontSize="22"
+                                                             Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                            <avalonia:SymbolIcon.Transitions>
+                                                <Transitions>
+                                                    <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                      Easing="CircularEaseInOut" />
+                                                    <TransformOperationsTransition Property="RenderTransform"
+                                                        Duration="0:0:0.2" Easing="CircularEaseInOut" />
+                                                </Transitions>
+                                            </avalonia:SymbolIcon.Transitions>
+                                        </avalonia:SymbolIcon>
                                     </Grid>
 
                                     <Viewbox Margin="0,25,0,0" Height="13" Width="50" Stretch="Uniform"
@@ -491,6 +594,14 @@
                                         <TextBlock Opacity="1.0" HorizontalAlignment="Center" x:Name="HelpIconText"
                                                    Text="{utils:Translate '/SharedStrings/Buttons/Help/Header'}"
                                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                            <TextBlock.Transitions>
+                                                <Transitions>
+                                                    <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                      Easing="CircularEaseInOut" />
+                                                    <TransformOperationsTransition Property="RenderTransform"
+                                                        Duration="0:0:0.2" Easing="CircularEaseInOut" />
+                                                </Transitions>
+                                            </TextBlock.Transitions>
                                         </TextBlock>
                                     </Viewbox>
                                 </Grid>
@@ -503,9 +614,10 @@
             </Grid>
 
             <Grid.Resources>
-                <MenuFlyout x:Key="HelpFlyout"
-                            Opening="HelpFlyout_Opening"
-                            Closing="HelpFlyout_Closing">
+                <controls:FAMenuFlyout x:Key="HelpFlyout"
+                                       Placement="RightEdgeAlignedBottom"
+                                       Opening="HelpFlyout_Opening"
+                                       Closing="HelpFlyout_Closing">
 
                     <!--Docs-->
                     <controls:MenuFlyoutItem x:Name="HelpFlyoutDocsButton"
@@ -601,7 +713,8 @@
                                                        x:Name="EulaHeader" Margin="10,10,90,0"
                                                        TextWrapping="Wrap" />
 
-                                            <mdxaml:MarkdownScrollViewer x:Name="EulaText" Markdown="Uh-Oh! EULA doko?"
+                                            <mdxaml:MarkdownScrollViewer x:Name="EulaText"
+                                                                         Markdown="Uh-Oh! EULA doko?"
                                                                          HorizontalAlignment="Center"
                                                                          Width="660" Margin="10,20,0,0" />
                                         </StackPanel>
@@ -610,10 +723,9 @@
                             </Flyout>
                         </controls:MenuFlyoutItem.Resources>
                     </controls:MenuFlyoutItem>
-                </MenuFlyout>
+                </controls:FAMenuFlyout>
             </Grid.Resources>
 
         </Grid>
     </Grid>
-
-</Window>
+</UserControl>

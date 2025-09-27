@@ -151,11 +151,11 @@ public static class Shared
                 NavigationItems.NavViewGeneralButtonIcon.Foreground = AttentionBrush;
 
                 NavigationItems.NavViewGeneralButtonLabel.Opacity = 0.0;
-                NavigationItems.NavViewGeneralButtonIcon.RenderTransform = new TranslateTransform();
+                NavigationItems.NavViewGeneralButtonIcon.SetTranslateTransform();
             }
             else
             {
-                NavigationItems.NavViewGeneralButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewGeneralButtonIcon.SetTranslateTransform(0, -8);
                 NavigationItems.NavViewGeneralButtonLabel.Opacity = 1.0;
 
                 NavigationItems.NavViewGeneralButtonIcon.Foreground = NeutralBrush;
@@ -168,11 +168,11 @@ public static class Shared
                 NavigationItems.NavViewSettingsButtonIcon.Foreground = AttentionBrush;
 
                 NavigationItems.NavViewSettingsButtonLabel.Opacity = 0.0;
-                NavigationItems.NavViewSettingsButtonIcon.RenderTransform = new TranslateTransform();
+                NavigationItems.NavViewSettingsButtonIcon.SetTranslateTransform();
             }
             else
             {
-                NavigationItems.NavViewSettingsButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewSettingsButtonIcon.SetTranslateTransform(0, -8);
                 NavigationItems.NavViewSettingsButtonLabel.Opacity = 1.0;
 
                 NavigationItems.NavViewSettingsButtonIcon.Foreground = NeutralBrush;
@@ -182,14 +182,14 @@ public static class Shared
             if (Interfacing.CurrentPageClass == "Amethyst.Pages.Devices")
             {
                 NavigationItems.NavViewDevicesButtonLabel.Opacity = 0.0;
-                NavigationItems.NavViewDevicesButtonIcon.RenderTransform = new TranslateTransform();
+                NavigationItems.NavViewDevicesButtonIcon.SetTranslateTransform();
 
                 NavigationItems.NavViewDevicesButtonIcon.Foreground = AttentionBrush;
                 NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugConnected;
             }
             else
             {
-                NavigationItems.NavViewDevicesButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewDevicesButtonIcon.SetTranslateTransform(0, -8);
                 NavigationItems.NavViewDevicesButtonLabel.Opacity = 1.0;
 
                 NavigationItems.NavViewDevicesButtonIcon.Foreground = NeutralBrush;
@@ -202,11 +202,11 @@ public static class Shared
                 NavigationItems.NavViewInfoButtonIcon.Foreground = AttentionBrush;
 
                 NavigationItems.NavViewInfoButtonLabel.Opacity = 0.0;
-                NavigationItems.NavViewInfoButtonIcon.RenderTransform = new TranslateTransform();
+                NavigationItems.NavViewInfoButtonIcon.SetTranslateTransform();
             }
             else
             {
-                NavigationItems.NavViewInfoButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewInfoButtonIcon.SetTranslateTransform(0, -8);
                 NavigationItems.NavViewInfoButtonLabel.Opacity = 1.0;
 
                 NavigationItems.NavViewInfoButtonIcon.Foreground = NeutralBrush;
@@ -216,14 +216,14 @@ public static class Shared
             if (Interfacing.CurrentPageClass == "Amethyst.Pages.Plugins")
             {
                 NavigationItems.NavViewPluginsButtonLabel.Opacity = 0.0;
-                NavigationItems.NavViewPluginsButtonIcon.RenderTransform = new TranslateTransform();
+                NavigationItems.NavViewPluginsButtonIcon.SetTranslateTransform();
 
                 NavigationItems.NavViewPluginsButtonIcon.Foreground = AttentionBrush;
                 NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
             }
             else
             {
-                NavigationItems.NavViewPluginsButtonIcon.RenderTransform = new TranslateTransform(0, -8);
+                NavigationItems.NavViewPluginsButtonIcon.SetTranslateTransform(0, -8);
                 NavigationItems.NavViewPluginsButtonLabel.Opacity = 1.0;
 
                 NavigationItems.NavViewPluginsButtonIcon.Foreground = NeutralBrush;
@@ -292,7 +292,7 @@ public static class Shared
         public static ToggleButton
             ToggleFreezeButton;
 
-        public static TextBlock
+        public static HyperlinkButton
             AdditionalDeviceErrorsHyperlink;
 
         public static Task AdditionalDeviceErrorsHyperlinkTappedEvent =
@@ -349,7 +349,7 @@ public static class Shared
             SetAsBaseButton,
             DeselectDeviceButton;
 
-        public static TreeView DevicesTreeView;
+        public static ListBox DevicesTreeView;
         public static StackPanel SelectedDeviceSettingsRootLayoutPanel;
 
         public static void ReloadSelectedDeviceSync(bool manual, bool reconnect = false)

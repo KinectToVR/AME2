@@ -143,12 +143,18 @@
 
     <Application.Styles>
         <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="True" />
+
         <Style Selector=":is(TopLevel)">
             <Setter Property="FontFamily" Value="Segoe UI" />
         </Style>
+
         <Style Selector="controls|FontIcon">
             <Setter Property="FontFamily" Value="avares://Amethyst/Assets/Fonts#Symbols" />
         </Style>
+        <Style Selector="controls|FontIconSource">
+            <Setter Property="FontFamily" Value="avares://Amethyst/Assets/Fonts#Symbols" />
+        </Style>
+
         <Style Selector=":is(Window)[ActualTransparencyLevel=Mica][IsActive=True]">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Transitions">
@@ -156,6 +162,42 @@
                     <BrushTransition Property="Background" Duration="0:0:0.5" />
                 </Transitions>
             </Setter>
+        </Style>
+
+        <!-- Card Top -->
+        <Style Selector="Border.cardTop">
+            <Setter Property="CornerRadius" Value="4,4,0,0" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        </Style>
+
+        <!-- Card Middle -->
+        <Style Selector="Border.cardMiddle">
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderThickness" Value="1,0,1,1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+        </Style>
+
+        <!-- Card Bottom -->
+        <Style Selector="Border.cardBottom">
+            <Setter Property="CornerRadius" Value="0,0,4,4" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderThickness" Value="1,0,1,1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+        </Style>
+
+        <!-- Card Single -->
+        <Style Selector="Border.cardSingle">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
         </Style>
     </Application.Styles>
 </Application>

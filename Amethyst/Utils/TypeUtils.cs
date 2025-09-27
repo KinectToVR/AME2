@@ -7,9 +7,18 @@ using System.Security.Cryptography;
 using System.Text;
 using Amethyst.Classes;
 using Amethyst.Contract;
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
+using Avalonia.Media;
+using Avalonia.Media.Transformation;
+using Avalonia.Metadata;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RestSharp;
@@ -466,6 +475,20 @@ public static class TypeUtils
             return default;
         }
     }
+
+    public static void SetTranslateTransform(this Control control, double x = 0, double y = 0)
+    {
+        if (control is null) return; // Placeholder
+
+        var transformMatrix = Matrix.Identity;
+
+        transformMatrix *= Matrix.CreateRotation(0);
+        transformMatrix *= Matrix.CreateTranslation(x, y);
+        transformMatrix *= Matrix.CreateScale(1, 1);
+
+        control.RenderTransform = TransformOperations.Parse(
+            $"matrix({transformMatrix.M11},{transformMatrix.M12},{transformMatrix.M21},{transformMatrix.M22},{transformMatrix.M31},{transformMatrix.M32})");
+    }
 }
 
 public static class SortedDictionaryExtensions
@@ -533,7 +556,7 @@ public static class RestExtensions
         if (AppData.Settings.GitHubToken.Valid)
         {
             request.AddHeader("Authorization", // Optionally add the authorization token
-                $"bearer {AppData.Settings.GitHubToken.Token.Decrypt()}");
+                $"bearer {AppData.Settings.GitHubToken.Token}");
         }
 
         return client.GetAsync(request);
@@ -542,26 +565,6 @@ public static class RestExtensions
 
 public static class StringExtensions
 {
-    public static string Encrypt(this string s)
-    {
-        if (string.IsNullOrEmpty(s)) return s;
-
-        var encoding = new UTF8Encoding();
-        var plain = encoding.GetBytes(s);
-        var secret = ProtectedData.Protect(plain, null, DataProtectionScope.CurrentUser);
-        return Convert.ToBase64String(secret);
-    }
-
-    public static string Decrypt(this string s)
-    {
-        if (string.IsNullOrEmpty(s)) return s;
-
-        var secret = Convert.FromBase64String(s);
-        var plain = ProtectedData.Unprotect(secret, null, DataProtectionScope.CurrentUser);
-        var encoding = new UTF8Encoding();
-        return encoding.GetString(plain);
-    }
-
     public static string Format(this string s, params object[] arguments)
     {
         var result = s; // Create a backup
@@ -782,5 +785,20 @@ public class OpacityHalfBoolInvertedConverter : IValueConverter
         if (value is double d)
             return d < 0.5;
         return BindingOperations.DoNothing;
+    }
+}
+
+public class FlyoutTemplateSelector : IDataTemplate
+{
+    [Content] public Dictionary<Type, IDataTemplate> Templates { get; set; } = [];
+
+    public Control Build(object data)
+    {
+        return Templates[data?.GetType() ?? typeof(object)].Build(data);
+    }
+
+    public bool Match(object data)
+    {
+        return Templates.ContainsKey(data?.GetType() ?? typeof(object));
     }
 }

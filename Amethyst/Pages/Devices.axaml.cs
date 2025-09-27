@@ -269,6 +269,9 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         AppData.Settings.TrackersVector.ToList().ForEach(x => x.OnPropertyChanged());
         Shared.Devices.DevicesJointsValid = true;
         DisableJointExpanderSounds = false;
+        
+        await DevicesMainContentScrollViewer.EntranceAsync();
+
         args.Handled = false; // Tell XAML we've finished now
     }
 

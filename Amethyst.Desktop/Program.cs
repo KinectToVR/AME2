@@ -34,7 +34,9 @@ public static class AppBuilderExtensions
 
     public static AppBuilder SetupDesktopNotifications(this AppBuilder builder, out INotificationManager manager)
     {
-        if (OperatingSystem.IsWindows()) Shell = new SystemShell();
+        if (OperatingSystem.IsWindows()) Shell = new SystemShellWindows();
+        else if (OperatingSystem.IsMacCatalyst() || OperatingSystem.IsMacOS()) Shell = new SystemShellMac();
+        else if (OperatingSystem.IsLinux()) Shell = new SystemShellLinux();
 
         // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
         switch (Environment.OSVersion.Platform)
@@ -66,7 +68,7 @@ public static class AppBuilderExtensions
             Locator.CurrentMutable.Register(() => Shell);
             if (b.Instance?.ApplicationLifetime is IControlledApplicationLifetime lifetime)
             {
-                lifetime.Exit += (s, e) => { notificationManager?.Dispose(); };
+                lifetime.Exit += (_, _) => { notificationManager?.Dispose(); };
             }
         });
 

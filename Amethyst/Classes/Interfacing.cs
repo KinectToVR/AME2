@@ -190,7 +190,7 @@ public static class Interfacing
     public static void ShowToast(string header, string text,
         bool highPriority = false, string action = "none")
     {
-        if (!FileUtils.IsCurrentProcessElevated())
+        if (!ISystemShell.Instance.IsCurrentProcessElevated())
         {
             // var payload =
             //     $"<toast launch=\"action={action}&amp;actionId=00000\">" +
@@ -800,7 +800,7 @@ public static class Interfacing
             }
 
             // Restart and exit with code 0
-            if (FileUtils.IsCurrentProcessElevated() && !admin)
+            if (ISystemShell.Instance.IsCurrentProcessElevated() && !admin)
             {
                 info.Arguments = filenameOverride ?? ProgramLocation.FullName.Replace(".dll", ".exe");
                 info.FileName = "explorer.exe";

@@ -1,4 +1,5 @@
-﻿using Avalonia.Media.Imaging;
+﻿using System.Diagnostics;
+using Avalonia.Media.Imaging;
 using Splat;
 
 public interface ISystemShell
@@ -10,6 +11,12 @@ public interface ISystemShell
     void OpenFolderAndSelectItem(string path);
     void OpenFolderAndSelectItem(Uri path);
     Bitmap GetFileIcon(string path);
+
+    public List<Process> WhoIsLocking(string path);
+    public bool IsCurrentProcessElevated();
+    public bool IsProcessElevated(Process process);
+    public string GetProcessFilename(Process p);
+    public string GetSteamInstallDirectory();
 }
 
 public class StubShell : ISystemShell
@@ -20,6 +27,11 @@ public class StubShell : ISystemShell
     public void OpenFolderAndSelectItem(string path) { }
     public void OpenFolderAndSelectItem(Uri path) { }
     public Bitmap GetFileIcon(string path) => null;
+    public List<Process> WhoIsLocking(string path) => [];
+    public bool IsCurrentProcessElevated() => false;
+    public bool IsProcessElevated(Process process) => false;
+    public string GetProcessFilename(Process p) => string.Empty;
+    public string GetSteamInstallDirectory() => string.Empty;
 }
 
 #if FALSE

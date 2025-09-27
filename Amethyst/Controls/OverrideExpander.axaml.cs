@@ -12,19 +12,17 @@ namespace Amethyst.Controls;
 
 public sealed partial class OverrideExpander : UserControl, INotifyPropertyChanged
 {
-    private List<AppTracker> _trackers = [];
-
     public static readonly StyledProperty<IList<AppTracker>> TrackersProperty =
         AvaloniaProperty.Register<OverrideExpander, IList<AppTracker>>(nameof(Trackers));
-    
+
     public static readonly StyledProperty<string> HeaderProperty =
         AvaloniaProperty.Register<OverrideExpander, string>(nameof(Header));
-    
+
     public OverrideExpander()
     {
         InitializeComponent();
         ResubscribeListeners(); // Register for any pending changes
-        
+
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
         Shared.Events.RequestOverrideExpandersCollapseEvent += (_, _) =>
         {
@@ -33,14 +31,18 @@ public sealed partial class OverrideExpander : UserControl, INotifyPropertyChang
         };
     }
 
-    public string Header { get; set; } = "";
+    public string Header
+    {
+        get => GetValue(HeaderProperty) ?? string.Empty;
+        set => SetValue(HeaderProperty, value);
+    }
 
     public List<AppTracker> Trackers
     {
-        get => _trackers;
+        get => GetValue(TrackersProperty)?.ToList() ?? [];
         set
         {
-            _trackers = value;
+            SetValue(TrackersProperty, value);
             OnPropertyChanged(); // Trigger a complete refresh of the user control
         }
     }

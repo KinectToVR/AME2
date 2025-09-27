@@ -14,6 +14,7 @@ using Amethyst.MVVM;
 using Amethyst.Pages;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
+using Amethyst.Views;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -22,7 +23,9 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using FluentAvalonia.Styling;
@@ -38,169 +41,16 @@ using Symbol = FluentIcons.Common.Symbol;
 
 namespace Amethyst;
 
-public partial class MainWindow : AppWindow, INotifyPropertyChanged
-{
-    public MainWindow()
-    {
-        InitializeComponent();
-
-#if DEBUG
-        this.AttachDevTools();
-#endif
-
-        SplashScreen = new MainAppSplashScreen(this);
-        TitleBar.ExtendsContentIntoTitleBar = true;
-        TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
-
-        if (Application.Current != null)
-            Application.Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;
-
-        CreateMainWindow();
-    }
-
-    protected override void OnOpened(EventArgs e)
-    {
-        base.OnOpened(e);
-
-        var thm = ActualThemeVariant;
-        if (IsWindows11 && thm != FluentAvaloniaTheme.HighContrastTheme)
-        {
-            TryEnableMicaEffect();
-        }
-    }
-
-    private void OnActualThemeVariantChanged(object sender, EventArgs e)
-    {
-        if (IsWindows11)
-        {
-            if (ActualThemeVariant != FluentAvaloniaTheme.HighContrastTheme)
-            {
-                TryEnableMicaEffect();
-            }
-            else
-            {
-                ClearValue(BackgroundProperty);
-                ClearValue(TransparencyBackgroundFallbackProperty);
-            }
-        }
-    }
-
-    private void TryEnableMicaEffect()
-    {
-        if (OperatingSystem.IsWindows())
-            Background = new SolidColorBrush(Colors.Transparent);
-        
-        return;
-        // TransparencyBackgroundFallback = Brushes.Transparent;
-        // TransparencyLevelHint = WindowTransparencyLevel.Mica;
-
-        // The background colors for the Mica brush are still based around SolidBackgroundFillColorBase resource
-        // BUT since we can't control the actual Mica brush color, we have to use the window background to create
-        // the same effect. However, we can't use SolidBackgroundFillColorBase directly since its opaque, and if
-        // we set the opacity the color become lighter than we want. So we take the normal color, darken it and 
-        // apply the opacity until we get the roughly the correct color
-        // NOTE that the effect still doesn't look right, but it suffices. Ideally we need access to the Mica
-        // CompositionBrush to properly change the color but I don't know if we can do that or not
-        if (ActualThemeVariant == ThemeVariant.Dark)
-        {
-            var color = this.TryFindResource("SolidBackgroundFillColorBase",
-                ThemeVariant.Dark, out var value) ?
-                (Color2)(Color)value :
-                new Color2(32, 32, 32);
-
-            color = color.LightenPercent(-0.8f);
-
-            Background = new ImmutableSolidColorBrush(color, 0.9);
-        }
-        else if (ActualThemeVariant == ThemeVariant.Light)
-        {
-            // Similar effect here
-            var color = this.TryFindResource("SolidBackgroundFillColorBase",
-                ThemeVariant.Light, out var value) ?
-                (Color2)(Color)value :
-                new Color2(243, 243, 243);
-
-            color = color.LightenPercent(0.5f);
-
-            Background = new ImmutableSolidColorBrush(color, 0.9);
-        }
-    }
-}
-
-internal class MainAppSplashScreen : IApplicationSplashScreen
-{
-    public MainAppSplashScreen(MainWindow owner)
-    {
-        _owner = owner;
-    }
-
-    public string AppName { get; }
-    public IImage AppIcon { get; }
-    public object SplashScreenContent => "Loading...";
-    public int MinimumShowTime => 2000;
-
-    public Action InitApp { get; set; }
-
-    public Task RunTasks(CancellationToken cancellationToken)
-    {
-        if (InitApp == null)
-            return Task.CompletedTask;
-
-        return Task.Run(InitApp, cancellationToken);
-    }
-
-    private MainWindow _owner;
-}
-
-public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
+public partial class MainWindow : UserControl, INotifyPropertyChanged
 {
     private bool _mainPageInitFinished;
     private bool _mainPageLoadedOnce;
 
-    public void CreateMainWindow()
+    public AppWindow Owner { get; set; }
+
+    public MainWindow()
     {
-        // Set up the shutdown handler
-        Logger.Info("Setting up the close handler...");
-        Closing += Window_Closed;
-
-        // Cache needed UI elements
-        Logger.Info("Making shared elements available for children views...");
-        Shared.TeachingTips.MainPage.InitializerTeachingTip = InitializerTeachingTip;
-        Shared.TeachingTips.MainPage.EndingTeachingTip = EndingTeachingTip;
-
-        Shared.Main.MainNavigationView = NavView;
-        Shared.Main.AppTitleLabel = AppTitleLabel;
-
-        Shared.Main.InterfaceBlockerGrid = InterfaceBlockerGrid;
-        Shared.Main.NavigationBlockerGrid = NavigationBlockerGrid;
-        Shared.Main.MainContentFrame = ContentFrame;
-
-        // Shared.TeachingTips.MainPage.ReloadInfoBar = ReloadInfoBar;
-        // Shared.Main.PluginsUpdatePendingProgressBar = PluginsUpdatePendingProgressBar;
-        // Shared.Main.PluginsUpdatePendingInfoBar = PluginsUpdatePendingInfoBar;
-        // Shared.Main.PluginsInstallInfoBar = PluginsInstallInfoBar;
-        // Shared.Main.PluginsUninstallInfoBar = PluginsUninstallInfoBar;
-        // Shared.Main.PluginsUpdateInfoBar = PluginsUpdateInfoBar;
-
-        Shared.Main.EulaHeader = EulaHeader;
-        Shared.Main.EulaText = EulaText;
-        Shared.Main.EulaFlyout = HelpFlyoutLicensesButton.Resources["EulaFlyout"] as Flyout;
-        Shared.Main.MainGrid = MainGrid;
-
-        Shared.Main.NavigationItems.NavViewGeneralButtonIcon = NavViewGeneralButtonIcon;
-        Shared.Main.NavigationItems.NavViewSettingsButtonIcon = NavViewSettingsButtonIcon;
-        Shared.Main.NavigationItems.NavViewDevicesButtonIcon = NavViewDevicesButtonIcon;
-        Shared.Main.NavigationItems.NavViewInfoButtonIcon = NavViewInfoButtonIcon;
-        Shared.Main.NavigationItems.NavViewPluginsButtonIcon = NavViewPluginsButtonIcon;
-
-        Shared.Main.NavigationItems.NavViewGeneralButtonLabel = NavViewGeneralButtonLabel;
-        Shared.Main.NavigationItems.NavViewSettingsButtonLabel = NavViewSettingsButtonLabel;
-        Shared.Main.NavigationItems.NavViewDevicesButtonLabel = NavViewDevicesButtonLabel;
-        Shared.Main.NavigationItems.NavViewInfoButtonLabel = NavViewInfoButtonLabel;
-        Shared.Main.NavigationItems.NavViewPluginsButtonLabel = NavViewPluginsButtonLabel;
-
-        Logger.Info("Setting up the main window asynchronously...");
-        AsyncUtils.RunSync(SetupMainWindow); // Run via our extra utils
+        InitializeComponent();
     }
 
     [Export(typeof(IAmethystHost))] private IAmethystHost AmethystPluginHost { get; set; }
@@ -264,262 +114,139 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
     public InfoBarSeverity RelayActiveBarSeverity => RelayActiveInfoBarClosable ? InfoBarSeverity.Informational : InfoBarSeverity.Warning;
 
     // MVVM stuff
-    public event PropertyChangedEventHandler PropertyChanged;
+    public new event PropertyChangedEventHandler PropertyChanged;
 
-    private async Task SetupMainWindow()
+    public async Task SetupMainWindow(IProgress<(double Progress, string Status)> progress)
     {
+        // Set up the shutdown handler
+        Logger.Info("Setting up the close handler...");
+        Owner.Closing += Window_Closed;
+
+        // Cache needed UI elements
+        Logger.Info("Making shared elements available for children views...");
+        Shared.TeachingTips.MainPage.InitializerTeachingTip = InitializerTeachingTip;
+        Shared.TeachingTips.MainPage.EndingTeachingTip = EndingTeachingTip;
+
+        Shared.Main.MainNavigationView = NavView;
+        Shared.Main.AppTitleLabel = AppTitleLabel;
+
+        Shared.Main.InterfaceBlockerGrid = InterfaceBlockerGrid;
+        Shared.Main.NavigationBlockerGrid = NavigationBlockerGrid;
+        Shared.Main.MainContentFrame = ContentFrame;
+
+        // Shared.TeachingTips.MainPage.ReloadInfoBar = ReloadInfoBar;
+        // Shared.Main.PluginsUpdatePendingProgressBar = PluginsUpdatePendingProgressBar;
+        // Shared.Main.PluginsUpdatePendingInfoBar = PluginsUpdatePendingInfoBar;
+        // Shared.Main.PluginsInstallInfoBar = PluginsInstallInfoBar;
+        // Shared.Main.PluginsUninstallInfoBar = PluginsUninstallInfoBar;
+        // Shared.Main.PluginsUpdateInfoBar = PluginsUpdateInfoBar;
+
+        Shared.Main.EulaHeader = EulaHeader;
+        Shared.Main.EulaText = EulaText;
+        Shared.Main.EulaFlyout = HelpFlyoutLicensesButton.Resources["EulaFlyout"] as Flyout;
+        Shared.Main.MainGrid = MainGrid;
+
+        Shared.Main.NavigationItems.NavViewGeneralButtonIcon = NavViewGeneralButtonIcon;
+        Shared.Main.NavigationItems.NavViewSettingsButtonIcon = NavViewSettingsButtonIcon;
+        Shared.Main.NavigationItems.NavViewDevicesButtonIcon = NavViewDevicesButtonIcon;
+        Shared.Main.NavigationItems.NavViewInfoButtonIcon = NavViewInfoButtonIcon;
+        Shared.Main.NavigationItems.NavViewPluginsButtonIcon = NavViewPluginsButtonIcon;
+
+        Shared.Main.NavigationItems.NavViewGeneralButtonLabel = NavViewGeneralButtonLabel;
+        Shared.Main.NavigationItems.NavViewSettingsButtonLabel = NavViewSettingsButtonLabel;
+        Shared.Main.NavigationItems.NavViewDevicesButtonLabel = NavViewDevicesButtonLabel;
+        Shared.Main.NavigationItems.NavViewInfoButtonLabel = NavViewInfoButtonLabel;
+        Shared.Main.NavigationItems.NavViewPluginsButtonLabel = NavViewPluginsButtonLabel;
+
+        Logger.Info("Setting up the main window...");
+
+        Logger.Info("Making the app window available for children views... (XAML UI Window)");
+        Shared.Main.Window = Owner;
+
+        // Start the main program loop
+        _ = Task.Run(Main.MainLoop);
+
+        // Search the "Plugins" sub-directory for assemblies that match the imports.
+        // Iterate over all directories in .\Plugins dir and add all * dirs to catalogs
+        Logger.Info("Searching for local plugins now...");
+        var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
+
+        var pluginDirectoryList = Directory.Exists(localPluginsFolder) ?
+            Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList() :
+            []; // In case the folder doesn't exist, create an empty directory list
+
+        // Search the "Plugins" AppData directory for assemblies that match the imports.
+        // Iterate over all directories in Plugins dir and add all * dirs to catalogs
+        Logger.Info("Searching for shared plugins now...");
+        pluginDirectoryList.AddRange(Directory.EnumerateDirectories(
+            (await Interfacing.GetAppDataPluginFolder("")).Path.AbsolutePath,
+            "*", SearchOption.TopDirectoryOnly));
+
+        pluginDirectoryList.RemoveAll(x => Path
+            .GetFileName(x)?.StartsWith("_IGNORE_") ?? false);
+
+        // Add the current assembly to support invoke method exports
+        AssemblyLoadContext.Default.LoadFromAssemblyPath(
+            Assembly.GetAssembly(typeof(ITrackingDevice))!.Location);
+
+        Logger.Info("Enumerating all plugins now...");
+        var catalog = new AggregateCatalog();
+
+        pluginDirectoryList.ForEach(pluginPath =>
+            catalog.Catalogs.AddPlugin(new DirectoryInfo(pluginPath)));
+
+        if (catalog.Catalogs.Count < 1)
+        {
+            if (Debugger.IsAttached)
+            {
+                Debug.WriteLine("No plugin directories found, Amethyst will use bult-in stub plugins!");
+                AppPlugins.ServiceEndpointsList.Add(AppPlugins.CurrentServiceEndpoint.Guid, AppPlugins.CurrentServiceEndpoint);
+                AppPlugins.TrackingDevicesList.Add(AppPlugins.BaseTrackingDevice.Guid, AppPlugins.BaseTrackingDevice);
+                goto post_load;
+            }
+
+            Logger.Fatal(new CompositionException("No plugin directories found! Shutting down..."));
+            Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoPlugins"));
+        }
+
+        Logger.Info($"Found {pluginDirectoryList.Count} potentially valid plugin directories...");
         try
         {
-            // Set up
-            Logger.Info("Setting up the window decoration data...");
-            Title = "Amethyst";
-
-            Logger.Info("Making the app window available for children views... (XAML UI Window)");
-            Shared.Main.Window = this;
-
-            // Start the main program loop
-            _ = Task.Run(Main.MainLoop);
-
-            // Search the "Plugins" sub-directory for assemblies that match the imports.
-            // Iterate over all directories in .\Plugins dir and add all * dirs to catalogs
-            Logger.Info("Searching for local plugins now...");
-            var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
-
-            var pluginDirectoryList = Directory.Exists(localPluginsFolder) ?
-                Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList() :
-                []; // In case the folder doesn't exists, create an empty directory list
-
-            // Search the "Plugins" AppData directory for assemblies that match the imports.
-            // Iterate over all directories in Plugins dir and add all * dirs to catalogs
-            Logger.Info("Searching for shared plugins now...");
-            pluginDirectoryList.AddRange(Directory.EnumerateDirectories(
-                (await Interfacing.GetAppDataPluginFolder("")).Path.AbsolutePath,
-                "*", SearchOption.TopDirectoryOnly));
-
-            pluginDirectoryList.RemoveAll(x => Path
-                .GetFileName(x)?.StartsWith("_IGNORE_") ?? false);
-
-            // Add the current assembly to support invoke method exports
-            AssemblyLoadContext.Default.LoadFromAssemblyPath(
-                Assembly.GetAssembly(typeof(ITrackingDevice))!.Location);
-
-            Logger.Info("Enumerating all plugins now...");
-            var catalog = new AggregateCatalog();
-
-            pluginDirectoryList.ForEach(pluginPath =>
-                catalog.Catalogs.AddPlugin(new DirectoryInfo(pluginPath)));
-
-            if (catalog.Catalogs.Count < 1)
+            // Loop over device catalog parts and compose
+            foreach (var pluginCatalog in catalog.Catalogs)
             {
-                if (Debugger.IsAttached)
+                var pCatalog = new AggregateCatalog();
+                pCatalog.Catalogs.Add(pluginCatalog);
+
+                using var container = new CompositionContainer(pCatalog,
+                    CompositionOptions.DisableSilentRejection);
+
+                Logger.Info($"Searching for tracking devices (providers) plugins within {pluginCatalog}...");
+                var devicePlugins = container.GetExports<ITrackingDevice, IPluginMetadata>().ToList();
+
+                Logger.Info($"Found {devicePlugins.Count} potentially valid exported plugin parts...");
+                if (devicePlugins.Count <= 0)
                 {
-                    Debug.WriteLine("No plugin directories found, Amethyst will use bult-in stub plugins!");
-                    AppPlugins.ServiceEndpointsList.Add(AppPlugins.CurrentServiceEndpoint.Guid, AppPlugins.CurrentServiceEndpoint);
-                    AppPlugins.TrackingDevicesList.Add(AppPlugins.BaseTrackingDevice.Guid, AppPlugins.BaseTrackingDevice);
-                    goto post_load;
+                    Logger.Info("Skipping this catalog part as it doesn't contain any usable plugins!");
+                    continue; // Skip composing this plugin, it won't do any good!
                 }
 
-                Logger.Fatal(new CompositionException("No plugin directories found! Shutting down..."));
-                Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoPlugins"));
-            }
+                var plugin = devicePlugins.First();
+                Logger.Info($"Preparing exports for ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
 
-            Logger.Info($"Found {pluginDirectoryList.Count} potentially valid plugin directories...");
-            try
-            {
-                // Loop over device catalog parts and compose
-                foreach (var pluginCatalog in catalog.Catalogs)
+                try
                 {
-                    var pCatalog = new AggregateCatalog();
-                    pCatalog.Catalogs.Add(pluginCatalog);
+                    AmethystPluginHost = new PluginHost(plugin.Metadata.Guid);
+                    container.ComposeParts(this);
 
-                    using var container = new CompositionContainer(pCatalog,
-                        CompositionOptions.DisableSilentRejection);
+                    Logger.Info($"Parsing ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
 
-                    Logger.Info($"Searching for tracking devices (providers) plugins within {pluginCatalog}...");
-                    var devicePlugins = container.GetExports<ITrackingDevice, IPluginMetadata>().ToList();
-
-                    Logger.Info($"Found {devicePlugins.Count} potentially valid exported plugin parts...");
-                    if (devicePlugins.Count <= 0)
+                    // Check the plugin GUID against others loaded, INVALID and null
+                    if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
+                        (AppPlugins.TrackingDevicesList.TryGetValue(plugin.Metadata.Guid, out var alreadyExistingDevice) &&
+                         alreadyExistingDevice.Version >= new Version(plugin.Metadata.Version)))
                     {
-                        Logger.Info("Skipping this catalog part as it doesn't contain any usable plugins!");
-                        continue; // Skip composing this plugin, it won't do any good!
-                    }
-
-                    var plugin = devicePlugins.First();
-                    Logger.Info($"Preparing exports for ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
-
-                    try
-                    {
-                        AmethystPluginHost = new PluginHost(plugin.Metadata.Guid);
-                        container.ComposeParts(this);
-
-                        Logger.Info($"Parsing ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
-
-                        // Check the plugin GUID against others loaded, INVALID and null
-                        if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
-                            (AppPlugins.TrackingDevicesList.TryGetValue(plugin.Metadata.Guid, out var alreadyExistingDevice) &&
-                             alreadyExistingDevice.Version >= new Version(plugin.Metadata.Version)))
-                        {
-                            // Add the device to the 'attempted' list, mark as duplicate
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.TrackingDevice,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Status = AppPlugins.PluginLoadError.BadOrDuplicateGuid
-                            });
-
-                            Logger.Error(new DuplicateNameException($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                                                    "has a duplicate GUID value to another plugin, discarding it!"));
-                            continue; // Give up on this one :(
-                        }
-
-                        // Check the plugin GUID against the ones we need to skip
-                        if (AppData.Settings.DisabledPluginsGuidSet.Contains(plugin.Metadata.Guid))
-                        {
-                            // Add the device to the 'attempted' list, mark as duplicate
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.TrackingDevice,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Status = AppPlugins.PluginLoadError.LoadingSkipped
-                            });
-
-                            Logger.Error($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                         "is requested to be skipped (via GUID), discarding it!");
-                            continue; // Give up on this one :(
-                        }
-
-                        try
-                        {
-                            Logger.Info($"Trying to load ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
-                            Logger.Info($"Result: {plugin.Value}"); // Load the plugin
-                        }
-                        catch (CompositionException e)
-                        {
-                            Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                         "failed with a local (plugin-wise) MEF exception: " +
-                                         $"Message: {e.Message}\nErrors occurred: {e.Errors}\n" +
-                                         $"Possible causes: {e.RootCauses}\nTrace: {e.StackTrace}");
-
-                            // Add the device to the 'attempted' list, mark as possibly missing deps
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.TrackingDevice,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Error = e.UnwrapCompositionException().Message,
-                                Status = AppPlugins.PluginLoadError.NoPluginDependencyDll
-                            });
-                            continue; // Give up on this one :(
-                        }
-                        catch (Exception e)
-                        {
-                            Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                         "failed with an exception, probably some of its dependencies are missing. " +
-                                         $"Message: {e.Message}, Trace: {e.StackTrace}");
-
-                            // Add the device to the 'attempted' list, mark as unknown
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.TrackingDevice,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Error = e.Message,
-                                Status = AppPlugins.PluginLoadError.Other
-                            });
-                            continue; // Give up on this one :(
-                        }
-
-                        // It must be good if we're somehow still here
-                        var pluginLocation = Assembly.GetAssembly(plugin.Value.GetType()).Location;
-                        var pluginFolder = Directory.GetParent(pluginLocation).FullName;
-
-                        // Prepare a null context for instantiation
-                        IDependencyInstaller installerContext = null;
-
-                        try
-                        {
-                            // Prepare assembly resources
-                            var coreAssemblies =
-                                Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-                            coreAssemblies.Add(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
-
-                            // Load the failed assembly for metadata retrieval
-                            var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
-                                .LoadFromAssemblyPath(pluginLocation);
-
-                            // Find the plugin export, if exists
-                            var placeholderGuid = Guid.NewGuid().ToString().ToUpper();
-                            var result = metadataContext.ExportedTypes.FirstOrDefault(x => x.CustomAttributes
-                                .Any(export => export.ConstructorArguments.FirstOrDefault().Value?.ToString() is "Guid"));
-
-                            // Check whether the plugin defines a dependency installer
-                            if (result?.GetMetadata<Type>("DependencyInstaller") is not null)
-                                try
-                                {
-                                    var contextResult = new AssemblyLoadContext(placeholderGuid)
-                                        .LoadFromAssemblyPath(pluginLocation)
-                                        .GetType(result.GetMetadata<Type>(
-                                            "DependencyInstaller")?.FullName ?? string.Empty, true);
-
-                                    // Instantiate the installer and capture it for the outer scope
-                                    installerContext = contextResult.Instantiate<IDependencyInstaller>();
-                                }
-                                catch (Exception ex)
-                                {
-                                    Logger.Error(ex);
-                                }
-
-                            // Check whether the plugin defines a dependency installer
-                            // ReSharper disable once InvertIf | Metadata already checked
-                            if (installerContext is not null)
-                                try
-                                {
-                                    // Set the device's string resources root to its provided folder
-                                    // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                                    Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                                "default root language resource context (AppPlugins)...");
-
-                                    Interfacing.Plugins.SetLocalizationResourcesRoot(Path.Join(pluginFolder, "Assets", "Strings"),
-                                        $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
-
-                                    Logger.Info($"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                                "'s localization host (IAmethystHost)...");
-
-                                    // Allow the installer to use Amethyst APIs
-                                    installerContext.Host = new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
-                                }
-                                catch (Exception ex)
-                                {
-                                    Logger.Error(ex);
-                                }
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.Error(ex);
-                        }
-
-                        // Add the device to the 'attempted' list, mark as all fine
-                        Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "to the load-attempted device plugins list (AppPlugins)...");
+                        // Add the device to the 'attempted' list, mark as duplicate
                         AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
                         {
                             Name = plugin.Metadata.Name,
@@ -529,72 +256,18 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
                             Website = plugin.Metadata.Website,
                             UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
                             Version = new Version(plugin.Metadata.Version),
-                            Folder = pluginFolder,
-                            Status = AppPlugins.PluginLoadError.NoError,
-                            DependencyInstaller = installerContext
+                            Status = AppPlugins.PluginLoadError.BadOrDuplicateGuid
                         });
 
-                        // Add the device to the global device list, add the plugin folder path
-                        Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "to the global tracking device plugins list (AppPlugins)...");
-
-                        if (AppPlugins.TrackingDevicesList.TryGetValue(plugin.Metadata.Guid, out var existingDevice) &&
-                            existingDevice.Version < new Version(plugin.Metadata.Version))
-                        {
-                            Logger.Info($"There is a ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                        $"loaded from \"{existingDevice.Location}\"" +
-                                        "already in the tracking device plugins list (AppPlugins)! " +
-                                        "However, its version is lower - replacing it with the newer one...");
-
-                            AppPlugins.TrackingDevicesList.Remove(plugin.Metadata.Guid); // Remove
-                        }
-
-                        AppPlugins.TrackingDevicesList.Add(plugin.Metadata.Guid, new TrackingDevice(
-                            plugin.Metadata.Name, plugin.Metadata.Guid, pluginLocation,
-                            new Version(plugin.Metadata.Version), plugin.Value)
-                        {
-                            LocalizationResourcesRoot = (new LocalisationFileJson(),
-                                Path.Join(pluginFolder, "Assets", "Strings"))
-                        });
-
-                        // Set the device's string resources root to its provided folder
-                        // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                        Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "default root language resource context (AppPlugins)...");
-                        Interfacing.Plugins.SetLocalizationResourcesRoot(
-                            Path.Join(pluginFolder, "Assets", "Strings"), plugin.Metadata.Guid);
-
-                        Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "this it's just been loaded into the core app domain...");
-                        plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
-
-                        Logger.Info($"Device ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
-                                    $"with the device class library dll at: {pluginLocation}\n" +
-                                    $"provides discoverable properties:\nStatus: {plugin.Value.DeviceStatus}\n" +
-                                    $"- Status String: {plugin.Value.DeviceStatusString}\n" +
-                                    $"- Supports Flip: {plugin.Value.IsFlipSupported}\n" +
-                                    $"- Initialized: {plugin.Value.IsInitialized}\n" +
-                                    $"- Overrides Physics: {plugin.Value.IsPhysicsOverrideEnabled}\n" +
-                                    $"- Blocks Filtering: {plugin.Value.IsPositionFilterBlockingEnabled}\n" +
-                                    $"- Updates By Itself: {plugin.Value.IsSelfUpdateEnabled}\n" +
-                                    $"- Provides Prepended Joints: {plugin.Value.TrackedJoints.Count}");
-
-                        // Check if the loaded device is used as anything (AppData.Settings)
-                        Logger.Info($"Checking if ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) has any roles set...");
-                        if (AppPlugins.IsBase(plugin.Metadata.Guid))
-                            Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is a Base device!");
-                        else if (AppPlugins.IsOverride(plugin.Metadata.Guid))
-                            Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is an Override device!");
-                        else
-                            Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) does not serve any purpose :/");
+                        Logger.Error(new DuplicateNameException($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                                                "has a duplicate GUID value to another plugin, discarding it!"));
+                        continue; // Give up on this one :(
                     }
-                    catch (Exception e)
-                    {
-                        // Add the device to the 'attempted' list, mark as unknown
-                        Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                     "failed with a global outer caught exception. " +
-                                     $"Provided exception Message: {e.Message}, Trace: {e.StackTrace}");
 
+                    // Check the plugin GUID against the ones we need to skip
+                    if (AppData.Settings.DisabledPluginsGuidSet.Contains(plugin.Metadata.Guid))
+                    {
+                        // Add the device to the 'attempted' list, mark as duplicate
                         AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
                         {
                             Name = plugin.Metadata.Name,
@@ -604,298 +277,273 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
                             Website = plugin.Metadata.Website,
                             UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
                             Version = new Version(plugin.Metadata.Version),
-                            Error = $"{e.Message}\n\n{e.StackTrace}",
-                            Status = AppPlugins.PluginLoadError.Other
+                            Status = AppPlugins.PluginLoadError.LoadingSkipped
                         });
+
+                        Logger.Error($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                     "is requested to be skipped (via GUID), discarding it!");
+                        continue; // Give up on this one :(
                     }
-                }
-
-                // Check if we have enough plugins to run the app
-                if (!AppPlugins.TrackingDevicesList.Any(x => x.Key is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY"))
-                {
-                    Logger.Fatal(new CompositionException("No plugins (tracking devices) loaded! Shutting down..."));
-                    Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoDevices"));
-                }
-
-                Logger.Info("Registration of tracking device plugins has ended, there are " +
-                            $"[{AppPlugins.TrackingDevicesList.Count}] valid plugins in total.");
-
-                AppPlugins.TrackingDevicesList.ToList().ForEach(x => Logger.Info(
-                    $"Loaded a valid tracking provider ({{{x.Key}}}, \"{x.Value.Name}\")"));
-
-                // Loop over service catalog parts and compose
-                foreach (var pluginCatalog in catalog.Catalogs)
-                {
-                    var pCatalog = new AggregateCatalog();
-                    pCatalog.Catalogs.Add(pluginCatalog);
-
-                    using var container = new CompositionContainer(pCatalog,
-                        CompositionOptions.DisableSilentRejection);
-
-                    Logger.Info($"Searching for tracking services (endpoint) plugins within {pluginCatalog}...");
-                    var devicePlugins = container.GetExports<IServiceEndpoint, IPluginMetadata>().ToList();
-
-                    Logger.Info($"Found {devicePlugins.Count} potentially valid exported plugin parts...");
-                    if (devicePlugins.Count <= 0)
-                    {
-                        Logger.Info("Skipping this catalog part as it doesn't contain any usable plugins!");
-                        continue; // Skip composing this plugin, it won't do any good!
-                    }
-
-                    var plugin = devicePlugins.First();
-                    Logger.Info($"Preparing exports for ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
 
                     try
                     {
-                        AmethystPluginHost = new PluginHost(plugin.Metadata.Guid);
-                        container.ComposeParts(this);
+                        Logger.Info($"Trying to load ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
+                        Logger.Info($"Result: {plugin.Value}"); // Load the plugin
+                    }
+                    catch (CompositionException e)
+                    {
+                        Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                     "failed with a local (plugin-wise) MEF exception: " +
+                                     $"Message: {e.Message}\nErrors occurred: {e.Errors}\n" +
+                                     $"Possible causes: {e.RootCauses}\nTrace: {e.StackTrace}");
 
-                        Logger.Info($"Parsing ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
-
-                        // Check the plugin GUID against others loaded, INVALID and null
-                        if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
-                            (AppPlugins.ServiceEndpointsList.TryGetValue(plugin.Metadata.Guid, out var alreadyExistingService) &&
-                             alreadyExistingService.Version >= new Version(plugin.Metadata.Version)))
-                        {
-                            // Add the device to the 'attempted' list, mark as duplicate
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.ServiceEndpoint,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Status = AppPlugins.PluginLoadError.BadOrDuplicateGuid
-                            });
-
-                            Logger.Error(new DuplicateNameException($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                                                    "has a duplicate GUID value to another plugin, discarding it!"));
-                            continue; // Give up on this one :(
-                        }
-
-                        // Check the plugin GUID against the ones we need to skip
-                        if (AppData.Settings.DisabledPluginsGuidSet.Contains(plugin.Metadata.Guid))
-                        {
-                            // Add the device to the 'attempted' list, mark as duplicate
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.ServiceEndpoint,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Status = AppPlugins.PluginLoadError.LoadingSkipped
-                            });
-
-                            Logger.Error($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                         "is requested to be skipped (via GUID), discarding it!");
-                            continue; // Give up on this one :(
-                        }
-
-                        try
-                        {
-                            Logger.Info($"Trying to load ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
-                            Logger.Info($"Result: {plugin.Value}"); // Load the plugin
-                        }
-                        catch (CompositionException e)
-                        {
-                            Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                         "failed with a local (plugin-wise) MEF exception: " +
-                                         $"Message: {e.Message}\nErrors occurred: {e.Errors}\n" +
-                                         $"Possible causes: {e.RootCauses}\nTrace: {e.StackTrace}");
-
-                            // Add the device to the 'attempted' list, mark as possibly missing deps
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.ServiceEndpoint,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Error = e.UnwrapCompositionException().Message,
-                                Status = AppPlugins.PluginLoadError.NoPluginDependencyDll
-                            });
-                            continue; // Give up on this one :(
-                        }
-                        catch (Exception e)
-                        {
-                            Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                         "failed with an exception, probably some of its dependencies are missing. " +
-                                         $"Message: {e.Message}, Trace: {e.StackTrace}");
-
-                            // Add the device to the 'attempted' list, mark as unknown
-                            AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
-                            {
-                                Name = plugin.Metadata.Name,
-                                Guid = plugin.Metadata.Guid,
-                                PluginType = AppPlugins.PluginType.ServiceEndpoint,
-                                Publisher = plugin.Metadata.Publisher,
-                                Website = plugin.Metadata.Website,
-                                UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
-                                Version = new Version(plugin.Metadata.Version),
-                                Error = e.Message,
-                                Status = AppPlugins.PluginLoadError.Other
-                            });
-                            continue; // Give up on this one :(
-                        }
-
-                        // It must be good if we're somehow still here
-                        var pluginLocation = Assembly.GetAssembly(plugin.Value.GetType()).Location;
-                        var pluginFolder = Directory.GetParent(pluginLocation).FullName;
-
-                        // Add the device to the global device list, add the plugin folder path
-                        Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "to the global service endpoints plugins list (AppPlugins)...");
-
-                        if (AppPlugins.ServiceEndpointsList.TryGetValue(plugin.Metadata.Guid, out var existingDevice) &&
-                            existingDevice.Version < new Version(plugin.Metadata.Version))
-                        {
-                            Logger.Info($"There is a ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                        $"loaded from \"{existingDevice.Location}\"" +
-                                        "already in the service endpoints plugins list (AppPlugins)! " +
-                                        "However, it's version is lower - replacing it with the newer one...");
-
-                            AppPlugins.ServiceEndpointsList.Remove(plugin.Metadata.Guid); // Remove
-                        }
-
-                        AppPlugins.ServiceEndpointsList.Add(plugin.Metadata.Guid, new ServiceEndpoint(
-                            plugin.Metadata.Name, plugin.Metadata.Guid, pluginLocation,
-                            new Version(plugin.Metadata.Version), plugin.Value)
-                        {
-                            LocalizationResourcesRoot = (new LocalisationFileJson(),
-                                Path.Join(pluginFolder, "Assets", "Strings"))
-                        });
-
-                        // Prepare a null context for instantiation
-                        IDependencyInstaller installerContext = null;
-
-                        try
-                        {
-                            // Prepare assembly resources
-                            var coreAssemblies =
-                                Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-                            coreAssemblies.Add(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
-
-                            // Load the failed assembly for metadata retrieval
-                            var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
-                                .LoadFromAssemblyPath(pluginLocation);
-
-                            // Find the plugin export, if exists
-                            var placeholderGuid = Guid.NewGuid().ToString().ToUpper();
-                            var result = metadataContext.ExportedTypes.FirstOrDefault(x => x.CustomAttributes
-                                .Any(export => export.ConstructorArguments.FirstOrDefault().Value?.ToString() is "Guid"));
-
-                            // Check whether the plugin defines a dependency installer
-                            if (result?.GetMetadata<Type>("DependencyInstaller") is not null)
-                                try
-                                {
-                                    var contextResult = new AssemblyLoadContext(placeholderGuid)
-                                        .LoadFromAssemblyPath(pluginLocation)
-                                        .GetType(result.GetMetadata<Type>(
-                                            "DependencyInstaller")?.FullName ?? string.Empty, true);
-
-                                    // Instantiate the installer and capture it for the outer scope
-                                    installerContext = contextResult.Instantiate<IDependencyInstaller>();
-                                }
-                                catch (Exception ex)
-                                {
-                                    Logger.Error(ex);
-                                }
-
-                            // Check whether the plugin defines a dependency installer
-                            // ReSharper disable once InvertIf | Metadata already checked
-                            if (installerContext is not null)
-                                try
-                                {
-                                    // Set the device's string resources root to its provided folder
-                                    // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                                    Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                                "default root language resource context (AppPlugins)...");
-
-                                    Interfacing.Plugins.SetLocalizationResourcesRoot(Path.Join(pluginFolder, "Assets", "Strings"),
-                                        $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
-
-                                    Logger.Info($"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                                "'s localization host (IAmethystHost)...");
-
-                                    // Allow the installer to use Amethyst APIs
-                                    installerContext.Host = new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
-                                }
-                                catch (Exception ex)
-                                {
-                                    Logger.Error(ex);
-                                }
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.Error(ex);
-                        }
-
-                        // Set the device's string resources root to its provided folder
-                        // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                        Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "default root language resource context (AppPlugins)...");
-                        Interfacing.Plugins.SetLocalizationResourcesRoot(
-                            Path.Join(pluginFolder, "Assets", "Strings"), plugin.Metadata.Guid);
-
-                        Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "this it's just been loaded into the core app domain...");
-                        plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
-
-                        Logger.Info($"Service ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
-                                    $"with the device class library dll at: {pluginLocation}\n" +
-                                    $"provides discoverable properties:\nStatus: {plugin.Value.ServiceStatus}\n" +
-                                    $"- Status String: {plugin.Value.ServiceStatusString}\n" +
-                                    $"- Supports manual calibration: {plugin.Value.ControllerInputActions != null}\n" +
-                                    $"- Supports automatic calibration: {plugin.Value.HeadsetPose != null}\n" +
-                                    $"- Needs to be restarted on changed: {plugin.Value.IsRestartOnChangesNeeded}\n" +
-                                    $"- Additional Supported Trackers: {plugin.Value.AdditionalSupportedTrackerTypes.ToList()}");
-
-                        // Add the device to the 'attempted' list, mark as all fine
-                        Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    "to the load-attempted device plugins list (AppPlugins)...");
+                        // Add the device to the 'attempted' list, mark as possibly missing deps
                         AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
                         {
                             Name = plugin.Metadata.Name,
                             Guid = plugin.Metadata.Guid,
-                            PluginType = AppPlugins.PluginType.ServiceEndpoint,
+                            PluginType = AppPlugins.PluginType.TrackingDevice,
                             Publisher = plugin.Metadata.Publisher,
                             Website = plugin.Metadata.Website,
                             UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
                             Version = new Version(plugin.Metadata.Version),
-                            Folder = pluginFolder,
-                            Status = AppPlugins.PluginLoadError.NoError,
-                            DependencyInstaller = installerContext
+                            Error = e.UnwrapCompositionException().Message,
+                            Status = AppPlugins.PluginLoadError.NoPluginDependencyDll
                         });
-
-                        // Check if the loaded device is used as anything (AppData.Settings)
-                        Logger.Info($"Checking if ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) has any roles set...");
-                        Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                    $"{(AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid ? "is the selected service!" : "does not serve any purpose :/")}");
-
-                        // Check and use service's provided [freeze] action handlers
-                        if (AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid &&
-                            plugin.Value.ControllerInputActions?.TrackingFreezeToggled is not null)
-                            plugin.Value.ControllerInputActions.TrackingFreezeToggled += Main.FreezeActionToggled;
-
-                        // Check and use service's provided [flip] action handlers
-                        if (AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid &&
-                            plugin.Value.ControllerInputActions?.SkeletonFlipToggled is not null)
-                            plugin.Value.ControllerInputActions.SkeletonFlipToggled += Main.FlipActionToggled;
+                        continue; // Give up on this one :(
                     }
                     catch (Exception e)
                     {
-                        // Add the device to the 'attempted' list, mark as unknown
                         Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                     "failed with a global outer caught exception. " +
-                                     $"Provided exception Message: {e.Message}, Trace: {e.StackTrace}");
+                                     "failed with an exception, probably some of its dependencies are missing. " +
+                                     $"Message: {e.Message}, Trace: {e.StackTrace}");
 
+                        // Add the device to the 'attempted' list, mark as unknown
+                        AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                        {
+                            Name = plugin.Metadata.Name,
+                            Guid = plugin.Metadata.Guid,
+                            PluginType = AppPlugins.PluginType.TrackingDevice,
+                            Publisher = plugin.Metadata.Publisher,
+                            Website = plugin.Metadata.Website,
+                            UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                            Version = new Version(plugin.Metadata.Version),
+                            Error = e.Message,
+                            Status = AppPlugins.PluginLoadError.Other
+                        });
+                        continue; // Give up on this one :(
+                    }
+
+                    // It must be good if we're somehow still here
+                    var pluginLocation = Assembly.GetAssembly(plugin.Value.GetType()).Location;
+                    var pluginFolder = Directory.GetParent(pluginLocation).FullName;
+
+                    // Prepare a null context for instantiation
+                    IDependencyInstaller installerContext = null;
+
+                    try
+                    {
+                        // Prepare assembly resources
+                        var coreAssemblies =
+                            Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
+                        coreAssemblies.Add(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
+
+                        // Load the failed assembly for metadata retrieval
+                        var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
+                            .LoadFromAssemblyPath(pluginLocation);
+
+                        // Find the plugin export, if exists
+                        var placeholderGuid = Guid.NewGuid().ToString().ToUpper();
+                        var result = metadataContext.ExportedTypes.FirstOrDefault(x => x.CustomAttributes
+                            .Any(export => export.ConstructorArguments.FirstOrDefault().Value?.ToString() is "Guid"));
+
+                        // Check whether the plugin defines a dependency installer
+                        if (result?.GetMetadata<Type>("DependencyInstaller") is not null)
+                            try
+                            {
+                                var contextResult = new AssemblyLoadContext(placeholderGuid)
+                                    .LoadFromAssemblyPath(pluginLocation)
+                                    .GetType(result.GetMetadata<Type>(
+                                        "DependencyInstaller")?.FullName ?? string.Empty, true);
+
+                                // Instantiate the installer and capture it for the outer scope
+                                installerContext = contextResult.Instantiate<IDependencyInstaller>();
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.Error(ex);
+                            }
+
+                        // Check whether the plugin defines a dependency installer
+                        // ReSharper disable once InvertIf | Metadata already checked
+                        if (installerContext is not null)
+                            try
+                            {
+                                // Set the device's string resources root to its provided folder
+                                // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
+                                Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                            "default root language resource context (AppPlugins)...");
+
+                                Interfacing.Plugins.SetLocalizationResourcesRoot(Path.Join(pluginFolder, "Assets", "Strings"),
+                                    $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
+
+                                Logger.Info($"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                            "'s localization host (IAmethystHost)...");
+
+                                // Allow the installer to use Amethyst APIs
+                                installerContext.Host = new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.Error(ex);
+                            }
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error(ex);
+                    }
+
+                    // Add the device to the 'attempted' list, mark as all fine
+                    Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "to the load-attempted device plugins list (AppPlugins)...");
+                    AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                    {
+                        Name = plugin.Metadata.Name,
+                        Guid = plugin.Metadata.Guid,
+                        PluginType = AppPlugins.PluginType.TrackingDevice,
+                        Publisher = plugin.Metadata.Publisher,
+                        Website = plugin.Metadata.Website,
+                        UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                        Version = new Version(plugin.Metadata.Version),
+                        Folder = pluginFolder,
+                        Status = AppPlugins.PluginLoadError.NoError,
+                        DependencyInstaller = installerContext
+                    });
+
+                    // Add the device to the global device list, add the plugin folder path
+                    Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "to the global tracking device plugins list (AppPlugins)...");
+
+                    if (AppPlugins.TrackingDevicesList.TryGetValue(plugin.Metadata.Guid, out var existingDevice) &&
+                        existingDevice.Version < new Version(plugin.Metadata.Version))
+                    {
+                        Logger.Info($"There is a ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                    $"loaded from \"{existingDevice.Location}\"" +
+                                    "already in the tracking device plugins list (AppPlugins)! " +
+                                    "However, its version is lower - replacing it with the newer one...");
+
+                        AppPlugins.TrackingDevicesList.Remove(plugin.Metadata.Guid); // Remove
+                    }
+
+                    AppPlugins.TrackingDevicesList.Add(plugin.Metadata.Guid, new TrackingDevice(
+                        plugin.Metadata.Name, plugin.Metadata.Guid, pluginLocation,
+                        new Version(plugin.Metadata.Version), plugin.Value)
+                    {
+                        LocalizationResourcesRoot = (new LocalisationFileJson(),
+                            Path.Join(pluginFolder, "Assets", "Strings"))
+                    });
+
+                    // Set the device's string resources root to its provided folder
+                    // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
+                    Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "default root language resource context (AppPlugins)...");
+                    Interfacing.Plugins.SetLocalizationResourcesRoot(
+                        Path.Join(pluginFolder, "Assets", "Strings"), plugin.Metadata.Guid);
+
+                    Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "this it's just been loaded into the core app domain...");
+                    plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
+
+                    Logger.Info($"Device ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
+                                $"with the device class library dll at: {pluginLocation}\n" +
+                                $"provides discoverable properties:\nStatus: {plugin.Value.DeviceStatus}\n" +
+                                $"- Status String: {plugin.Value.DeviceStatusString}\n" +
+                                $"- Supports Flip: {plugin.Value.IsFlipSupported}\n" +
+                                $"- Initialized: {plugin.Value.IsInitialized}\n" +
+                                $"- Overrides Physics: {plugin.Value.IsPhysicsOverrideEnabled}\n" +
+                                $"- Blocks Filtering: {plugin.Value.IsPositionFilterBlockingEnabled}\n" +
+                                $"- Updates By Itself: {plugin.Value.IsSelfUpdateEnabled}\n" +
+                                $"- Provides Prepended Joints: {plugin.Value.TrackedJoints.Count}");
+
+                    // Check if the loaded device is used as anything (AppData.Settings)
+                    Logger.Info($"Checking if ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) has any roles set...");
+                    if (AppPlugins.IsBase(plugin.Metadata.Guid))
+                        Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is a Base device!");
+                    else if (AppPlugins.IsOverride(plugin.Metadata.Guid))
+                        Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is an Override device!");
+                    else
+                        Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) does not serve any purpose :/");
+                }
+                catch (Exception e)
+                {
+                    // Add the device to the 'attempted' list, mark as unknown
+                    Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                 "failed with a global outer caught exception. " +
+                                 $"Provided exception Message: {e.Message}, Trace: {e.StackTrace}");
+
+                    AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                    {
+                        Name = plugin.Metadata.Name,
+                        Guid = plugin.Metadata.Guid,
+                        PluginType = AppPlugins.PluginType.TrackingDevice,
+                        Publisher = plugin.Metadata.Publisher,
+                        Website = plugin.Metadata.Website,
+                        UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                        Version = new Version(plugin.Metadata.Version),
+                        Error = $"{e.Message}\n\n{e.StackTrace}",
+                        Status = AppPlugins.PluginLoadError.Other
+                    });
+                }
+            }
+
+            // Check if we have enough plugins to run the app
+            if (!AppPlugins.TrackingDevicesList.Any(x => x.Key is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY"))
+            {
+                Logger.Fatal(new CompositionException("No plugins (tracking devices) loaded! Shutting down..."));
+                Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoDevices"));
+            }
+
+            Logger.Info("Registration of tracking device plugins has ended, there are " +
+                        $"[{AppPlugins.TrackingDevicesList.Count}] valid plugins in total.");
+
+            AppPlugins.TrackingDevicesList.ToList().ForEach(x => Logger.Info(
+                $"Loaded a valid tracking provider ({{{x.Key}}}, \"{x.Value.Name}\")"));
+
+            // Loop over service catalog parts and compose
+            foreach (var pluginCatalog in catalog.Catalogs)
+            {
+                var pCatalog = new AggregateCatalog();
+                pCatalog.Catalogs.Add(pluginCatalog);
+
+                using var container = new CompositionContainer(pCatalog,
+                    CompositionOptions.DisableSilentRejection);
+
+                Logger.Info($"Searching for tracking services (endpoint) plugins within {pluginCatalog}...");
+                var devicePlugins = container.GetExports<IServiceEndpoint, IPluginMetadata>().ToList();
+
+                Logger.Info($"Found {devicePlugins.Count} potentially valid exported plugin parts...");
+                if (devicePlugins.Count <= 0)
+                {
+                    Logger.Info("Skipping this catalog part as it doesn't contain any usable plugins!");
+                    continue; // Skip composing this plugin, it won't do any good!
+                }
+
+                var plugin = devicePlugins.First();
+                Logger.Info($"Preparing exports for ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
+
+                try
+                {
+                    AmethystPluginHost = new PluginHost(plugin.Metadata.Guid);
+                    container.ComposeParts(this);
+
+                    Logger.Info($"Parsing ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
+
+                    // Check the plugin GUID against others loaded, INVALID and null
+                    if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
+                        (AppPlugins.ServiceEndpointsList.TryGetValue(plugin.Metadata.Guid, out var alreadyExistingService) &&
+                         alreadyExistingService.Version >= new Version(plugin.Metadata.Version)))
+                    {
+                        // Add the device to the 'attempted' list, mark as duplicate
                         AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
                         {
                             Name = plugin.Metadata.Name,
@@ -905,284 +553,518 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
                             Website = plugin.Metadata.Website,
                             UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
                             Version = new Version(plugin.Metadata.Version),
-                            Error = $"{e.Message}\n\n{e.StackTrace}",
+                            Status = AppPlugins.PluginLoadError.BadOrDuplicateGuid
+                        });
+
+                        Logger.Error(new DuplicateNameException($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                                                "has a duplicate GUID value to another plugin, discarding it!"));
+                        continue; // Give up on this one :(
+                    }
+
+                    // Check the plugin GUID against the ones we need to skip
+                    if (AppData.Settings.DisabledPluginsGuidSet.Contains(plugin.Metadata.Guid))
+                    {
+                        // Add the device to the 'attempted' list, mark as duplicate
+                        AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                        {
+                            Name = plugin.Metadata.Name,
+                            Guid = plugin.Metadata.Guid,
+                            PluginType = AppPlugins.PluginType.ServiceEndpoint,
+                            Publisher = plugin.Metadata.Publisher,
+                            Website = plugin.Metadata.Website,
+                            UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                            Version = new Version(plugin.Metadata.Version),
+                            Status = AppPlugins.PluginLoadError.LoadingSkipped
+                        });
+
+                        Logger.Error($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                     "is requested to be skipped (via GUID), discarding it!");
+                        continue; // Give up on this one :(
+                    }
+
+                    try
+                    {
+                        Logger.Info($"Trying to load ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
+                        Logger.Info($"Result: {plugin.Value}"); // Load the plugin
+                    }
+                    catch (CompositionException e)
+                    {
+                        Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                     "failed with a local (plugin-wise) MEF exception: " +
+                                     $"Message: {e.Message}\nErrors occurred: {e.Errors}\n" +
+                                     $"Possible causes: {e.RootCauses}\nTrace: {e.StackTrace}");
+
+                        // Add the device to the 'attempted' list, mark as possibly missing deps
+                        AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                        {
+                            Name = plugin.Metadata.Name,
+                            Guid = plugin.Metadata.Guid,
+                            PluginType = AppPlugins.PluginType.ServiceEndpoint,
+                            Publisher = plugin.Metadata.Publisher,
+                            Website = plugin.Metadata.Website,
+                            UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                            Version = new Version(plugin.Metadata.Version),
+                            Error = e.UnwrapCompositionException().Message,
+                            Status = AppPlugins.PluginLoadError.NoPluginDependencyDll
+                        });
+                        continue; // Give up on this one :(
+                    }
+                    catch (Exception e)
+                    {
+                        Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                     "failed with an exception, probably some of its dependencies are missing. " +
+                                     $"Message: {e.Message}, Trace: {e.StackTrace}");
+
+                        // Add the device to the 'attempted' list, mark as unknown
+                        AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                        {
+                            Name = plugin.Metadata.Name,
+                            Guid = plugin.Metadata.Guid,
+                            PluginType = AppPlugins.PluginType.ServiceEndpoint,
+                            Publisher = plugin.Metadata.Publisher,
+                            Website = plugin.Metadata.Website,
+                            UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                            Version = new Version(plugin.Metadata.Version),
+                            Error = e.Message,
                             Status = AppPlugins.PluginLoadError.Other
                         });
+                        continue; // Give up on this one :(
                     }
+
+                    // It must be good if we're somehow still here
+                    var pluginLocation = Assembly.GetAssembly(plugin.Value.GetType()).Location;
+                    var pluginFolder = Directory.GetParent(pluginLocation).FullName;
+
+                    // Add the device to the global device list, add the plugin folder path
+                    Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "to the global service endpoints plugins list (AppPlugins)...");
+
+                    if (AppPlugins.ServiceEndpointsList.TryGetValue(plugin.Metadata.Guid, out var existingDevice) &&
+                        existingDevice.Version < new Version(plugin.Metadata.Version))
+                    {
+                        Logger.Info($"There is a ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                    $"loaded from \"{existingDevice.Location}\"" +
+                                    "already in the service endpoints plugins list (AppPlugins)! " +
+                                    "However, it's version is lower - replacing it with the newer one...");
+
+                        AppPlugins.ServiceEndpointsList.Remove(plugin.Metadata.Guid); // Remove
+                    }
+
+                    AppPlugins.ServiceEndpointsList.Add(plugin.Metadata.Guid, new ServiceEndpoint(
+                        plugin.Metadata.Name, plugin.Metadata.Guid, pluginLocation,
+                        new Version(plugin.Metadata.Version), plugin.Value)
+                    {
+                        LocalizationResourcesRoot = (new LocalisationFileJson(),
+                            Path.Join(pluginFolder, "Assets", "Strings"))
+                    });
+
+                    // Prepare a null context for instantiation
+                    IDependencyInstaller installerContext = null;
+
+                    try
+                    {
+                        // Prepare assembly resources
+                        var coreAssemblies =
+                            Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
+                        coreAssemblies.Add(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
+
+                        // Load the failed assembly for metadata retrieval
+                        var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
+                            .LoadFromAssemblyPath(pluginLocation);
+
+                        // Find the plugin export, if exists
+                        var placeholderGuid = Guid.NewGuid().ToString().ToUpper();
+                        var result = metadataContext.ExportedTypes.FirstOrDefault(x => x.CustomAttributes
+                            .Any(export => export.ConstructorArguments.FirstOrDefault().Value?.ToString() is "Guid"));
+
+                        // Check whether the plugin defines a dependency installer
+                        if (result?.GetMetadata<Type>("DependencyInstaller") is not null)
+                            try
+                            {
+                                var contextResult = new AssemblyLoadContext(placeholderGuid)
+                                    .LoadFromAssemblyPath(pluginLocation)
+                                    .GetType(result.GetMetadata<Type>(
+                                        "DependencyInstaller")?.FullName ?? string.Empty, true);
+
+                                // Instantiate the installer and capture it for the outer scope
+                                installerContext = contextResult.Instantiate<IDependencyInstaller>();
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.Error(ex);
+                            }
+
+                        // Check whether the plugin defines a dependency installer
+                        // ReSharper disable once InvertIf | Metadata already checked
+                        if (installerContext is not null)
+                            try
+                            {
+                                // Set the device's string resources root to its provided folder
+                                // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
+                                Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                            "default root language resource context (AppPlugins)...");
+
+                                Interfacing.Plugins.SetLocalizationResourcesRoot(Path.Join(pluginFolder, "Assets", "Strings"),
+                                    $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
+
+                                Logger.Info($"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                            "'s localization host (IAmethystHost)...");
+
+                                // Allow the installer to use Amethyst APIs
+                                installerContext.Host = new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.Error(ex);
+                            }
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error(ex);
+                    }
+
+                    // Set the device's string resources root to its provided folder
+                    // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
+                    Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "default root language resource context (AppPlugins)...");
+                    Interfacing.Plugins.SetLocalizationResourcesRoot(
+                        Path.Join(pluginFolder, "Assets", "Strings"), plugin.Metadata.Guid);
+
+                    Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "this it's just been loaded into the core app domain...");
+                    plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
+
+                    Logger.Info($"Service ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
+                                $"with the device class library dll at: {pluginLocation}\n" +
+                                $"provides discoverable properties:\nStatus: {plugin.Value.ServiceStatus}\n" +
+                                $"- Status String: {plugin.Value.ServiceStatusString}\n" +
+                                $"- Supports manual calibration: {plugin.Value.ControllerInputActions != null}\n" +
+                                $"- Supports automatic calibration: {plugin.Value.HeadsetPose != null}\n" +
+                                $"- Needs to be restarted on changed: {plugin.Value.IsRestartOnChangesNeeded}\n" +
+                                $"- Additional Supported Trackers: {plugin.Value.AdditionalSupportedTrackerTypes.ToList()}");
+
+                    // Add the device to the 'attempted' list, mark as all fine
+                    Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                "to the load-attempted device plugins list (AppPlugins)...");
+                    AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                    {
+                        Name = plugin.Metadata.Name,
+                        Guid = plugin.Metadata.Guid,
+                        PluginType = AppPlugins.PluginType.ServiceEndpoint,
+                        Publisher = plugin.Metadata.Publisher,
+                        Website = plugin.Metadata.Website,
+                        UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                        Version = new Version(plugin.Metadata.Version),
+                        Folder = pluginFolder,
+                        Status = AppPlugins.PluginLoadError.NoError,
+                        DependencyInstaller = installerContext
+                    });
+
+                    // Check if the loaded device is used as anything (AppData.Settings)
+                    Logger.Info($"Checking if ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) has any roles set...");
+                    Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                $"{(AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid ? "is the selected service!" : "does not serve any purpose :/")}");
+
+                    // Check and use service's provided [freeze] action handlers
+                    if (AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid &&
+                        plugin.Value.ControllerInputActions?.TrackingFreezeToggled is not null)
+                        plugin.Value.ControllerInputActions.TrackingFreezeToggled += Main.FreezeActionToggled;
+
+                    // Check and use service's provided [flip] action handlers
+                    if (AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid &&
+                        plugin.Value.ControllerInputActions?.SkeletonFlipToggled is not null)
+                        plugin.Value.ControllerInputActions.SkeletonFlipToggled += Main.FlipActionToggled;
                 }
-
-                // Check if we have enough plugins to run the app
-                if (AppPlugins.ServiceEndpointsList.Count < 1)
+                catch (Exception e)
                 {
-                    Logger.Fatal(new CompositionException("No plugins (service endpoints) loaded! Shutting down..."));
-                    Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoServices"));
+                    // Add the device to the 'attempted' list, mark as unknown
+                    Logger.Error($"Loading plugin ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
+                                 "failed with a global outer caught exception. " +
+                                 $"Provided exception Message: {e.Message}, Trace: {e.StackTrace}");
+
+                    AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
+                    {
+                        Name = plugin.Metadata.Name,
+                        Guid = plugin.Metadata.Guid,
+                        PluginType = AppPlugins.PluginType.ServiceEndpoint,
+                        Publisher = plugin.Metadata.Publisher,
+                        Website = plugin.Metadata.Website,
+                        UpdateEndpoint = plugin.Metadata.UpdateEndpoint,
+                        Version = new Version(plugin.Metadata.Version),
+                        Error = $"{e.Message}\n\n{e.StackTrace}",
+                        Status = AppPlugins.PluginLoadError.Other
+                    });
                 }
-
-                Logger.Info("Registration of service endpoint plugins has ended, there are " +
-                            $"[{AppPlugins.ServiceEndpointsList.Count}] valid plugins in total.");
-
-                AppPlugins.ServiceEndpointsList.ToList().ForEach(x => Logger.Info(
-                    $"Loaded a valid service endpoint ({{{x.Key}}}, \"{x.Value.Name}\")"));
-            }
-            catch (CompositionException e)
-            {
-                Logger.Error("Loading plugins failed with a global MEF exception: " +
-                             $"Message: {e.Message}\nErrors occurred: {e.Errors}\n" +
-                             $"Possible causes: {e.RootCauses}\nTrace: {e.StackTrace}");
-            }
-
-            post_load:
-
-            // Load remote devices now
-            AppPlugins.ReloadRemoteDevices();
-
-            // Try reading the default config
-            Logger.Info("Checking out the default configuration settings...");
-
-            // Validate the saved service plugin guid
-            Logger.Info("Checking if the saved service endpoint exists in loaded plugins...");
-            if (!AppPlugins.ServiceEndpointsList.ContainsKey(AppData.Settings.ServiceEndpointGuid))
-            {
-                if (!string.IsNullOrEmpty(DefaultSettings.ServiceEndpoint) && // Check the guid first
-                    AppPlugins.ServiceEndpointsList.ContainsKey(DefaultSettings.ServiceEndpoint))
-                {
-                    Logger.Info($"The selected service endpoint ({AppData.Settings.ServiceEndpointGuid}) is invalid! " +
-                                $"Resetting it to the default one selected in defaults: ({DefaultSettings.ServiceEndpoint})!");
-                    AppData.Settings.ServiceEndpointGuid = DefaultSettings.ServiceEndpoint;
-                }
-                else
-                {
-                    Logger.Info($"The default service endpoint ({AppData.Settings.ServiceEndpointGuid}) is invalid! " +
-                                $"Resetting it to the first one: ({AppPlugins.ServiceEndpointsList.First().Key})!");
-                    AppData.Settings.ServiceEndpointGuid = AppPlugins.ServiceEndpointsList.First().Key;
-                }
-            }
-
-            // Priority: Connect to the tracking service
-            Logger.Info("Initializing the selected service endpoint...");
-            AppPlugins.CurrentServiceEndpoint.Initialize();
-
-            Logger.Info("Checking the selected service endpoint...");
-            Interfacing.ServiceEndpointSetup();
-
-            // Validate the saved base plugin guid
-            Logger.Info("Checking if the saved base device exists in loaded plugins...");
-            if (!AppPlugins.TrackingDevicesList.ContainsKey(AppData.Settings.TrackingDeviceGuid) ||
-                AppData.Settings.TrackingDeviceGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
-            {
-                // Check against the defaults
-                var firstValidDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice) ?
-                    null // Default to null for an empty default guid passed
-                    :
-                    AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
-
-                // Check the device now
-                if (firstValidDevice is null || firstValidDevice.TrackedJoints.Count <= 0)
-                {
-                    Logger.Warn($"The requested default tracking device ({DefaultSettings.TrackingDevice}) " +
-                                "was invalid! Searching for any non-disabled suitable device now...");
-
-                    // Find the first device that provides any joints
-                    firstValidDevice = AppPlugins.TrackingDevicesList.Values
-                        .FirstOrDefault(device => device.TrackedJoints.Count > 0, null);
-                }
-
-                // Check if we've found such a device
-                if (firstValidDevice is null)
-                {
-                    Logger.Fatal(new CompositionException("No plugins valid (tracking devices) which provide " +
-                                                          "at lest 1 tracked joint have been found! Shutting down..."));
-                    Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoJoints"));
-                }
-
-                Logger.Info($"The saved base device ({AppData.Settings.TrackingDeviceGuid}) is invalid! " +
-                            $"Resetting it to the first valid tracking device: ({firstValidDevice.Guid})!");
-                AppData.Settings.TrackingDeviceGuid = firstValidDevice.Guid;
-            }
-
-            Logger.Info("Updating app settings for the selected base device...");
-
-            // Initialize the loaded base device now
-            Logger.Info("Initializing the selected base device...");
-            AppPlugins.BaseTrackingDevice.Initialize();
-
-            // Validate and initialize the loaded override devices now
-            Logger.Info("Checking if saved override devices exist in loaded plugins...");
-            AppData.Settings.OverrideDevicesGuidMap.RemoveWhere(overrideGuid =>
-            {
-                if (overrideGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY") return true;
-                Logger.Info($"Checking if override ({overrideGuid}) exists in loaded plugins...");
-                if (!AppPlugins.TrackingDevicesList.ContainsKey(overrideGuid))
-                {
-                    // This override guid is invalid or missing
-                    Logger.Info($"The saved override device ({overrideGuid}) is invalid! Resetting it to NONE!");
-                    return true; // Remove this invalid override!
-                }
-
-                Logger.Info($"Checking if override ({overrideGuid}) doesn't derive from the base device...");
-                if (AppData.Settings.TrackingDeviceGuid == overrideGuid)
-                {
-                    // Already being used as the base device
-                    Logger.Info($"({overrideGuid}) is already set as Base! Resetting it to NONE!");
-                    return true; // Remove this invalid override!
-                }
-
-                // Still here? We must be fine then, initialize the device
-                Logger.Info($"Initializing the selected override device ({overrideGuid})...");
-                AppPlugins.GetDevice(overrideGuid).Device.Initialize();
-                return false; // This override is OK, let's keep it
-            });
-
-            foreach (var overrideGuid in AppData.Settings.OverrideDevicesGuidMap)
-            {
-                Logger.Info($"Checking if override ({overrideGuid}) exists in loaded plugins...");
-                if (!AppPlugins.TrackingDevicesList.ContainsKey(overrideGuid))
-                {
-                    // This override guid is invalid or missing
-                    Logger.Info($"The saved override device ({overrideGuid}) is invalid! Resetting it to NONE!");
-                    AppData.Settings.OverrideDevicesGuidMap.Remove(overrideGuid);
-                    continue; // Skip this one then...
-                }
-
-                Logger.Info($"Checking if override ({overrideGuid}) doesn't derive from the base device...");
-                if (AppData.Settings.TrackingDeviceGuid == overrideGuid)
-                {
-                    // Already being used as the base device
-                    Logger.Info($"({overrideGuid}) is already set as Base! Resetting it to NONE!");
-                    AppData.Settings.OverrideDevicesGuidMap.Remove(overrideGuid);
-                    continue; // Skip this one then...
-                }
-
-                // Still here? We must be fine then, initialize the device
-                Logger.Info($"Initializing the selected override device ({overrideGuid})...");
-                AppPlugins.GetDevice(overrideGuid).Device.Initialize();
-            }
-
-            Logger.Info("Checking application settings config for loaded plugins...");
-            AppData.Settings.CheckSettings();
-
-            // Second check and try after 3 seconds
-            _ = Task.Run(() =>
-            {
-                // The Base device
-                if (!AppPlugins.BaseTrackingDevice.IsInitialized)
-                    AppPlugins.BaseTrackingDevice.Initialize();
-
-                // All valid override devices
-                AppData.Settings.OverrideDevicesGuidMap
-                    .Where(x => !AppPlugins.GetDevice(x).Device.IsInitialized).ToList()
-                    .ForEach(device => AppPlugins.GetDevice(device).Device.Initialize());
-            });
-
-            Logger.Info("Pushing control pages the global collection...");
-            Shared.Main.Pages =
-            [
-                ("general", typeof(General)),
-                ("settings", typeof(Settings)),
-                ("devices", typeof(Devices)),
-                ("info", typeof(Info)),
-                ("plugins", typeof(Plugins))
-            ];
-
-            Logger.Info("Registering a detached binary semaphore " +
-                        $"reload handler for '{GetType().FullName}'...");
-
-            // Reload watchdog
-            _ = Task.Run(() =>
-            {
-                Shared.Events.ReloadMainWindowEvent =
-                    new ManualResetEvent(false);
-
-                while (true)
-                {
-                    // Wait for a reload signal (blocking)
-                    Shared.Events.ReloadMainWindowEvent.WaitOne();
-
-                    // Reload & restart the waiting loop
-                    if (_mainPageLoadedOnce)
-                        Dispatcher.UIThread.Post(MainGrid_LoadedHandler);
-
-                    // Rebuild devices' settings
-                    // (Trick the device into rebuilding its interface)
-                    Dispatcher.UIThread.Post(() =>
-                        AppPlugins.TrackingDevicesList.Values.ToList()
-                            .ForEach(plugin => plugin.OnLoad()));
-
-                    // Reset the event
-                    Shared.Events.ReloadMainWindowEvent.Reset();
-                }
-            });
-
-            // Refresh watchdog
-            _ = Task.Run(() =>
-            {
-                Shared.Events.RefreshMainWindowEvent =
-                    new ManualResetEvent(false);
-
-                while (true)
-                {
-                    // Wait for a reload signal (blocking)
-                    Shared.Events.RefreshMainWindowEvent.WaitOne();
-
-                    // Reload & restart the waiting loop
-                    if (_mainPageLoadedOnce)
-                        Dispatcher.UIThread.Post(() => OnPropertyChanged());
-
-                    // Reset the event
-                    Shared.Events.RefreshMainWindowEvent.Reset();
-                }
-            });
-
-            // Update the UI
-            AppPlugins.UpdateTrackingDevicesInterface();
-
-            // Send a non-dismissible tip about reloading the app
-            static void OnWatcherOnChanged(object o, FileSystemEventArgs fileSystemEventArgs)
-            {
-                Dispatcher.UIThread.Post(() =>
-                {
-                    Logger.Info("Device plugin tree has changed, you need to reload!");
-                    Logger.Info($"What happened: {fileSystemEventArgs.ChangeType}");
-                    Logger.Info($"Where: {fileSystemEventArgs.FullPath} ({fileSystemEventArgs.Name})");
-
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
-                });
             }
 
-            if (Directory.Exists(Path.Combine(Interfacing.ProgramLocation.DirectoryName, "Plugins")))
+            // Check if we have enough plugins to run the app
+            if (AppPlugins.ServiceEndpointsList.Count < 1)
             {
-                // Setup device change watchdog : local devices
-                var localWatcher = new FileSystemWatcher
-                {
-                    Path = Path.Combine(Interfacing.ProgramLocation.DirectoryName, "Plugins"),
-                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.DirectoryName,
-                    Filter = "*.dll",
-                    IncludeSubdirectories = true,
-                    EnableRaisingEvents = true
-                };
-
-                // Add event handlers : local
-                localWatcher.Changed += OnWatcherOnChanged;
-                localWatcher.Created += OnWatcherOnChanged;
-                localWatcher.Deleted += OnWatcherOnChanged;
-                localWatcher.Renamed += OnWatcherOnChanged;
+                Logger.Fatal(new CompositionException("No plugins (service endpoints) loaded! Shutting down..."));
+                Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoServices"));
             }
 
-            // Check settings once again and save
-            AppSettings.DoNotSaveSettings = false;
-            AppData.Settings.CheckSettings();
-            AppData.Settings.SaveSettings();
+            Logger.Info("Registration of service endpoint plugins has ended, there are " +
+                        $"[{AppPlugins.ServiceEndpointsList.Count}] valid plugins in total.");
 
-            // Notify of the setup end
-            _mainPageInitFinished = true;
-            Shared.Main.MainWindowLoaded = true;
+            AppPlugins.ServiceEndpointsList.ToList().ForEach(x => Logger.Info(
+                $"Loaded a valid service endpoint ({{{x.Key}}}, \"{x.Value.Name}\")"));
         }
-        catch (Exception ex)
+        catch (CompositionException e)
         {
-            Logger.Fatal(ex);
-            Debugger.Break();
+            Logger.Error("Loading plugins failed with a global MEF exception: " +
+                         $"Message: {e.Message}\nErrors occurred: {e.Errors}\n" +
+                         $"Possible causes: {e.RootCauses}\nTrace: {e.StackTrace}");
         }
+
+        post_load:
+
+        // Load remote devices now
+        AppPlugins.ReloadRemoteDevices();
+
+        // Try reading the default config
+        Logger.Info("Checking out the default configuration settings...");
+
+        // Validate the saved service plugin guid
+        Logger.Info("Checking if the saved service endpoint exists in loaded plugins...");
+        if (!AppPlugins.ServiceEndpointsList.ContainsKey(AppData.Settings.ServiceEndpointGuid))
+        {
+            if (!string.IsNullOrEmpty(DefaultSettings.ServiceEndpoint) && // Check the guid first
+                AppPlugins.ServiceEndpointsList.ContainsKey(DefaultSettings.ServiceEndpoint))
+            {
+                Logger.Info($"The selected service endpoint ({AppData.Settings.ServiceEndpointGuid}) is invalid! " +
+                            $"Resetting it to the default one selected in defaults: ({DefaultSettings.ServiceEndpoint})!");
+                AppData.Settings.ServiceEndpointGuid = DefaultSettings.ServiceEndpoint;
+            }
+            else
+            {
+                Logger.Info($"The default service endpoint ({AppData.Settings.ServiceEndpointGuid}) is invalid! " +
+                            $"Resetting it to the first one: ({AppPlugins.ServiceEndpointsList.First().Key})!");
+                AppData.Settings.ServiceEndpointGuid = AppPlugins.ServiceEndpointsList.First().Key;
+            }
+        }
+
+        // Priority: Connect to the tracking service
+        Logger.Info("Initializing the selected service endpoint...");
+        AppPlugins.CurrentServiceEndpoint.Initialize();
+
+        Logger.Info("Checking the selected service endpoint...");
+        Interfacing.ServiceEndpointSetup();
+
+        // Validate the saved base plugin guid
+        Logger.Info("Checking if the saved base device exists in loaded plugins...");
+        if (!AppPlugins.TrackingDevicesList.ContainsKey(AppData.Settings.TrackingDeviceGuid) ||
+            AppData.Settings.TrackingDeviceGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
+        {
+            // Check against the defaults
+            var firstValidDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice) ?
+                null // Default to null for an empty default guid passed
+                :
+                AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
+
+            // Check the device now
+            if (firstValidDevice is null || firstValidDevice.TrackedJoints.Count <= 0)
+            {
+                Logger.Warn($"The requested default tracking device ({DefaultSettings.TrackingDevice}) " +
+                            "was invalid! Searching for any non-disabled suitable device now...");
+
+                // Find the first device that provides any joints
+                firstValidDevice = AppPlugins.TrackingDevicesList.Values
+                    .FirstOrDefault(device => device.TrackedJoints.Count > 0, null);
+            }
+
+            // Check if we've found such a device
+            if (firstValidDevice is null)
+            {
+                Logger.Fatal(new CompositionException("No plugins valid (tracking devices) which provide " +
+                                                      "at lest 1 tracked joint have been found! Shutting down..."));
+                Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoJoints"));
+            }
+
+            Logger.Info($"The saved base device ({AppData.Settings.TrackingDeviceGuid}) is invalid! " +
+                        $"Resetting it to the first valid tracking device: ({firstValidDevice.Guid})!");
+            AppData.Settings.TrackingDeviceGuid = firstValidDevice.Guid;
+        }
+
+        Logger.Info("Updating app settings for the selected base device...");
+
+        // Initialize the loaded base device now
+        Logger.Info("Initializing the selected base device...");
+        AppPlugins.BaseTrackingDevice.Initialize();
+
+        // Validate and initialize the loaded override devices now
+        Logger.Info("Checking if saved override devices exist in loaded plugins...");
+        AppData.Settings.OverrideDevicesGuidMap.RemoveWhere(overrideGuid =>
+        {
+            if (overrideGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY") return true;
+            Logger.Info($"Checking if override ({overrideGuid}) exists in loaded plugins...");
+            if (!AppPlugins.TrackingDevicesList.ContainsKey(overrideGuid))
+            {
+                // This override guid is invalid or missing
+                Logger.Info($"The saved override device ({overrideGuid}) is invalid! Resetting it to NONE!");
+                return true; // Remove this invalid override!
+            }
+
+            Logger.Info($"Checking if override ({overrideGuid}) doesn't derive from the base device...");
+            if (AppData.Settings.TrackingDeviceGuid == overrideGuid)
+            {
+                // Already being used as the base device
+                Logger.Info($"({overrideGuid}) is already set as Base! Resetting it to NONE!");
+                return true; // Remove this invalid override!
+            }
+
+            // Still here? We must be fine then, initialize the device
+            Logger.Info($"Initializing the selected override device ({overrideGuid})...");
+            AppPlugins.GetDevice(overrideGuid).Device.Initialize();
+            return false; // This override is OK, let's keep it
+        });
+
+        foreach (var overrideGuid in AppData.Settings.OverrideDevicesGuidMap)
+        {
+            Logger.Info($"Checking if override ({overrideGuid}) exists in loaded plugins...");
+            if (!AppPlugins.TrackingDevicesList.ContainsKey(overrideGuid))
+            {
+                // This override guid is invalid or missing
+                Logger.Info($"The saved override device ({overrideGuid}) is invalid! Resetting it to NONE!");
+                AppData.Settings.OverrideDevicesGuidMap.Remove(overrideGuid);
+                continue; // Skip this one then...
+            }
+
+            Logger.Info($"Checking if override ({overrideGuid}) doesn't derive from the base device...");
+            if (AppData.Settings.TrackingDeviceGuid == overrideGuid)
+            {
+                // Already being used as the base device
+                Logger.Info($"({overrideGuid}) is already set as Base! Resetting it to NONE!");
+                AppData.Settings.OverrideDevicesGuidMap.Remove(overrideGuid);
+                continue; // Skip this one then...
+            }
+
+            // Still here? We must be fine then, initialize the device
+            Logger.Info($"Initializing the selected override device ({overrideGuid})...");
+            AppPlugins.GetDevice(overrideGuid).Device.Initialize();
+        }
+
+        Logger.Info("Checking application settings config for loaded plugins...");
+        AppData.Settings.CheckSettings();
+
+        // Second check and try after 3 seconds
+        _ = Task.Run(() =>
+        {
+            // The Base device
+            if (!AppPlugins.BaseTrackingDevice.IsInitialized)
+                AppPlugins.BaseTrackingDevice.Initialize();
+
+            // All valid override devices
+            AppData.Settings.OverrideDevicesGuidMap
+                .Where(x => !AppPlugins.GetDevice(x).Device.IsInitialized).ToList()
+                .ForEach(device => AppPlugins.GetDevice(device).Device.Initialize());
+        });
+
+        Logger.Info("Pushing control pages the global collection...");
+        Shared.Main.Pages =
+        [
+            ("general", typeof(General)),
+            ("settings", typeof(Settings)),
+            ("devices", typeof(Devices)),
+            ("info", typeof(Info)),
+            ("plugins", typeof(Plugins))
+        ];
+
+        Logger.Info("Registering a detached binary semaphore " +
+                    $"reload handler for '{GetType().FullName}'...");
+
+        // Reload watchdog
+        _ = Task.Run(() =>
+        {
+            Shared.Events.ReloadMainWindowEvent =
+                new ManualResetEvent(false);
+
+            while (true)
+            {
+                // Wait for a reload signal (blocking)
+                Shared.Events.ReloadMainWindowEvent.WaitOne();
+
+                // Reload & restart the waiting loop
+                if (_mainPageLoadedOnce)
+                    Dispatcher.UIThread.Post(MainGrid_LoadedHandler);
+
+                // Rebuild devices' settings
+                // (Trick the device into rebuilding its interface)
+                Dispatcher.UIThread.Post(() =>
+                    AppPlugins.TrackingDevicesList.Values.ToList()
+                        .ForEach(plugin => plugin.OnLoad()));
+
+                // Reset the event
+                Shared.Events.ReloadMainWindowEvent.Reset();
+            }
+        });
+
+        // Refresh watchdog
+        _ = Task.Run(() =>
+        {
+            Shared.Events.RefreshMainWindowEvent =
+                new ManualResetEvent(false);
+
+            while (true)
+            {
+                // Wait for a reload signal (blocking)
+                Shared.Events.RefreshMainWindowEvent.WaitOne();
+
+                // Reload & restart the waiting loop
+                if (_mainPageLoadedOnce)
+                    Dispatcher.UIThread.Post(() => OnPropertyChanged());
+
+                // Reset the event
+                Shared.Events.RefreshMainWindowEvent.Reset();
+            }
+        });
+
+        // Update the UI
+        AppPlugins.UpdateTrackingDevicesInterface();
+
+        // Send a non-dismissible tip about reloading the app
+        static void OnWatcherOnChanged(object o, FileSystemEventArgs fileSystemEventArgs)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                Logger.Info("Device plugin tree has changed, you need to reload!");
+                Logger.Info($"What happened: {fileSystemEventArgs.ChangeType}");
+                Logger.Info($"Where: {fileSystemEventArgs.FullPath} ({fileSystemEventArgs.Name})");
+
+                Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
+                Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
+            });
+        }
+
+        if (Directory.Exists(Path.Combine(Interfacing.ProgramLocation.DirectoryName, "Plugins")))
+        {
+            // Setup device change watchdog : local devices
+            var localWatcher = new FileSystemWatcher
+            {
+                Path = Path.Combine(Interfacing.ProgramLocation.DirectoryName, "Plugins"),
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.DirectoryName,
+                Filter = "*.dll",
+                IncludeSubdirectories = true,
+                EnableRaisingEvents = true
+            };
+
+            // Add event handlers : local
+            localWatcher.Changed += OnWatcherOnChanged;
+            localWatcher.Created += OnWatcherOnChanged;
+            localWatcher.Deleted += OnWatcherOnChanged;
+            localWatcher.Renamed += OnWatcherOnChanged;
+        }
+
+        // Check settings once again and save
+        AppSettings.DoNotSaveSettings = false;
+        AppData.Settings.CheckSettings();
+        AppData.Settings.SaveSettings();
+
+        // Notify of the setup end
+        _mainPageInitFinished = true;
+        Shared.Main.MainWindowLoaded = true;
+
+        Logger.OnLogMessage = null;
     }
 
     public double BoolToOpacity(bool v)
@@ -1593,7 +1475,7 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
         };
 
         // Show the help flyout
-        (MainGrid.Resources["HelpFlyout"] as Flyout)?.ShowAt(PluginsItem);
+        (MainGrid.Resources["HelpFlyout"] as FAMenuFlyout)?.ShowAt(PluginsItem);
     }
 
     private void ContentFrame_NavigationFailed(object sender, NavigationFailedEventArgs e)
@@ -1806,8 +1688,7 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
 
         HelpIcon.Foreground = Shared.Main.AttentionBrush;
-        HelpIcon.Symbol = Symbol.QuestionCircle;
-        HelpIconGrid.RenderTransform = new TranslateTransform();
+        HelpIcon.SetTranslateTransform(0, 8);
         HelpIconText.Opacity = 0.0;
     }
 
@@ -1817,8 +1698,7 @@ public sealed partial class MainWindow : AppWindow, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
 
         HelpIcon.Foreground = Shared.Main.NeutralBrush;
-        HelpIcon.Symbol = Symbol.BranchRequestClosed;
-        HelpIconGrid.RenderTransform = new TranslateTransform(0, -8);
+        HelpIcon.SetTranslateTransform();
         HelpIconText.Opacity = 1.0;
     }
 

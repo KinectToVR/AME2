@@ -64,46 +64,48 @@
                         <TextBlock Margin="0,8" TextWrapping="Wrap"
                                    Text="{utils:Translate '/ReportPage/Contents/Captured'}" />
 
-                        <Grid HorizontalAlignment="Stretch">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
+                        <Border Classes="cardSingle">
+                            <Grid HorizontalAlignment="Stretch">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
 
-                            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                  HorizontalAlignment="Center" CornerRadius="4" BorderThickness="1"
-                                  Opacity="{Binding #Root.DragGridOpacity}">
-                                
-                                <!-- <GridView IsEnabled="{Binding IsNotElevated}" -->
-                                <!--           ItemsSource="{Binding CollectedFiles}" -->
-                                <!--           SelectionMode="None" CanDragItems="False" IsHitTestVisible="False"> -->
-                                <!--     <GridView.ItemContainerStyle> -->
-                                <!--         <Style TargetType="GridViewItem"> -->
-                                <!--             <Setter Property="Margin" Value="10" /> -->
-                                <!--             </ControlTheme> -->
-                                <!--     </GridView.ItemContainerStyle> -->
-                                <!-- -->
-                                <!--     <GridView.ItemsPanel> -->
-                                <!--         <ItemsPanelTemplate> -->
-                                <!--             <ItemsWrapGrid Margin="0,0,0,-5" -->
-                                <!--                            HorizontalAlignment="Center" -->
-                                <!--                            MaximumRowsOrColumns="4" Orientation="Horizontal" /> -->
-                                <!--         </ItemsPanelTemplate> -->
-                                <!--     </GridView.ItemsPanel> -->
-                                <!-- -->
-                                <!--     <GridView.ItemTemplate> -->
-                                <!--         <DataTemplate x:DataType="popups:AppDataFile"> -->
-                                <!--             <Grid> -->
-                                <!--                 <icons:FluentIconElement Symbol="{Binding Icon}" /> -->
-                                <!--             </Grid> -->
-                                <!--         </DataTemplate> -->
-                                <!--     </GridView.ItemTemplate> -->
-                                <!-- </GridView> -->
-                            </Border>
+                                <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                        HorizontalAlignment="Center" CornerRadius="4" BorderThickness="1"
+                                        Opacity="{Binding #Root.DragGridOpacity}">
 
-                            <TextBlock Margin="0,20,0,0" TextWrapping="Wrap"
-                                       Grid.Row="1" Opacity="0.8" Text="{Binding #Root.DragCaption}" />
-                        </Grid>
+                                    <!-- <GridView IsEnabled="{Binding IsNotElevated}" -->
+                                    <!--           ItemsSource="{Binding CollectedFiles}" -->
+                                    <!--           SelectionMode="None" CanDragItems="False" IsHitTestVisible="False"> -->
+                                    <!--     <GridView.ItemContainerStyle> -->
+                                    <!--         <Style TargetType="GridViewItem"> -->
+                                    <!--             <Setter Property="Margin" Value="10" /> -->
+                                    <!--             </ControlTheme> -->
+                                    <!--     </GridView.ItemContainerStyle> -->
+                                    <!-- -->
+                                    <!--     <GridView.ItemsPanel> -->
+                                    <!--         <ItemsPanelTemplate> -->
+                                    <!--             <ItemsWrapGrid Margin="0,0,0,-5" -->
+                                    <!--                            HorizontalAlignment="Center" -->
+                                    <!--                            MaximumRowsOrColumns="4" Orientation="Horizontal" /> -->
+                                    <!--         </ItemsPanelTemplate> -->
+                                    <!--     </GridView.ItemsPanel> -->
+                                    <!-- -->
+                                    <!--     <GridView.ItemTemplate> -->
+                                    <!--         <DataTemplate x:DataType="popups:AppDataFile"> -->
+                                    <!--             <Grid> -->
+                                    <!--                 <icons:FluentIconElement Symbol="{Binding Icon}" /> -->
+                                    <!--             </Grid> -->
+                                    <!--         </DataTemplate> -->
+                                    <!--     </GridView.ItemTemplate> -->
+                                    <!-- </GridView> -->
+                                </Border>
+
+                                <TextBlock Margin="0,20,0,0" TextWrapping="Wrap"
+                                           Grid.Row="1" Opacity="0.8" Text="{Binding #Root.DragCaption}" />
+                            </Grid>
+                        </Border>
                     </StackPanel>
 
                     <TextBlock Margin="0,15" Opacity="0.5" TextWrapping="Wrap" Grid.Row="2"
@@ -128,9 +130,9 @@
 
                 <Button.Flyout>
                     <Flyout
-                            Placement="TopEdgeAlignedRight"
-                            Opened="OptionBox_DropDownOpened"
-                            Closed="OptionBox_DropDownClosed">
+                        Placement="TopEdgeAlignedRight"
+                        Opened="OptionBox_DropDownOpened"
+                        Closed="OptionBox_DropDownClosed">
                         <ComboBox HorizontalAlignment="Right" VerticalAlignment="Center" SelectedIndex="0"
                                   Height="35" MinWidth="150" FontSize="15" FontWeight="SemiBold"
 

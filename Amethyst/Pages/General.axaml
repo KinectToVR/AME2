@@ -9,6 +9,7 @@
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
     xmlns:pages="clr-namespace:Amethyst.Pages"
+    xmlns:controls1="clr-namespace:Avalonia.Labs.Controls;assembly=Avalonia.Labs.Controls"
 
     Loaded="Page_Loaded" Unloaded="Page_OnUnloaded"
     mc:Ignorable="d" Background="Transparent"
@@ -72,14 +73,14 @@
                                             FontSize="17" FontWeight="SemiBold" />
 
                                         <NumericUpDown Grid.Column="1"
-                                                            FontSize="26" FontWeight="Normal"
-                                                            Maximum="360" Minimum="0"
-                                                            Value="{Binding OrientationOffsetZ, Mode=TwoWay}"
-                                                            pages:AttachedString.AttachedString="OZ"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch"
-                                                            Increment="1" FormatString="0"
-                                                            Margin="10,0,0,0" />
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="360" Minimum="0"
+                                                       Value="{Binding OrientationOffsetZ, Mode=TwoWay}"
+                                                       pages:AttachedString.AttachedString="OZ"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="1" FormatString="0"
+                                                       Margin="10,0,0,0" />
                                     </Grid>
                                     <Grid Grid.Column="0" Grid.Row="4">
                                         <Grid.ColumnDefinitions>
@@ -94,14 +95,14 @@
                                             FontSize="17" FontWeight="SemiBold" />
 
                                         <NumericUpDown Grid.Column="1"
-                                                            FontSize="26" FontWeight="Normal"
-                                                            Maximum="360" Minimum="0"
-                                                            Value="{Binding OrientationOffsetY, Mode=TwoWay}"
-                                                            pages:AttachedString.AttachedString="OY"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch"
-                                                            Increment="1" FormatString="0"
-                                                            Margin="10,0,0,0" />
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="360" Minimum="0"
+                                                       Value="{Binding OrientationOffsetY, Mode=TwoWay}"
+                                                       pages:AttachedString.AttachedString="OY"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="1" FormatString="0"
+                                                       Margin="10,0,0,0" />
                                     </Grid>
                                     <Grid Grid.Column="0" Grid.Row="6">
                                         <Grid.ColumnDefinitions>
@@ -116,14 +117,14 @@
                                             FontSize="17" FontWeight="SemiBold" />
 
                                         <NumericUpDown Grid.Column="1"
-                                                            FontSize="26" FontWeight="Normal"
-                                                            Maximum="360" Minimum="0"
-                                                            Value="{Binding OrientationOffsetX, Mode=TwoWay}"
-                                                            pages:AttachedString.AttachedString="OX"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch"
-                                                            Increment="1" FormatString="0"
-                                                            Margin="10,0,0,0" />
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="360" Minimum="0"
+                                                       Value="{Binding OrientationOffsetX, Mode=TwoWay}"
+                                                       pages:AttachedString.AttachedString="OX"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="1" FormatString="0"
+                                                       Margin="10,0,0,0" />
                                     </Grid>
 
                                     <TextBlock
@@ -143,14 +144,14 @@
                                             FontSize="17" FontWeight="SemiBold" />
 
                                         <NumericUpDown Grid.Column="1"
-                                                            FontSize="26" FontWeight="Normal"
-                                                            Maximum="1000" Minimum="-1000"
-                                                            Value="{Binding PositionOffsetX}"
-                                                            pages:AttachedString.AttachedString="PX"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch"
-                                                            Increment="0.01" FormatString="0.00"
-                                                            Margin="10,0,0,0" />
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="1000" Minimum="-1000"
+                                                       Value="{Binding PositionOffsetX}"
+                                                       pages:AttachedString.AttachedString="PX"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="0.01" FormatString="0.00"
+                                                       Margin="10,0,0,0" />
                                     </Grid>
                                     <Grid Grid.Column="0" Grid.Row="11">
                                         <Grid.ColumnDefinitions>
@@ -165,14 +166,14 @@
                                             FontSize="17" FontWeight="SemiBold" />
 
                                         <NumericUpDown Grid.Column="1"
-                                                            FontSize="26" FontWeight="Normal"
-                                                            Maximum="1000" Minimum="-1000"
-                                                            Value="{Binding PositionOffsetY}"
-                                                            pages:AttachedString.AttachedString="PY"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch"
-                                                            Increment="0.01" FormatString="0.00"
-                                                            Margin="10,0,0,0" />
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="1000" Minimum="-1000"
+                                                       Value="{Binding PositionOffsetY}"
+                                                       pages:AttachedString.AttachedString="PY"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="0.01" FormatString="0.00"
+                                                       Margin="10,0,0,0" />
                                     </Grid>
                                     <Grid Grid.Column="0" Grid.Row="13">
                                         <Grid.ColumnDefinitions>
@@ -187,14 +188,14 @@
                                             FontSize="17" FontWeight="SemiBold" />
 
                                         <NumericUpDown Grid.Column="1"
-                                                            FontSize="26" FontWeight="Normal"
-                                                            Maximum="1000" Minimum="-1000"
-                                                            Value="{Binding PositionOffsetZ}"
-                                                            pages:AttachedString.AttachedString="PZ"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch"
-                                                            Increment="0.01" FormatString="0.00"
-                                                            Margin="10,0,0,0" />
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="1000" Minimum="-1000"
+                                                       Value="{Binding PositionOffsetZ}"
+                                                       pages:AttachedString.AttachedString="PZ"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="0.01" FormatString="0.00"
+                                                       Margin="10,0,0,0" />
                                     </Grid>
                                 </Grid>
                             </DataTemplate>
@@ -437,6 +438,13 @@
                                                     BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
                                                     Background="{DynamicResource SystemFillColorAttentionBrush}"
                                                     VerticalAlignment="Top" HorizontalAlignment="Right">
+                                                <Border.Transitions>
+                                                    <Transitions>
+                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                          Easing="CircularEaseInOut" />
+                                                    </Transitions>
+                                                </Border.Transitions>
+                                                
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
@@ -449,6 +457,13 @@
                                                     BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
                                                     Background="{DynamicResource SystemFillColorAttentionBrush}"
                                                     VerticalAlignment="Top" HorizontalAlignment="Right">
+                                                <Border.Transitions>
+                                                    <Transitions>
+                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                          Easing="CircularEaseInOut" />
+                                                    </Transitions>
+                                                </Border.Transitions>
+                                                
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
@@ -461,6 +476,13 @@
                                                     BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
                                                     Background="{DynamicResource SystemFillColorCriticalBrush}"
                                                     VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                                                <Border.Transitions>
+                                                    <Transitions>
+                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                          Easing="CircularEaseInOut" />
+                                                    </Transitions>
+                                                </Border.Transitions>
+                                                
                                                 <TextBlock
                                                     Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
                                                     FontWeight="Medium" Margin="0,-2,0,0"
@@ -680,6 +702,12 @@
                                                        Margin="0,3,0,0" Grid.Column="0"
                                                        TextAlignment="Center"
                                                        Text="~" FontSize="48" FontWeight="Bold">
+                                                <TextBlock.Transitions>
+                                                    <Transitions>
+                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                          Easing="CircularEaseInOut" />
+                                                    </Transitions>
+                                                </TextBlock.Transitions>
                                             </TextBlock>
 
                                             <!--Stability indicator: Scale BorderThickness from 3 to 20 for 0..1 stability-->
@@ -692,6 +720,12 @@
                                                     VerticalAlignment="Center"
                                                     BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     x:Name="PointCaptureStabilityBorder">
+                                                <Border.Transitions>
+                                                    <Transitions>
+                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                                          Easing="CircularEaseInOut" />
+                                                    </Transitions>
+                                                </Border.Transitions>
                                             </Border>
 
                                             <TextBlock x:Name="CalibrationInstructionsLabel" Grid.Column="1"
@@ -1140,6 +1174,12 @@
                                 Padding="55,0" Margin="10,10,10,10" CornerRadius="4"
                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                 Classes="accent">
+                            <Button.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                      Easing="CircularEaseInOut" />
+                                </Transitions>
+                            </Button.Transitions>
                         </Button>
 
                         <ToggleButton Margin="10,10,10,10" CornerRadius="4" Grid.Column="1"
@@ -1159,24 +1199,24 @@
                             </Viewbox>
 
                             <Button.Flyout>
-                                <MenuFlyout>
+                                <controls:FAMenuFlyout>
                                     <controls:MenuFlyoutItem x:Name="OffsetsButton" Click="OffsetsButton_Click"
                                                              Tag="offsets"
                                                              IsEnabled="{Binding #Root.ServiceStatusOk}"
                                                              Text="{utils:Translate '/GeneralPage/Buttons/Offsets'}">
                                         <controls:MenuFlyoutItem.IconSource>
-                                            <controls:FontIconSource Glyph="&#xECC6;" />
+                                            <controls:SymbolIconSource Symbol="Ruler" />
                                         </controls:MenuFlyoutItem.IconSource>
                                     </controls:MenuFlyoutItem>
-                                    <Separator />
+                                    <controls:MenuFlyoutSeparator />
                                     <controls:ToggleMenuFlyoutItem x:Name="FreezeOnlyLowerToggle"
                                                                    Click="FreezeOnlyLowerToggle_Click" Tag="freeze"
                                                                    Text="{utils:Translate '/GeneralPage/Captions/FreezeLowerOnly'}">
                                         <controls:MenuFlyoutItem.IconSource>
-                                            <controls:FontIconSource Glyph="&#xF439;" />
+                                            <controls:SymbolIconSource Symbol="Repair" />
                                         </controls:MenuFlyoutItem.IconSource>
                                     </controls:ToggleMenuFlyoutItem>
-                                </MenuFlyout>
+                                </controls:FAMenuFlyout>
                             </Button.Flyout>
                         </Button>
 
@@ -1191,6 +1231,13 @@
                                   VerticalContentAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                   FontWeight="SemiBold" Margin="40,10" CornerRadius="4"
                                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Row="0">
+                        <ToggleButton.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                  Easing="CircularEaseInOut" />
+                            </Transitions>
+                        </ToggleButton.Transitions>
+                        
                         <ToggleButton.Content>
                             <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                 <TextBlock x:Name="ToggleTrackersButtonText" FontSize="15"
@@ -1198,6 +1245,12 @@
                                 <ProgressBar x:Name="ToggleTrackersButtonBlocked" IsIndeterminate="True"
                                              Margin="-11,0,-11,-6" Opacity="0.0"
                                              HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
+                                    <ProgressBar.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                              Easing="CircularEaseInOut" />
+                                        </Transitions>
+                                    </ProgressBar.Transitions>
                                 </ProgressBar>
                             </Grid>
                         </ToggleButton.Content>
@@ -1281,20 +1334,23 @@
                             </Grid>
 
                             <!--Override Status Error-->
-                            <TextBlock x:Name="AdditionalDeviceErrorsHyperlink"
-                                       Text="{utils:Translate '/GeneralPage/Captions/OtherErrors/Line1'}"
-                                       Margin="40,10,20,0" HorizontalAlignment="Left" IsVisible="False"
-                                       Tapped="AdditionalDeviceErrorsHyperlink_Tapped" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
 
-                            <TextBlock
-                                Text="{utils:Translate '/GeneralPage/Captions/OtherErrors/Line2'}"
-                                Margin="40,2,20,0" HorizontalAlignment="Left"
-                                IsVisible="{Binding ElementName=AdditionalDeviceErrorsHyperlink, 
-                                                    Path=IsVisible, TargetNullValue=Collapsed}"
-                                Tapped="AdditionalDeviceErrorsHyperlink_Tapped"
-                                FontWeight="SemiBold" TextDecorations="Underline"
-                                Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
+                            <HyperlinkButton Margin="40,10,20,0" x:Name="AdditionalDeviceErrorsHyperlink"
+                                             HorizontalAlignment="Left" IsVisible="False"
+                                             BorderThickness="1"
+                                             BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
+                                             Click="AdditionalDeviceErrorsHyperlink_Tapped" FontWeight="SemiBold"
+                                             Foreground="{DynamicResource SystemFillColorCriticalBrush}">
+                                <HyperlinkButton.Content>
+                                    <Grid ColumnDefinitions="Auto,Auto" HorizontalAlignment="Left"
+                                          IsVisible="{Binding ElementName=AdditionalDeviceErrorsHyperlink, 
+                                                    Path=IsVisible, TargetNullValue=Collapsed}">
+                                        <TextBlock Text="{utils:Translate '/GeneralPage/Captions/OtherErrors/Line1'}" />
+                                        <controls:SymbolIcon Grid.Column="1" Margin="8,1,0,0" Symbol="ChevronRight" />
+                                    </Grid>
+                                </HyperlinkButton.Content>
+                            </HyperlinkButton>
+
                         </StackPanel>
 
                         <Grid Height="60" VerticalAlignment="Bottom">
@@ -1369,21 +1425,40 @@
 
             <!--Skeleton canvas-->
             <Viewbox Grid.Column="1" ZIndex="-1" Stretch="UniformToFill"
-                     HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Grid x:Name="DrawingContainerGrid">
-                    <Canvas HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="640" Height="480"
-                            Opacity="0.0" x:Name="SkeletonDrawingCanvas" Loaded="SkeletonDrawingCanvas_Loaded">
+                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                     x:Name="SkeletonViewbox"
+                     SizeChanged="SkeletonViewbox_OnSizeChanged">
+                <Grid x:Name="DrawingContainerGrid" ClipToBounds="True">
+                    <Canvas Width="640" Height="480" Opacity="0.0"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            x:Name="SkeletonDrawingCanvas"
+                            Loaded="SkeletonDrawingCanvas_Loaded">
+                        <Canvas.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                  Easing="CircularEaseInOut" />
+                            </Transitions>
+                        </Canvas.Transitions>
                         <Canvas.Clip>
                             <RectangleGeometry Rect="0,0,10000000,10000000" />
                         </Canvas.Clip>
                     </Canvas>
 
-                    <Image x:Name="CameraImage" Opacity="0.0" Stretch="Uniform"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           SizeChanged="CameraImage_OnSizeChanged" ZIndex="-1">
-                    </Image>
+                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          x:Name="CanvasGrid" Opacity="0.0" ZIndex="-1">
+                        <Grid.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                                  Easing="CircularEaseInOut" />
+                            </Transitions>
+                        </Grid.Transitions>
+                        <controls1:SKCanvasView HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                Width="640" Height="480" PaintSurface="OnPaintSurface"
+                                                x:Name="CanvasView" />
+                    </Grid>
                 </Grid>
             </Viewbox>
+
 
             <!--Background-->
             <Grid Background="Black" Grid.Column="1" ZIndex="-2"
@@ -1398,6 +1473,13 @@
                         <SolidColorBrush Color="#80000000" />
                     </Border.Background>
 
+                    <Border.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                              Easing="CircularEaseInOut" />
+                        </Transitions>
+                    </Border.Transitions>
+                    
                     <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Margin="0,-10,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -1422,6 +1504,13 @@
                         <SolidColorBrush Color="#80000000" />
                     </Border.Background>
 
+                    <Border.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                              Easing="CircularEaseInOut" />
+                        </Transitions>
+                    </Border.Transitions>
+
                     <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Margin="0,-10,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -1442,6 +1531,13 @@
                      VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
                 <StackPanel Opacity="0.0" HorizontalAlignment="Center" VerticalAlignment="Center"
                             x:Name="OutOfFocusNotice" Margin="0,-10,0,0">
+                    <StackPanel.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                              Easing="CircularEaseInOut" />
+                        </Transitions>
+                    </StackPanel.Transitions>
+
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <controls:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
                         <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
@@ -1459,6 +1555,13 @@
                      VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
                 <StackPanel Opacity="0.0" HorizontalAlignment="Center" VerticalAlignment="Center"
                             x:Name="DashboardClosedNotice" Margin="0,-10,0,0">
+                    <StackPanel.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                              Easing="CircularEaseInOut" />
+                        </Transitions>
+                    </StackPanel.Transitions>
+
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <controls:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
                         <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
@@ -1499,7 +1602,7 @@
                 </Grid.RowDefinitions>
 
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" MinWidth="175" />
+                    <ColumnDefinition Width="Auto" MinWidth="180" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
@@ -1508,7 +1611,8 @@
                     <ToggleSplitButton x:Name="SkeletonToggleButton" Click="SkeletonToggleButton_Click"
                                        IsChecked="True" VerticalContentAlignment="Center" FontWeight="SemiBold"
                                        IsTabStop="False" Margin="20,0,0,0" CornerRadius="4" Padding="12,0"
-                                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch" FontSize="15"
+                                       HorizontalContentAlignment="Center">
 
                         <ToggleSplitButton.Flyout>
                             <Flyout Placement="Bottom"

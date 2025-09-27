@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using Amethyst.MVVM;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Avalonia.Controls;
+using KeySharp;
 using Newtonsoft.Json;
 
 namespace Amethyst.Classes;
@@ -13,7 +15,7 @@ namespace Amethyst.Classes;
 public class AppSettings : INotifyPropertyChanged
 {
     // Disabled (by the user) plugins set
-    public readonly SortedSet<string> DisabledPluginsGuidSet = 
+    public readonly SortedSet<string> DisabledPluginsGuidSet =
     [
         "K2VRTEAM-AME2-APII-SNDP-SENDPTOVREMU"
     ];
@@ -62,8 +64,35 @@ public class AppSettings : INotifyPropertyChanged
     }
 #pragma warning restore CA1822
 
-    // GitHub API token, encrypted using System.Security.Cryptography
-    public (bool Valid, string Token) GitHubToken { get; set; } = (false, string.Empty);
+    // GitHub API token, encrypted and stored using Keychain API
+    public (bool Valid, string Token) GitHubToken
+    {
+        get
+        {
+            try
+            {
+                return (field.Valid, Keyring.GetPassword("com.k2vr.amethyst", "GitHubLoginService", "default"));
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex);
+            }
+
+            return (false, string.Empty);
+        }
+        set
+        {
+            try
+            {
+                Keyring.SetPassword("com.k2vr.amethyst", "GitHubLoginService", "default", value.Token);
+                field = (value.Valid, string.Empty);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex);
+            }
+        }
+    } = (false, string.Empty);
 
     // 0:system, 1:dark, 2:light
     public uint AppTheme { get; set; }
@@ -84,9 +113,9 @@ public class AppSettings : INotifyPropertyChanged
         }
     }
 
-    public string ServiceEndpointGuid { get; set; } = ""; // -> Always set
-    public string TrackingDeviceGuid { get; set; } = ""; // -> Always set
-    public SortedSet<string> OverrideDevicesGuidMap { get; set; } = [];
+    public string ServiceEndpointGuid { get; set; } = Design.IsDesignMode ? "STUB" : ""; // -> Always set
+    public string TrackingDeviceGuid { get; set; } = Design.IsDesignMode ? "STUB" : ""; // -> Always set
+    public SortedSet<string> OverrideDevicesGuidMap { get; set; } = Design.IsDesignMode ? ["STUB2"] : [];
 
     public bool IsFlipEnabled
     {
@@ -467,10 +496,9 @@ public class AppSettings : INotifyPropertyChanged
                         $"provides a pre-selected joint for tracker {appTracker.Serial} ({appTracker.Role})...");
 
             // Check if the device joints contain such a role
-            var preselectedRoleJointIndex = trackingDevice.TrackedJoints.FindIndex(
-                x => x.Role != TrackedJointType.JointManual &&
-                     TypeUtils.TrackerTypeJointDictionary.TryGetValue(
-                         appTracker.Role, out var gotRole) && gotRole == x.Role);
+            var preselectedRoleJointIndex = trackingDevice.TrackedJoints.FindIndex(x => x.Role != TrackedJointType.JointManual &&
+                                                                                        TypeUtils.TrackerTypeJointDictionary.TryGetValue(
+                                                                                            appTracker.Role, out var gotRole) && gotRole == x.Role);
 
             // Overwrite the base selected joint if valid
             if (preselectedRoleJointIndex >= 0)

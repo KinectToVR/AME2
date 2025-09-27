@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Amethyst.Views.SplashScreen">
+    <Panel>
+        <Grid RowDefinitions="6*,Auto,5,35,5*,Auto,20">
+            <StackPanel Spacing="10" Grid.Row="1"
+                        VerticalAlignment="Center">
+                <Image Source="/Assets/ktvr.ico"
+                       Width="150"
+                       Height="150" />
+
+                <ProgressBar Name="StatusProgressBar"
+                             MaxWidth="200"
+                             Minimum="0"
+                             Maximum="1"
+                             Margin="0,20" />
+
+            </StackPanel>
+
+            <TransitioningContentControl Grid.Row="3" x:Name="LoadingText" HorizontalAlignment="Center"
+                                         Content="Loading..." FontSize="20" MaxWidth="800"
+                                         Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                <TransitioningContentControl.PageTransition>
+                    <CrossFade Duration="0:00:00.100" />
+                </TransitioningContentControl.PageTransition>
+                <TransitioningContentControl.ContentTemplate>
+                    <DataTemplate DataType="Bitmap">
+                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
+                                   MaxLines="1" MaxWidth="800" />
+                    </DataTemplate>
+                </TransitioningContentControl.ContentTemplate>
+            </TransitioningContentControl>
+
+            <TextBlock Grid.Row="5" Text="SPLASH SPLASH YOUR WAIFU IS TRASH"
+                       Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                       Name="SplashText" FontStyle="Italic"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       FontSize="14" />
+        </Grid>
+    </Panel>
+</UserControl>

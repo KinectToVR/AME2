@@ -92,7 +92,7 @@
                                     Command="{Binding PlayCollapsingSoundCommand}" />
                             </EventTriggerBehavior>
                         </Interaction.Behaviors>
-                        
+
                         <Expander.Content>
                             <StackPanel Orientation="Vertical" Width="650">
                                 <controls:InfoBar
@@ -193,9 +193,9 @@
                                                Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Location'}" />
 
                                     <HyperlinkButton VerticalAlignment="Center" Grid.Column="1"
-                                               FontWeight="SemiBold"
-                                               Content="{Binding Folder}" 
-                                               Command="{Binding ShowDeviceFolderCommand}" />
+                                                     FontWeight="SemiBold"
+                                                     Content="{Binding Folder}"
+                                                     Command="{Binding ShowDeviceFolderCommand}" />
                                 </Grid>
 
                                 <Grid ColumnSpacing="7"
@@ -223,83 +223,88 @@
                     </Expander>
 
                     <!--Dependency errors-->
-                    <StackPanel IsVisible="{Binding LoadErrorDepMissing}"
-                                Grid.Row="1" Orientation="Vertical">
+                    <Border IsVisible="{Binding LoadErrorDepMissing}"
+                            Grid.Row="1" Classes="cardBottom">
+                        <StackPanel Orientation="Vertical">
 
-                        <!--Links-->
-                        <TextBlock VerticalAlignment="Center"
-                                   FontWeight="SemiBold"
-                                   TextWrapping="Wrap"
-                                   IsVisible="{Binding ShowDependencyLinks}">
-                            <TextBlock.Inlines>
-                                <Run Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
-                                <Run Text="{Binding DependencyAdditionalLinksText}" />
-                                <HyperlinkButton NavigateUri="{Binding DependencyLinkUri}"
-                                                 Foreground="{DynamicResource SystemFillColorAttentionBrush}">
-                                    <Run Text="{Binding DependencyDocsLinkText}" />
-                                </HyperlinkButton>
-                                <Run Text="{Binding DependencySeparatorText}" />
-                                <HyperlinkButton NavigateUri="{Binding DependencySourceUri}"
-                                                 Foreground="{DynamicResource SystemFillColorAttentionBrush}">
-                                    <Run Text="{Binding DependencyDownloadLinkText}" />
-                                </HyperlinkButton>
-                            </TextBlock.Inlines>
-                        </TextBlock>
-
-                        <!--Installer-->
-                        <Grid IsVisible="{Binding ShowDependencyInstaller}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap">
+                            <!--Links-->
+                            <TextBlock VerticalAlignment="Center"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding ShowDependencyLinks}">
                                 <TextBlock.Inlines>
                                     <Run
                                         Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
-                                    <Run
-                                        Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyInstaller'}" />
+                                    <Run Text="{Binding DependencyAdditionalLinksText}" />
+                                    <HyperlinkButton NavigateUri="{Binding DependencyLinkUri}"
+                                                     Foreground="{DynamicResource SystemFillColorAttentionBrush}">
+                                        <Run Text="{Binding DependencyDocsLinkText}" />
+                                    </HyperlinkButton>
+                                    <Run Text="{Binding DependencySeparatorText}" />
+                                    <HyperlinkButton NavigateUri="{Binding DependencySourceUri}"
+                                                     Foreground="{DynamicResource SystemFillColorAttentionBrush}">
+                                        <Run Text="{Binding DependencyDownloadLinkText}" />
+                                    </HyperlinkButton>
                                 </TextBlock.Inlines>
                             </TextBlock>
 
-                            <Button Margin="10,0,0,0" VerticalAlignment="Center"
-                                    Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
-                                    Grid.Column="1"
-                                    IsEnabled="{Binding InstallHandler.AllowUserInput}"
-                                    IsVisible="{Binding InstallHandler.DependenciesReadyToInstall}"
-                                    Command="{Binding InstallPluginDependenciesCommand}" />
+                            <!--Installer-->
+                            <Grid IsVisible="{Binding ShowDependencyInstaller}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                            <Button Margin="10,0,0,0" VerticalAlignment="Center"
-                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Grid.Column="1" IsVisible="{Binding InstallHandler.InstallingDependencies}"
-                                    IsEnabled="{Binding InstallHandler.AllowUserInput}"
-                                    Command="{Binding CancelDependencyInstallationCommand}" />
-                        </Grid>
-                    </StackPanel>
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap">
+                                    <TextBlock.Inlines>
+                                        <Run
+                                            Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
+                                        <Run
+                                            Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyInstaller'}" />
+                                    </TextBlock.Inlines>
+                                </TextBlock>
+
+                                <Button Margin="10,0,0,0" VerticalAlignment="Center"
+                                        Content="{utils:Translate '/SharedStrings/Plugins/Store/Buttons/Install'}"
+                                        Grid.Column="1"
+                                        IsEnabled="{Binding InstallHandler.AllowUserInput}"
+                                        IsVisible="{Binding InstallHandler.DependenciesReadyToInstall}"
+                                        Command="{Binding InstallPluginDependenciesCommand}" />
+
+                                <Button Margin="10,0,0,0" VerticalAlignment="Center"
+                                        Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
+                                        Grid.Column="1" IsVisible="{Binding InstallHandler.InstallingDependencies}"
+                                        IsEnabled="{Binding InstallHandler.AllowUserInput}"
+                                        Command="{Binding CancelDependencyInstallationCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
                     <!--Dependency Installer-->
-                    <StackPanel IsVisible="{Binding InstallHandler.InstallingDependencies}"
-                                Grid.Row="2" Orientation="Vertical">
+                    <Border IsVisible="{Binding InstallHandler.InstallingDependencies}"
+                            Grid.Row="2" Classes="cardSingle">
+                        <StackPanel Orientation="Vertical">
 
-                        <Grid HorizontalAlignment="Stretch" Margin="0,0,0,2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" MinWidth="50" />
-                            </Grid.ColumnDefinitions>
+                            <Grid HorizontalAlignment="Stretch" Margin="0,0,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" MinWidth="50" />
+                                </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Column="0" FontSize="15" FontWeight="SemiBold"
-                                       TextWrapping="Wrap" HorizontalAlignment="Left"
-                                       Text="{Binding InstallHandler.MessageString}" />
+                                <TextBlock Grid.Column="0" FontSize="15" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" HorizontalAlignment="Left"
+                                           Text="{Binding InstallHandler.MessageString}" />
 
-                            <TextBlock Grid.Column="1" FontSize="15" FontWeight="SemiBold"
-                                       VerticalAlignment="Bottom" HorizontalAlignment="Right"
-                                       Text="{Binding InstallHandler.ProgressString}" />
-                        </Grid>
+                                <TextBlock Grid.Column="1" FontSize="15" FontWeight="SemiBold"
+                                           VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                                           Text="{Binding InstallHandler.ProgressString}" />
+                            </Grid>
 
-                        <ProgressBar Margin="-11,0,-11,-18"
-                                     IsIndeterminate="{Binding InstallHandler.ProgressIndeterminate}"
-                                     Value="{Binding InstallHandler.ProgressValue}" />
-                    </StackPanel>
+                            <ProgressBar Margin="-11,0,-11,-18"
+                                         IsIndeterminate="{Binding InstallHandler.ProgressIndeterminate}"
+                                         Value="{Binding InstallHandler.ProgressValue}" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </DataTemplate>
         </controls:ItemsRepeater.ItemTemplate>

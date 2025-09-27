@@ -13,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
+using KeySharp;
 using Newtonsoft.Json.Linq;
 using RestSharp;
 using static Amethyst.Classes.Interfacing;
@@ -1185,8 +1186,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                         if (!string.IsNullOrEmpty(auth["access_token"]?.ToString()))
                         {
                             Logger.Info($"[{auth["token_type"]}] Token acquired!");
-                            AppData.Settings.GitHubToken = (true,
-                                auth["access_token"]?.ToString().Encrypt());
+                            AppData.Settings.GitHubToken = (true, auth["access_token"]?.ToString());
 
                             // Save the token to settings
                             AppData.Settings.SaveSettings();

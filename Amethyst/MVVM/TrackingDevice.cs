@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Media.Animation;
+using SkiaSharp;
 using static Amethyst.Classes.Interfacing;
 
 namespace Amethyst.MVVM;
@@ -36,7 +37,7 @@ public partial class TrackingDevice : INotifyPropertyChanged
             !(cameraMapperProperty?.CanRead ?? false)) return;
 
         // Cache all getters & setters for quicker access later on
-        GetCameraImage = cameraImageProperty.GetValue(device) as Func<Bitmap>;
+        GetCameraImage = cameraImageProperty.GetValue(device) as Func<SKBitmap>;
         GetIsCameraEnabled = cameraEnabledProperty.GetValue(device) as Func<bool>;
         SetIsCameraEnabled = cameraEnabledSetter.GetValue(device) as Action<bool>;
         MapCoordinateDelegate = cameraMapperProperty.GetValue(device) as Func<Vector3, Size>;
@@ -151,12 +152,12 @@ public partial class TrackingDevice : INotifyPropertyChanged
     public string RelayText => $"From {HostMachineName}";
     public string HostMachineName { get; set; } = "Amethyst Tracking Relay";
 
-    private Func<Bitmap> GetCameraImage { get; }
+    private Func<SKBitmap> GetCameraImage { get; }
     private Func<bool> GetIsCameraEnabled { get; }
     private Action<bool> SetIsCameraEnabled { get; }
     private Func<Vector3, Size> MapCoordinateDelegate { get; }
 
-    public Bitmap CameraImage => GetCameraImage?.Invoke();
+    public SKBitmap CameraImage => GetCameraImage?.Invoke();
 
     public bool IsCameraSupported { get; init; }
 

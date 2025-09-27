@@ -47,7 +47,7 @@
                     <controls:ItemsRepeater ItemsSource="{Binding #Root.Blockers}">
                         <controls:ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="popups:BlockingProcess">
-                                <StackPanel Margin="0,8,0,0">
+                                <Border Classes="cardSingle" Margin="0,8,0,0">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -86,7 +86,7 @@
                                         <!--     Grid.Column="4" IsVisible="{Binding IsElevated}" Symbol="Info20" -->
                                         <!--     Margin="8,0,3,0" Tapped="FluentSymbolIcon_Tapped" /> -->
                                     </Grid>
-                                </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </controls:ItemsRepeater.ItemTemplate>
                     </controls:ItemsRepeater>

@@ -36,16 +36,16 @@ public static class AppPlugins
     }
 
     // Device plugins / tracking providers
-    public static readonly SortedDictionary<string, TrackingDevice> TrackingDevicesList = new();
+    public static readonly SortedDictionary<string, TrackingDevice> TrackingDevicesList =
+        Design.IsDesignMode ? new SortedDictionary<string, TrackingDevice> { { "STUB", DeviceStub.Get("STUB") }, { "STUB2", DeviceStub.Get("STUB2") } } : [];
 
     // Endpoint plugins / tracking receivers
-    public static readonly SortedDictionary<string, ServiceEndpoint> ServiceEndpointsList = new();
-
-    // Endpoint plugins / tracking receivers
-    public static readonly SortedDictionary<string, ServiceEndpoint> InstallerList = new();
+    public static readonly SortedDictionary<string, ServiceEndpoint> ServiceEndpointsList =
+        Design.IsDesignMode ? new SortedDictionary<string, ServiceEndpoint> { { "STUB", ServiceStub.Get("STUB") }, { "STUB2", ServiceStub.Get("STUB2") } } : [];
 
     // Written to at the first plugin load
-    public static readonly ObservableCollection<LoadAttemptedPlugin> LoadAttemptedPluginsList = [];
+    public static readonly ObservableCollection<LoadAttemptedPlugin> LoadAttemptedPluginsList =
+        Design.IsDesignMode ? [new LoadAttemptedPlugin()] : [];
 
     // Used by the installer module - device plugins
     public static readonly ObservableCollection<SetupPlugin> InstallerPluginsList = [];
@@ -58,11 +58,11 @@ public static class AppPlugins
 
     // Get the base tracking provider device
     public static TrackingDevice BaseTrackingDevice =>
-        TrackingDevicesList.TryGetValue(AppData.Settings.TrackingDeviceGuid, out var result) ? result : DeviceStub.Instance;
+        TrackingDevicesList.TryGetValue(AppData.Settings.TrackingDeviceGuid, out var result) ? result : DeviceStub.Get("STUB");
 
     // Get the currently in-operation tracking service
     public static ServiceEndpoint CurrentServiceEndpoint =>
-        ServiceEndpointsList.TryGetValue(AppData.Settings.ServiceEndpointGuid, out var result) ? result : ServiceStub.Instance;
+        ServiceEndpointsList.TryGetValue(AppData.Settings.ServiceEndpointGuid, out var result) ? result : ServiceStub.Get("STUB");
 
     // Get a <exists, tracking device> by guid
     public static (bool Exists, TrackingDevice Device) GetDevice(string guid)
@@ -196,7 +196,7 @@ public static class AppPlugins
             // Show the 'additional errors' button if there are errors
             // Skip if the server driver's not present
             General.AdditionalDeviceErrorsHyperlink.IsVisible =
-                overrideStatusOk || !Interfacing.IsServiceEndpointPresent;
+                !overrideStatusOk && Interfacing.IsServiceEndpointPresent;
 
             // Set the app state (optionally)
             if (Interfacing.CurrentPageTag == "devices")

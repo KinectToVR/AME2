@@ -9,8 +9,10 @@ using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
 using static Amethyst.Classes.Shared.TeachingTips;
@@ -80,18 +82,11 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         });
     }
 
-    public static bool EnableAppSounds { get => AppData.Settings.EnableAppSounds; set => AppData.Settings.EnableAppSounds = value; }
-    public static uint AppSoundsVolume { get => AppData.Settings.AppSoundsVolume; set => AppData.Settings.AppSoundsVolume = value; }
-    public static bool IsFlipEnabled { get => AppData.Settings.IsFlipEnabled; set => AppData.Settings.IsFlipEnabled = value; }
-    public static bool IsExternalFlipEnabled { get => AppData.Settings.IsExternalFlipEnabled; set => AppData.Settings.IsExternalFlipEnabled = value; }
-    public static ObservableCollection<AppTracker> TrackersVector { get => AppData.Settings.TrackersVector; set => AppData.Settings.TrackersVector = value; }
-    public static bool UseTrackerPairs { get => AppData.Settings.UseTrackerPairs; set => AppData.Settings.UseTrackerPairs = value; }
-    public static bool AutoSpawnEnabledJoints { get => AppData.Settings.AutoSpawnEnabledJoints; set => AppData.Settings.AutoSpawnEnabledJoints = value; }
-
-    public static bool CheckForOverlappingTrackers
+    // ReSharper disable once MemberCanBeMadeStatic.Global
+    public ObservableCollection<AppTracker> TrackersVector
     {
-        get => AppData.Settings.CheckForOverlappingTrackers;
-        set => AppData.Settings.CheckForOverlappingTrackers = value;
+        get => Design.IsDesignMode ? [new AppTracker()] : AppData.Settings.TrackersVector;
+        set => AppData.Settings.TrackersVector = value;
     }
 
     public List<AppTrackerEntry> ToggleableTrackerEntries
@@ -105,6 +100,17 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             // Convert to an entry, passing the filtered tracker role
             .Select(x => new AppTrackerEntry { TrackerRole = x }).ToList();
     }
+
+    public List<object> TrackerConfigItems => ToggleableTrackerEntries
+        .Select(object (x) => x).Append(0).Append(AppData.Settings.UseTrackerPairs).ToList();
+
+    public FlyoutTemplateSelector TemplateSelector => new()
+    {
+        Templates = new Dictionary<Type, IDataTemplate>()
+        {
+            { typeof(AppTrackerEntry), DataTemplates[0] }, { typeof(int), DataTemplates[1] }, { typeof(bool), DataTemplates[2] }
+        }
+    };
 
     // MVVM stuff: service settings and its status
     public IEnumerable<Control> ServiceSettingsPage
@@ -758,100 +764,115 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
     private async void TrackerToggleMenuFlyoutItem_Click(object sender, RoutedEventArgs e)
     {
-        // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
-
-        // Play a sound
-        AppSounds.PlayAppSound((sender as ToggleMenuFlyoutItem)!.IsChecked ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
-
-        // Notify of the setup end
-        Shared.Settings.SettingsTabSetupFinished = false;
-
-        // Find out who asked
-        var role = ((sender as ToggleMenuFlyoutItem)!
-            .DataContext as AppTrackerEntry)!.TrackerRole;
-
-        // Create a new tracker
-        if ((sender as ToggleMenuFlyoutItem)!.IsChecked)
+        try
         {
-            AppData.Settings.TrackersVector.Add(new AppTracker { Role = role, Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role] });
-        }
+            // Don't react to pre-init signals
+            if (!Shared.Settings.SettingsTabSetupFinished) return;
+            if (sender is not ToggleMenuFlyoutItem { IsLoaded: true, DataContext: AppTrackerEntry entry }) return;
 
-        // If the tracker was unchecked
-        else
-        {
-            // Find the removed tracker
-            var removedTracker = AppData.Settings.TrackersVector
-                .FirstOrDefault(x => x.Role == role, null);
-            if (removedTracker is null) return; // False alarm?
+            // Notify of the setup end
+            Shared.Settings.SettingsTabSetupFinished = false;
 
-            // Make actual changes
-            if (removedTracker.IsActive && Interfacing.AppTrackersInitialized)
+            // Find out who asked
+            var role = entry.TrackerRole;
+
+            // Create a new tracker
+            if (AppData.Settings.TrackersVector.All(x => x.Role != role))
             {
-                var trackerBase = removedTracker.GetTrackerBase();
-                trackerBase.ConnectionState = false;
-
-                for (var i = 0; i < 3; i++) // Try 3 times to be extra sure
-                    await AppPlugins.CurrentServiceEndpoint.SetTrackerStates([trackerBase]);
+                AppData.Settings.TrackersVector.Add(new AppTracker { Role = role, Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role] });
+                AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOn);
             }
 
-            await Task.Delay(20);
-            AppData.Settings.TrackersVector.Remove(removedTracker);
-
-            // If the tracker was on and then removed
-            if (removedTracker.IsActive)
+            // If the tracker was unchecked
+            else
             {
-                // Show the notifications and rebuild (boiler-ed)
-                Shared.Settings.SettingsTabSetupFinished = true;
-                AppPlugins.TrackersConfigChanged();
-                Shared.Settings.SettingsTabSetupFinished = false;
+                // Find the removed tracker
+                var removedTracker = AppData.Settings.TrackersVector
+                    .FirstOrDefault(x => x.Role == role, null);
+                if (removedTracker is null) return; // False alarm?
+
+                // Play a sound
+                AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOff);
+
+                // Make actual changes
+                if (removedTracker.IsActive && Interfacing.AppTrackersInitialized)
+                {
+                    var trackerBase = removedTracker.GetTrackerBase();
+                    trackerBase.ConnectionState = false;
+
+                    for (var i = 0; i < 3; i++) // Try 3 times to be extra sure
+                        await AppPlugins.CurrentServiceEndpoint.SetTrackerStates([trackerBase]);
+                }
+
+                await Task.Delay(20);
+                AppData.Settings.TrackersVector.Remove(removedTracker);
+
+                // If the tracker was on and then removed
+                if (removedTracker.IsActive)
+                {
+                    // Show the notifications and rebuild (boiler-ed)
+                    Shared.Settings.SettingsTabSetupFinished = true;
+                    AppPlugins.TrackersConfigChanged();
+                    Shared.Settings.SettingsTabSetupFinished = false;
+                }
             }
+
+            // Notify of the setup end
+            Shared.Settings.SettingsTabSetupFinished = true;
+            AppPlugins.CheckFlipSupport();
+
+            AppData.Settings.CheckSettings();
+            AppData.Settings.SaveSettings();
+            AppData.Settings.OnPropertyChanged();
+
+            // Reload pages for the new changes
+            Shared.Events.RequestInterfaceReload();
+
+            Logger.Info("Requesting a check for already-added trackers...");
+            Interfacing.AlreadyAddedTrackersScanRequested = true;
+            TrackerConfigButton.Flyout?.Hide(); // Hide the flyout
+
+            await Task.Delay(10);
+            AppData.Settings.OnPropertyChanged();
+            OnPropertyChanged(); // Retry 1
+
+            await Task.Delay(100);
+            AppData.Settings.OnPropertyChanged();
+            OnPropertyChanged(); // Retry 2
         }
-
-        // Notify of the setup end
-        Shared.Settings.SettingsTabSetupFinished = true;
-        AppPlugins.CheckFlipSupport();
-
-        AppData.Settings.CheckSettings();
-        AppData.Settings.SaveSettings();
-        AppData.Settings.OnPropertyChanged();
-
-        // Reload pages for the new changes
-        Shared.Events.RequestInterfaceReload();
-
-        Logger.Info("Requesting a check for already-added trackers...");
-        Interfacing.AlreadyAddedTrackersScanRequested = true;
-        TrackerConfigButton.Flyout?.Hide(); // Hide the flyout
-
-        await Task.Delay(10);
-        AppData.Settings.OnPropertyChanged();
-        OnPropertyChanged(); // Retry 1
-
-        await Task.Delay(100);
-        AppData.Settings.OnPropertyChanged();
-        OnPropertyChanged(); // Retry 2
+        catch (Exception ex)
+        {
+            Logger.Error(ex);
+        }
     }
 
     private async void PairsToggleMenuFlyoutItem_Click(object sender, RoutedEventArgs e)
     {
-        // Second copy just in case
-        AppData.Settings.UseTrackerPairs =
-            (sender as ToggleMenuFlyoutItem)!.IsChecked;
+        try
+        {
+            // Second copy just in case
+            AppData.Settings.UseTrackerPairs =
+                !AppData.Settings.UseTrackerPairs;
 
-        AppData.Settings.CheckSettings();
-        AppData.Settings.SaveSettings();
+            AppData.Settings.CheckSettings();
+            AppData.Settings.SaveSettings();
 
-        // Reload pages for the new changes
-        AppData.Settings.OnPropertyChanged();
-        TrackerConfigButton.Flyout?.Hide(); // Hide the flyout
+            // Reload pages for the new changes
+            AppData.Settings.OnPropertyChanged();
+            TrackerConfigButton.Flyout?.Hide(); // Hide the flyout
 
-        await Task.Delay(10);
-        AppData.Settings.OnPropertyChanged();
-        OnPropertyChanged(); // Retry 1
+            await Task.Delay(10);
+            AppData.Settings.OnPropertyChanged();
+            OnPropertyChanged(); // Retry 1
 
-        await Task.Delay(100);
-        AppData.Settings.OnPropertyChanged();
-        OnPropertyChanged(); // Retry 2
+            await Task.Delay(100);
+            AppData.Settings.OnPropertyChanged();
+            OnPropertyChanged(); // Retry 2
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex);
+        }
     }
 
     private void RefreshServiceButton_Click(object o, RoutedEventArgs routedEventArgs)

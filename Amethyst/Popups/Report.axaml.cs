@@ -49,7 +49,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
         });
     }
 
-    public bool IsElevated => FileUtils.IsCurrentProcessElevated();
+    public bool IsElevated => ISystemShell.Instance.IsCurrentProcessElevated();
     public bool IsNotElevated => !IsElevated;
     public double DragGridOpacity => IsElevated ? 0.5 : 1.0;
 

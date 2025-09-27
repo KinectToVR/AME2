@@ -23,6 +23,7 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Layout;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
@@ -48,6 +49,8 @@ public class PluginHost(string guid) : IAmethystHost
     {
         get => SettingsHelper;
     }
+
+    public IStorageProvider StorageProvider => Shared.Storage;
 
     // Helper to get all joints' positions from the app, which are added in Amethyst.
     // Note: if joint's off, its trackingState will be ITrackedJointState::State_NotTracked
@@ -449,6 +452,8 @@ public class CoreHost(string guid) : IDependencyInstaller.ILocalizationHost
     // Cache the guid and rebuild
     // Internal plugin guid
     private string Guid { get; } = guid;
+
+    public IStorageProvider StorageProvider => Shared.Storage;
 
     // Log a message to Amethyst logs : handler
     public void Log(string message, LogSeverity severity = LogSeverity.Info, [CallerLineNumber] int lineNumber = 0,

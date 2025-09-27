@@ -14,7 +14,6 @@ namespace Amethyst.Controls;
 public sealed partial class JointSelectorExpander : UserControl, INotifyPropertyChanged
 {
     private bool _areChangesValid;
-    private List<AppTracker> _trackers = [];
 
     public static readonly StyledProperty<string> HeaderProperty =
         AvaloniaProperty.Register<JointSelectorExpander, string>(nameof(Header));
@@ -35,14 +34,18 @@ public sealed partial class JointSelectorExpander : UserControl, INotifyProperty
         };
     }
 
-    public string Header { get; set; } = "";
+    public string Header
+    {
+        get => GetValue(HeaderProperty) ?? string.Empty;
+        set => SetValue(HeaderProperty, value);
+    }
 
     public List<AppTracker> Trackers
     {
-        get => _trackers;
+        get => GetValue(TrackersProperty)?.ToList() ?? [];
         set
         {
-            _trackers = value;
+            SetValue(TrackersProperty, value);
             OnPropertyChanged(); // Trigger a complete refresh of the user control
         }
     }

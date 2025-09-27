@@ -15,10 +15,12 @@ using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
+using Avalonia.Labs.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
+using SkiaSharp;
 
 namespace Amethyst.Pages;
 
@@ -1338,13 +1340,13 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             new EntranceNavigationTransitionInfo());
 
         await Task.Delay(500);
-
+        
         // Show the next tip
         SettingsPage.ManageTrackersTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
         SettingsPage.ManageTrackersTeachingTip.IsOpen = true;
     }
 
-    private void AdditionalDeviceErrorsHyperlink_Tapped(object sender, TappedEventArgs tappedEventArgs)
+    private void AdditionalDeviceErrorsHyperlink_Tapped(object sender, RoutedEventArgs routedEventArgs)
     {
         if (Shared.General.AdditionalDeviceErrorsHyperlinkTappedEvent.Status
             is not TaskStatus.Running and not TaskStatus.WaitingToRun // If not running
@@ -1367,7 +1369,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         await Task.Delay(750);
 
         Shared.Settings.PageMainScrollViewer?.UpdateLayout();
-        Shared.Settings.PageMainScrollViewer?.ScrollToHome();
+        Shared.Settings.PageMainScrollViewer?.ScrollToEnd();
     }
 
     private async void DeviceSettingsButton_Click(object sender, RoutedEventArgs e)
@@ -1403,7 +1405,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     {
         // Don't handle preloads
         if (!_skeletonDrawingCanvassLoadedOnce) return;
-        if (CameraImage?.Source is not Bitmap imageSource ||
+        if (AppPlugins.BaseTrackingDevice.CameraImage is not { } imageSource ||
             !AppData.Settings.CameraPreviewEnabled)
         {
             // If no image, keep the Canvas at its default size
@@ -1423,20 +1425,20 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             return;
         }
 
-        var sourceAspectRatio = imageSource.PixelSize.AspectRatio;
-        var containerAspectRatio = DrawingContainerGrid.Width / DrawingContainerGrid.Height;
+        var sourceAspectRatio = imageSource.Width / imageSource.Height;
+        var containerAspectRatio = DrawingContainerGrid.Bounds.Width / DrawingContainerGrid.Bounds.Height;
 
         double newCanvasWidth, newCanvasHeight;
         if (sourceAspectRatio > containerAspectRatio)
         {
             // The image is wider than the container
-            newCanvasWidth = DrawingContainerGrid.Width;
+            newCanvasWidth = DrawingContainerGrid.Bounds.Width;
             newCanvasHeight = newCanvasWidth / sourceAspectRatio;
         }
         else
         {
             // The image is taller than the container
-            newCanvasHeight = DrawingContainerGrid.Height;
+            newCanvasHeight = DrawingContainerGrid.Bounds.Height;
             newCanvasWidth = newCanvasHeight * sourceAspectRatio;
         }
 
@@ -1444,8 +1446,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         SkeletonDrawingCanvas.Width = newCanvasWidth;
         SkeletonDrawingCanvas.Height = newCanvasHeight;
 
-        Canvas.SetLeft(SkeletonDrawingCanvas, (DrawingContainerGrid.Width - newCanvasWidth) / 2);
-        Canvas.SetTop(SkeletonDrawingCanvas, (DrawingContainerGrid.Height - newCanvasHeight) / 2);
+        Canvas.SetLeft(SkeletonDrawingCanvas, (DrawingContainerGrid.Bounds.Width - newCanvasWidth) / 2);
+        Canvas.SetTop(SkeletonDrawingCanvas, (DrawingContainerGrid.Bounds.Height - newCanvasHeight) / 2);
     }
 
     private void SkeletonDrawingCanvas_Loaded(object sender, RoutedEventArgs e)
@@ -1473,6 +1475,13 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         {
             if (Interfacing.IsExitingNow) return;
 
+            if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+                AppData.Settings.CameraPreviewEnabled)
+            {
+                CanvasView.InvalidateSurface();
+                SkeletonViewbox_OnSizeChanged(SkeletonViewbox, null);
+            }
+
             IsPreviewActive = false;
             var windowActive = Interfacing.IsCurrentWindowActive();
 
@@ -1483,7 +1492,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 _isCurrentWindowActiveBackup = windowActive;
             }
 
-            if (CameraImage.Source is not Bitmap ||
+            if (AppPlugins.BaseTrackingDevice.CameraImage is null ||
                 !AppData.Settings.CameraPreviewEnabled)
             {
                 // If no image, keep the Canvas at its default size
@@ -1513,13 +1522,13 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 // Show/hide the camera preview if it's the only thing active
                 if (AppPlugins.CurrentServiceEndpoint.IsAmethystVisible && windowActive)
                 {
-                    (CameraImage.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) =
+                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) =
                         (AppData.Settings.CameraPreviewEnabled ? 1 : 0, AppData.Settings.CameraPreviewEnabled);
                     HandleCameraImagePreview(); // Refresh
                 }
                 else
                 {
-                    (CameraImage.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
+                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
                 }
 
                 return; // Nothing more to do anyway
@@ -1535,7 +1544,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                     (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
                     (NoSkeletonNotice.Opacity, OutOfFocusNotice.Opacity) = (0, 0);
                     (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity) = (1, 0);
-                    (CameraImage.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
+                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
                     return; // Nothing more to do anyway
                 }
 
@@ -1546,7 +1555,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                     (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
                     (NoSkeletonNotice.Opacity, OutOfFocusNotice.Opacity) = (0, 1);
                     (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity) = (0, 0);
-                    (CameraImage.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
+                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
                     return; // Nothing more to do anyway
                 }
             }
@@ -1558,7 +1567,16 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             // Else hide the notices
             (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity,
                 OutOfFocusNotice.Opacity) = (0, 0, 0); // Only these for now
-            CameraImage.Opacity = AppData.Settings.CameraPreviewEnabled ? 1 : 0;
+            CanvasGrid.Opacity = AppData.Settings.CameraPreviewEnabled ? 1 : 0;
+
+            // Detect mismatch
+            if (AppPlugins.BaseTrackingDevice.CameraImage is { } bmp)
+                if ((int)CanvasView.Width != bmp.Width ||
+                    (int)CanvasView.Height != bmp.Height)
+                {
+                    CanvasView.Width = bmp.Width;
+                    CanvasView.Height = bmp.Height;
+                }
 
             var trackingDevice = AppPlugins.BaseTrackingDevice;
             var joints = trackingDevice.TrackedJoints
@@ -1742,17 +1760,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
     private void HandleCameraImagePreview()
     {
-        if (_allowCameraPreviewHandling && AppData.Settings.CameraPreviewEnabled)
-        {
-            // Reset camera source if currently in use
-            AppPlugins.BaseTrackingDevice.IsCameraEnabled = true;
-            CameraImage.Source = AppPlugins.BaseTrackingDevice.CameraImage;
-        }
-        else
-        {
-            // Disable the requirement to save resources
-            AppPlugins.BaseTrackingDevice.IsCameraEnabled = false;
-        }
+        // Reset camera source if currently in use
+        AppPlugins.BaseTrackingDevice.IsCameraEnabled = _allowCameraPreviewHandling && AppData.Settings.CameraPreviewEnabled;
     }
 
     private void CameraToggleButton_Click(object sender, RoutedEventArgs args)
@@ -1806,8 +1815,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         if (joint is null) return;
 
         const double matWidthDefault = 700, matHeightDefault = 600;
-        double matWidth = SkeletonDrawingCanvas.Width,
-            matHeight = SkeletonDrawingCanvas.Height;
+        double matWidth = SkeletonDrawingCanvas.Bounds.Width,
+            matHeight = SkeletonDrawingCanvas.Bounds.Height;
 
         // Eventually fix sizes
         if (matWidth < 1) matWidth = matWidthDefault;
@@ -1819,10 +1828,10 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         double normalEllipseStrokeSize = 2, normalEllipseSize = 8;
         if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
         {
-            var Height = Math.Max(CameraImage.Height, 480.0);
+            var actualHeight = Math.Max(AppPlugins.BaseTrackingDevice.CameraImage?.Height ?? 0.0, 480.0);
 
-            normalEllipseStrokeSize *= Height / 480.0;
-            normalEllipseSize *= Height / 480.0;
+            normalEllipseStrokeSize *= actualHeight / 480.0;
+            normalEllipseSize *= actualHeight / 480.0;
         }
 
         // Compose perspective constants, make it 70%
@@ -1898,8 +1907,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         }
 
         const double matWidthDefault = 700, matHeightDefault = 600;
-        double matWidth = SkeletonDrawingCanvas.Width,
-            matHeight = SkeletonDrawingCanvas.Height;
+        double matWidth = SkeletonDrawingCanvas.Bounds.Width,
+            matHeight = SkeletonDrawingCanvas.Bounds.Height;
 
         // Eventually fix sizes
         if (matWidth < 1) matWidth = matWidthDefault;
@@ -1910,7 +1919,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         double normalLineStrokeSize = 4;
         if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
-            normalLineStrokeSize *= Math.Max(CameraImage.Height, 480.0) / 480.0;
+            normalLineStrokeSize *= Math.Max(AppPlugins.BaseTrackingDevice.CameraImage?.Height ?? 0.0, 480.0) / 480.0;
 
         // Compose perspective constants, make it 70%
         var fromMultiply = .7 * (normalDistance /
@@ -2363,6 +2372,60 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     private void OffsetsControlPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         // TODO
+    }
+
+    private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs e)
+    {
+        if (sender is not SKCanvasView { IsLoaded: true }) return;
+
+        var canvas = e.Surface.Canvas;
+        canvas.Clear(SKColors.Black);
+
+        if (AppPlugins.BaseTrackingDevice.CameraImage is null ||
+            AppPlugins.BaseTrackingDevice.CameraImage.Width == 0 ||
+            AppPlugins.BaseTrackingDevice.CameraImage.Height == 0 ||
+            !AppData.Settings.CameraPreviewEnabled)
+            return;
+
+        try
+        {
+            canvas.DrawBitmap(AppPlugins.BaseTrackingDevice.CameraImage, 0, 0, new SKPaint());
+        }
+        catch (Exception)
+        {
+            // ignored
+        }
+    }
+
+    private void SkeletonViewbox_OnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (sender is not Viewbox { IsLoaded: true } viewbox) return;
+
+        var child = DrawingContainerGrid;
+        
+        // Get the original size of the child (desired size)
+        var childWidth = child.Bounds.Width;
+        var childHeight = child.Bounds.Height;
+
+        if (childWidth <= 0 || childHeight <= 0)
+            return;
+
+        // Get the current Viewbox size
+        var vbWidth = viewbox.Bounds.Width;
+        var vbHeight = viewbox.Bounds.Height;
+
+        if (vbWidth <= 0 || vbHeight <= 0)
+            return;
+
+        // Compute UniformToFill scale
+        double scale = Math.Max(vbWidth / childWidth, vbHeight / childHeight);
+
+        // Compute offset to center the scaled child
+        double offsetX = (vbWidth - childWidth * scale) / 2.0;
+        double offsetY = (vbHeight - childHeight * scale) / 2.0;
+
+        // Apply RenderTransform: scale is already handled by Viewbox, so we just translate
+        child.RenderTransform = new TranslateTransform(offsetX, offsetY);
     }
 }
 

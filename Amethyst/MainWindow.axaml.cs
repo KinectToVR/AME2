@@ -97,21 +97,32 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
     //     !ReloadInfoBar.IsOpen && !NoticeInfoBar.IsOpen && !EmulationBar.IsOpen;
 
     public bool ShowRelayActiveInfoBar =>
-        AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY" || Interfacing.RelayBarOverride is not null;
+        AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY" ||
+        Interfacing.RelayBarOverride is not null;
 
-    public bool ShowEmulationBar => AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
-                                    AppPlugins.CurrentServiceEndpoint?.HeadsetPoseInternal?.Orientation is not null;
+    public bool ShowEmulationBar =>
+        AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
+        AppPlugins.CurrentServiceEndpoint?.HeadsetPoseInternal?.Orientation is not null;
 
-    public string PlaybackTitle => string.Format(string.IsNullOrEmpty(Interfacing.ReplayManager.RecordingName) ? "" : Interfacing.ReplayManager.RecordingName);
+    public string PlaybackTitle => string.Format(string.IsNullOrEmpty(Interfacing.ReplayManager.RecordingName)
+        ? ""
+        : Interfacing.ReplayManager.RecordingName);
 
     public bool ShowPlaybackBar => Interfacing.ReplayManager.IsPlaying;
     public bool ServiceIsRelay => AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
     public bool RelayActiveInfoBarClosable => Interfacing.RelayBarOverride?.Closable ?? false;
-    public string RelayActiveInfoBarTitle => Interfacing.RelayBarOverride?.Title ?? "Amethyst running in relay mode!"; // TODO translate
-    public string RelayActiveInfoBarContent => Interfacing.RelayBarOverride?.Content ?? "All available devices will be forwarded to the receiver.";
+
+    public string RelayActiveInfoBarTitle =>
+        Interfacing.RelayBarOverride?.Title ?? "Amethyst running in relay mode!"; // TODO translate
+
+    public string RelayActiveInfoBarContent => Interfacing.RelayBarOverride?.Content ??
+                                               "All available devices will be forwarded to the receiver.";
+
     public string RelayActiveInfoBarButtonContent => Interfacing.RelayBarOverride?.Button ?? "Relay Settings";
     public bool ShowRelayActiveInfoBarButton => Interfacing.RelayBarOverride?.Click is not null;
-    public InfoBarSeverity RelayActiveBarSeverity => RelayActiveInfoBarClosable ? InfoBarSeverity.Informational : InfoBarSeverity.Warning;
+
+    public InfoBarSeverity RelayActiveBarSeverity =>
+        RelayActiveInfoBarClosable ? InfoBarSeverity.Informational : InfoBarSeverity.Warning;
 
     // MVVM stuff
     public new event PropertyChangedEventHandler PropertyChanged;
@@ -171,9 +182,9 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Logger.Info("Searching for local plugins now...");
         var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
 
-        var pluginDirectoryList = Directory.Exists(localPluginsFolder) ?
-            Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList() :
-            []; // In case the folder doesn't exist, create an empty directory list
+        var pluginDirectoryList = Directory.Exists(localPluginsFolder)
+            ? Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList()
+            : []; // In case the folder doesn't exist, create an empty directory list
 
         // Search the "Plugins" AppData directory for assemblies that match the imports.
         // Iterate over all directories in Plugins dir and add all * dirs to catalogs
@@ -200,7 +211,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             if (Debugger.IsAttached)
             {
                 Debug.WriteLine("No plugin directories found, Amethyst will use bult-in stub plugins!");
-                AppPlugins.ServiceEndpointsList.Add(AppPlugins.CurrentServiceEndpoint.Guid, AppPlugins.CurrentServiceEndpoint);
+                AppPlugins.ServiceEndpointsList.Add(AppPlugins.CurrentServiceEndpoint.Guid,
+                    AppPlugins.CurrentServiceEndpoint);
                 AppPlugins.TrackingDevicesList.Add(AppPlugins.BaseTrackingDevice.Guid, AppPlugins.BaseTrackingDevice);
                 goto post_load;
             }
@@ -243,7 +255,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     // Check the plugin GUID against others loaded, INVALID and null
                     if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
-                        (AppPlugins.TrackingDevicesList.TryGetValue(plugin.Metadata.Guid, out var alreadyExistingDevice) &&
+                        (AppPlugins.TrackingDevicesList.TryGetValue(plugin.Metadata.Guid,
+                             out var alreadyExistingDevice) &&
                          alreadyExistingDevice.Version >= new Version(plugin.Metadata.Version)))
                     {
                         // Add the device to the 'attempted' list, mark as duplicate
@@ -346,7 +359,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                         // Prepare assembly resources
                         var coreAssemblies =
                             Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-                        coreAssemblies.Add(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
+                        coreAssemblies.Add(
+                            Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
 
                         // Load the failed assembly for metadata retrieval
                         var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
@@ -381,17 +395,21 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                             {
                                 // Set the device's string resources root to its provided folder
                                 // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                                Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                            "default root language resource context (AppPlugins)...");
+                                Logger.Info(
+                                    $"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                    "default root language resource context (AppPlugins)...");
 
-                                Interfacing.Plugins.SetLocalizationResourcesRoot(Path.Join(pluginFolder, "Assets", "Strings"),
+                                Interfacing.Plugins.SetLocalizationResourcesRoot(
+                                    Path.Join(pluginFolder, "Assets", "Strings"),
                                     $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
 
-                                Logger.Info($"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                            "'s localization host (IAmethystHost)...");
+                                Logger.Info(
+                                    $"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                    "'s localization host (IAmethystHost)...");
 
                                 // Allow the installer to use Amethyst APIs
-                                installerContext.Host = new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
+                                installerContext.Host =
+                                    new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
                             }
                             catch (Exception ex)
                             {
@@ -499,8 +517,16 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             // Check if we have enough plugins to run the app
             if (!AppPlugins.TrackingDevicesList.Any(x => x.Key is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY"))
             {
-                Logger.Fatal(new CompositionException("No plugins (tracking devices) loaded! Shutting down..."));
-                Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoDevices"));
+                if (Debugger.IsAttached)
+                {
+                    Debug.WriteLine("No importable plugins found, Amethyst will use bult-in stub device plugins!");
+                    AppPlugins.TrackingDevicesList.Add(AppPlugins.BaseTrackingDevice.Guid, AppPlugins.BaseTrackingDevice);
+                }
+                else
+                {
+                    Logger.Fatal(new CompositionException("No plugins (tracking devices) loaded! Shutting down..."));
+                    Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoDevices"));
+                }
             }
 
             Logger.Info("Registration of tracking device plugins has ended, there are " +
@@ -540,7 +566,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     // Check the plugin GUID against others loaded, INVALID and null
                     if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
-                        (AppPlugins.ServiceEndpointsList.TryGetValue(plugin.Metadata.Guid, out var alreadyExistingService) &&
+                        (AppPlugins.ServiceEndpointsList.TryGetValue(plugin.Metadata.Guid,
+                             out var alreadyExistingService) &&
                          alreadyExistingService.Version >= new Version(plugin.Metadata.Version)))
                     {
                         // Add the device to the 'attempted' list, mark as duplicate
@@ -666,7 +693,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                         // Prepare assembly resources
                         var coreAssemblies =
                             Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-                        coreAssemblies.Add(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
+                        coreAssemblies.Add(
+                            Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
 
                         // Load the failed assembly for metadata retrieval
                         var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
@@ -701,17 +729,21 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                             {
                                 // Set the device's string resources root to its provided folder
                                 // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                                Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                            "default root language resource context (AppPlugins)...");
+                                Logger.Info(
+                                    $"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                    "default root language resource context (AppPlugins)...");
 
-                                Interfacing.Plugins.SetLocalizationResourcesRoot(Path.Join(pluginFolder, "Assets", "Strings"),
+                                Interfacing.Plugins.SetLocalizationResourcesRoot(
+                                    Path.Join(pluginFolder, "Assets", "Strings"),
                                     $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
 
-                                Logger.Info($"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                            "'s localization host (IAmethystHost)...");
+                                Logger.Info(
+                                    $"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                    "'s localization host (IAmethystHost)...");
 
                                 // Allow the installer to use Amethyst APIs
-                                installerContext.Host = new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
+                                installerContext.Host =
+                                    new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
                             }
                             catch (Exception ex)
                             {
@@ -800,8 +832,17 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             // Check if we have enough plugins to run the app
             if (AppPlugins.ServiceEndpointsList.Count < 1)
             {
-                Logger.Fatal(new CompositionException("No plugins (service endpoints) loaded! Shutting down..."));
-                Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoServices"));
+                if (Debugger.IsAttached)
+                {
+                    Debug.WriteLine("No importable plugins found, Amethyst will use bult-in stub service plugins!");
+                    AppPlugins.ServiceEndpointsList.Add(AppPlugins.CurrentServiceEndpoint.Guid,
+                        AppPlugins.CurrentServiceEndpoint);
+                }
+                else
+                {
+                    Logger.Fatal(new CompositionException("No plugins (service endpoints) loaded! Shutting down..."));
+                    Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoServices"));
+                }
             }
 
             Logger.Info("Registration of service endpoint plugins has ended, there are " +
@@ -857,10 +898,9 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             AppData.Settings.TrackingDeviceGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
         {
             // Check against the defaults
-            var firstValidDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice) ?
-                null // Default to null for an empty default guid passed
-                :
-                AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
+            var firstValidDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice)
+                ? null // Default to null for an empty default guid passed
+                : AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
 
             // Check the device now
             if (firstValidDevice is null || firstValidDevice.TrackedJoints.Count <= 0)
@@ -1091,14 +1131,15 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Interfacing.ActualTheme = NavView.ActualThemeVariant;
 
         Shared.Main.AttentionBrush =
-            new SolidColorBrush(this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1) ?
-                (result1 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua :
-                Colors.HotPink);
+            new SolidColorBrush(
+                this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1)
+                    ? (result1 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua
+                    : Colors.HotPink);
 
         Shared.Main.NeutralBrush =
-            new SolidColorBrush(this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2) ?
-                (result2 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua :
-                Colors.HotPink);
+            new SolidColorBrush(this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2)
+                ? (result2 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua
+                : Colors.HotPink);
 
         // Request page reloads
         Shared.Events.RequestInterfaceReload();
@@ -1277,7 +1318,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     if (!string.IsNullOrEmpty(notice.ButtonText))
                     {
-                        var actionButton = new Button { HorizontalAlignment = HorizontalAlignment.Right, Content = notice.ButtonText };
+                        var actionButton = new Button
+                            { HorizontalAlignment = HorizontalAlignment.Right, Content = notice.ButtonText };
 
                         actionButton.Click += async (_, _) =>
                         {
@@ -1398,14 +1440,14 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Interfacing.ActualTheme = NavView.ActualThemeVariant;
 
         Shared.Main.AttentionBrush =
-            this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1) ?
-                (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
+            this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1)
+                ? (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua)
+                : new SolidColorBrush(Colors.HotPink);
 
         Shared.Main.NeutralBrush =
-            this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2) ?
-                (result2 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
+            this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2)
+                ? (result2 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua)
+                : new SolidColorBrush(Colors.HotPink);
 
         // NavView doesn't load any page by default, so load home page
         NavView.SelectedItem = NavView.MenuItems[0];
@@ -1774,13 +1816,35 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             new EntranceNavigationTransitionInfo());
     }
 
-    private void HeadsetCalibrationButton_OnClick(object sender, RoutedEventArgs e)
+    // private void HeadsetCalibrationButton_OnClick(object sender, RoutedEventArgs e)
+    // {
+    //     throw new NotImplementedException();
+    // }
+
+    // private void StopPlaybackButton_OnClick(object sender, RoutedEventArgs e)
+    // {
+    //     throw new NotImplementedException(); // TODO
+    // }
+
+    private void TitleBarHost_OnPointerPressed(object sender, PointerPressedEventArgs e)
     {
-        throw new NotImplementedException();
+        Shared.Main.Window.BeginMoveDrag(e);
     }
 
-    private void StopPlaybackButton_OnClick(object sender, RoutedEventArgs e)
+    private void CloseButton_OnClick(object sender, RoutedEventArgs e)
     {
-        throw new NotImplementedException();
+        Shared.Main.Window.Close();
+    }
+
+    private void MaximizeButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        Shared.Main.Window.WindowState = Shared.Main.Window.WindowState is WindowState.Maximized
+            ? WindowState.Maximized
+            : WindowState.Normal;
+    }
+
+    private void MinimizeButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        Shared.Main.Window.WindowState = WindowState.Minimized;
     }
 }

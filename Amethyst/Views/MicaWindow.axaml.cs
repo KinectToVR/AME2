@@ -23,8 +23,8 @@ public partial class MicaWindow : AppWindow
         this.AttachDevTools();
 #endif
 
-        TitleBar.ExtendsContentIntoTitleBar = true;
-        TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
+        // TitleBar.ExtendsContentIntoTitleBar = true;
+        // TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
 
         if (Application.Current != null)
             Application.Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;
@@ -40,17 +40,15 @@ public partial class MicaWindow : AppWindow
 
     private void OnActualThemeVariantChanged(object sender, EventArgs e)
     {
-        if (IsWindows11)
+        if (!IsWindows11) return;
+        if (ActualThemeVariant != FluentAvaloniaTheme.HighContrastTheme)
         {
-            if (ActualThemeVariant != FluentAvaloniaTheme.HighContrastTheme)
-            {
-                TryEnableMicaEffect();
-            }
-            else
-            {
-                ClearValue(BackgroundProperty);
-                ClearValue(TransparencyBackgroundFallbackProperty);
-            }
+            TryEnableMicaEffect();
+        }
+        else
+        {
+            ClearValue(BackgroundProperty);
+            ClearValue(TransparencyBackgroundFallbackProperty);
         }
     }
 

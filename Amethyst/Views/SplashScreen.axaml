@@ -2,10 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Amethyst.Views.SplashScreen">
     <Panel>
         <Grid RowDefinitions="6*,Auto,5,35,5*,Auto,20">
+            <Grid Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                  Height="40" PointerPressed="InputElement_OnPointerPressed"
+                  Background="Transparent">
+
+                <Button Height="34" Width="34" BorderThickness="0" Background="Transparent" Margin="4"
+                        Click="CloseButton_OnClick" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <Button.Content>
+                        <controls:FontIcon Glyph="&#xE8BB;" FontSize="13" />
+                    </Button.Content>
+                </Button>
+            </Grid>
+
             <StackPanel Spacing="10" Grid.Row="1"
                         VerticalAlignment="Center">
                 <Image Source="/Assets/ktvr.ico"

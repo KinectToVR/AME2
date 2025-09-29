@@ -142,10 +142,10 @@
     </Application.Resources>
 
     <Application.Styles>
-        <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="True" />
+        <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="{OnPlatform Windows='True', Default='False'}" />
 
         <Style Selector=":is(TopLevel)">
-            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontFamily" Value="avares://Amethyst/Assets/Fonts#Inter" />
         </Style>
 
         <Style Selector="controls|FontIcon">

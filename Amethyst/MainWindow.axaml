@@ -12,37 +12,48 @@
 
     <Grid x:Name="RootGrid" RowDefinitions="Auto,*">
         <Grid Name="TitleBarHost" ZIndex="1"
-              ColumnDefinitions="Auto,Auto,*,Auto"
-              Background="Transparent">
+              ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+              Background="Transparent"
+              PointerPressed="TitleBarHost_OnPointerPressed">
             <Image Margin="12 4"
                    IsHitTestVisible="False"
                    Source="/Assets/ktvr.ico"
                    Width="18" Height="18"
                    DockPanel.Dock="Left"
                    Name="MainWindowIcon"
-                   RenderOptions.BitmapInterpolationMode="HighQuality">
-                <Image.IsVisible>
-                    <OnPlatform Default="False">
-                        <On Options="Windows" Content="True" />
-                    </OnPlatform>
-                </Image.IsVisible>
-            </Image>
+                   RenderOptions.BitmapInterpolationMode="HighQuality" />
 
             <TextBlock Text="{Binding Title, RelativeSource={RelativeSource FindAncestor, AncestorType=Window}}"
                        x:Name="AppTitleLabel" FontSize="12"
                        IsHitTestVisible="False"
                        VerticalAlignment="Center"
-                       Grid.Column="1">
-                <TextBlock.IsVisible>
-                    <OnPlatform Default="False">
-                        <On Options="Windows" Content="True" />
-                    </OnPlatform>
-                </TextBlock.IsVisible>
-            </TextBlock>
+                       Grid.Column="1" />
 
             <Border Grid.Column="2" Padding="6" Margin="0,-2,0,0">
                 <AutoCompleteBox ZIndex="1" Name="SearchBox" MaxHeight="40" MaxWidth="500" Watermark="Search" />
             </Border>
+            
+            <StackPanel Grid.Column="4" VerticalAlignment="Center" 
+                        Orientation="Horizontal" Spacing="4" Margin="0,0,4,0">
+                <Button Height="34" Width="34" BorderThickness="0" Background="Transparent"
+                        Click="MinimizeButton_OnClick">
+                    <Button.Content>
+                        <controls:FontIcon Glyph="&#xE921;" FontSize="13" />
+                    </Button.Content>
+                </Button>
+                <Button Height="34" Width="34" BorderThickness="0" Background="Transparent"
+                        Click="MaximizeButton_OnClick">
+                    <Button.Content>
+                        <controls:FontIcon Glyph="&#xE922;" FontSize="13" />
+                    </Button.Content>
+                </Button>
+                <Button Height="34" Width="34" BorderThickness="0" Background="Transparent"
+                        Click="CloseButton_OnClick">
+                    <Button.Content>
+                        <controls:FontIcon Glyph="&#xE8BB;" FontSize="13" />
+                    </Button.Content>
+                </Button>
+            </StackPanel>
         </Grid>
 
         <!-- ~1~ ReSharper disable once Xaml.MissingGridIndex @1@ -->
@@ -84,21 +95,6 @@
             <!--                Foreground="{DynamicResource TextFillColorTertiaryBrush}"> -->
             <!--     </TextBlock> -->
             <!-- </Grid> -->
-
-            <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="Transparent">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="62" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="40" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <Grid Background="Transparent" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
-                      Grid.Column="1" x:Name="DragElement" ZIndex="1" />
-            </Grid>
 
             <Grid VerticalAlignment="Top" HorizontalAlignment="Left"
                   Width="70" Height="300" Margin="0,40,0,0"

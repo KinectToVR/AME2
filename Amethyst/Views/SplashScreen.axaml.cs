@@ -1,4 +1,7 @@
+using Amethyst.Classes;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 // ReSharper disable AccessToModifiedClosure
@@ -130,4 +133,15 @@ public partial class SplashScreen : UserControl
         "Powered by Hekky Shaders.",
         "Multiple cans of Amongr have been sacrificed in the making of this software."
     ];
+
+    private void InputElement_OnPointerPressed(object sender, PointerPressedEventArgs e)
+    {
+        Shared.Main.Window.BeginMoveDrag(e);
+    }
+    
+    private void CloseButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        Shared.Main.Window.Close();
+    }
+
 }

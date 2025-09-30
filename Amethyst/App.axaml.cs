@@ -81,9 +81,9 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private void SetupCoreApplication()
+    private async Task SetupCoreApplication()
     {
-        AsyncUtils.RunSync(PathsHandler.Setup);
+        await PathsHandler.Setup();
 
         // Listen for and log all uncaught second-chance exceptions : Domain
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
@@ -200,7 +200,7 @@ public partial class App : Application
     {
         if (desktop?.MainWindow == null) throw new ArgumentNullException(nameof(desktop));
 
-        SetupCoreApplication();
+        await SetupCoreApplication();
         var args = desktop.Args;
 
         if (args != null)

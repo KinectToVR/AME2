@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**"/>
+    <AvaloniaResource Include="NiTE2\**" Visible="False" />
   </ItemGroup>
 
   <ItemGroup>

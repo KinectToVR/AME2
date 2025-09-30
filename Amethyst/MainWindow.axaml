@@ -14,7 +14,7 @@
         <Grid Name="TitleBarHost" ZIndex="1"
               ColumnDefinitions="Auto,Auto,*,Auto"
               Background="Transparent">
-            <Image Margin="12 4"
+            <Image Margin="16,4,12,4"
                    IsHitTestVisible="False"
                    Source="/Assets/ktvr.ico"
                    Width="18" Height="18"

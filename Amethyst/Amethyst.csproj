@@ -16,6 +16,15 @@
     <AvaloniaResource Include="NiTE2\**" />
   </ItemGroup>
 
+	<ItemGroup>
+		<Content Include="Assets\**">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+		<Content Include="NiTE2\**">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.3.2"/>
     <PackageReference Include="Avalonia.Labs.Controls" Version="11.3.1" />

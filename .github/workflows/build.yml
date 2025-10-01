@@ -8,9 +8,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup GitHub CLI
-        uses: cli/cli@v2
-
       - name: Download and extract plugins
         shell: pwsh
         run: |
@@ -24,7 +21,7 @@ jobs:
 
           foreach ($plugin in $plugins) {
             Write-Host "Downloading $plugin ..."
-            gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts
+            gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts ame2-latest
 
             Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
               $dest = "Plugins/$plugin"

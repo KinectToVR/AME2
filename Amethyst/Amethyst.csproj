@@ -12,8 +12,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**"/>
-    <AvaloniaResource Include="NiTE2\**" Visible="False" />
+    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="NiTE2\**" />
   </ItemGroup>
 
   <ItemGroup>

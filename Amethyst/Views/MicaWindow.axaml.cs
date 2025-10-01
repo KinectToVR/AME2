@@ -23,8 +23,11 @@ public partial class MicaWindow : AppWindow
         this.AttachDevTools();
 #endif
 
-        // TitleBar.ExtendsContentIntoTitleBar = true;
-        // TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
+        if (OperatingSystem.IsWindows())
+        {
+            TitleBar.ExtendsContentIntoTitleBar = true;
+            TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
+        }
 
         if (Application.Current != null)
             Application.Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;

@@ -15,7 +15,7 @@
               ColumnDefinitions="Auto,Auto,*,Auto,Auto"
               Background="Transparent"
               PointerPressed="TitleBarHost_OnPointerPressed">
-            <Image Margin="16,4,12,4"
+            <Image Margin="15,4,12,4"
                    IsHitTestVisible="False"
                    Source="/Assets/ktvr.ico"
                    Width="18" Height="18"
@@ -34,6 +34,7 @@
             </Border>
             
             <StackPanel Grid.Column="4" VerticalAlignment="Center" 
+                        IsVisible="{OnPlatform Windows='False', Default='True'}"
                         Orientation="Horizontal" Spacing="4" Margin="0,0,4,0">
                 <Button Height="34" Width="34" BorderThickness="0" Background="Transparent"
                         Click="MinimizeButton_OnClick">

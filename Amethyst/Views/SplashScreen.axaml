@@ -12,6 +12,7 @@
                   Background="Transparent">
 
                 <Button Height="34" Width="34" BorderThickness="0" Background="Transparent" Margin="4"
+                        IsVisible="{OnPlatform Windows='False', Default='True'}"
                         Click="CloseButton_OnClick" HorizontalAlignment="Right" VerticalAlignment="Top">
                     <Button.Content>
                         <controls:FontIcon Glyph="&#xE8BB;" FontSize="13" />

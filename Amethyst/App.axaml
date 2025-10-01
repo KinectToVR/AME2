@@ -145,9 +145,13 @@
         <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="{OnPlatform Windows='True', Default='False'}" />
 
         <Style Selector=":is(TopLevel)">
-            <Setter Property="FontFamily" Value="avares://Amethyst/Assets/Fonts#Inter" />
+            <Setter Property="FontFamily">
+                <Setter.Value>
+                    <OnPlatform x:TypeArguments="FontFamily" Windows="Segoe UI" Default="avares://Amethyst/Assets/Fonts#Inter"/>
+                </Setter.Value>
+            </Setter>
         </Style>
-
+        
         <Style Selector="controls|FontIcon">
             <Setter Property="FontFamily" Value="avares://Amethyst/Assets/Fonts#Symbols" />
         </Style>

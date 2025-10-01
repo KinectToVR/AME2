@@ -11,7 +11,7 @@ namespace Amethyst.Desktop;
 
 internal class Program
 {
-    public static INotificationManager NotificationManager = null!;
+    public static INotificationManager NotificationManager = null;
 
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
@@ -24,7 +24,8 @@ internal class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure(() => new App(NotificationManager))
             .UsePlatformDetect()
-            .SetupDesktopNotifications(out NotificationManager!)
+            .SetupShellHandlers()
+            // .SetupDesktopNotifications(out NotificationManager!)
             .LogToTrace();
 }
 
@@ -32,12 +33,17 @@ public static class AppBuilderExtensions
 {
     private static ISystemShell Shell { get; set; }
 
-    public static AppBuilder SetupDesktopNotifications(this AppBuilder builder, out INotificationManager manager)
+    public static AppBuilder SetupShellHandlers(this AppBuilder builder)
     {
         if (OperatingSystem.IsWindows()) Shell = new SystemShellWindows();
         else if (OperatingSystem.IsMacCatalyst() || OperatingSystem.IsMacOS()) Shell = new SystemShellMac();
         else if (OperatingSystem.IsLinux()) Shell = new SystemShellLinux();
 
+        return builder;
+    }
+
+    public static AppBuilder SetupDesktopNotifications(this AppBuilder builder, out INotificationManager manager)
+    {
         // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
         switch (Environment.OSVersion.Platform)
         {
@@ -60,7 +66,7 @@ public static class AppBuilderExtensions
         }
 
         if (!OperatingSystem.IsMacCatalyst() && !OperatingSystem.IsMacOS())
-            manager.Initialize().GetAwaiter().GetResult();
+            manager?.Initialize().GetAwaiter().GetResult();
 
         var notificationManager = manager;
         builder.AfterSetup(b =>

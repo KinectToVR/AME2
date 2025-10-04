@@ -100,7 +100,7 @@
                                     Opacity="{Binding IsOverriddenByOtherDevice, Converter={StaticResource BoolToOpacityConverter}}">
                                     <controls:InfoBadge.IconSource>
                                         <controls:FontIconSource
-                                            Foreground="{StaticResource NoThemeColorSolidColorBrush}"
+                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
                                             Glyph="&#xEDAD;" />
                                     </controls:InfoBadge.IconSource>
                                 </controls:InfoBadge>

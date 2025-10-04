@@ -22,7 +22,7 @@
 
             <StackPanel Spacing="10" Grid.Row="1"
                         VerticalAlignment="Center">
-                <Image Source="/Assets/ktvr.ico"
+                <Image Source="/Assets/Visuals/ktvr.ico"
                        Width="150"
                        Height="150" />
 

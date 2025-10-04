@@ -2105,7 +2105,7 @@ public static partial class CollectionExtensions
                                             "default root language resource context (AppPlugins)...");
 
                                 Plugins.SetLocalizationResourcesRoot(
-                                    Path.Join(fileInfo.DirectoryName, "Assets", "Strings"),
+                                    Path.Join(fileInfo.DirectoryName, "Strings"),
                                     $"{result.GetMetadata("Guid", $"{placeholderGuid}")}:INSTALLER");
 
                                 Logger.Info($"Overwriting (" +

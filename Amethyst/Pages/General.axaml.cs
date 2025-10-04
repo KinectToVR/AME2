@@ -578,7 +578,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             while (_calibrationPending)
             {
                 //var neutralBrush = Application.Current
-                //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
                 //var accentBrush = Application.Current
                 //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                 var stability = moveController.Update(Interfacing
@@ -641,7 +641,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             while (_calibrationPending)
             {
                 //var neutralBrush = Application.Current
-                //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
                 //var accentBrush = Application.Current
                 //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                 var stability = moveController.Update(Interfacing
@@ -774,7 +774,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 while (_calibrationPending)
                 {
                     //var neutralBrush = Application.Current
-                    //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                    //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
                     //var accentBrush = Application.Current
                     //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                     var stability = moveController.Update(Interfacing
@@ -837,7 +837,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 while (_calibrationPending)
                 {
                     //var neutralBrush = Application.Current
-                    //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+                    //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
                     //var accentBrush = Application.Current
                     //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
                     var stability = moveController.Update(Interfacing
@@ -2032,7 +2032,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         PointCaptureStabilityBorder.BorderThickness = new Thickness(4);
         //PointCaptureStabilityBorder.BorderBrush = Application.Current
-        //    .Resources["NoThemeColorSolidColorBrushOpposite"].As<SolidColorBrush>();
+        //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
 
         if (AppData.Settings.PoseCaptureTipShown) return;
         Shared.Main.Dispatcher.Invoke(async () =>

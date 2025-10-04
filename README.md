@@ -2,6 +2,20 @@
 
     Please use JetBrains Rider, final warning
 
+```
+DEPENDENCIES
+
+On linux, you need to install
+libx11-dev
+libvlc-dev
+vlc
+gtk-sharp2
+
+Why? Because linux-first devs are purists and don't care whether an app works on any machine besides their own ones.
+Hopefully this can be wrapped in a nice snap or appinstaller script, for you not to care about when installing AME2.
+That's also why the whole app is so heavy - we need to ship both it, and every single plugin, with all dependencies.
+```
+
 ### 1. The plan:
     1.1. Port existing code to avalonia
     1.2. Test and fix broken stuff

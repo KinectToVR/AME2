@@ -319,7 +319,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
 
             // Optionally show the foreign language grid
-            if (!File.Exists(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Assets", "Strings",
+            if (!File.Exists(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Strings",
                     CultureInfo.CurrentUICulture.TwoLetterISOLanguageName + ".json")))
                 ForeignLangGrid.IsVisible = true;
 

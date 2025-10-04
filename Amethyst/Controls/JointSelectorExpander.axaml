@@ -79,7 +79,7 @@
                                                      Opacity="{Binding IsOverriddenOpacity}">
                                     <controls1:InfoBadge.IconSource>
                                         <controls1:FontIconSource
-                                            Foreground="{StaticResource NoThemeColorSolidColorBrush}"
+                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
                                             Glyph="&#xEDB1;" />
                                     </controls1:InfoBadge.IconSource>
                                 </controls1:InfoBadge>

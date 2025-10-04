@@ -20,7 +20,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
     public ReplayManagerControl()
     {
         InitializeComponent();
-            }
+    }
 
     public TrackingRecording SelectedRecording { get; set; }
     public RecordingStageType RecordingStage { get; set; } = RecordingStageType.Waiting;
@@ -133,8 +133,10 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
         RecordingStage = RecordingStageType.Waiting;
 
         PointCaptureStabilityBorder.BorderThickness = new Thickness(4.0);
-        PointCaptureStabilityBorder.BorderBrush = Application.Current?
-            .Resources["NoThemeColorSolidColorBrushOpposite"] as SolidColorBrush;
+        PointCaptureStabilityBorder.BorderBrush =
+            this.TryFindResource("TextFillColorPrimaryBrush", ActualThemeVariant, out var result1) ?
+                (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
 
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
         OnPropertyChanged();
@@ -255,10 +257,12 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
                 _preCancellationRequested = false;
                 while (!_preCancellationRequested)
                 {
-                    var neutralBrush = Application.Current?
-                        .Resources["NoThemeColorSolidColorBrushOpposite"] as SolidColorBrush;
-                    var accentBrush = Application.Current?
-                        .Resources["SystemFillColorAttentionBrush"] as SolidColorBrush;
+                    var neutralBrush = this.TryFindResource("TextFillColorPrimaryBrush", ActualThemeVariant, out var result1) ?
+                        (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                        new SolidColorBrush(Colors.HotPink);
+                    var accentBrush = this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result5) ?
+                        (result5 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                        new SolidColorBrush(Colors.HotPink);
                     var stability = moveController.Update(
                         AppPlugins.CurrentServiceEndpoint.HeadsetPose?.Orientation.EulerAngles() ?? Vector3.Zero);
 
@@ -316,10 +320,12 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
                 await Task.Delay(100); // Wait for the token
                 while (!_preCancellationRequested && Manager.IsRecording)
                 {
-                    var neutralBrush = Application.Current?
-                        .Resources["NoThemeColorSolidColorBrushOpposite"] as SolidColorBrush;
-                    var accentBrush = Application.Current?
-                        .Resources["SystemFillColorAttentionBrush"] as SolidColorBrush;
+                    var neutralBrush = this.TryFindResource("TextFillColorPrimaryBrush", ActualThemeVariant, out var result1) ?
+                        (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                        new SolidColorBrush(Colors.HotPink);
+                    var accentBrush = this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result5) ?
+                        (result5 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                        new SolidColorBrush(Colors.HotPink);
                     var stability = moveController.Update(AppData.Settings
                         .TrackersVector.Aggregate(Vector3.Zero, (acc, x) => acc + x.Position));
 
@@ -375,9 +381,11 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
 
             // Bring back the standard stability border (optional)
             PointCaptureStabilityBorder.BorderThickness = new Thickness(RecordingStage is RecordingStageType.Finished ? 20 : 4);
-            PointCaptureStabilityBorder.BorderBrush = RecordingStage is RecordingStageType.Finished ?
-                Application.Current?.Resources["SystemFillColorAttentionBrush"] as SolidColorBrush :
-                Application.Current?.Resources["SystemFillColorCritical"] as SolidColorBrush;
+            PointCaptureStabilityBorder.BorderBrush = this.TryFindResource(RecordingStage is RecordingStageType.Finished ?
+                "SystemFillColorAttentionBrush" :
+                "SystemFillColorCriticalBrush", ActualThemeVariant, out var result2) ?
+                (result2 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
 
             OnPropertyChanged();
             await Task.Delay(1500);

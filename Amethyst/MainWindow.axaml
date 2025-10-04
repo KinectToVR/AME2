@@ -17,7 +17,7 @@
               PointerPressed="TitleBarHost_OnPointerPressed">
             <Image Margin="15,4,12,4"
                    IsHitTestVisible="False"
-                   Source="/Assets/ktvr.ico"
+                   Source="/Assets/Visuals/ktvr.ico"
                    Width="18" Height="18"
                    DockPanel.Dock="Left"
                    Name="MainWindowIcon"
@@ -74,7 +74,7 @@
               Grid.RowSpan="2">
 
             <!-- <Grid VerticalAlignment="Top" HorizontalAlignment="Left" IsVisible="False"> -->
-            <!--     <Image Source="/Assets/ktvr.png" -->
+            <!--     <Image Source="/Assets/Visuals/ktvr.png" -->
             <!--            HorizontalAlignment="Left" -->
             <!--            Width="18" Height="18" -->
             <!--            Margin="16,12,0,0" /> -->

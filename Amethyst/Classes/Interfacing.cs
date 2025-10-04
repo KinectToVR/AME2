@@ -468,9 +468,9 @@ public static class Interfacing
     {
         try
         {
-            // Load the locales.json from Assets/Strings/
+            // Load the locales.json from Strings/
             var resourcePath = Path.Join(
-                AppDirectoryName, "Assets", "Strings", "locales.json");
+                AppDirectoryName, "Strings", "locales.json");
 
             if (File.Exists(GetAppDataFilePath("Localization.json")))
                 try
@@ -537,7 +537,7 @@ public static class Interfacing
             Logger.Info($"Searching for language resources with key \"{languageKey}\"...");
 
             var resourcePath = Path.Join(
-                AppDirectoryName, "Assets", "Strings", languageKey + ".json");
+                AppDirectoryName, "Strings", languageKey + ".json");
 
             if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
                 try
@@ -568,7 +568,7 @@ public static class Interfacing
 
                 resourcePath = Path.Join(
                     ProgramLocation.DirectoryName,
-                    "Assets", "Strings", "en.json");
+                    "Strings", "en.json");
             }
 
             // If failed again, just give up
@@ -619,7 +619,7 @@ public static class Interfacing
 // Get a list of all available languages <code: name>
     public static Dictionary<string, string> GetAvailableResourceLanguages(Action<string> entryProcessor = null)
     {
-        var stringsFolder = Path.Join(AppDirectoryName, "Assets", "Strings");
+        var stringsFolder = Path.Join(AppDirectoryName, "Strings");
         if (File.Exists(GetAppDataFilePath("Localization.json")))
             try
             {
@@ -656,7 +656,7 @@ public static class Interfacing
         return result;
     }
 
-// Load the current desired resource JSON into app memory
+    // Load the current desired resource JSON into app memory
     public static void LoadJsonStringResourcesEnglish()
     {
         try
@@ -664,7 +664,7 @@ public static class Interfacing
             Logger.Info("Searching for shared (English) language resources...");
 
             var resourcePath = Path.Join(
-                AppDirectoryName, "Assets", "Strings", "en.json");
+                AppDirectoryName, "Strings", "en.json");
 
             if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
                 try

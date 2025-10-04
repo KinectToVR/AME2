@@ -13,30 +13,9 @@
             <utils:OpacityHalfBoolConverter x:Key="BoolToOpacityHalfConverter" />
             <utils:OpacityHalfBoolInvertedConverter x:Key="BoolToOpacityHalfInvertedConverter" />
 
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <!-- <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" -->
-                    <!--               TintOpacity="0.1" TintLuminosityOpacity="0.1" -->
-                    <!--               TintColor="#FF000000" FallbackColor="#20000000" /> -->
-
-                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="White" />
-                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="Black" />
-                    <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <!-- <AcrylicBrush x:Key="CalibrationPaneBackgroundAcrylicBrush" -->
-                    <!--               TintOpacity="0.1" TintLuminosityOpacity="0.2" -->
-                    <!--               TintColor="#FF000000" FallbackColor="#33000000" /> -->
-
-                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrush" Color="Black" />
-                    <SolidColorBrush x:Key="NoThemeColorSolidColorBrushOpposite" Color="White" />
-                    <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
-
             <GridLength x:Key="ContentDialogButtonSpacing">Auto</GridLength>
             <x:Double x:Key="ContentControlFontSize">15</x:Double>
-            <Thickness x:Key="ControlExampleDisplayBorderThickness">0</Thickness>
+            <Thickness x:Key="ControlExampleDisplayBorderThickness">1</Thickness>
             <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
 
             <fluent:SymbolIconSource Symbol="Home" x:Key="HomeIcon" />

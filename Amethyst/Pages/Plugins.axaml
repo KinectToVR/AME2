@@ -42,7 +42,6 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox
-                                    InnerLeftContent="{utils:Translate '/SharedStrings/Plugins/Store/Headers/Search'}"
                                     Watermark="{utils:Translate '/SharedStrings/Plugins/Store/Contents/Search'}"
                                     TextChanged="SearchTextBox_TextChanged"
                                     x:Name="SearchTextBox" KeyDown="SearchTextBox_KeyDown" />
@@ -229,7 +228,7 @@
                                                                         Margin="0,5,10,0" Width="17" Height="17">
                                                                         <controls:InfoBadge.IconSource>
                                                                             <controls:FontIconSource Glyph="&#xE73E;"
-                                                                                Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
+                                                                                Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                                                         </controls:InfoBadge.IconSource>
                                                                     </controls:InfoBadge>
 

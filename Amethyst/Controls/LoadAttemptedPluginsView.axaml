@@ -44,7 +44,7 @@
                                 Margin="0,14,10,0" Width="17" Height="17">
                                 <controls:InfoBadge.IconSource>
                                     <controls:FontIconSource Glyph="&#xEDAE;"
-                                                             Foreground="{StaticResource NoThemeColorSolidColorBrush}" />
+                                                             Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                 </controls:InfoBadge.IconSource>
                             </controls:InfoBadge>
 

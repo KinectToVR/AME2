@@ -551,7 +551,7 @@ public static class AppPlugins
                         HostMachineName = relayHostProperty.GetValue(relay.Device) as string,
                         LocalizationResourcesRoot = (new LocalisationFileJson(),
                             Path.Join(Assembly.GetAssembly(relay.Device.GetType())?
-                                .Location ?? @"C:\Amethyst\temp\", "Assets", "Strings"))
+                                .Location ?? @"C:\Amethyst\temp\", "Strings"))
                     };
 
                     // Everything else HAS TO BE done in foreground
@@ -613,7 +613,7 @@ public static class AppPlugins
                         HostMachineName = relayHostProperty.GetValue(relay.Device) as string,
                         LocalizationResourcesRoot = (new LocalisationFileJson(),
                             Path.Join(Assembly.GetAssembly(relay.Device.GetType())?
-                                .Location ?? @"C:\Amethyst\temp\", "Assets", "Strings"))
+                                .Location ?? @"C:\Amethyst\temp\", "Strings"))
                     };
 
                     // Everything else HAS TO BE done in foreground

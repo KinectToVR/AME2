@@ -24,7 +24,7 @@ public class DeviceStub : ITrackingDevice
     public object SettingsInterfaceRoot { get; private set; }
     public int DeviceStatus => IsInitialized ? 0 : 1;
     public string DeviceStatusString => IsInitialized ? "S_OK\nINITIALIZED\nIt's alive!" : "E_FAIL\nNOT INITIALIZED\nNeeds some love";
-    public Uri ErrorDocsUri => new("https://raw.githubusercontent.com/KinectToVR/Amethyst/8494f846a6d7f1204c893e03fdbed5a2c38e7927/Amethyst/Assets/crab.gif");
+    public Uri ErrorDocsUri => new("https://raw.githubusercontent.com/KinectToVR/Amethyst/8494f846a6d7f1204c893e03fdbed5a2c38e7927/Amethyst/Assets/Visuals/crab.gif");
 
     public ObservableCollection<TrackedJoint> TrackedJoints { get; } =
     [
@@ -90,7 +90,7 @@ public class ServiceStub : IServiceEndpoint
     public object SettingsInterfaceRoot { get; private set; }
     public int ServiceStatus => IsInitialized ? 0 : 1;
     public string ServiceStatusString => IsInitialized ? "S_OK\nINITIALIZED\nIt's alive!" : "E_FAIL\nNOT INITIALIZED\nNeeds some love";
-    public Uri ErrorDocsUri => new("https://raw.githubusercontent.com/KinectToVR/Amethyst/8494f846a6d7f1204c893e03fdbed5a2c38e7927/Amethyst/Assets/crab.gif");
+    public Uri ErrorDocsUri => new("https://raw.githubusercontent.com/KinectToVR/Amethyst/8494f846a6d7f1204c893e03fdbed5a2c38e7927/Amethyst/Assets/Visuals/crab.gif");
 
     public Dictionary<TrackerType, SortedSet<IKeyInputAction>> SupportedInputActions { get; } = new()
     {

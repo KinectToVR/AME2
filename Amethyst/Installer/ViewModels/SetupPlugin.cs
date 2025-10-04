@@ -510,7 +510,7 @@ public class SetupPlugin : INotifyPropertyChanged
                                 "default root language resource context (AppPlugins)...");
 
                     Interfacing.Plugins.SetLocalizationResourcesRoot(
-                        Path.Join(Directory.GetParent(pluginAssembly)!.FullName, "Assets", "Strings"),
+                        Path.Join(Directory.GetParent(pluginAssembly)!.FullName, "Strings"),
                         $"{result.GetMetadata("Guid", $"{placeholderGuid}")}:SETUP");
 
                     Logger.Info($"Overwriting (" +

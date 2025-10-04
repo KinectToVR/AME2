@@ -153,13 +153,13 @@ public partial class App : Application
         AppPlugins.PluginSettings.ReadSettings();
 
         // Run detached to allow for async calls
-        var stringsFolder = Path.Join(Interfacing.AppDirectoryName, "Assets", "Strings");
+        var stringsFolder = Path.Join(Interfacing.AppDirectoryName, "Strings");
         if (File.Exists(Interfacing.GetAppDataFilePath("Localization.json")))
             try
             {
                 // Parse the loaded json
                 var defaults = JsonConvert.DeserializeObject<LocalizationSettings>(
-                                   File.ReadAllText(Interfacing.GetAppDataFilePath("Localization.json"))) ??
+                                   await File.ReadAllTextAsync(Interfacing.GetAppDataFilePath("Localization.json"))) ??
                                new LocalizationSettings();
 
                 if (defaults.AmethystStringsFolder is not null &&
@@ -1042,23 +1042,23 @@ public partial class App : Application
             var pluginStringsFolders = new SortedDictionary<string, string>();
 
             // Copy all app and plugin strings to a shared folder
-            new DirectoryInfo(Path.Join(Interfacing.ProgramLocation.DirectoryName!, "Assets", "Strings"))
+            new DirectoryInfo(Path.Join(Interfacing.ProgramLocation.DirectoryName!, "Strings"))
                 .CopyToFolder(appStringsFolder!.Path.AbsolutePath, overwrite: overwrite);
 
             var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
             if (Directory.Exists(localPluginsFolder))
                 foreach (var pluginFolder in Directory.EnumerateDirectories(
                                  localPluginsFolder, "*", SearchOption.TopDirectoryOnly)
-                             .Where(x => Directory.Exists(Path.Join(x, "Assets", "Strings"))).ToList())
+                             .Where(x => Directory.Exists(Path.Join(x, "Strings"))).ToList())
                 {
                     // Copy to the shared folder, creating a random name
                     var outputFolder = await stringsFolder.CreateFolderAsync(
                         new DirectoryInfo(pluginFolder).Name);
 
-                    new DirectoryInfo(Path.Join(pluginFolder, "Assets", "Strings"))
+                    new DirectoryInfo(Path.Join(pluginFolder, "Strings"))
                         .CopyToFolder(outputFolder!.Path.AbsolutePath, overwrite: overwrite);
 
-                    pluginStringsFolders.Add(Path.Join(pluginFolder, "Assets", "Strings"),
+                    pluginStringsFolders.Add(Path.Join(pluginFolder, "Strings"),
                         outputFolder.Path.AbsolutePath);
                 }
 

@@ -400,7 +400,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                                     "default root language resource context (AppPlugins)...");
 
                                 Interfacing.Plugins.SetLocalizationResourcesRoot(
-                                    Path.Join(pluginFolder, "Assets", "Strings"),
+                                    Path.Join(pluginFolder, "Strings"),
                                     $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
 
                                 Logger.Info(
@@ -458,7 +458,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                         new Version(plugin.Metadata.Version), plugin.Value)
                     {
                         LocalizationResourcesRoot = (new LocalisationFileJson(),
-                            Path.Join(pluginFolder, "Assets", "Strings"))
+                            Path.Join(pluginFolder, "Strings"))
                     });
 
                     // Set the device's string resources root to its provided folder
@@ -466,7 +466,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
                                 "default root language resource context (AppPlugins)...");
                     Interfacing.Plugins.SetLocalizationResourcesRoot(
-                        Path.Join(pluginFolder, "Assets", "Strings"), plugin.Metadata.Guid);
+                        Path.Join(pluginFolder, "Strings"), plugin.Metadata.Guid);
 
                     Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
                                 "this it's just been loaded into the core app domain...");
@@ -682,7 +682,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                         new Version(plugin.Metadata.Version), plugin.Value)
                     {
                         LocalizationResourcesRoot = (new LocalisationFileJson(),
-                            Path.Join(pluginFolder, "Assets", "Strings"))
+                            Path.Join(pluginFolder, "Strings"))
                     });
 
                     // Prepare a null context for instantiation
@@ -734,7 +734,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                                     "default root language resource context (AppPlugins)...");
 
                                 Interfacing.Plugins.SetLocalizationResourcesRoot(
-                                    Path.Join(pluginFolder, "Assets", "Strings"),
+                                    Path.Join(pluginFolder, "Strings"),
                                     $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
 
                                 Logger.Info(
@@ -760,7 +760,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
                                 "default root language resource context (AppPlugins)...");
                     Interfacing.Plugins.SetLocalizationResourcesRoot(
-                        Path.Join(pluginFolder, "Assets", "Strings"), plugin.Metadata.Guid);
+                        Path.Join(pluginFolder, "Strings"), plugin.Metadata.Guid);
 
                     Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
                                 "this it's just been loaded into the core app domain...");
@@ -1848,3 +1848,4 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.Window.WindowState = WindowState.Minimized;
     }
 }
+

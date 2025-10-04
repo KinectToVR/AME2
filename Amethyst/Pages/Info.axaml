@@ -50,7 +50,7 @@
                 <Grid Background="Transparent" Height="65" />
 
                 <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Horizontal">
-                    <Image Source="/Assets/ktvr.png" Height="200" Width="200" HorizontalAlignment="Left"
+                    <Image Source="/Assets/Visuals/ktvr.png" Height="200" Width="200" HorizontalAlignment="Left"
                            VerticalAlignment="Center" DoubleTapped="K2DoubleTapped" />
 
                     <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical"

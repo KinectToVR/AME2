@@ -309,7 +309,10 @@ public class AppTracker : INotifyPropertyChanged
         {
             // Don't parse any invalid changed
             if (!Shared.Devices.DevicesJointsValid) return;
-            _selectedTrackedJointId = value >= 0 ? (uint)value : 0;
+            var newValue = value >= 0 ? (uint)value : 0;
+            
+            if (_selectedTrackedJointId == newValue) return;
+            _selectedTrackedJointId = newValue; // TODO CHECK IF WORKS, APPLY TO OTHERS
 
             AppData.Settings.CheckSettings(); // Full
             AppData.Settings.SaveSettings(); // Save it!

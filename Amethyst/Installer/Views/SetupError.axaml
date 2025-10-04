@@ -8,7 +8,7 @@
 
     <Grid>
         <Grid Margin="0,0,0,3" VerticalAlignment="Top" HorizontalAlignment="Left">
-            <Image Source="/Assets/ktvr.png"
+            <Image Source="/Assets/Visuals/ktvr.png"
                    HorizontalAlignment="Left"
                    Width="18" Height="18"
                    Margin="16,12,0,0" />

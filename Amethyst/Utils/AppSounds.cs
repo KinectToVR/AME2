@@ -40,7 +40,7 @@ public static class AppSounds
                 {
                     // Initialize LibVLC if not already done
                     Core.Initialize();
-                    _libVlc = new LibVLC();
+                    _libVlc = new LibVLC(enableDebugLogs: true, "--file-caching=0");
                 }
 
                 // Check if the sound file even exists & if sounds are on
@@ -49,6 +49,7 @@ public static class AppSounds
                         "Assets", "Sounds", sound + ".wav")))
                 {
                     using var player = new MediaPlayer(new Media(_libVlc,
+                        // new Uri("avares://Assets/Sounds/" + sound + ".wav")));
                         new Uri(Path.Join(Interfacing.ProgramLocation.Directory.ToString(), "Assets", "Sounds", sound + ".wav"))));
 
                     player.Volume = (int)AppData.Settings.AppSoundsVolume; // 0–100 scale

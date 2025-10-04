@@ -418,7 +418,7 @@ public class AppSettings : INotifyPropertyChanged
         // Optionally fix the selected language / select a new one
         var resourcePath = Path.Join(
             Interfacing.ProgramLocation.DirectoryName,
-            "Assets", "Strings", AppLanguage + ".json");
+            "Strings", AppLanguage + ".json");
 
         // If there's no specified language, fallback to {system}
         if (string.IsNullOrEmpty(AppLanguage))
@@ -427,7 +427,7 @@ public class AppSettings : INotifyPropertyChanged
 
             Logger.Warn($"No language specified! Trying with the system one: \"{AppLanguage}\"!");
             resourcePath = Path.Join(
-                Interfacing.ProgramLocation.DirectoryName, "Assets", "Strings", AppLanguage + ".json");
+                Interfacing.ProgramLocation.DirectoryName, "Strings", AppLanguage + ".json");
         }
 
         // If the specified language doesn't exist somehow, fallback to 'en'
@@ -438,7 +438,7 @@ public class AppSettings : INotifyPropertyChanged
             AppLanguage = "en"; // Change to english
             resourcePath = Path.Join(
                 Interfacing.ProgramLocation.DirectoryName,
-                "Assets", "Strings", AppLanguage + ".json");
+                "Strings", AppLanguage + ".json");
         }
 
         // If failed again, just give up

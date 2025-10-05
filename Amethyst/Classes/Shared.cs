@@ -46,6 +46,7 @@ public static class Shared
         public static RaisedEvent RequestReloadRemoteDevicesEvent;
 
         public static EventHandler<bool> OnAllowNavigationChanged;
+        public static EventHandler ReloadInfoBarsEvent;
 
         public static void RequestInterfaceReload(bool all = true)
         {

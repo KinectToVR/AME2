@@ -1,10 +1,7 @@
 using Amethyst.Classes;
-using Amethyst.Utils;
 using Amethyst.ViewModels;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 
 namespace Amethyst.Views.General;
 

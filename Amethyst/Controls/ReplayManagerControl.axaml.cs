@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia;
-using LibMMD;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;

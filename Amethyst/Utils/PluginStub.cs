@@ -2,10 +2,12 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Numerics;
 using Amethyst.Contract;
-using Amethyst.MVVM;
+using Amethyst.Models;
+using Amethyst.Models;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst.Utils;
 

@@ -2,12 +2,14 @@ using System.Collections.ObjectModel;
 using System.Reflection;
 using Amethyst.Contract;
 using Amethyst.Installer.ViewModels;
-using Amethyst.MVVM;
+using Amethyst.Models;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
 using static Amethyst.Classes.Shared;
+using LoadAttemptedPlugin = Amethyst.Models.LoadAttemptedPlugin;
+using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst.Classes;
 

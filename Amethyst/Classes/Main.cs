@@ -24,9 +24,9 @@ public static class Main
             {
                 Shared.General.GeneralTabSetupFinished = false; // Boiler
                 Shared.General.ToggleFreezeButton.IsChecked = Interfacing.IsTrackingFrozen;
-                Shared.General.ToggleFreezeButton.Content = Interfacing.IsTrackingFrozen
-                    ? Interfacing.LocalizedJsonString("/GeneralPage/Buttons/Skeleton/Unfreeze")
-                    : Interfacing.LocalizedJsonString("/GeneralPage/Buttons/Skeleton/Freeze");
+                Shared.General.ToggleFreezeButton.Content = Interfacing.IsTrackingFrozen ?
+                    Interfacing.LocalizedJsonString("/GeneralPage/Buttons/Skeleton/Unfreeze") :
+                    Interfacing.LocalizedJsonString("/GeneralPage/Buttons/Skeleton/Freeze");
 
                 Shared.General.GeneralTabSetupFinished = true; // Boiler end
             });
@@ -45,9 +45,7 @@ public static class Main
 
         // Play a Sound and Update UI
         AppSounds.PlayAppSound(
-            AppData.Settings.IsFlipEnabled
-                ? AppSounds.AppSoundType.ToggleOff
-                : AppSounds.AppSoundType.ToggleOn);
+            AppData.Settings.IsFlipEnabled ? AppSounds.AppSoundType.ToggleOff : AppSounds.AppSoundType.ToggleOn);
 
         if (Shared.Settings.FlipToggle is not null)
             Dispatcher.UIThread.Post(() =>
@@ -169,7 +167,7 @@ public static class Main
             // Run the worker (if applicable)
             if (AppData.Settings.CheckForOverlappingTrackers &&
                 !Interfacing.IsAlreadyAddedTrackersScanRunning)
-                Dispatcher.UIThread.Post(async () =>
+                Dispatcher.UIThread.Post(async void () =>
                 {
                     Interfacing.IsAlreadyAddedTrackersScanRunning = true;
                     var wereChangesMade = false; // At least not yet
@@ -247,33 +245,30 @@ public static class Main
                 AppData.Settings.TrackersVector[0].IsOrientationOverridden;
 
             // Compose flip
-            var dotFacing = 1.0;
-            // var dotFacing =
-            //     Support.OrientationDot(
-            //         // Check for external-flip
-            //         extFlip
-            //
-            //             // Check for internal overrides
-            //             ? extFlipInternal
-            //
-            //                 // Overriden internal amethyst tracker
-            //                 ? AppData.Settings.TrackersVector[0].Orientation.Projected()
-            //
-            //                 // External VR waist tracker
-            //                 : Interfacing.GetVrTrackerPoseCalibrated("waist").Orientation.Projected()
-            //
-            //             // Default: VR HMD orientation
-            //             : Interfacing.Plugins.GetHmdPose.Orientation.Projected(),
-            //
-            //         // Check for external-flip
-            //         extFlip
-            //
-            //             // If ExtFlip is enabled compare to its calibration
-            //             ? AppData.Settings.ExternalFlipCalibrationMatrix.Projected()
-            //
-            //             // Default: use the default calibration rotation
-            //             : AppData.Settings.DeviceCalibrationRotationMatrices.GetValueOrDefault(
-            //                 AppData.Settings.TrackingDeviceGuid, Quaternion.Identity).Projected()); // TODO
+            var dotFacing = Support.OrientationDot(
+                // Check for external-flip
+                extFlip ?
+                    // Check for internal overrides
+                    extFlipInternal ?
+
+                        // Overriden internal amethyst tracker
+                        AppData.Settings.TrackersVector[0].Orientation :
+
+                        // External VR waist tracker
+                        Interfacing.GetVrTrackerPoseCalibrated("waist").Orientation :
+
+                    // Default: VR HMD orientation
+                    Interfacing.Plugins.GetHmdPose.Orientation,
+
+                // Check for external-flip
+                extFlip ?
+
+                    // If ExtFlip is enabled compare to its calibration
+                    AppData.Settings.ExternalFlipCalibrationMatrix :
+
+                    // Default: use the default calibration rotation
+                    AppData.Settings.DeviceCalibrationRotationMatrices.GetValueOrDefault(
+                        AppData.Settings.TrackingDeviceGuid, Quaternion.Identity));
 
             // Not in transition angle area, can compute
             if (Math.Abs(dotFacing) >= flipThreshold)
@@ -295,14 +290,16 @@ public static class Main
                 var joint = isJointFlipped
 
                     // If flip : the device contains a joint for the mirrored role
-                    ? device.TrackedJoints.FirstOrDefault(
+                    ?
+                    device.TrackedJoints.FirstOrDefault(
                         x => x.Role == TypeUtils.FlippedJointTypeDictionary[
                             device.TrackedJoints[(int)tracker.SelectedTrackedJointId].Role],
                         // Otherwise, default to the non-flipped (selected one)
                         device.TrackedJoints[(int)tracker.SelectedTrackedJointId])
 
                     // If no flip
-                    : device.TrackedJoints[(int)tracker.SelectedTrackedJointId];
+                    :
+                    device.TrackedJoints[(int)tracker.SelectedTrackedJointId];
 
                 // Copy the orientation to the tracker
                 tracker.Orientation = tracker.OrientationTrackingOption switch
@@ -317,9 +314,7 @@ public static class Main
                     JointRotationTrackingOption.DisableJointRotation => Quaternion.Identity,
 
                     // Default
-                    _ => isJointFlipped
-                        ? Quaternion.Inverse(joint.Orientation)
-                        : joint.Orientation
+                    _ => isJointFlipped ? Quaternion.Inverse(joint.Orientation) : joint.Orientation
                 };
 
                 // Copy the previous orientation to the tracker
@@ -335,9 +330,7 @@ public static class Main
                     JointRotationTrackingOption.DisableJointRotation => Quaternion.Identity,
 
                     // Default
-                    _ => isJointFlipped
-                        ? Quaternion.Inverse(joint.PreviousOrientation)
-                        : joint.PreviousOrientation
+                    _ => isJointFlipped ? Quaternion.Inverse(joint.PreviousOrientation) : joint.PreviousOrientation
                 };
 
                 // If math-based orientation is supported, overwrite the orientation with it
@@ -449,27 +442,25 @@ public static class Main
                 var joint = isJointFlipped
 
                     // If flip : the device contains a joint for the mirrored role
-                    ? device.TrackedJoints.FirstOrDefault(
+                    ?
+                    device.TrackedJoints.FirstOrDefault(
                         x => x.Role == TypeUtils.FlippedJointTypeDictionary[
                             device.TrackedJoints[(int)tracker.OverrideJointId].Role],
                         // Otherwise, default to the non-flipped (selected one)
                         device.TrackedJoints[(int)tracker.OverrideJointId])
 
                     // If no flip
-                    : device.TrackedJoints[(int)tracker.OverrideJointId];
+                    :
+                    device.TrackedJoints[(int)tracker.OverrideJointId];
 
                 // If overridden w/ orientation and the selected option is 'device'
                 if (tracker.IsOrientationOverridden && tracker.OrientationTrackingOption ==
                     JointRotationTrackingOption.DeviceInferredRotation)
                 {
                     // Standard, also apply calibration-related flipped orientation fixes
-                    tracker.Orientation = isJointFlipped
-                        ? Quaternion.Inverse(joint.Orientation)
-                        : joint.Orientation;
+                    tracker.Orientation = isJointFlipped ? Quaternion.Inverse(joint.Orientation) : joint.Orientation;
 
-                    tracker.PreviousOrientation = isJointFlipped
-                        ? Quaternion.Inverse(joint.PreviousOrientation)
-                        : joint.PreviousOrientation;
+                    tracker.PreviousOrientation = isJointFlipped ? Quaternion.Inverse(joint.PreviousOrientation) : joint.PreviousOrientation;
 
                     // Apply calibration-related flipped orientation fixes
                     if (isJointFlipped && tracker.OrientationTrackingOption

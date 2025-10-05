@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
+using Amethyst.Utils;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 

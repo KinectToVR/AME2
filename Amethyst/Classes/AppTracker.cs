@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Numerics;
-using Amethyst.MVVM;
 using Amethyst.Contract;
+using Amethyst.Models;
 using Amethyst.Utils;
 using Avalonia.Threading;
 using Newtonsoft.Json;

@@ -5,14 +5,13 @@ using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Utils;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Media.Animation;
 using SkiaSharp;
 using static Amethyst.Classes.Interfacing;
 
-namespace Amethyst.MVVM;
+namespace Amethyst.Models;
 
 public partial class TrackingDevice : INotifyPropertyChanged
 {

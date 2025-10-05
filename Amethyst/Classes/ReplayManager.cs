@@ -7,7 +7,6 @@ using System.Text.RegularExpressions;
 using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Platform.Storage;
-using LibMMD;
 using Newtonsoft.Json;
 using static Amethyst.Classes.Shared.Events;
 
@@ -28,8 +27,27 @@ public class ReplayManager : INotifyPropertyChanged
         AsyncUtils.RunSync(ReadSavedRecordings);
     }
 
-    public bool IsPlaying { get; private set; }
-    public bool IsRecording { get; private set; }
+    public bool IsPlaying
+    {
+        get;
+        private set
+        {
+            if (value == field) return;
+            field = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsRecording
+    {
+        get;
+        private set
+        {
+            if (value == field) return;
+            field = value;
+            OnPropertyChanged();
+        }
+    }
 
     public string RecordingName
     {

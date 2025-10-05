@@ -2,16 +2,15 @@ using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Controls;
-using Amethyst.MVVM;
 using Amethyst.Utils;
 using Amethyst.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
 using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Controls;
+using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst.Views.General;
 

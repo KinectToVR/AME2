@@ -4,12 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
     xmlns:general="clr-namespace:Amethyst.Views.General"
     xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
+    xmlns:models="clr-namespace:Amethyst.Models"
 
     Loaded="Page_Loaded" Unloaded="Page_OnUnloaded"
     mc:Ignorable="d" Background="Transparent"
@@ -67,7 +67,7 @@
                                   VerticalScrollBarVisibility="Visible">
                         <controls:ItemsRepeater ItemsSource="{Binding SelectedDevices}">
                             <controls:ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="mvvm:TrackingDevice">
+                                <DataTemplate x:DataType="models:TrackingDevice">
                                     <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
                                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"

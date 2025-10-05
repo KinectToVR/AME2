@@ -1,8 +1,5 @@
 using System.ComponentModel;
 using Amethyst.Classes;
-using Amethyst.Controls;
-using Amethyst.Installer.ViewModels;
-using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -10,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
+using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst.Pages;
 

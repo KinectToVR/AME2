@@ -3,14 +3,12 @@ using System.ComponentModel.Composition;
 using System.ComponentModel.Composition.Hosting;
 using System.Data;
 using System.Diagnostics;
-using System.Numerics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
-using System.Text.Json.Nodes;
 using Amethyst.Classes;
 using Amethyst.Contract;
-using Amethyst.MVVM;
+using Amethyst.Models;
 using Amethyst.Pages;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
@@ -18,27 +16,23 @@ using Amethyst.ViewModels;
 using Amethyst.Views;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 using Avalonia.Platform;
-using Avalonia.Styling;
 using Avalonia.Threading;
-using FluentAvalonia.Styling;
 using FluentAvalonia.UI.Controls;
-using FluentAvalonia.UI.Media;
 using FluentAvalonia.UI.Media.Animation;
 using FluentAvalonia.UI.Navigation;
 using FluentAvalonia.UI.Windowing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RestSharp;
+using LoadAttemptedPlugin = Amethyst.Models.LoadAttemptedPlugin;
 using Symbol = FluentIcons.Common.Symbol;
+using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst;
 
@@ -46,6 +40,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 {
     private bool _mainPageInitFinished;
     private bool _mainPageLoadedOnce;
+    private LargeDialog _licensesDialog;
 
     private MainViewModel Context => DataContext as MainViewModel;
     public AppWindow Owner { get; set; }
@@ -93,6 +88,35 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.NavigationItems.NavViewDevicesButtonLabel = NavViewDevicesButtonLabel;
         Shared.Main.NavigationItems.NavViewInfoButtonLabel = NavViewInfoButtonLabel;
         Shared.Main.NavigationItems.NavViewPluginsButtonLabel = NavViewPluginsButtonLabel;
+
+        Logger.Info("Loading open-source licenses...");
+        var uri = new Uri("avares://Amethyst/Assets/Licenses.txt");
+        var licensesText = await new StreamReader(AssetLoader.Open(uri)).ReadToEndAsync();
+
+        _licensesDialog = new LargeDialog()
+        {
+            Child = new ScrollViewer()
+            {
+                Padding = new Thickness(15, 0),
+                Content = new StackPanel()
+                {
+                    Orientation = Orientation.Vertical,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    Children =
+                    {
+                        new TextBlock() { Text = "LICENSES", FontSize = 35, Margin = new Thickness(0, 10, 0, 0) },
+                        new TextBlock()
+                        {
+                            Text = licensesText,
+                            FontSize = 16,
+                            HorizontalAlignment = HorizontalAlignment.Stretch,
+                            TextWrapping = TextWrapping.Wrap,
+                            Margin = new Thickness(0, 20, 0, 10)
+                        }
+                    }
+                }
+            }
+        };
 
         Logger.Info("Setting up the main window...");
         Shared.Events.OnAllowNavigationChanged += (_, b) =>
@@ -967,8 +991,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     AppPlugins.TrackingDevicesList.Values.ToList()
                         .ForEach(plugin => plugin.OnLoad()));
 
-                // Reset the event
-                Shared.Events.ReloadMainWindowEvent.Reset();
+                Shared.Events.ReloadInfoBarsEvent?.Invoke(this, EventArgs.Empty);
+                Shared.Events.ReloadMainWindowEvent.Reset(); // Reset the event
             }
         });
 
@@ -1407,10 +1431,9 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         await Launcher.LaunchUriAsync(new Uri($"https://docs.k2vr.tech/{Interfacing.DocsLanguageCode}/dev/overview/"));
     }
 
-    private async void HelpFlyoutLicensesButton_Click(object sender, RoutedEventArgs e)
+    private void HelpFlyoutLicensesButton_Click(object sender, RoutedEventArgs e)
     {
-        await Task.Delay(500);
-        (HelpFlyoutLicensesButton.Resources["LicensesFlyout"] as Flyout)?.ShowAt(MainGrid);
+        _licensesDialog.Show();
     }
 
     private void LicensesFlyout_Opening(object sender, EventArgs e)
@@ -1419,12 +1442,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
 
         // Load the license text
-        if (File.Exists(Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Assets", "Licenses.txt")))
-            LicensesText.Text = File.ReadAllText(Path.Combine(
-                Interfacing.ProgramLocation.DirectoryName, "Assets", "Licenses.txt"));
 
         // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
     private void LicensesFlyout_Closed(object sender, EventArgs e)

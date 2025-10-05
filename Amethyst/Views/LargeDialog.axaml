@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Amethyst.Views.LargeDialog" x:Name="Root"
+             Opacity="0" Loaded="Control_OnLoaded">
+    <Grid KeyDown="InputElement_OnKeyDown" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid KeyDown="InputElement_OnKeyDown" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+              Background="#10000000" IsHitTestVisible="True" Tapped="InputElement_OnTapped" />
+        <Border Classes="cardSingle" Child="{Binding #Root.Child}" Padding="0" Margin="160, 80"
+                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" ZIndex="1"
+                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="True" />
+    </Grid>
+
+    <UserControl.Transitions>
+        <Transitions>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.2"
+                              Easing="CircularEaseInOut" />
+        </Transitions>
+    </UserControl.Transitions>
+</UserControl>

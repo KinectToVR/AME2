@@ -2,6 +2,8 @@
 using Avalonia.Media.Imaging;
 using Splat;
 
+namespace Amethyst.Utils;
+
 public interface ISystemShell
 {
     public static ISystemShell Instance => Locator.Current.GetService<ISystemShell>() ?? StubShell.Instance;

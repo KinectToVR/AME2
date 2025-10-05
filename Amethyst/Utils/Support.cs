@@ -246,4 +246,22 @@ public class Support
             W = orientation.W
         };
     }
+    
+    public static float OrientationDot(Quaternion from, Quaternion to)
+    {
+        // Convert quaternions to forward direction vectors (Z+ axis)
+        var fromVector = Vector3.Transform(Vector3.UnitZ, from);
+        var toVector = Vector3.Transform(Vector3.UnitZ, to);
+
+        // Cancel Y component (ignore pitch and roll)
+        fromVector.Y = 0f;
+        toVector.Y = 0f;
+
+        // Normalize (since removing Y breaks unit length)
+        fromVector = Vector3.Normalize(fromVector);
+        toVector = Vector3.Normalize(toVector);
+
+        // Compute dot product between the 2D-projected direction vectors
+        return Vector3.Dot(fromVector, toVector);
+    }
 }

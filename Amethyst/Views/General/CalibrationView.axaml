@@ -4,8 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
              xmlns:utils="clr-namespace:Amethyst.Utils"
-             xmlns:mvvm="clr-namespace:Amethyst.MVVM"
              xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:models="clr-namespace:Amethyst.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Amethyst.Views.General.CalibrationView"
              x:DataType="viewModels:GeneralViewModel" x:Name="Root">
@@ -40,7 +40,7 @@
                                       SelectionChanged="TrackingDeviceTreeView_ItemInvoked">
 
                                 <TreeView.ItemTemplate>
-                                    <DataTemplate x:DataType="mvvm:TrackingDevice">
+                                    <DataTemplate x:DataType="models:TrackingDevice">
 
                                         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                               Opacity="{Binding StatusOk, Converter={StaticResource BoolToOpacityHalfConverter}, FallbackValue=0.5}">

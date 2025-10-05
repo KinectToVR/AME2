@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using Newtonsoft.Json.Linq;
 using RestSharp;
 
-namespace Amethyst.MVVM;
+namespace Amethyst.Models;
 
 public partial class StorePlugin : INotifyPropertyChanged
 {

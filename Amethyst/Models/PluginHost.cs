@@ -2,6 +2,7 @@
 using System.ComponentModel.Composition;
 using System.ComponentModel.Composition.Hosting;
 using System.ComponentModel.Composition.Primitives;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Reflection;
@@ -9,30 +10,31 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Runtime.Serialization;
+using System.Text.RegularExpressions;
 using System.Web;
 using Amethyst.Classes;
-using Amethyst.Installer.ViewModels;
 using Amethyst.Contract;
+using Amethyst.Installer.ViewModels;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
-using Newtonsoft.Json;
-using static Amethyst.Classes.Interfacing;
-using Microsoft.CodeAnalysis.CSharp.Scripting;
-using Microsoft.CodeAnalysis.Scripting;
-using System.Diagnostics;
-using System.Text.RegularExpressions;
 using Amethyst.ViewModels;
+using Amethyst.Views;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.CodeAnalysis.CSharp.Scripting;
+using Microsoft.CodeAnalysis.Scripting;
+using Newtonsoft.Json;
 using RestSharp;
+using static Amethyst.Classes.Interfacing;
 
 // ReSharper disable ExplicitCallerInfoArgument
 
-namespace Amethyst.MVVM;
+namespace Amethyst.Models;
 
 [method: SetsRequiredMembers]
 public class PluginHost(string guid) : IAmethystHost
@@ -383,6 +385,12 @@ public class PluginHost(string guid) : IAmethystHost
         Shared.Main.Context.Notices[NoticeType.Plugin].Closable = infoBarData?.Closable ?? false;
 
         Shared.Events.RefreshMainWindowEvent?.Set();
+    }
+
+    // INTERNAL: Available only via reflection, not defined in the Host interface
+    public void ShowDialog(Control content)
+    {
+        Dispatcher.UIThread.Post(() => new LargeDialog() { Child = content }.Show());
     }
 
     // INTERNAL: Available only via reflection, not defined in the Host interface

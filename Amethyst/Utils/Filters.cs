@@ -306,7 +306,7 @@ public class OneEuroFilter<T> where T : struct
     }
 }
 
-public static class Extensions
+internal static partial class Extensions
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float SqrMagnitude(Vector4 v)

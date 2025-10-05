@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace LibMMD;
+namespace Amethyst.Utils;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct Vec4f
@@ -302,7 +302,7 @@ public class VmdParser
     }
 }
 
-internal static class Extensions
+internal static partial class Extensions
 {
     public static T[] Extend<T>(this T[] array, int size)
     {

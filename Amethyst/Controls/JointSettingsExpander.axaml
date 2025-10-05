@@ -6,10 +6,10 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:utils="clr-namespace:Amethyst.Utils"
-    xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:classes="using:Amethyst.Classes"
     xmlns:pages="using:Amethyst.Pages"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:models="clr-namespace:Amethyst.Models"
     IsVisible="{Binding $self.Show}"
     mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="70"
     x:Name="Root">
@@ -138,8 +138,8 @@
 
                                     <controls:ItemsRepeater ItemsSource="{Binding InputActionBindingEntries}">
                                         <controls:ItemsRepeater.ItemTemplate>
-                                            <DataTemplate x:DataType="mvvm:InputActionBindingEntry"
-                                                          DataType="mvvm:InputActionBindingEntry">
+                                            <DataTemplate x:DataType="models:InputActionBindingEntry"
+                                                          DataType="models:InputActionBindingEntry">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="2*" />
@@ -196,7 +196,7 @@
                                                                       HorizontalAlignment="Stretch"
                                                                       MaxWidth="790" MinWidth="790" MaxHeight="475"
                                                                       MinHeight="475"
-                                                                      x:DataType="mvvm:InputActionBindingEntry"
+                                                                      x:DataType="models:InputActionBindingEntry"
                                                                       DataContext="{Binding}">
 
                                                                     <!--Inner grid-->
@@ -382,7 +382,7 @@
                                                     <controls:ItemsRepeater ItemsSource="{Binding InputActionEntries}"
                                                                             local:AttachedObject.AttachedObject="{Binding}">
                                                         <controls:ItemsRepeater.ItemTemplate>
-                                                            <DataTemplate x:DataType="mvvm:InputActionEntry">
+                                                            <DataTemplate x:DataType="models:InputActionEntry">
                                                                 <controls:ToggleMenuFlyoutItem
                                                                     Text="{Binding #Root.Name}"
                                                                     DataContext="{Binding}"

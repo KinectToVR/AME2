@@ -1,9 +1,9 @@
 using Amethyst.Classes;
-using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst.ViewModels;
 

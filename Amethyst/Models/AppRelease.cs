@@ -1,4 +1,4 @@
-﻿namespace Amethyst.MVVM;
+﻿namespace Amethyst.Models;
 
 internal class AppRelease
 {

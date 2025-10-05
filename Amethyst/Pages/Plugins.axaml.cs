@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Net;
 using Amethyst.Classes;
-using Amethyst.MVVM;
+using Amethyst.Models;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
@@ -17,6 +17,8 @@ using KeySharp;
 using Newtonsoft.Json.Linq;
 using RestSharp;
 using static Amethyst.Classes.Interfacing;
+using LoadAttemptedPlugin = Amethyst.Models.LoadAttemptedPlugin;
+using StorePlugin = Amethyst.Models.StorePlugin;
 
 namespace Amethyst.Pages;
 
@@ -30,7 +32,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
     public Plugins()
     {
         InitializeComponent();
-        
+
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         Shared.TeachingTips.PluginsPage.ManagerTeachingTip = PluginsListTeachingTip;
@@ -78,7 +80,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
             }
         });
     }
-    
+
     public IEnumerable<LoadAttemptedPlugin> LoadedPluginsList => AppPlugins.LoadedPluginsList;
     public IEnumerable<LoadAttemptedPlugin> ErrorPluginsList => AppPlugins.ErrorPluginsList;
 
@@ -131,6 +133,12 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 
     private async Task ProcessQuery(string query)
     {
+        if (string.IsNullOrEmpty(query))
+        {
+            await ExecuteSearch(query);
+            return;
+        }
+
         if (query.EndsWith(".zip") && Uri.TryCreate(query, UriKind.Absolute, out var uri))
             // The provided text is a link to the plugin zip, process as drag-and-drop
             await InstallRemoteZipPlugin(uri);

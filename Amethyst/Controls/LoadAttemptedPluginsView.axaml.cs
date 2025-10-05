@@ -1,12 +1,11 @@
 using Amethyst.Classes;
-using Amethyst.Contract;
-using Amethyst.MVVM;
 using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using FluentAvalonia.UI.Controls;
+using LoadAttemptedPlugin = Amethyst.Models.LoadAttemptedPlugin;
 
 namespace Amethyst.Controls;
 

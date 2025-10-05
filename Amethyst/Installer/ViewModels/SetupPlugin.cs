@@ -3,11 +3,12 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using Amethyst.Classes;
-using Amethyst.MVVM;
+using Amethyst.Models;
 using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using LoadAttemptedPlugin = Amethyst.Models.LoadAttemptedPlugin;
 
 namespace Amethyst.Installer.ViewModels;
 

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;

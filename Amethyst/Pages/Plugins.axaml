@@ -4,10 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:controls1="clr-namespace:Amethyst.Controls"
+    xmlns:models="clr-namespace:Amethyst.Models"
     Loaded="Page_Loaded" mc:Ignorable="d" Background="Transparent"
     x:Name="Root">
 
@@ -208,7 +208,7 @@
                                                                     ItemsSource="{Binding #Root.FoundStorePluginsList}">
 
                                                 <controls:ItemsRepeater.ItemTemplate>
-                                                    <DataTemplate x:DataType="mvvm:StorePlugin">
+                                                    <DataTemplate x:DataType="models:StorePlugin">
                                                         <Grid>
                                                             <Grid Margin="20,25,60,0"
                                                                   VerticalAlignment="Top" ZIndex="1">
@@ -475,7 +475,7 @@
 
                                                                                 <controls:ItemsRepeater.ItemTemplate>
                                                                                     <DataTemplate
-                                                                                        x:DataType="mvvm:StorePluginContributor">
+                                                                                        x:DataType="models:StorePluginContributor">
                                                                                         <Grid ColumnSpacing="7"
                                                                                             Height="32"
                                                                                             Margin="15,5">

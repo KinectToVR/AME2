@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using DesktopNotifications;

@@ -3,16 +3,17 @@ using System.ComponentModel;
 using System.Globalization;
 using Amethyst.Classes;
 using Amethyst.Contract;
+using Amethyst.Controls;
 using Amethyst.Installer.ViewModels;
-using Amethyst.MVVM;
+using Amethyst.Models;
 using Amethyst.Utils;
+using Amethyst.Views;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
 using static Amethyst.Classes.Shared.TeachingTips;
@@ -23,6 +24,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
     private bool _settingsPageLoadedOnce;
+    private LargeDialog _replayManagerDialog = null;
 
     public Settings()
     {
@@ -1122,13 +1124,9 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    private void ReplayFlyout_OnClosing(object o, CancelEventArgs cancelEventArgs)
+    private void Button_OnClick(object sender, RoutedEventArgs e)
     {
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-    }
-
-    private void ReplayFlyout_OnOpening(object sender, EventArgs e)
-    {
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
+        _replayManagerDialog ??= new LargeDialog() { Child = new ReplayManagerControl() };
+        _replayManagerDialog.Show();
     }
 }

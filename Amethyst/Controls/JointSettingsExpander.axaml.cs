@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Contract;
-using Amethyst.MVVM;
+using Amethyst.Models;
 using Amethyst.Pages;
 using Amethyst.Utils;
 using Avalonia;

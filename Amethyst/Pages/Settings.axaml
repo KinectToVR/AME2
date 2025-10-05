@@ -7,9 +7,9 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:classes="using:Amethyst.Classes"
     xmlns:utils="clr-namespace:Amethyst.Utils"
-    xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:controls="using:Amethyst.Controls"
     xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:models="clr-namespace:Amethyst.Models"
     Loaded="Page_Loaded" x:Name="Root"
     d:DesignWidth="1000" d:DesignHeight="800"
     mc:Ignorable="d" Background="Transparent">
@@ -668,27 +668,8 @@
                         <Button Height="40" HorizontalAlignment="Stretch"
                                 Padding="20,0" Margin="0,0,35,10"
                                 FontSize="16" FontWeight="SemiBold"
-                                Content="{utils:Translate '/SettingsPage/Buttons/ReplayManager'}">
-                            <Button.Flyout>
-                                <Flyout Placement="Center"
-                                        Opening="ReplayFlyout_OnOpening"
-                                        Closing="ReplayFlyout_OnClosing">
-
-                                    <Flyout.FlyoutPresenterTheme>
-                                        <ControlTheme TargetType="FlyoutPresenter">
-                                            <Setter Property="MaxHeight" Value="500" />
-                                            <Setter Property="MaxWidth" Value="820" />
-                                            <Setter Property="MinWidth" Value="820" />
-                                            <Setter Property="Margin" Value="30,15,0,0" />
-                                            <Setter Property="CornerRadius" Value="8" />
-                                            <Setter Property="Background"
-                                                    Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                        </ControlTheme>
-                                    </Flyout.FlyoutPresenterTheme>
-                                    <controls:ReplayManagerControl />
-                                </Flyout>
-                            </Button.Flyout>
-                        </Button>
+                                Click="Button_OnClick"
+                                Content="{utils:Translate '/SettingsPage/Buttons/ReplayManager'}" />
 
                         <Button Height="40" HorizontalAlignment="Stretch"
                                 Padding="20,0" Margin="0,0,35,10"
@@ -807,7 +788,7 @@
     </Grid>
 
     <UserControl.DataTemplates>
-        <DataTemplate DataType="mvvm:AppTrackerEntry">
+        <DataTemplate DataType="models:AppTrackerEntry">
             <controls1:ToggleMenuFlyoutItem Text="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}"
                                             Click="TrackerToggleMenuFlyoutItem_Click" />
         </DataTemplate>

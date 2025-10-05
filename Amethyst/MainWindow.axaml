@@ -517,33 +517,6 @@
                         </controls:MenuFlyoutItem.IconSource>
 
                         <controls:MenuFlyoutItem.Resources>
-                            <Flyout x:Key="LicensesFlyout" Placement="Center"
-                                    Opening="LicensesFlyout_Opening"
-                                    Closing="ButtonFlyout_Closing"
-                                    Closed="LicensesFlyout_Closed">
-
-                                <Flyout.FlyoutPresenterTheme>
-                                    <ControlTheme TargetType="FlyoutPresenter">
-                                        <Setter Property="MaxHeight" Value="615" />
-                                        <Setter Property="MaxWidth" Value="720" />
-                                        <Setter Property="MinWidth" Value="720" />
-                                        <Setter Property="Margin" Value="30,15,0,0" />
-                                        <Setter Property="CornerRadius" Value="8" />
-                                        <Setter Property="Background"
-                                                Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                    </ControlTheme>
-                                </Flyout.FlyoutPresenterTheme>
-
-                                <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
-                                    <TextBlock Text="LICENSES" FontSize="25" Margin="10,0,0,0" />
-
-                                    <TextBlock x:Name="LicensesText" Text="Uh-Oh! Where are the licenses?"
-                                               HorizontalAlignment="Center"
-                                               TextWrapping="Wrap" Width="675" Margin="0,20,0,0" />
-                                </StackPanel>
-
-                            </Flyout>
-
                             <Flyout x:Key="EulaFlyout" Placement="Center"
                                     Opening="EulaFlyout_Opening"
                                     Closing="EulaFlyout_Closing"

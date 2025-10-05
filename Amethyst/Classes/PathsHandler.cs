@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using Amethyst.Contract;
 using Amethyst.Utils;
-using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 
 namespace Amethyst.Classes;

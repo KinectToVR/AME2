@@ -8,7 +8,7 @@
       VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
       MaxWidth="790" MinWidth="790" MaxHeight="475" MinHeight="475"
       Loaded="ReplayManagerControl_OnLoaded"
-      x:Name="Root">
+      x:Name="Root" Margin="20">
 
     <!--Inner grid-->
     <Grid VerticalAlignment="Stretch" MaxWidth="790" MinWidth="790"
@@ -34,9 +34,10 @@
                 </ScrollViewer>
 
                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                    <controls:MenuFlyoutItem Text="{utils:Translate '/Recordings/Picker/Options/New'}"
-                                             Click="NewRecordingItem_OnClick"
-                                             IsEnabled="{Binding #Root.AllowInteractions}" />
+                    <Button Content="{utils:Translate '/Recordings/Picker/Options/New'}"
+                            Click="NewRecordingItem_OnClick" BorderThickness="0"
+                            Background="Transparent"
+                            IsEnabled="{Binding #Root.AllowInteractions}" />
                     <Button Grid.Column="1" Click="ImportRecordingItem_OnClick" Height="36"
                             IsEnabled="{Binding #Root.AllowInteractions}"
                             BorderThickness="0" Background="Transparent">
@@ -123,10 +124,9 @@
             </Grid>
 
             <Grid Grid.Row="2" RowDefinitions="Auto, *" RowSpacing="12">
-
-                <HyperlinkButton HorizontalAlignment="Left"
+                <HyperlinkButton HorizontalAlignment="Left" Padding="0"
                                  IsVisible="{Binding #Root.ShowFolderName}"
-                                 Click="FolderName_OnTapped" Margin="2,0,0,0"
+                                 Click="FolderName_OnTapped" Margin="0,2,0,0"
                                  FontSize="14" Grid.Row="0" HorizontalContentAlignment="Left"
                                  Content="{Binding #Root.SelectedRecordingFilename}" Opacity="0.75" />
 

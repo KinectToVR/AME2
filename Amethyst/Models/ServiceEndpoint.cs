@@ -5,7 +5,7 @@ using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Threading;
 
-namespace Amethyst.MVVM;
+namespace Amethyst.Models;
 
 public class ServiceEndpoint(string name, string guid, string path, Version version, IServiceEndpoint service)
     : INotifyPropertyChanged

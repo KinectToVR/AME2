@@ -2,14 +2,15 @@
     x:Class="Amethyst.Controls.LoadAttemptedPluginsView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:mvvm="using:Amethyst.MVVM"
+    xmlns:mvvm="using:Amethyst.Models"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:utils="clr-namespace:Amethyst.Utils"
+    xmlns:models="clr-namespace:Amethyst.Models"
     x:Name="Root">
 
     <controls:ItemsRepeater HorizontalAlignment="Stretch" ItemsSource="{Binding #Root.DisplayedPlugins}">
         <controls:ItemsRepeater.ItemTemplate>
-            <DataTemplate x:DataType="mvvm:LoadAttemptedPlugin">
+            <DataTemplate x:DataType="models:LoadAttemptedPlugin">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -18,7 +19,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="20,15,60,0"
-                          x:DataType="mvvm:LoadAttemptedPlugin"
+                          x:DataType="models:LoadAttemptedPlugin"
                           VerticalAlignment="Top" ZIndex="1" DataContext="{Binding}"
                           Tapped="ExpanderTitle_OnRightTapped" ColumnDefinitions="*,Auto">
 

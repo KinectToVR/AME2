@@ -13,6 +13,19 @@ namespace Amethyst.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
+    public MainViewModel()
+    {
+        foreach (var notice in Notices.Values)
+            notice.PropertyChanged += (_, _) => Refresh();
+
+        foreach (var tracker in AppData.Settings.TrackersVector)
+            tracker.PropertyChanged += (_, _) => Refresh();
+
+        Interfacing.ReplayManager.PropertyChanged += (_, _) => Refresh();
+        AppData.Settings.PropertyChanged += (_, _) => Refresh();
+        Shared.Events.ReloadInfoBarsEvent += (_, _) => Refresh();
+    }
+
     #region Auto-Properties
 
     // [ObservableProperty] public partial NoticeViewModel Notice { get; set; } // find by Show
@@ -195,14 +208,14 @@ public partial class MainViewModel : ObservableObject
             }
         },
         {
-            NoticeType.Playback,
-            new NoticeViewModel()
+            NoticeType.Playback, new NoticeViewModel()
             {
                 Closable = false,
                 Severity = InfoBarSeverity.Informational,
                 MessageKey = "/Main/InfoBars/Playback/Message",
                 GetShow = () => Interfacing.ReplayManager.IsPlaying,
-                GetTitle = () => string.Format(string.IsNullOrEmpty(Interfacing.ReplayManager.RecordingName) ? "" : Interfacing.ReplayManager.RecordingName)
+                GetTitle = () => "/Main/InfoBars/Playback/Title".Localized()
+                    .Format(string.IsNullOrEmpty(Interfacing.ReplayManager.RecordingName) ? "" : Interfacing.ReplayManager.RecordingName)
             }
         },
         { NoticeType.Plugin, new NoticeViewModel() },
@@ -288,6 +301,11 @@ public partial class MainViewModel : ObservableObject
 
         Interfacing.IsExitHandled = false;
         return Task.FromResult(false); // Should exit before
+    }
+
+    public void Refresh()
+    {
+        OnPropertyChanged(propertyName: null);
     }
 
     #endregion

@@ -3,12 +3,12 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using Amethyst.MVVM;
 using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using KeySharp;
 using Newtonsoft.Json;
+using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst.Classes;
 

@@ -2,7 +2,7 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Platform;
 
-namespace Amethyst.MVVM;
+namespace Amethyst.Models;
 
 public class ViewModelBase : INotifyPropertyChanged
 {

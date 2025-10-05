@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using System.Runtime.Loader;
 
-namespace Amethyst.MVVM;
+namespace Amethyst.Models;
 
 public class ModuleAssemblyLoadContext : AssemblyLoadContext
 {

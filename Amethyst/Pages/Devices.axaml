@@ -4,10 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:controls="using:Amethyst.Controls"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:models="clr-namespace:Amethyst.Models"
     Loaded="Page_Loaded" x:Name="Root"
     mc:Ignorable="d" Background="Transparent"
     d:DesignHeight="800" d:DesignWidth="1000">
@@ -93,7 +93,7 @@
                     </ListBox.ItemsPanel>
                     
                     <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="mvvm:TrackingDevice">
+                        <DataTemplate x:DataType="models:TrackingDevice">
                             <Border Height="60" Margin="-15,0,-11,0" Padding="18,5,3,5" CornerRadius="4"
                                     Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
                                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">

@@ -1,4 +1,5 @@
 ﻿using Amethyst.Utils;
+using Amethyst.ViewModels;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
@@ -44,6 +45,8 @@ public static class Shared
         public static RaisedEvent RequestJointSettingsRefreshEvent;
         public static RaisedEvent RequestReloadRemoteDevicesEvent;
 
+        public static EventHandler<bool> OnAllowNavigationChanged;
+
         public static void RequestInterfaceReload(bool all = true)
         {
             if (!General.GeneralTabSetupFinished)
@@ -72,6 +75,17 @@ public static class Shared
         // Vector of std.pair holding the Navigation Tag and the relative Navigation Page.
         public static List<(string Tag, Type Page)> Pages;
 
+        public static MainViewModel Context;
+        
+        // Info bars
+        public static NoticeViewModel PluginsUpdatePendingInfoBar => Context.Notices[NoticeType.PluginsUpdatePending];
+        public static NoticeViewModel PluginsInstallInfoBar => Context.Notices[NoticeType.PluginsInstall];
+        public static NoticeViewModel PluginsUninstallInfoBar => Context.Notices[NoticeType.PluginsUninstall];
+        public static NoticeViewModel NoticeInfoBar => Context.Notices[NoticeType.NoticeInfo];
+        public static NoticeViewModel ReloadInfoBar => Context.Notices[NoticeType.Reload];
+        public static NoticeViewModel UpdateDownloadingInfoBar => Context.Notices[NoticeType.UpdateDownloading];
+        public static NoticeViewModel UpdateInfoBar => Context.Notices[NoticeType.Update];
+
         // Main Window
         public static Mutex ApplicationMultiInstanceMutex;
         public static bool MainWindowLoaded = false;
@@ -79,29 +93,21 @@ public static class Shared
         public static Window Window;
 
         public static Grid
-            InterfaceBlockerGrid, NavigationBlockerGrid, MainGrid;
+            InterfaceBlockerGrid, MainGrid;
 
         public static NavigationView MainNavigationView;
         public static Frame MainContentFrame;
-        public static TextBlock AppTitleLabel;
 
         public static SolidColorBrush
-            AttentionBrush, NeutralBrush;
-
-        public static ProgressBar PluginsUpdatePendingProgressBar;
-
-        public static InfoBar
-            PluginsUpdatePendingInfoBar,
-            PluginsInstallInfoBar,
-            PluginsUninstallInfoBar,
-            PluginsUpdateInfoBar;
+            AttentionBrush, NeutralBrush, 
+            CriticalBrush, PrimaryBrush;
 
         public static Flyout EulaFlyout;
         public static TextBlock EulaHeader;
         public static MarkdownScrollViewer EulaText;
 
         public static bool EulaFlyoutResult;
-        public static SemaphoreSlim EulaFlyoutClosed = new(0);
+        public static readonly SemaphoreSlim EulaFlyoutClosed = new(0);
         public static INotificationManager NotificationManager; // TODO
 
         public static TopLevel TopLevel
@@ -139,7 +145,7 @@ public static class Shared
             Interfacing.CurrentPageClass = page.FullName; // Cache the current page tag
 
             ReloadNavigationIcons();
-            
+
             MainContentFrame.Navigate(page, null, transitionInfo);
         }
 
@@ -262,22 +268,14 @@ public static class Shared
         // General Page
         public static bool GeneralTabSetupFinished = false;
         public static ToggleButton ToggleTrackersButton;
-        public static ToggleSplitButton SkeletonToggleButton;
-        public static CheckBox ForceRenderCheckBox;
         public static MenuFlyoutItem OffsetsButton;
-
-        public static Button
-            CalibrationButton, ServiceSettingsButton;
+        public static Button CalibrationButton;
 
         public static TextBlock
             DeviceNameLabel,
             DeviceStatusLabel,
             ErrorWhatText,
             TrackingDeviceErrorLabel,
-            ServerStatusLabel,
-            ServerErrorLabel,
-            ServerErrorWhatText,
-            ForceRenderText,
             ToggleTrackersButtonText;
 
         public static Grid
@@ -285,9 +283,6 @@ public static class Shared
 
         public static Border
             ErrorWhatGrid;
-
-        public static Border
-            ServerErrorWhatGrid;
 
         public static ToggleButton
             ToggleFreezeButton;
@@ -395,10 +390,11 @@ public static class Shared
             }
         }
 
-        public static async Task ReloadSelectedDevice(bool manual, bool reconnect = false)
+        public static Task ReloadSelectedDevice(bool manual, bool reconnect = false)
         {
             // Reload the device
             ReloadSelectedDeviceSync(manual, reconnect);
+            return Task.CompletedTask;
         }
     }
 
@@ -408,8 +404,6 @@ public static class Shared
         {
             public static TeachingTip
                 InitializerTeachingTip, EndingTeachingTip;
-
-            public static InfoBar ReloadInfoBar;
         }
 
         public static class GeneralPage

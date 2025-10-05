@@ -22,7 +22,7 @@ public class Support
      }
      */
 
-    public static float QuaternionYaw(Quaternion q)
+    public static float QuaternionYaw(Quaternion q) // TODO VERIFY
     {
         // Rotate forward vector (0, 0, 1) by quaternion
         var forward = Vector3.Transform(Vector3.UnitZ, q);

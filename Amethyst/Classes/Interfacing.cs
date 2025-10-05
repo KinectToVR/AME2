@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -36,11 +37,7 @@ public static class Interfacing
     // Update check
     public static bool
         UpdateFound = false,
-        ManualUpdate = false,
         UpdatingNow = false;
-
-    // Update file
-    public static string UpdateFileName = null;
 
     // Position helpers for devices -> GUID, Pose
     public static readonly SortedDictionary<string, (Vector3 Position, Quaternion Orientation)>
@@ -92,17 +89,11 @@ public static class Interfacing
     // Amethyst language resource trees
     private static LocalisationFileJson _localResources = new(), _englishResources = new();
 
-    // Is NUX currently opened?
-    public static bool IsNuxPending = false;
-
     // Flip defines for the base device - iteration persistent
     public static bool BaseFlip = false; // Assume non flipped
 
     // Flip defines for the override device - iteration persistent
     public static bool OverrideFlip = false; // Assume non flipped
-
-    // For the relay module to override the "Relay active" bar
-    public static (string Title, string Content, string Button, Action Click, bool Closable)? RelayBarOverride = null;
 
     public static bool IsServiceEndpointPresent => ServiceEndpointStatusCode == 0;
 
@@ -1138,5 +1129,12 @@ public static class Interfacing
                 UpdateServerStatus();
             });
         }
+    }
+
+    [SuppressMessage("ReSharper", "ExplicitCallerInfoArgument")]
+    public static string Localized(this string s, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string filePath = "",
+        [CallerMemberName] string memberName = "")
+    {
+        return LocalizedJsonString(s, lineNumber, filePath, memberName);
     }
 }

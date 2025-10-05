@@ -371,10 +371,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
                 }
                 case "restartnotice" or "restartbar":
                 {
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen =
-                        !Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen;
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity =
-                        Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen ? 1 : 0;
+                    Shared.Main.ReloadInfoBar.IsOpen = !Shared.Main.ReloadInfoBar.IsOpen;
                     break; // That's all for now!
                 }
                 case "uwu" or "owo" or "omo" or "umu":

@@ -711,9 +711,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Show the first tip
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.35;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-
         MainPage.InitializerTeachingTip.IsOpen = true;
-        Interfacing.IsNuxPending = true;
     }
 
     private async void ResetButton_Click(object sender, RoutedEventArgs e)

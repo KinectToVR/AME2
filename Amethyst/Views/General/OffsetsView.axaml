@@ -1,0 +1,386 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
+             xmlns:classes="clr-namespace:Amethyst.Classes"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:pages="clr-namespace:Amethyst.Pages"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Amethyst.Views.General.OffsetsView"
+             x:DataType="viewModels:GeneralViewModel" x:Name="Root">
+    
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="560" />
+                        <RowDefinition Height="75" />
+                    </Grid.RowDefinitions>
+
+                    <TabControl Grid.Row="0" ItemsSource="{Binding #Root.EnabledTrackers}"
+                                SelectionChanged="OffsetsControlPivot_SelectionChanged">
+                        <TabControl.ItemTemplate>
+                            <DataTemplate x:DataType="classes:AppTracker">
+                                <TextBlock FontSize="26" FontWeight="Normal" Text="{Binding TrackerName}" />
+                            </DataTemplate>
+                        </TabControl.ItemTemplate>
+                        <TabControl.ContentTemplate>
+                            <DataTemplate DataType="classes:AppTracker">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="40" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+
+                                        <RowDefinition Height="30" />
+                                        <RowDefinition Height="40" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="20" />
+                                        <RowDefinition Height="50" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Text="{utils:Translate '/DevicesPage/Titles/Set/Orientation'}"
+                                        Grid.Row="1" Grid.Column="0" FontSize="20" FontWeight="Medium" />
+
+                                    <Grid Grid.Column="0" Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Z'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="360" Minimum="0"
+                                                       Value="{Binding OrientationOffsetZ, Mode=TwoWay}"
+                                                       pages:AttachedString.AttachedString="OZ"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="1" FormatString="0"
+                                                       Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Y'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="360" Minimum="0"
+                                                       Value="{Binding OrientationOffsetY, Mode=TwoWay}"
+                                                       pages:AttachedString.AttachedString="OY"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="1" FormatString="0"
+                                                       Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/X'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="360" Minimum="0"
+                                                       Value="{Binding OrientationOffsetX, Mode=TwoWay}"
+                                                       pages:AttachedString.AttachedString="OX"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="1" FormatString="0"
+                                                       Margin="10,0,0,0" />
+                                    </Grid>
+
+                                    <TextBlock
+                                        Text="{utils:Translate '/DevicesPage/Titles/Set/Position'}"
+                                        Grid.Row="8" Grid.Column="0" FontSize="20" FontWeight="Medium" />
+
+                                    <Grid Grid.Column="0" Grid.Row="9">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/X'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="1000" Minimum="-1000"
+                                                       Value="{Binding PositionOffsetX}"
+                                                       pages:AttachedString.AttachedString="PX"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="0.01" FormatString="0.00"
+                                                       Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="11">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Y'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="1000" Minimum="-1000"
+                                                       Value="{Binding PositionOffsetY}"
+                                                       pages:AttachedString.AttachedString="PY"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="0.01" FormatString="0.00"
+                                                       Margin="10,0,0,0" />
+                                    </Grid>
+                                    <Grid Grid.Column="0" Grid.Row="13">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="270" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Z'}"
+                                            VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            Grid.Column="0" Margin="20,0,0,0"
+                                            FontSize="17" FontWeight="SemiBold" />
+
+                                        <NumericUpDown Grid.Column="1"
+                                                       FontSize="26" FontWeight="Normal"
+                                                       Maximum="1000" Minimum="-1000"
+                                                       Value="{Binding PositionOffsetZ}"
+                                                       pages:AttachedString.AttachedString="PZ"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Increment="0.01" FormatString="0.00"
+                                                       Margin="10,0,0,0" />
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </TabControl.ContentTemplate>
+                    </TabControl>
+
+                    <!-- <Pivot Grid.Row="0" ItemsSource="{Binding EnabledTrackers}" -->
+                    <!--        SelectionChanged="OffsetsControlPivot_SelectionChanged"> -->
+                    <!-- 	<Pivot.HeaderTemplate> -->
+                    <!-- 		<DataTemplate x:DataType="classes:AppTracker"> -->
+                    <!-- 			<TextBlock Style="{StaticResource SubheaderTextBlockStyle}" -->
+                    <!-- 			           FontSize="26" FontWeight="Normal" Text="{Binding TrackerName}" /> -->
+                    <!-- 		</DataTemplate> -->
+                    <!-- 	</Pivot.HeaderTemplate> -->
+                    <!-- 	<Pivot.ItemTemplate> -->
+                    <!-- 		<DataTemplate x:DataType="classes:AppTracker"> -->
+                    <!-- 			<Grid> -->
+                    <!-- 				<Grid.RowDefinitions> -->
+                    <!-- 					<RowDefinition Height="20" /> -->
+                    <!-- 					<RowDefinition Height="40" /> -->
+                    <!-- 					<RowDefinition Height="50" /> -->
+                    <!-- 					<RowDefinition Height="20" /> -->
+                    <!-- 					<RowDefinition Height="50" /> -->
+                    <!-- 					<RowDefinition Height="20" /> -->
+                    <!-- 					<RowDefinition Height="50" /> -->
+                    <!-- -->
+                    <!-- 					<RowDefinition Height="30" /> -->
+                    <!-- 					<RowDefinition Height="40" /> -->
+                    <!-- 					<RowDefinition Height="50" /> -->
+                    <!-- 					<RowDefinition Height="20" /> -->
+                    <!-- 					<RowDefinition Height="50" /> -->
+                    <!-- 					<RowDefinition Height="20" /> -->
+                    <!-- 					<RowDefinition Height="50" /> -->
+                    <!-- 				</Grid.RowDefinitions> -->
+                    <!-- -->
+                    <!-- 				<TextBlock -->
+                    <!-- 					Text="{utils:Translate '/DevicesPage/Titles/Set/Orientation'}" -->
+                    <!-- 					Grid.Row="1" Grid.Column="0" FontSize="20" FontWeight="Medium" -->
+                    <!-- 					 /> -->
+                    <!-- -->
+                    <!-- 				<Grid Grid.Column="0" Grid.Row="2"> -->
+                    <!-- 					<Grid.ColumnDefinitions> -->
+                    <!-- 						<ColumnDefinition Width="*" /> -->
+                    <!-- 						<ColumnDefinition Width="270" /> -->
+                    <!-- 					</Grid.ColumnDefinitions> -->
+                    <!-- -->
+                    <!-- 					<TextBlock -->
+                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Z'}" -->
+                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
+                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
+                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
+                    <!-- -->
+                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
+                    <!-- 					           FontSize="26" FontWeight="Normal" -->
+                    <!-- 					           Maximum="360" Minimum="0" -->
+                    <!-- 					           Value="{Binding OrientationOffset.Z, Mode=TwoWay}" -->
+                    <!-- 					           local:AttachedString.AttachedString="OZ" -->
+                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
+                    <!-- 					           SpinButtonPlacementMode="Inline" -->
+                    <!-- 					           SmallChange="1" LargeChange="10" -->
+                    <!-- 					           Margin="10,0,0,0" /> -->
+                    <!-- 				</Grid> -->
+                    <!-- 				<Grid Grid.Column="0" Grid.Row="4"> -->
+                    <!-- 					<Grid.ColumnDefinitions> -->
+                    <!-- 						<ColumnDefinition Width="*" /> -->
+                    <!-- 						<ColumnDefinition Width="270" /> -->
+                    <!-- 					</Grid.ColumnDefinitions> -->
+                    <!-- -->
+                    <!-- 					<TextBlock -->
+                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Y'}" -->
+                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
+                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
+                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
+                    <!-- -->
+                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
+                    <!-- 					           FontSize="26" FontWeight="Normal" -->
+                    <!-- 					           Maximum="360" Minimum="0" -->
+                    <!-- 					           Value="{Binding OrientationOffset.Y, Mode=TwoWay}" -->
+                    <!-- 					           local:AttachedString.AttachedString="OY" -->
+                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
+                    <!-- 					           SpinButtonPlacementMode="Inline" -->
+                    <!-- 					           SmallChange="1" LargeChange="10" -->
+                    <!-- 					           Margin="10,0,0,0" /> -->
+                    <!-- 				</Grid> -->
+                    <!-- 				<Grid Grid.Column="0" Grid.Row="6"> -->
+                    <!-- 					<Grid.ColumnDefinitions> -->
+                    <!-- 						<ColumnDefinition Width="*" /> -->
+                    <!-- 						<ColumnDefinition Width="270" /> -->
+                    <!-- 					</Grid.ColumnDefinitions> -->
+                    <!-- -->
+                    <!-- 					<TextBlock -->
+                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/X'}" -->
+                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
+                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
+                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
+                    <!-- -->
+                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
+                    <!-- 					           FontSize="26" FontWeight="Normal" -->
+                    <!-- 					           Maximum="360" Minimum="0" -->
+                    <!-- 					           Value="{Binding OrientationOffset.X, Mode=TwoWay}" -->
+                    <!-- 					           local:AttachedString.AttachedString="OX" -->
+                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
+                    <!-- 					           SpinButtonPlacementMode="Inline" -->
+                    <!-- 					           SmallChange="1" LargeChange="10" -->
+                    <!-- 					           Margin="10,0,0,0" /> -->
+                    <!-- 				</Grid> -->
+                    <!-- -->
+                    <!-- 				<TextBlock -->
+                    <!-- 					Text="{utils:Translate '/DevicesPage/Titles/Set/Position'}" -->
+                    <!-- 					Grid.Row="8" Grid.Column="0" FontSize="20" FontWeight="Medium" -->
+                    <!-- 					 /> -->
+                    <!-- -->
+                    <!-- 				<Grid Grid.Column="0" Grid.Row="9"> -->
+                    <!-- 					<Grid.ColumnDefinitions> -->
+                    <!-- 						<ColumnDefinition Width="*" /> -->
+                    <!-- 						<ColumnDefinition Width="270" /> -->
+                    <!-- 					</Grid.ColumnDefinitions> -->
+                    <!-- -->
+                    <!-- 					<TextBlock -->
+                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/X'}" -->
+                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
+                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
+                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
+                    <!-- -->
+                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
+                    <!-- 					           FontSize="26" FontWeight="Normal" -->
+                    <!-- 					           Maximum="1000" Minimum="-1000" -->
+                    <!-- 					           Value="{Binding PositionOffsetRound.X}" -->
+                    <!-- 					           NumberFormatter="{StaticResource DecimalFormatter}" -->
+                    <!-- 					           local:AttachedString.AttachedString="PX" -->
+                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
+                    <!-- 					           SpinButtonPlacementMode="Inline" -->
+                    <!-- 					           SmallChange="1" LargeChange="10" -->
+                    <!-- 					           Margin="10,0,0,0" /> -->
+                    <!-- 				</Grid> -->
+                    <!-- 				<Grid Grid.Column="0" Grid.Row="11"> -->
+                    <!-- 					<Grid.ColumnDefinitions> -->
+                    <!-- 						<ColumnDefinition Width="*" /> -->
+                    <!-- 						<ColumnDefinition Width="270" /> -->
+                    <!-- 					</Grid.ColumnDefinitions> -->
+                    <!-- -->
+                    <!-- 					<TextBlock -->
+                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Y'}" -->
+                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
+                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
+                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
+                    <!-- -->
+                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
+                    <!-- 					           FontSize="26" FontWeight="Normal" -->
+                    <!-- 					           Maximum="1000" Minimum="-1000" -->
+                    <!-- 					           Value="{Binding PositionOffsetRound.Y}" -->
+                    <!-- 					           NumberFormatter="{StaticResource DecimalFormatter}" -->
+                    <!-- 					           local:AttachedString.AttachedString="PY" -->
+                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
+                    <!-- 					           SpinButtonPlacementMode="Inline" -->
+                    <!-- 					           SmallChange="1" LargeChange="10" -->
+                    <!-- 					           Margin="10,0,0,0" /> -->
+                    <!-- 				</Grid> -->
+                    <!-- 				<Grid Grid.Column="0" Grid.Row="13"> -->
+                    <!-- 					<Grid.ColumnDefinitions> -->
+                    <!-- 						<ColumnDefinition Width="*" /> -->
+                    <!-- 						<ColumnDefinition Width="270" /> -->
+                    <!-- 					</Grid.ColumnDefinitions> -->
+                    <!-- -->
+                    <!-- 					<TextBlock -->
+                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Z'}" -->
+                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
+                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
+                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
+                    <!-- -->
+                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
+                    <!-- 					           FontSize="26" FontWeight="Normal" -->
+                    <!-- 					           Maximum="1000" Minimum="-1000" -->
+                    <!-- 					           Value="{Binding PositionOffsetRound.Z}" -->
+                    <!-- 					           NumberFormatter="{StaticResource DecimalFormatter}" -->
+                    <!-- 					           local:AttachedString.AttachedString="PZ" -->
+                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
+                    <!-- 					           SpinButtonPlacementMode="Inline" -->
+                    <!-- 					           SmallChange="1" LargeChange="10" -->
+                    <!-- 					           Margin="10,0,0,0" /> -->
+                    <!-- 				</Grid> -->
+                    <!-- 			</Grid> -->
+                    <!-- 		</DataTemplate> -->
+                    <!-- 	</Pivot.ItemTemplate> -->
+                    <!-- </Pivot> -->
+
+                    <Grid Grid.Row="1" Margin="0,0,0,10" VerticalAlignment="Top" ColumnDefinitions="*,*,7">
+                        <Button Click="DiscardOffsetsButton_Click" Grid.Column="0"
+                                Content="{utils:Translate '/GeneralPage/Buttons/Discard'}"
+                                FontSize="14" HorizontalAlignment="Stretch" Height="50" FontWeight="Medium"
+                                CornerRadius="4" Margin="0,0,10,0" />
+
+                        <Button Click="SaveOffsetsButton_Click" CornerRadius="4"
+                                Content="{utils:Translate '/GeneralPage/Buttons/Save'}"
+                                FontSize="14" Height="50" Grid.Column="1" Classes="accent"
+                                FontWeight="Medium" Margin="10,0,5,0" HorizontalAlignment="Stretch" />
+                    </Grid>
+                </Grid>
+</UserControl>
+

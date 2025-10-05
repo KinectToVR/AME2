@@ -21,12 +21,14 @@ using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Scripting;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using Amethyst.ViewModels;
 using Avalonia;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
+using RestSharp;
 
 // ReSharper disable ExplicitCallerInfoArgument
 
@@ -373,7 +375,13 @@ public class PluginHost(string guid) : IAmethystHost
     // Passing null will reset the bar, and if there's no bar, passing data will show it
     public void SetRelayInfoBarOverride((string Title, string Content, string Button, Action Click, bool Closable)? infoBarData)
     {
-        RelayBarOverride = infoBarData;
+        Shared.Main.Context.Notices[NoticeType.Plugin].IsOpen = infoBarData is not null;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Title = infoBarData?.Title;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Message = infoBarData?.Content;
+        Shared.Main.Context.Notices[NoticeType.Plugin].ActionContent = infoBarData?.Button;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Action = infoBarData?.Click;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Closable = infoBarData?.Closable ?? false;
+
         Shared.Events.RefreshMainWindowEvent?.Set();
     }
 
@@ -538,11 +546,11 @@ public class CoreHost(string guid) : IDependencyInstaller.ILocalizationHost
 
 public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 {
-    // private RestClient _githubClient;
+    private RestClient _githubClient;
     private bool _updateEnqueued;
-    //
-    // private RestClient GithubClient => _githubClient ??= new RestClient(
-    //     UpdateEndpoint ?? $"{Website?.TrimEnd('/')}/releases/download/latest/"); // TODO
+
+    private RestClient GithubClient => _githubClient ??= new RestClient(
+        UpdateEndpoint ?? $"{Website?.TrimEnd('/')}/releases/download/latest/");
 
     public string Name { get; init; } = "[UNKNOWN]";
     public string Guid { get; init; } = "[INVALID]";
@@ -688,9 +696,7 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
             // and it's already been assigned at the beginning
             if (CurrentAppState == "plugins" && IsLoaded == value)
             {
-                Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
-                Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
-
+                Shared.Main.ReloadInfoBar.IsOpen = true;
                 AppSounds.PlayAppSound(value ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
             }
 
@@ -803,52 +809,49 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
     public async Task CheckUpdates()
     {
-        return; // TODO
-        //
-        // try
-        // {
-        //     // Fetch manifest details and content
-        //     var manifestResponse = await GithubClient.GetAsync(
-        //         new RestRequest("manifest.json"));
-        //
-        //     if (!manifestResponse.IsSuccessStatusCode || manifestResponse.Content is null)
-        //         throw new Exception(manifestResponse.ErrorMessage);
-        //
-        //     var manifestResult = manifestResponse.Content.TryParseJson(out var manifest);
-        //     if (!manifestResult || manifest is null)
-        //         throw new Exception("The manifest was invalid!");
-        //
-        //     // Parse the received manifest
-        //     var remoteVersion = new Version(manifest["version"]?.ToString() ?? Version.ToString());
-        //     UpdateData = (Version.CompareTo(remoteVersion) < 0, manifest["download_"]?.ToString(),
-        //         remoteVersion, manifest["changelog"]?.ToString());
-        //
-        //     // Try downloading the update if found
-        //     if (UpdateFound)
-        //     {
-        //         Logger.Info($"Trying to update {Name} to {UpdateData.Version}! Trying to download it now...");
-        //         _updateEnqueued = await ExecuteUpdates(); // Try to execute basic updates, mark as queued if succeeded
-        //     }
-        //
-        //     // Show the update notice
-        //     Dispatcher.UIThread.Post(() =>
-        //     {
-        //         // Also show in MainWindow
-        //         if (UpdateAvailable)
-        //         {
-        //             Shared.Main.PluginsUpdateInfoBar.IsOpen = true;
-        //             Shared.Main.PluginsUpdateInfoBar.Opacity = 1.0;
-        //             Shared.Events.RefreshMainWindowEvent?.Set();
-        //         }
-        //
-        //         // Notify about updates
-        //         OnPropertyChanged();
-        //     });
-        // }
-        // catch (Exception e)
-        // {
-        //     Logger.Info(e);
-        // }
+        try
+        {
+            // Fetch manifest details and content
+            var manifestResponse = await GithubClient.GetAsync(
+                new RestRequest("manifest.json"));
+
+            if (!manifestResponse.IsSuccessStatusCode || manifestResponse.Content is null)
+                throw new Exception(manifestResponse.ErrorMessage);
+
+            var manifestResult = manifestResponse.Content.TryParseJson(out var manifest);
+            if (!manifestResult || manifest is null)
+                throw new Exception("The manifest was invalid!");
+
+            // Parse the received manifest
+            var remoteVersion = new Version(manifest["version"]?.ToString() ?? Version.ToString());
+            UpdateData = (Version.CompareTo(remoteVersion) < 0, manifest["download_"]?.ToString(),
+                remoteVersion, manifest["changelog"]?.ToString());
+
+            // Try downloading the update if found
+            if (UpdateFound)
+            {
+                Logger.Info($"Trying to update {Name} to {UpdateData.Version}! Trying to download it now...");
+                _updateEnqueued = await ExecuteUpdates(); // Try to execute basic updates, mark as queued if succeeded
+            }
+
+            // Show the update notice
+            Dispatcher.UIThread.Post(() =>
+            {
+                // Also show in MainWindow
+                if (UpdateAvailable)
+                {
+                    Shared.Main.Context.Notices[NoticeType.PluginsUpdate].IsOpen = true;
+                    Shared.Events.RefreshMainWindowEvent?.Set();
+                }
+
+                // Notify about updates
+                OnPropertyChanged();
+            });
+        }
+        catch (Exception e)
+        {
+            Logger.Info(e);
+        }
     }
 
     [RelayCommand]
@@ -860,72 +863,68 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
     public async Task<bool> ExecuteUpdates()
     {
-        return false; // TODO 
-        //
-        // // Logic:
-        // // - Download the zip to where out plugin is, unpack
-        // // - Rename the zipped plugin to $({Folder}.Name).next.zip
-        // // After restart:
-        // // - Search for plugin zips matching $({Folder}.Name).next.zip
-        // // - Delete the old plugin and unpack the new one to root
-        //
-        // try
-        // {
-        //     if (string.IsNullOrEmpty(UpdateData.Download) || !LocationValid)
-        //     {
-        //         Logger.Error($"[{Name}->{UpdateData.Version}] No files to download, aborting!");
-        //         return false; // That's all
-        //     }
-        //
-        //     // Try downloading the plugin archive from the manifest
-        //     Logger.Info(
-        //         $"[{Name}->{UpdateData.Version}] Downloading the next {Name} plugin assuming it's under {UpdateData.Download}");
-        //     try
-        //     {
-        //         // Create a stream reader using the received Installer Uri
-        //         Logger.Info($"[{Name}->{UpdateData.Version}] Preparing update streams...");
-        //         await using var stream = await GithubClient.DownloadStreamAsync(new RestRequest(UpdateData.Download));
-        //
-        //         // Replace or create our installer file
-        //         Logger.Info($"[{Name}->{UpdateData.Version}] Creating the plugin archive...");
-        //         var pluginArchive = await (await StorageFolder
-        //             .GetFolderFromPathAsync(Folder)).CreateFileAsync(
-        //             $"{UpdateData.Download}", CreationCollisionOption.ReplaceExisting);
-        //
-        //         // Create an output stream and push all the available data to it
-        //         Logger.Info($"[{Name}->{UpdateData.Version}] Opening the plugin archive now...");
-        //         await using var fsPluginArchive = await pluginArchive.OpenStreamForWriteAsync();
-        //
-        //         Logger.Info($"[{Name}->{UpdateData.Version}] Trying to copy the download-able data...");
-        //         await stream!.CopyToAsync(fsPluginArchive); // The runtime will do the rest for us
-        //     }
-        //     catch (Exception e)
-        //     {
-        //         Logger.Error($"[{Name}->{UpdateData.Version}] Error downloading the plugin! Message: {e.Message}");
-        //         return false; // That's all
-        //     }
-        //
-        //     // Rename the downloaded zip to $({Folder}.Name).next.zip
-        //     Logger.Info($"[{Name}->{UpdateData.Version}] Renaming the plugin zip package...");
-        //     var updateZip = Path.Join(Folder, $"{new DirectoryInfo(Folder).Name}.next.zip");
-        //     File.Move(Path.Join(Folder, UpdateData.Download), updateZip, true);
-        //
-        //     // Register the update in the Amethyst task scheduler
-        //     Logger.Info($"[{Name}->{UpdateData.Version}] Scheduling a startup update task...");
-        //     StartupController.Controller.StartupTasks.Add(new StartupUpdateTask
-        //     {
-        //         Name = $"Update {Name} to version {UpdateData.Version}",
-        //         Priority = true, PluginFolder = Folder, UpdatePackage = updateZip
-        //     });
-        //
-        //     Logger.Info($"[{Name}->{UpdateData.Version}] Looks like that's all for now...");
-        //     return true; // That's all
-        // }
-        // catch (Exception e)
-        // {
-        //     Logger.Error(e);
-        //     return false; // That's all
-        // }
+        // Logic:
+        // - Download the zip to where out plugin is, unpack
+        // - Rename the zipped plugin to $({Folder}.Name).next.zip
+        // After restart:
+        // - Search for plugin zips matching $({Folder}.Name).next.zip
+        // - Delete the old plugin and unpack the new one to root
+
+        try
+        {
+            if (string.IsNullOrEmpty(UpdateData.Download) || !LocationValid)
+            {
+                Logger.Error($"[{Name}->{UpdateData.Version}] No files to download, aborting!");
+                return false; // That's all
+            }
+
+            // Try downloading the plugin archive from the manifest
+            Logger.Info(
+                $"[{Name}->{UpdateData.Version}] Downloading the next {Name} plugin assuming it's under {UpdateData.Download}");
+            try
+            {
+                // Create a stream reader using the received Installer Uri
+                Logger.Info($"[{Name}->{UpdateData.Version}] Preparing update streams...");
+                await using var stream = await GithubClient.DownloadStreamAsync(new RestRequest(UpdateData.Download));
+
+                // Replace or create our installer file
+                Logger.Info($"[{Name}->{UpdateData.Version}] Creating the plugin archive...");
+                var pluginArchive = await (await Shared.Storage
+                    .TryGetFolderFromPathAsync(Folder))!.CreateFileAsync($"{UpdateData.Download}");
+
+                // Create an output stream and push all the available data to it
+                Logger.Info($"[{Name}->{UpdateData.Version}] Opening the plugin archive now...");
+                await using var fsPluginArchive = await pluginArchive!.OpenWriteAsync();
+
+                Logger.Info($"[{Name}->{UpdateData.Version}] Trying to copy the download-able data...");
+                await stream!.CopyToAsync(fsPluginArchive); // The runtime will do the rest for us
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"[{Name}->{UpdateData.Version}] Error downloading the plugin! Message: {e.Message}");
+                return false; // That's all
+            }
+
+            // Rename the downloaded zip to $({Folder}.Name).next.zip
+            Logger.Info($"[{Name}->{UpdateData.Version}] Renaming the plugin zip package...");
+            var updateZip = Path.Join(Folder, $"{new DirectoryInfo(Folder).Name}.next.zip");
+            File.Move(Path.Join(Folder, UpdateData.Download), updateZip, true);
+
+            // Register the update in the Amethyst task scheduler
+            Logger.Info($"[{Name}->{UpdateData.Version}] Scheduling a startup update task...");
+            StartupController.Controller.StartupTasks.Add(new StartupUpdateTask
+            {
+                Name = $"Update {Name} to version {UpdateData.Version}", Priority = true, PluginFolder = Folder, UpdatePackage = updateZip
+            });
+
+            Logger.Info($"[{Name}->{UpdateData.Version}] Looks like that's all for now...");
+            return true; // That's all
+        }
+        catch (Exception e)
+        {
+            Logger.Error(e);
+            return false; // That's all
+        }
     }
 
     [RelayCommand]
@@ -951,7 +950,6 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
             // Also show in MainWindow
             Shared.Main.PluginsUninstallInfoBar.IsOpen = uninstallsPending;
-            Shared.Main.PluginsUninstallInfoBar.Opacity = BoolToOpacity(uninstallsPending);
             Shared.Events.RefreshMainWindowEvent?.Set();
 
             // Notify about updates
@@ -981,7 +979,6 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
             // Also show in MainWindow
             Shared.Main.PluginsUninstallInfoBar.IsOpen = uninstallsPending;
-            Shared.Main.PluginsUninstallInfoBar.Opacity = BoolToOpacity(uninstallsPending);
             Shared.Events.RefreshMainWindowEvent?.Set();
 
             // Notify about updates
@@ -1163,8 +1160,7 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
                 {
                     Dispatcher.UIThread.Post(() =>
                     {
-                        Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
-                        Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
+                        Shared.Main.ReloadInfoBar.IsOpen = true;
                     });
                 }
             }
@@ -1355,8 +1351,7 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
                 Dispatcher.UIThread.Post(() =>
                 {
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
+                    Shared.Main.ReloadInfoBar.IsOpen = true;
                 });
             }
             catch (OperationCanceledException e)
@@ -1553,8 +1548,7 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
                 Dispatcher.UIThread.Post(() =>
                 {
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
-                    Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
+                    Shared.Main.ReloadInfoBar.IsOpen = true;
                 });
             }
             catch (OperationCanceledException e)

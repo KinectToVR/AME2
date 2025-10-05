@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Remove="Assets\Sounds\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,13 +22,10 @@
   </ItemGroup>
   
 	<ItemGroup>
-		<Content Include="Strings\**">
+		<Content Include="Strings\**" Visible="False">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
-	</ItemGroup>
-
-	<ItemGroup>
-		<Content Include="Assets/Sounds\**">
+		<Content Include="Assets\Sounds\**" Visible="False">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>

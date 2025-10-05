@@ -14,6 +14,7 @@ using Amethyst.MVVM;
 using Amethyst.Pages;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
+using Amethyst.ViewModels;
 using Amethyst.Views;
 using Avalonia;
 using Avalonia.Controls;
@@ -46,83 +47,17 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
     private bool _mainPageInitFinished;
     private bool _mainPageLoadedOnce;
 
+    private MainViewModel Context => DataContext as MainViewModel;
     public AppWindow Owner { get; set; }
 
     public MainWindow()
     {
         InitializeComponent();
+        DataContext = new MainViewModel();
+        Shared.Main.Context = Context;
     }
 
     [Export(typeof(IAmethystHost))] private IAmethystHost AmethystPluginHost { get; set; }
-
-    // public double EmulationBarOpacity => ShowEmulationBar ? 1.0 : 0.0;
-    //
-    // public bool CanShowPluginsUpdatePendingBar => !PluginsUpdateInfoBar.IsOpen;
-    //
-    // public bool CanShowUpdateBar =>
-    //     !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen;
-    //
-    // public bool CanShowUpdateDownloadingBar =>
-    //     !UpdateInfoBar.IsOpen && !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen;
-    //
-    // public bool CanShowPluginsInstallBar =>
-    //     !UpdateDownloadingInfoBar.IsOpen && !UpdateInfoBar.IsOpen &&
-    //     !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen;
-    //
-    // public bool CanShowPluginsUninstallBar =>
-    //     !PluginsInstallInfoBar.IsOpen && !UpdateDownloadingInfoBar.IsOpen &&
-    //     !UpdateInfoBar.IsOpen && !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen;
-    //
-    // public bool CanShowReloadBar =>
-    //     !PluginsUninstallInfoBar.IsOpen && !PluginsInstallInfoBar.IsOpen &&
-    //     !UpdateDownloadingInfoBar.IsOpen && !UpdateInfoBar.IsOpen &&
-    //     !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen;
-    //
-    // public bool CanShowNoticeBar =>
-    //     !PluginsUninstallInfoBar.IsOpen && !PluginsInstallInfoBar.IsOpen &&
-    //     !UpdateDownloadingInfoBar.IsOpen && !UpdateInfoBar.IsOpen &&
-    //     !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen &&
-    //     !ReloadInfoBar.IsOpen;
-    //
-    // public bool CanShowEmulationBar =>
-    //     !PluginsUninstallInfoBar.IsOpen && !PluginsInstallInfoBar.IsOpen &&
-    //     !UpdateDownloadingInfoBar.IsOpen && !UpdateInfoBar.IsOpen &&
-    //     !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen &&
-    //     !ReloadInfoBar.IsOpen && !NoticeInfoBar.IsOpen;
-    //
-    // public bool CanShowPlaybackBar =>
-    //     !PluginsUninstallInfoBar.IsOpen && !PluginsInstallInfoBar.IsOpen &&
-    //     !UpdateDownloadingInfoBar.IsOpen && !UpdateInfoBar.IsOpen &&
-    //     !PluginsUpdatePendingInfoBar.IsOpen && !PluginsUpdateInfoBar.IsOpen &&
-    //     !ReloadInfoBar.IsOpen && !NoticeInfoBar.IsOpen && !EmulationBar.IsOpen;
-
-    public bool ShowRelayActiveInfoBar =>
-        AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY" ||
-        Interfacing.RelayBarOverride is not null;
-
-    public bool ShowEmulationBar =>
-        AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
-        AppPlugins.CurrentServiceEndpoint?.HeadsetPoseInternal?.Orientation is not null;
-
-    public string PlaybackTitle => string.Format(string.IsNullOrEmpty(Interfacing.ReplayManager.RecordingName)
-        ? ""
-        : Interfacing.ReplayManager.RecordingName);
-
-    public bool ShowPlaybackBar => Interfacing.ReplayManager.IsPlaying;
-    public bool ServiceIsRelay => AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
-    public bool RelayActiveInfoBarClosable => Interfacing.RelayBarOverride?.Closable ?? false;
-
-    public string RelayActiveInfoBarTitle =>
-        Interfacing.RelayBarOverride?.Title ?? "Amethyst running in relay mode!"; // TODO translate
-
-    public string RelayActiveInfoBarContent => Interfacing.RelayBarOverride?.Content ??
-                                               "All available devices will be forwarded to the receiver.";
-
-    public string RelayActiveInfoBarButtonContent => Interfacing.RelayBarOverride?.Button ?? "Relay Settings";
-    public bool ShowRelayActiveInfoBarButton => Interfacing.RelayBarOverride?.Click is not null;
-
-    public InfoBarSeverity RelayActiveBarSeverity =>
-        RelayActiveInfoBarClosable ? InfoBarSeverity.Informational : InfoBarSeverity.Warning;
 
     // MVVM stuff
     public new event PropertyChangedEventHandler PropertyChanged;
@@ -139,18 +74,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.TeachingTips.MainPage.EndingTeachingTip = EndingTeachingTip;
 
         Shared.Main.MainNavigationView = NavView;
-        Shared.Main.AppTitleLabel = AppTitleLabel;
-
         Shared.Main.InterfaceBlockerGrid = InterfaceBlockerGrid;
-        Shared.Main.NavigationBlockerGrid = NavigationBlockerGrid;
         Shared.Main.MainContentFrame = ContentFrame;
-
-        // Shared.TeachingTips.MainPage.ReloadInfoBar = ReloadInfoBar;
-        // Shared.Main.PluginsUpdatePendingProgressBar = PluginsUpdatePendingProgressBar;
-        // Shared.Main.PluginsUpdatePendingInfoBar = PluginsUpdatePendingInfoBar;
-        // Shared.Main.PluginsInstallInfoBar = PluginsInstallInfoBar;
-        // Shared.Main.PluginsUninstallInfoBar = PluginsUninstallInfoBar;
-        // Shared.Main.PluginsUpdateInfoBar = PluginsUpdateInfoBar;
 
         Shared.Main.EulaHeader = EulaHeader;
         Shared.Main.EulaText = EulaText;
@@ -170,6 +95,13 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.NavigationItems.NavViewPluginsButtonLabel = NavViewPluginsButtonLabel;
 
         Logger.Info("Setting up the main window...");
+        Shared.Events.OnAllowNavigationChanged += (_, b) =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                NavigationBlockerGrid.IsHitTestVisible = !b;
+            });
+        };
 
         Logger.Info("Making the app window available for children views... (XAML UI Window)");
         Shared.Main.Window = Owner;
@@ -182,9 +114,9 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Logger.Info("Searching for local plugins now...");
         var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
 
-        var pluginDirectoryList = Directory.Exists(localPluginsFolder)
-            ? Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList()
-            : []; // In case the folder doesn't exist, create an empty directory list
+        var pluginDirectoryList = Directory.Exists(localPluginsFolder) ?
+            Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList() :
+            []; // In case the folder doesn't exist, create an empty directory list
 
         // Search the "Plugins" AppData directory for assemblies that match the imports.
         // Iterate over all directories in Plugins dir and add all * dirs to catalogs
@@ -898,9 +830,10 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             AppData.Settings.TrackingDeviceGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
         {
             // Check against the defaults
-            var firstValidDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice)
-                ? null // Default to null for an empty default guid passed
-                : AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
+            var firstValidDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice) ?
+                null // Default to null for an empty default guid passed
+                :
+                AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
 
             // Check the device now
             if (firstValidDevice is null || firstValidDevice.TrackedJoints.Count <= 0)
@@ -1071,8 +1004,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                 Logger.Info($"What happened: {fileSystemEventArgs.ChangeType}");
                 Logger.Info($"Where: {fileSystemEventArgs.FullPath} ({fileSystemEventArgs.Name})");
 
-                Shared.TeachingTips.MainPage.ReloadInfoBar.IsOpen = true;
-                Shared.TeachingTips.MainPage.ReloadInfoBar.Opacity = 1.0;
+                Shared.Main.ReloadInfoBar.IsOpen = true;
             });
         }
 
@@ -1132,14 +1064,24 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         Shared.Main.AttentionBrush =
             new SolidColorBrush(
-                this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1)
-                    ? (result1 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua
-                    : Colors.HotPink);
+                this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1) ?
+                    (result1 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua :
+                    Colors.HotPink);
 
         Shared.Main.NeutralBrush =
-            new SolidColorBrush(this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2)
-                ? (result2 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua
-                : Colors.HotPink);
+            new SolidColorBrush(this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2) ?
+                (result2 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua :
+                Colors.HotPink);
+
+        Shared.Main.CriticalBrush =
+            this.TryFindResource("SystemFillColorCriticalBrush", ActualThemeVariant, out var result3) ?
+                (result3 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
+
+        Shared.Main.PrimaryBrush =
+            this.TryFindResource("TextFillColorPrimaryBrush", ActualThemeVariant, out var result4) ?
+                (result4 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
 
         // Request page reloads
         Shared.Events.RequestInterfaceReload();
@@ -1170,61 +1112,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         HelpIcon.Foreground = Shared.Main.NeutralBrush;
         HelpIcon.Symbol = Symbol.QuestionCircle;
-    }
-
-    private Task<bool> InstallUpdates(bool reopen = false, bool force = false)
-    {
-        try
-        {
-            if (reopen)
-            {
-                // Register the active instance of the application for restart in the update method
-                var result = RelaunchHelper.RegisterApplicationRestart(null, RelaunchHelper.RestartFlags.NONE);
-                if (result is not 0) Logger.Error($"RegisterApplicationRestart error! Result: {result}");
-            }
-
-            // Mark exit actions as handled
-            Interfacing.IsExitHandled = true;
-
-            // UpdateInfoBar.IsOpen = false;
-            // UpdateInfoBar.Opacity = 0.0;
-            // OnPropertyChanged(); // IsVisible
-            //
-            // UpdateDownloadingProgress.IsIndeterminate = true;
-            // UpdateDownloadingInfoBar.Message =
-            //     Interfacing.LocalizedJsonString("/SharedStrings/Updates/Headers/Preparing");
-            //
-            // UpdateDownloadingInfoBar.IsOpen = true;
-            // UpdateDownloadingInfoBar.Opacity = 1.0;
-            // OnPropertyChanged(); // IsVisible
-
-            // // Mark as working
-            // ISystemShell.Instance.SetTaskBarState(TaskbarProgressBarState.Indeterminate);
-            //
-            // // Update the package via the package manager now
-            // await new PackageManager().UpdatePackageAsync(
-            //     new Uri((await Interfacing.TemporaryFolder.GetFileAsync(Interfacing.UpdateFileName)).Path,
-            //         UriKind.Absolute), null,
-            //     force // Prepare update flags passed to the handler
-            //         ? DeploymentOptions.ForceApplicationShutdown | DeploymentOptions.ForceUpdateFromAnyVersion
-            //         : DeploymentOptions.ForceApplicationShutdown);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error(new Exception($"Update failed, an exception occurred. Message: {ex.Message}"));
-            Interfacing.ShowToast(
-                Interfacing.LocalizedJsonString("/SharedStrings/Updates/Statuses/Error"), ex.Message);
-
-            // UpdateInfoBar.IsOpen = false;
-            // UpdateInfoBar.Opacity = 1.0;
-            // OnPropertyChanged(); // IsVisible
-        }
-        //
-        // // Failed - go back to normal
-        // ISystemShell.Instance.FlashTaskBarState(TaskbarProgressBarState.Error);
-
-        Interfacing.IsExitHandled = false;
-        return Task.FromResult(false); // Should exit before
     }
 
     private async Task CheckUpdates(TimeSpan? delay = null)
@@ -1310,18 +1197,16 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     // Parse the loaded json
                     if (!notice.IsValid) return;
 
-                    // // Show the notice if available
-                    // NoticeInfoBar.Title = notice.Title;
-                    // NoticeInfoBar.Message = notice.Content;
-                    // NoticeInfoBar.IsClosable = notice.Closable;
-                    // NoticeInfoBar.Severity = (InfoBarSeverity)notice.Severity;
+                    // Show the notice if available
+                    Shared.Main.NoticeInfoBar.Title = notice.Title;
+                    Shared.Main.NoticeInfoBar.Message = notice.Content;
+                    Shared.Main.NoticeInfoBar.Closable = notice.Closable;
+                    Shared.Main.NoticeInfoBar.Severity = (InfoBarSeverity)notice.Severity;
 
                     if (!string.IsNullOrEmpty(notice.ButtonText))
                     {
-                        var actionButton = new Button
-                            { HorizontalAlignment = HorizontalAlignment.Right, Content = notice.ButtonText };
-
-                        actionButton.Click += async (_, _) =>
+                        Shared.Main.NoticeInfoBar.ActionContent = notice.ButtonText;
+                        Shared.Main.NoticeInfoBar.Action = async void () =>
                         {
                             try
                             {
@@ -1332,19 +1217,15 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                                 // ignored
                             }
 
-                            // Dispatcher.UIThread.Post(() =>
-                            // {
-                            //     NoticeInfoBar.Opacity = 0.0;
-                            //     NoticeInfoBar.IsOpen = false;
-                            // });
+                            Dispatcher.UIThread.Post(() =>
+                            {
+                                Shared.Main.NoticeInfoBar.IsOpen = false;
+                            });
                         };
-
-                        // NoticeInfoBar.ActionButton = actionButton;
                     }
 
-                    // // Finally show the notice
-                    // NoticeInfoBar.IsOpen = true;
-                    // NoticeInfoBar.Opacity = 1.0;
+                    // Finally show the notice
+                    Shared.Main.NoticeInfoBar.IsOpen = true;
                 }
                 catch (Exception)
                 {
@@ -1373,7 +1254,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // Just dismiss the tip
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
-        Interfacing.IsNuxPending = false;
     }
 
     private void InitializerTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
@@ -1396,58 +1276,30 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.TeachingTips.GeneralPage.ToggleTrackersTeachingTip.IsOpen = true;
     }
 
-    private async void ReloadInfoBar_CloseButtonClick(object sender, RoutedEventArgs args)
-    {
-        Logger.Info("Reload has been invoked: turning trackers off...");
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
-
-        // Mark trackers as inactive
-        Interfacing.AppTrackersInitialized = false;
-        if (Shared.General.ToggleTrackersButton is not null)
-            Shared.General.ToggleTrackersButton.IsChecked = false;
-
-        Logger.Info("Reload has been invoked: setting up exit flags...");
-
-        // Mark exiting as true
-        Interfacing.IsExitingNow = true;
-        await Task.Delay(50);
-
-        /* Restart app */
-
-        // Literals
-        Logger.Info("Reload has been invoked: trying to restart the app...");
-
-        // Restart and exit with code 0
-        await Interfacing.ExecuteAppRestart();
-
-        // Still here?
-        Logger.Fatal(new InvalidDataException("App will not be restarted due to caller process identification error."));
-
-        Interfacing.ShowToast(
-            Interfacing.LocalizedJsonString("/SharedStrings/Toasts/RestartFailed/Title"),
-            Interfacing.LocalizedJsonString("/SharedStrings/Toasts/RestartFailed"));
-
-        Interfacing.ShowServiceToast(
-            Interfacing.LocalizedJsonString("/SharedStrings/Toasts/RestartFailed/Title"),
-            Interfacing.LocalizedJsonString("/SharedStrings/Toasts/RestartFailed"));
-    }
-
     private async void NavView_Loaded(object sender, RoutedEventArgs e)
     {
         if (!_mainPageInitFinished) return; // Don't care
         Interfacing.ActualTheme = NavView.ActualThemeVariant;
 
         Shared.Main.AttentionBrush =
-            this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1)
-                ? (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua)
-                : new SolidColorBrush(Colors.HotPink);
+            this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1) ?
+                (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
 
         Shared.Main.NeutralBrush =
-            this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2)
-                ? (result2 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua)
-                : new SolidColorBrush(Colors.HotPink);
+            this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2) ?
+                (result2 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
+
+        Shared.Main.CriticalBrush =
+            this.TryFindResource("SystemFillColorCriticalBrush", ActualThemeVariant, out var result3) ?
+                (result3 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
+
+        Shared.Main.PrimaryBrush =
+            this.TryFindResource("TextFillColorPrimaryBrush", ActualThemeVariant, out var result4) ?
+                (result4 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
+                new SolidColorBrush(Colors.HotPink);
 
         // NavView doesn't load any page by default, so load home page
         NavView.SelectedItem = NavView.MenuItems[0];
@@ -1468,7 +1320,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
 
             Shared.TeachingTips.MainPage.InitializerTeachingTip.IsOpen = true;
-            Interfacing.IsNuxPending = true;
         }
 
         // Check for updates (and show)
@@ -1525,57 +1376,11 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         throw new Exception($"Failed to load page{e.SourcePageType.AssemblyQualifiedName}");
     }
 
-    private void ButtonFlyout_Opening(object sender, EventArgs e)
-    {
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-    }
-
     private void ButtonFlyout_Closing(object o,
         CancelEventArgs cancelEventArgs)
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-    }
-
-    private async void InstallNowButton_Click(object sender, RoutedEventArgs e)
-    {
-        // Try installing
-        await InstallUpdates(true);
-    }
-
-    private async void PluginsUpdateButton_Click(object sender, RoutedEventArgs e)
-    {
-        // PluginsUpdateInfoBar.IsOpen = false;
-        // PluginsUpdateInfoBar.Opacity = 0.0;
-        // OnPropertyChanged(); // IsVisible
-
-        // Mark as handled
-        Interfacing.IsExitPending = true;
-
-        // Run shutdown tasks
-        await ShutdownController.ExecuteAllTasks();
-
-        // Restart Amethyst now
-        Logger.Info("Update invoked: trying to restart the app...");
-        await Interfacing.ExecuteAppRestart(); // Try restarting ame
-    }
-
-    private async void PluginsInstallButton_Click(object sender, RoutedEventArgs e)
-    {
-        // PluginsInstallInfoBar.IsOpen = false;
-        // PluginsInstallInfoBar.Opacity = 0.0;
-        // OnPropertyChanged(); // IsVisible
-
-        // Mark as handled
-        Interfacing.IsExitPending = true;
-
-        // Run shutdown tasks
-        await ShutdownController.ExecuteAllTasks();
-
-        // Restart Amethyst now
-        Logger.Info("Update invoked: trying to restart the app...");
-        await Interfacing.ExecuteAppRestart(); // Try restarting ame
     }
 
     private async void HelpFlyoutDocsButton_Click(object sender, RoutedEventArgs e)
@@ -1613,8 +1418,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.35;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
 
-        Interfacing.IsNuxPending = true;
-
         // Load the license text
         if (File.Exists(Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Assets", "Licenses.txt")))
             LicensesText.Text = File.ReadAllText(Path.Combine(
@@ -1628,16 +1431,12 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
     {
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
-
-        Interfacing.IsNuxPending = false;
     }
 
     private void EulaFlyout_Opening(object sender, EventArgs e)
     {
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.35;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-
-        Interfacing.IsNuxPending = true;
 
         // Set the result
         Shared.Main.EulaFlyoutResult = false;
@@ -1651,7 +1450,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
 
-        Interfacing.IsNuxPending = false;
         Shared.Main.EulaFlyoutClosed?.Release();
     }
 
@@ -1757,7 +1555,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // Just dismiss the tip
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
-        Interfacing.IsNuxPending = false;
 
         // We're done
         AppData.Settings.FirstTimeTourShown = true;
@@ -1776,7 +1573,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // Unblock the interface
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
-        Interfacing.IsNuxPending = false;
 
         // We're done
         AppData.Settings.FirstTimeTourShown = true;
@@ -1792,40 +1588,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.EulaFlyout.Hide();
     }
 
-    private void InfoBar_Closing(InfoBar sender, InfoBarClosingEventArgs args)
-    {
-        if (sender is null) return;
-        sender.Opacity = 0.0;
-        sender.IsOpen = false;
-    }
-
-    private void RelayBarButton_Click(object sender, RoutedEventArgs e)
-    {
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
-        if (Interfacing.RelayBarOverride is not null)
-        {
-            Interfacing.RelayBarOverride?.Click?.Invoke();
-            return; // Don't proceed further
-        }
-
-        // Navigate to the devices page
-        Shared.Main.MainNavigationView.SelectedItem =
-            Shared.Main.MainNavigationView.MenuItems[1];
-
-        Shared.Main.NavigateToPage("settings",
-            new EntranceNavigationTransitionInfo());
-    }
-
-    // private void HeadsetCalibrationButton_OnClick(object sender, RoutedEventArgs e)
-    // {
-    //     throw new NotImplementedException();
-    // }
-
-    // private void StopPlaybackButton_OnClick(object sender, RoutedEventArgs e)
-    // {
-    //     throw new NotImplementedException(); // TODO
-    // }
-
     private void TitleBarHost_OnPointerPressed(object sender, PointerPressedEventArgs e)
     {
         Shared.Main.Window.BeginMoveDrag(e);
@@ -1838,9 +1600,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
     private void MaximizeButton_OnClick(object sender, RoutedEventArgs e)
     {
-        Shared.Main.Window.WindowState = Shared.Main.Window.WindowState is WindowState.Maximized
-            ? WindowState.Maximized
-            : WindowState.Normal;
+        Shared.Main.Window.WindowState = Shared.Main.Window.WindowState is WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
     }
 
     private void MinimizeButton_OnClick(object sender, RoutedEventArgs e)
@@ -1848,4 +1608,3 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.Window.WindowState = WindowState.Minimized;
     }
 }
-

@@ -141,7 +141,6 @@ public partial class App : Application
 
         Logger.Info($"Amethyst version: {AppData.VersionString}");
         Logger.Info($"Amethyst web API version: {AppData.ApiVersion}");
-        Logger.Info("Amethyst build commit: AZ_COMMIT_SHA");
 
         // Read saved settings
         Logger.Info("Reading base app settings...");

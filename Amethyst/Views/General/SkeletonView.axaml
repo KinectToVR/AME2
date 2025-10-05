@@ -1,0 +1,237 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:Avalonia.Labs.Controls;assembly=Avalonia.Labs.Controls"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
+             xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Amethyst.Views.General.SkeletonView"
+             x:DataType="viewModels:GeneralViewModel" x:Name="Root">
+
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+
+        <!--Skeleton canvas-->
+        <Viewbox ZIndex="-1" Stretch="UniformToFill"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 x:Name="SkeletonViewbox"
+                 SizeChanged="SkeletonViewbox_OnSizeChanged">
+            <Grid x:Name="DrawingContainerGrid" ClipToBounds="True">
+                <Canvas Width="640" Height="480" Opacity="0.0"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        x:Name="SkeletonDrawingCanvas"
+                        Loaded="SkeletonDrawingCanvas_Loaded">
+                    <Canvas.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                              Easing="CircularEaseInOut" />
+                        </Transitions>
+                    </Canvas.Transitions>
+                    <Canvas.Clip>
+                        <RectangleGeometry Rect="0,0,10000000,10000000" />
+                    </Canvas.Clip>
+                </Canvas>
+
+                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      x:Name="CanvasGrid" Opacity="0.0" ZIndex="-1">
+                    <Grid.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                              Easing="CircularEaseInOut" />
+                        </Transitions>
+                    </Grid.Transitions>
+                    <controls:SKCanvasView HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Width="640" Height="480" PaintSurface="OnPaintSurface"
+                                           x:Name="CanvasView" />
+                </Grid>
+            </Grid>
+        </Viewbox>
+
+        <!--Background-->
+        <Grid Background="Black" ZIndex="-2"
+              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+
+        <!--No Skeleton-->
+        <Viewbox HorizontalAlignment="Stretch" Margin="20"
+                 VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
+            <Border Padding="35, 20,35,23" CornerRadius="25" x:Name="NoSkeletonNotice">
+                <Border.Background>
+                    <!-- <media:BackdropBlurBrush Amount="25.0" /> -->
+                    <SolidColorBrush Color="#80000000" />
+                </Border.Background>
+
+                <Border.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                          Easing="CircularEaseInOut" />
+                    </Transitions>
+                </Border.Transitions>
+
+                <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="0,-10,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <controls1:FontIcon Glyph="&#xE7BA;" FontSize="45" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
+                                   Text="{utils:Translate '/GeneralPage/Captions/Preview/NoSkeleton'}" />
+                    </StackPanel>
+
+                    <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
+                               Text="{Binding NoSkeletonText}"
+                               x:Name="NoSkeletonTextNotice" TextAlignment="Center" Foreground="White" />
+                </StackPanel>
+            </Border>
+        </Viewbox>
+
+        <!--Skeleton Disabled-->
+        <Viewbox HorizontalAlignment="Stretch" Margin="20"
+                 VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
+            <Border Padding="35, 20,35,23" CornerRadius="25" x:Name="PreviewDisabledNotice">
+                <Border.Background>
+                    <!-- <media:BackdropBlurBrush Amount="25.0" /> -->
+                    <SolidColorBrush Color="#80000000" />
+                </Border.Background>
+
+                <Border.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                          Easing="CircularEaseInOut" />
+                    </Transitions>
+                </Border.Transitions>
+
+                <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="0,-10,0,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <controls1:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
+                                   Text="{utils:Translate '/GeneralPage/Captions/Preview/Disabled'}" />
+                    </StackPanel>
+
+                    <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
+                               Foreground="White" TextAlignment="Center"
+                               Text="{utils:Translate '/GeneralPage/Captions/Preview/DisabledText'}" />
+                </StackPanel>
+            </Border>
+        </Viewbox>
+
+        <!--Outta focus-->
+        <Viewbox HorizontalAlignment="Stretch" Margin="20"
+                 VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
+            <StackPanel Opacity="0.0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        x:Name="OutOfFocusNotice" Margin="0,-10,0,0">
+                <StackPanel.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                          Easing="CircularEaseInOut" />
+                    </Transitions>
+                </StackPanel.Transitions>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <controls1:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
+                               Text="{utils:Translate '/GeneralPage/Captions/Preview/NoFocus'}" />
+                </StackPanel>
+
+                <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
+                           Text="{utils:Translate '/GeneralPage/Captions/Preview/NoFocusText'}"
+                           Foreground="White" TextAlignment="Center" />
+            </StackPanel>
+        </Viewbox>
+
+        <!--Dashboard is closed-->
+        <Viewbox HorizontalAlignment="Stretch" Margin="20"
+                 VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
+            <StackPanel Opacity="0.0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        x:Name="DashboardClosedNotice" Margin="0,-10,0,0">
+                <StackPanel.Transitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                          Easing="CircularEaseInOut" />
+                    </Transitions>
+                </StackPanel.Transitions>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <controls1:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
+                               Text="{utils:Translate '/GeneralPage/Captions/Preview/NoDashboard'}" />
+                </StackPanel>
+
+                <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
+                           Foreground="White" TextAlignment="Center"
+                           Text="{utils:Translate '/GeneralPage/Captions/Preview/NoDashboardText'}" />
+            </StackPanel>
+        </Viewbox>
+
+        <StackPanel Orientation="Vertical" x:Name="TrackingStateLabelsPanel"
+                    Margin="0,0,20,20"
+                    Opacity="0.0" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Foreground="White"
+                           Text="{utils:Translate '/GeneralPage/Labels/Tracking'}"
+                           FontSize="13" FontWeight="SemiBold" Margin="0,0,8,2" />
+                <Border Height="16" Width="16" Background="White" CornerRadius="10" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0" HorizontalAlignment="Right">
+                <TextBlock Foreground="White" FontSize="13" FontWeight="SemiBold" Margin="0,0,8,2"
+                           Text="{utils:Translate '/GeneralPage/Labels/Inferred'}" />
+                <Border Height="16" Width="16" Background="{DynamicResource SystemFillColorAttentionBrush}"
+                        CornerRadius="10" />
+            </StackPanel>
+        </StackPanel>
+
+        <Grid x:Name="PreviewContainerGrid" Background="Transparent">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="20" />
+                <RowDefinition Height="35" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="35" />
+                <RowDefinition Height="20" />
+            </Grid.RowDefinitions>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MinWidth="180" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Row="1" Grid.Column="0">
+                <ToggleSplitButton Content="{Binding SkeletonToggleButtonText}"
+                                   Command="{Binding ToggledCommand}"
+                                   CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                                   IsChecked="{Binding IsSkeletonPreviewEnabled, Mode=TwoWay}"
+                                   VerticalContentAlignment="Center" FontWeight="SemiBold"
+                                   IsTabStop="False" Margin="20,0,0,0" CornerRadius="4" Padding="12,0"
+                                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch" FontSize="15"
+                                   HorizontalContentAlignment="Center">
+
+                    <ToggleSplitButton.Flyout>
+                        <Flyout Placement="Bottom"
+                                Opening="ToggleButtonFlyout_Opening"
+                                Closing="ToggleButtonFlyout_Closing">
+                            <CheckBox IsEnabled="{Binding IsSkeletonPreviewEnabled}"
+                                      Command="{Binding ToggledCommand}"
+                                      IsChecked="{Binding Settings.ForceSkeletonPreview, Mode=TwoWay}"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center"
+                                      MinWidth="0" MinHeight="0" Margin="0,2,0,0"
+                                      Content="{utils:Translate '/GeneralPage/Captions/Preview/Force'}" />
+                        </Flyout>
+                    </ToggleSplitButton.Flyout>
+                </ToggleSplitButton>
+            </Grid>
+
+            <Grid Grid.Row="1" Grid.Column="1">
+                <ToggleButton x:Name="CameraToggleButton" Click="CameraToggleButton_Click"
+                              IsVisible="{Binding DeviceSupportsCamera}"
+                              IsChecked="False" VerticalContentAlignment="Center" FontWeight="SemiBold"
+                              IsTabStop="False" Margin="10,0,0,0" CornerRadius="4"
+                              Padding="12,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <ToggleButton.Content>
+                        <avalonia:SymbolIcon Symbol="Camera" />
+                    </ToggleButton.Content>
+                </ToggleButton>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -32,6 +32,9 @@ public static class AppSounds
     // Play a desired sound
     public static void PlayAppSound(AppSoundType sound)
     {
+        Logger.Warn("App sounds are disabled. TODO");
+        return;
+        
         Task.Run(async () =>
         {
             try

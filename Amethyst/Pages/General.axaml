@@ -4,1063 +4,32 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:mvvm="using:Amethyst.MVVM" xmlns:classes="using:Amethyst.Classes"
+    xmlns:mvvm="using:Amethyst.MVVM"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
-    xmlns:pages="clr-namespace:Amethyst.Pages"
-    xmlns:controls1="clr-namespace:Avalonia.Labs.Controls;assembly=Avalonia.Labs.Controls"
+    xmlns:general="clr-namespace:Amethyst.Views.General"
+    xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
 
     Loaded="Page_Loaded" Unloaded="Page_OnUnloaded"
     mc:Ignorable="d" Background="Transparent"
     d:DesignHeight="800" d:DesignWidth="1100"
-    x:Name="Root">
+    x:Name="Root" x:DataType="viewModels:GeneralViewModel">
 
     <Grid Background="Transparent">
-        <SplitView ZIndex="1" x:Name="OffsetsView"
-                   PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
-            <SplitView.Pane>
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ZIndex="1">
+            <SplitView ZIndex="1" x:Name="OffsetsView" IsPaneOpen="False" OpenPaneLength="520"
+                       CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
+                <SplitView.Pane>
 
-                <Grid Margin="40,15" x:Name="OffsetsControlHostGrid">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" MinHeight="560" />
-                        <RowDefinition Height="75" />
-                    </Grid.RowDefinitions>
-
-                    <TabControl Grid.Row="0" ItemsSource="{Binding #Root.EnabledTrackers}"
-                                SelectionChanged="OffsetsControlPivot_SelectionChanged">
-                        <TabControl.ItemTemplate>
-                            <DataTemplate x:DataType="classes:AppTracker">
-                                <TextBlock FontSize="26" FontWeight="Normal" Text="{Binding TrackerName}" />
-                            </DataTemplate>
-                        </TabControl.ItemTemplate>
-                        <TabControl.ContentTemplate>
-                            <DataTemplate DataType="classes:AppTracker">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="20" />
-                                        <RowDefinition Height="40" />
-                                        <RowDefinition Height="50" />
-                                        <RowDefinition Height="20" />
-                                        <RowDefinition Height="50" />
-                                        <RowDefinition Height="20" />
-                                        <RowDefinition Height="50" />
-
-                                        <RowDefinition Height="30" />
-                                        <RowDefinition Height="40" />
-                                        <RowDefinition Height="50" />
-                                        <RowDefinition Height="20" />
-                                        <RowDefinition Height="50" />
-                                        <RowDefinition Height="20" />
-                                        <RowDefinition Height="50" />
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock
-                                        Text="{utils:Translate '/DevicesPage/Titles/Set/Orientation'}"
-                                        Grid.Row="1" Grid.Column="0" FontSize="20" FontWeight="Medium" />
-
-                                    <Grid Grid.Column="0" Grid.Row="2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="270" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Z'}"
-                                            VerticalAlignment="Center" HorizontalAlignment="Left"
-                                            Grid.Column="0" Margin="20,0,0,0"
-                                            FontSize="17" FontWeight="SemiBold" />
-
-                                        <NumericUpDown Grid.Column="1"
-                                                       FontSize="26" FontWeight="Normal"
-                                                       Maximum="360" Minimum="0"
-                                                       Value="{Binding OrientationOffsetZ, Mode=TwoWay}"
-                                                       pages:AttachedString.AttachedString="OZ"
-                                                       HorizontalAlignment="Stretch"
-                                                       VerticalAlignment="Stretch"
-                                                       Increment="1" FormatString="0"
-                                                       Margin="10,0,0,0" />
-                                    </Grid>
-                                    <Grid Grid.Column="0" Grid.Row="4">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="270" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Y'}"
-                                            VerticalAlignment="Center" HorizontalAlignment="Left"
-                                            Grid.Column="0" Margin="20,0,0,0"
-                                            FontSize="17" FontWeight="SemiBold" />
-
-                                        <NumericUpDown Grid.Column="1"
-                                                       FontSize="26" FontWeight="Normal"
-                                                       Maximum="360" Minimum="0"
-                                                       Value="{Binding OrientationOffsetY, Mode=TwoWay}"
-                                                       pages:AttachedString.AttachedString="OY"
-                                                       HorizontalAlignment="Stretch"
-                                                       VerticalAlignment="Stretch"
-                                                       Increment="1" FormatString="0"
-                                                       Margin="10,0,0,0" />
-                                    </Grid>
-                                    <Grid Grid.Column="0" Grid.Row="6">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="270" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/X'}"
-                                            VerticalAlignment="Center" HorizontalAlignment="Left"
-                                            Grid.Column="0" Margin="20,0,0,0"
-                                            FontSize="17" FontWeight="SemiBold" />
-
-                                        <NumericUpDown Grid.Column="1"
-                                                       FontSize="26" FontWeight="Normal"
-                                                       Maximum="360" Minimum="0"
-                                                       Value="{Binding OrientationOffsetX, Mode=TwoWay}"
-                                                       pages:AttachedString.AttachedString="OX"
-                                                       HorizontalAlignment="Stretch"
-                                                       VerticalAlignment="Stretch"
-                                                       Increment="1" FormatString="0"
-                                                       Margin="10,0,0,0" />
-                                    </Grid>
-
-                                    <TextBlock
-                                        Text="{utils:Translate '/DevicesPage/Titles/Set/Position'}"
-                                        Grid.Row="8" Grid.Column="0" FontSize="20" FontWeight="Medium" />
-
-                                    <Grid Grid.Column="0" Grid.Row="9">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="270" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/X'}"
-                                            VerticalAlignment="Center" HorizontalAlignment="Left"
-                                            Grid.Column="0" Margin="20,0,0,0"
-                                            FontSize="17" FontWeight="SemiBold" />
-
-                                        <NumericUpDown Grid.Column="1"
-                                                       FontSize="26" FontWeight="Normal"
-                                                       Maximum="1000" Minimum="-1000"
-                                                       Value="{Binding PositionOffsetX}"
-                                                       pages:AttachedString.AttachedString="PX"
-                                                       HorizontalAlignment="Stretch"
-                                                       VerticalAlignment="Stretch"
-                                                       Increment="0.01" FormatString="0.00"
-                                                       Margin="10,0,0,0" />
-                                    </Grid>
-                                    <Grid Grid.Column="0" Grid.Row="11">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="270" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Y'}"
-                                            VerticalAlignment="Center" HorizontalAlignment="Left"
-                                            Grid.Column="0" Margin="20,0,0,0"
-                                            FontSize="17" FontWeight="SemiBold" />
-
-                                        <NumericUpDown Grid.Column="1"
-                                                       FontSize="26" FontWeight="Normal"
-                                                       Maximum="1000" Minimum="-1000"
-                                                       Value="{Binding PositionOffsetY}"
-                                                       pages:AttachedString.AttachedString="PY"
-                                                       HorizontalAlignment="Stretch"
-                                                       VerticalAlignment="Stretch"
-                                                       Increment="0.01" FormatString="0.00"
-                                                       Margin="10,0,0,0" />
-                                    </Grid>
-                                    <Grid Grid.Column="0" Grid.Row="13">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="270" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Z'}"
-                                            VerticalAlignment="Center" HorizontalAlignment="Left"
-                                            Grid.Column="0" Margin="20,0,0,0"
-                                            FontSize="17" FontWeight="SemiBold" />
-
-                                        <NumericUpDown Grid.Column="1"
-                                                       FontSize="26" FontWeight="Normal"
-                                                       Maximum="1000" Minimum="-1000"
-                                                       Value="{Binding PositionOffsetZ}"
-                                                       pages:AttachedString.AttachedString="PZ"
-                                                       HorizontalAlignment="Stretch"
-                                                       VerticalAlignment="Stretch"
-                                                       Increment="0.01" FormatString="0.00"
-                                                       Margin="10,0,0,0" />
-                                    </Grid>
-                                </Grid>
-                            </DataTemplate>
-                        </TabControl.ContentTemplate>
-                    </TabControl>
-
-                    <!-- <Pivot Grid.Row="0" ItemsSource="{Binding EnabledTrackers}" -->
-                    <!--        SelectionChanged="OffsetsControlPivot_SelectionChanged"> -->
-                    <!-- 	<Pivot.HeaderTemplate> -->
-                    <!-- 		<DataTemplate x:DataType="classes:AppTracker"> -->
-                    <!-- 			<TextBlock Style="{StaticResource SubheaderTextBlockStyle}" -->
-                    <!-- 			           FontSize="26" FontWeight="Normal" Text="{Binding TrackerName}" /> -->
-                    <!-- 		</DataTemplate> -->
-                    <!-- 	</Pivot.HeaderTemplate> -->
-                    <!-- 	<Pivot.ItemTemplate> -->
-                    <!-- 		<DataTemplate x:DataType="classes:AppTracker"> -->
-                    <!-- 			<Grid> -->
-                    <!-- 				<Grid.RowDefinitions> -->
-                    <!-- 					<RowDefinition Height="20" /> -->
-                    <!-- 					<RowDefinition Height="40" /> -->
-                    <!-- 					<RowDefinition Height="50" /> -->
-                    <!-- 					<RowDefinition Height="20" /> -->
-                    <!-- 					<RowDefinition Height="50" /> -->
-                    <!-- 					<RowDefinition Height="20" /> -->
-                    <!-- 					<RowDefinition Height="50" /> -->
-                    <!-- -->
-                    <!-- 					<RowDefinition Height="30" /> -->
-                    <!-- 					<RowDefinition Height="40" /> -->
-                    <!-- 					<RowDefinition Height="50" /> -->
-                    <!-- 					<RowDefinition Height="20" /> -->
-                    <!-- 					<RowDefinition Height="50" /> -->
-                    <!-- 					<RowDefinition Height="20" /> -->
-                    <!-- 					<RowDefinition Height="50" /> -->
-                    <!-- 				</Grid.RowDefinitions> -->
-                    <!-- -->
-                    <!-- 				<TextBlock -->
-                    <!-- 					Text="{utils:Translate '/DevicesPage/Titles/Set/Orientation'}" -->
-                    <!-- 					Grid.Row="1" Grid.Column="0" FontSize="20" FontWeight="Medium" -->
-                    <!-- 					 /> -->
-                    <!-- -->
-                    <!-- 				<Grid Grid.Column="0" Grid.Row="2"> -->
-                    <!-- 					<Grid.ColumnDefinitions> -->
-                    <!-- 						<ColumnDefinition Width="*" /> -->
-                    <!-- 						<ColumnDefinition Width="270" /> -->
-                    <!-- 					</Grid.ColumnDefinitions> -->
-                    <!-- -->
-                    <!-- 					<TextBlock -->
-                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Z'}" -->
-                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
-                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
-                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
-                    <!-- -->
-                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
-                    <!-- 					           FontSize="26" FontWeight="Normal" -->
-                    <!-- 					           Maximum="360" Minimum="0" -->
-                    <!-- 					           Value="{Binding OrientationOffset.Z, Mode=TwoWay}" -->
-                    <!-- 					           local:AttachedString.AttachedString="OZ" -->
-                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
-                    <!-- 					           SpinButtonPlacementMode="Inline" -->
-                    <!-- 					           SmallChange="1" LargeChange="10" -->
-                    <!-- 					           Margin="10,0,0,0" /> -->
-                    <!-- 				</Grid> -->
-                    <!-- 				<Grid Grid.Column="0" Grid.Row="4"> -->
-                    <!-- 					<Grid.ColumnDefinitions> -->
-                    <!-- 						<ColumnDefinition Width="*" /> -->
-                    <!-- 						<ColumnDefinition Width="270" /> -->
-                    <!-- 					</Grid.ColumnDefinitions> -->
-                    <!-- -->
-                    <!-- 					<TextBlock -->
-                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/Y'}" -->
-                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
-                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
-                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
-                    <!-- -->
-                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
-                    <!-- 					           FontSize="26" FontWeight="Normal" -->
-                    <!-- 					           Maximum="360" Minimum="0" -->
-                    <!-- 					           Value="{Binding OrientationOffset.Y, Mode=TwoWay}" -->
-                    <!-- 					           local:AttachedString.AttachedString="OY" -->
-                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
-                    <!-- 					           SpinButtonPlacementMode="Inline" -->
-                    <!-- 					           SmallChange="1" LargeChange="10" -->
-                    <!-- 					           Margin="10,0,0,0" /> -->
-                    <!-- 				</Grid> -->
-                    <!-- 				<Grid Grid.Column="0" Grid.Row="6"> -->
-                    <!-- 					<Grid.ColumnDefinitions> -->
-                    <!-- 						<ColumnDefinition Width="*" /> -->
-                    <!-- 						<ColumnDefinition Width="270" /> -->
-                    <!-- 					</Grid.ColumnDefinitions> -->
-                    <!-- -->
-                    <!-- 					<TextBlock -->
-                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Orientation/X'}" -->
-                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
-                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
-                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
-                    <!-- -->
-                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
-                    <!-- 					           FontSize="26" FontWeight="Normal" -->
-                    <!-- 					           Maximum="360" Minimum="0" -->
-                    <!-- 					           Value="{Binding OrientationOffset.X, Mode=TwoWay}" -->
-                    <!-- 					           local:AttachedString.AttachedString="OX" -->
-                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
-                    <!-- 					           SpinButtonPlacementMode="Inline" -->
-                    <!-- 					           SmallChange="1" LargeChange="10" -->
-                    <!-- 					           Margin="10,0,0,0" /> -->
-                    <!-- 				</Grid> -->
-                    <!-- -->
-                    <!-- 				<TextBlock -->
-                    <!-- 					Text="{utils:Translate '/DevicesPage/Titles/Set/Position'}" -->
-                    <!-- 					Grid.Row="8" Grid.Column="0" FontSize="20" FontWeight="Medium" -->
-                    <!-- 					 /> -->
-                    <!-- -->
-                    <!-- 				<Grid Grid.Column="0" Grid.Row="9"> -->
-                    <!-- 					<Grid.ColumnDefinitions> -->
-                    <!-- 						<ColumnDefinition Width="*" /> -->
-                    <!-- 						<ColumnDefinition Width="270" /> -->
-                    <!-- 					</Grid.ColumnDefinitions> -->
-                    <!-- -->
-                    <!-- 					<TextBlock -->
-                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/X'}" -->
-                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
-                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
-                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
-                    <!-- -->
-                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
-                    <!-- 					           FontSize="26" FontWeight="Normal" -->
-                    <!-- 					           Maximum="1000" Minimum="-1000" -->
-                    <!-- 					           Value="{Binding PositionOffsetRound.X}" -->
-                    <!-- 					           NumberFormatter="{StaticResource DecimalFormatter}" -->
-                    <!-- 					           local:AttachedString.AttachedString="PX" -->
-                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
-                    <!-- 					           SpinButtonPlacementMode="Inline" -->
-                    <!-- 					           SmallChange="1" LargeChange="10" -->
-                    <!-- 					           Margin="10,0,0,0" /> -->
-                    <!-- 				</Grid> -->
-                    <!-- 				<Grid Grid.Column="0" Grid.Row="11"> -->
-                    <!-- 					<Grid.ColumnDefinitions> -->
-                    <!-- 						<ColumnDefinition Width="*" /> -->
-                    <!-- 						<ColumnDefinition Width="270" /> -->
-                    <!-- 					</Grid.ColumnDefinitions> -->
-                    <!-- -->
-                    <!-- 					<TextBlock -->
-                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Y'}" -->
-                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
-                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
-                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
-                    <!-- -->
-                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
-                    <!-- 					           FontSize="26" FontWeight="Normal" -->
-                    <!-- 					           Maximum="1000" Minimum="-1000" -->
-                    <!-- 					           Value="{Binding PositionOffsetRound.Y}" -->
-                    <!-- 					           NumberFormatter="{StaticResource DecimalFormatter}" -->
-                    <!-- 					           local:AttachedString.AttachedString="PY" -->
-                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
-                    <!-- 					           SpinButtonPlacementMode="Inline" -->
-                    <!-- 					           SmallChange="1" LargeChange="10" -->
-                    <!-- 					           Margin="10,0,0,0" /> -->
-                    <!-- 				</Grid> -->
-                    <!-- 				<Grid Grid.Column="0" Grid.Row="13"> -->
-                    <!-- 					<Grid.ColumnDefinitions> -->
-                    <!-- 						<ColumnDefinition Width="*" /> -->
-                    <!-- 						<ColumnDefinition Width="270" /> -->
-                    <!-- 					</Grid.ColumnDefinitions> -->
-                    <!-- -->
-                    <!-- 					<TextBlock -->
-                    <!-- 						Text="{utils:Translate '/GeneralPage/Captions/Offsets/Position/Z'}" -->
-                    <!-- 						VerticalAlignment="Center" HorizontalAlignment="Left" -->
-                    <!-- 						Grid.Column="0" Margin="20,0,0,0" -->
-                    <!-- 						FontSize="17" FontWeight="SemiBold" /> -->
-                    <!-- -->
-                    <!-- 					<NumberBox ValueChanged="OffsetsValueChanged" Grid.Column="1" -->
-                    <!-- 					           FontSize="26" FontWeight="Normal" -->
-                    <!-- 					           Maximum="1000" Minimum="-1000" -->
-                    <!-- 					           Value="{Binding PositionOffsetRound.Z}" -->
-                    <!-- 					           NumberFormatter="{StaticResource DecimalFormatter}" -->
-                    <!-- 					           local:AttachedString.AttachedString="PZ" -->
-                    <!-- 					           HorizontalContentAlignment="Stretch" VerticalAlignment="Stretch" -->
-                    <!-- 					           SpinButtonPlacementMode="Inline" -->
-                    <!-- 					           SmallChange="1" LargeChange="10" -->
-                    <!-- 					           Margin="10,0,0,0" /> -->
-                    <!-- 				</Grid> -->
-                    <!-- 			</Grid> -->
-                    <!-- 		</DataTemplate> -->
-                    <!-- 	</Pivot.ItemTemplate> -->
-                    <!-- </Pivot> -->
-
-                    <Grid Grid.Row="1" Margin="0,0,0,10" VerticalAlignment="Top" ColumnDefinitions="*,*,7">
-                        <Button Click="DiscardOffsetsButton_Click" Grid.Column="0"
-                                Content="{utils:Translate '/GeneralPage/Buttons/Discard'}"
-                                FontSize="14" HorizontalAlignment="Stretch" Height="50" FontWeight="Medium"
-                                CornerRadius="4" Margin="0,0,10,0" />
-
-                        <Button Click="SaveOffsetsButton_Click" CornerRadius="4"
-                                Content="{utils:Translate '/GeneralPage/Buttons/Save'}"
-                                FontSize="14" Height="50" Grid.Column="1" Classes="accent"
-                                FontWeight="Medium" Margin="10,0,5,0" HorizontalAlignment="Stretch" />
+                    <Grid Margin="40,15">
+                        <general:OffsetsView DataContext="{Binding #Root.DataContext}" />
                     </Grid>
-                </Grid>
-            </SplitView.Pane>
-        </SplitView>
-
-        <SplitView ZIndex="1" x:Name="CalibrationDeviceSelectView"
-                   PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
-            <SplitView.Pane>
-                <Grid>
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="60" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock
-                            Text="{utils:Translate '/GeneralPage/Calibration/Titles/Device'}"
-                            Margin="0,15,0,0" HorizontalAlignment="Center"
-                            FontSize="26" VerticalAlignment="Center" />
-
-                        <Grid Grid.Row="1" Margin="40,10,30,20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="50" />
-                            </Grid.RowDefinitions>
-
-                            <TreeView x:Name="TrackingDeviceTreeView" CornerRadius="5"
-                                      VerticalAlignment="Top" HorizontalAlignment="Stretch"
-
-                                      Grid.Row="0" FontSize="16" FontWeight="Bold"
-                                      SelectionMode="Single"
-                                      SelectionChanged="TrackingDeviceTreeView_ItemInvoked">
-
-                                <TreeView.ItemTemplate>
-                                    <DataTemplate x:DataType="mvvm:TrackingDevice">
-
-                                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                              Opacity="{Binding StatusOk, Converter={StaticResource BoolToOpacityHalfConverter}, FallbackValue=0.5}">
-
-                                            <Border Height="20" CornerRadius="3" Padding="5,0"
-                                                    Margin="0,-15,15,0"
-                                                    Opacity="{Binding IsBase, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    VerticalAlignment="Top" HorizontalAlignment="Right">
-                                                <Border.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </Border.Transitions>
-                                                
-                                                <TextBlock
-                                                    Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
-                                                    FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                            </Border>
-
-                                            <Border Height="20" CornerRadius="3" Padding="5,0"
-                                                    Margin="0,-15,15,0"
-                                                    Opacity="{Binding IsOverride, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    VerticalAlignment="Top" HorizontalAlignment="Right">
-                                                <Border.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </Border.Transitions>
-                                                
-                                                <TextBlock
-                                                    Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
-                                                    FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                            </Border>
-
-                                            <Border Height="20" CornerRadius="3" Padding="5,0"
-                                                    Margin="0,0,15,-18"
-                                                    Opacity="{Binding StatusError, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
-                                                    Background="{DynamicResource SystemFillColorCriticalBrush}"
-                                                    VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                                <Border.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </Border.Transitions>
-                                                
-                                                <TextBlock
-                                                    Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
-                                                    FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                            </Border>
-
-                                            <TextBlock Text="{Binding Name}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </TreeView.ItemTemplate>
-                            </TreeView>
-
-                            <Button Grid.Row="1" Click="DiscardCalibrationButton_Click" CornerRadius="4" FontSize="14"
-                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" HorizontalAlignment="Right" />
-                        </Grid>
-                    </Grid>
-                </Grid>
-            </SplitView.Pane>
-        </SplitView>
-
-        <SplitView ZIndex="2" x:Name="CalibrationModeSelectView"
-                   PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
-            <SplitView.Pane>
-                <Grid>
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="60" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock
-                            Text="{utils:Translate '/GeneralPage/Calibration/Titles/Choose'}"
-                            Margin="0,15,0,0" HorizontalAlignment="Center"
-                            FontSize="26" VerticalAlignment="Center" />
-
-                        <Grid Grid.Row="1" Margin="0,0,0,20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="50" />
-                            </Grid.RowDefinitions>
-
-                            <Button Grid.Row="0" Margin="20,20,20,10" Width="460"
-                                    Click="AutoCalibrationButton_Click" VerticalContentAlignment="Stretch"
-                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="435"
-                                      Opacity="1.0">
-                                    <Border Height="20" CornerRadius="3" Padding="5,0"
-                                            BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                            Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                            VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,7,0,0">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Captions/Recommended'}"
-                                            FontWeight="Medium"
-                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                    </Border>
-
-                                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="*" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="*" MaxHeight="30" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="*" MaxHeight="20" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="*" />
-                                        </Grid.RowDefinitions>
-
-                                        <Viewbox Width="150" Grid.Row="1">
-                                            <Grid>
-                                                <Path
-                                                    Data="M90.5967 17.9605L77.6543 10.1026L94.2944 0L94.2944 2.36035L94.2945 2.36035L94.2945 27.7164C99.7823 28.5016 104.001 33.2211 104.001 38.9261C104.001 45.1805 98.9305 50.2506 92.6761 50.2506C86.4216 50.2506 81.3516 45.1805 81.3516 38.9261C81.3516 33.3819 85.3354 28.7685 90.5967 27.7921L90.5967 17.9605Z"
-                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
-                                                    Stroke="#00000000" />
-                                                <Path
-                                                    Data="M26.3479 40.5435L26.3479 36.8457L36.9795 36.8457L36.9795 40.5435L26.3479 40.5435L26.3479 40.5435ZM67.0241 40.5435L77.6553 40.5435L77.6553 36.8457L67.0241 36.8457L67.0241 40.5435L67.0241 40.5435Z"
-                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
-                                                    Stroke="#00000000" />
-                                                <Path
-                                                    Data="M11.3245 27.6016C5.07003 27.6016 0 32.6716 0 38.9261C0 45.1805 5.07003 50.2506 11.3245 50.2506C17.579 50.2506 22.649 45.1805 22.649 38.9261C22.649 32.6716 17.579 27.6016 11.3245 27.6016L11.3245 27.6016ZM11.3253 30.8369C6.85784 30.8369 3.23633 34.4584 3.23633 38.9258C3.23633 43.3933 6.85784 47.0148 11.3253 47.0148C15.7927 47.0148 19.4142 43.3933 19.4142 38.9258C19.4142 34.4584 15.7927 30.8369 11.3253 30.8369L11.3253 30.8369Z"
-                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
-                                                    Stroke="#00000000" />
-                                                <Path
-                                                    Data="M52.0003 27.6016C45.7458 27.6016 40.6758 32.6716 40.6758 38.9261C40.6758 45.1805 45.7458 50.2506 52.0003 50.2506C58.2548 50.2506 63.3248 45.1805 63.3248 38.9261C63.3248 32.6716 58.2548 27.6016 52.0003 27.6016L52.0003 27.6016ZM52.001 30.8369C47.5336 30.8369 43.9121 34.4584 43.9121 38.9258C43.9121 43.3933 47.5336 47.0148 52.001 47.0148C56.4685 47.0148 60.09 43.3933 60.09 38.9258C60.09 34.4584 56.4685 30.8369 52.001 30.8369L52.001 30.8369Z"
-                                                    Fill="{DynamicResource FocusStrokeColorOuterBrush}"
-                                                    Stroke="#00000000" />
-                                            </Grid>
-                                        </Viewbox>
-
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Titles/Automatic'}"
-                                            HorizontalAlignment="Center" FontSize="26" FontWeight="SemiBold"
-                                            Grid.Row="3" />
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Captions/Automatic'}"
-                                            HorizontalAlignment="Center" FontSize="16" FontWeight="Medium" Grid.Row="5" />
-                                    </Grid>
-                                </Grid>
-                            </Button>
-                            <Button Grid.Row="1" Margin="20,10,20,20" Width="460"
-                                    VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                    Click="ManualCalibrationButton_Click" HorizontalAlignment="Stretch">
-                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" MaxHeight="30" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" MaxHeight="20" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <Viewbox Width="80" Grid.Row="1">
-                                        <Path
-                                            Data="M19.0293 13.5186L24.6152 7.46973L24.6152 24.9775L7.46387 24.9775L13.5215 19.3828L11.0127 16.667L2.72168 24.3232L2.68945 24.2939L2.31836 24.6953L1.53906 25.416L0.180664 26.6699L0 26.8447L0.180664 27.0107L2.31836 28.9844L2.68945 29.3867L2.72168 29.3564L11.0127 37.0137L13.5215 34.2969L7.43457 28.6758L24.6152 28.6758L24.6152 45.9316L19.0479 39.9033L16.3311 42.4121L23.9883 50.7041L23.959 50.7354L24.3584 51.1035L25.0801 51.8857L26.335 53.2441L26.5039 53.4102L26.6758 53.2441L28.6523 51.1035L29.0508 50.7354L29.0215 50.7041L36.6787 42.4121L33.9619 39.9033L28.3125 46.0205L28.3125 28.6758L45.4082 28.6758L39.3516 34.2695L41.8604 36.9854L50.1514 29.3291L50.1836 29.3584L50.5547 28.957L51.334 28.2373L52.6924 26.9824L52.8721 26.8066L52.6924 26.6426L50.5547 24.668L50.1836 24.2656L50.1514 24.2959L41.8604 16.6387L39.3516 19.3555L45.4395 24.9775L28.3125 24.9775L28.3125 7.42188L33.9434 13.5186L36.6602 11.0098L29.0029 2.71875L29.0322 2.6875L28.6328 2.31836L27.9111 1.53613L26.6563 0.178711L26.4883 0L26.3154 0.178711L24.3389 2.31836L23.9404 2.6875L23.9697 2.71875L16.3125 11.0098L19.0293 13.5186L19.0293 13.5186Z"
-                                            Fill="{DynamicResource FocusStrokeColorOuterBrush}"
-                                            Stroke="#00000000" />
-                                    </Viewbox>
-
-                                    <TextBlock
-                                        Text="{utils:Translate '/GeneralPage/Calibration/Titles/Manual'}"
-                                        HorizontalAlignment="Center" FontSize="26" FontWeight="SemiBold" Grid.Row="3" />
-
-                                    <TextBlock Grid.Row="5"
-                                               Text="{utils:Translate '/GeneralPage/Calibration/Captions/Manual'}"
-                                               HorizontalAlignment="Center" FontSize="16" FontWeight="Medium" />
-                                </Grid>
-                            </Button>
-                            <Button Grid.Row="2"
-                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Click="DiscardCalibrationButton_Click" CornerRadius="4" FontSize="14"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" Margin="0,0,30,0" HorizontalAlignment="Right" />
-                        </Grid>
-                    </Grid>
-                </Grid>
-            </SplitView.Pane>
-        </SplitView>
-
-        <SplitView ZIndex="3" x:Name="CalibrationRunningView"
-                   PaneClosing="CancelPaneClosing" IsPaneOpen="False" OpenPaneLength="520"
-                   CompactPaneLength="0" DisplayMode="Overlay" CornerRadius="10,0,0,0">
-            <SplitView.Pane>
-                <Grid>
-                    <Grid x:Name="AutoCalibrationPane">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="60" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock
-                            Text="{utils:Translate '/GeneralPage/Calibration/Headers/Automatic'}"
-                            Margin="0,15,0,0" HorizontalAlignment="Center"
-                            FontSize="26" VerticalAlignment="Center" />
-
-                        <Grid Margin="20,0,20,0" Width="460"
-                              HorizontalAlignment="Stretch" Grid.Row="1"
-                              IsVisible="{Binding #Root.CalibrationRotationOnly}">
-                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"
-                                       Text="{utils:Translate '/GeneralPage/Calibration/Subs/RotationOnly'}"
-                                       Margin="0,-4,0,-6" FontSize="16"
-                                       Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
-                        </Grid>
-
-                        <Grid Grid.Row="2" Margin="0,20,0,20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="4*" />
-                                <RowDefinition Height="50" />
-                                <RowDefinition Height="20" />
-                                <RowDefinition Height="50" />
-                                <RowDefinition Height="20" />
-                                <RowDefinition Height="45" />
-                                <RowDefinition Height="20" />
-                                <RowDefinition Height="50" />
-                            </Grid.RowDefinitions>
-
-                            <Border Margin="20,0,20,20" Width="460"
-                                    HorizontalAlignment="Stretch"
-                                    Grid.Row="0"
-
-                                    CornerRadius="4"
-                                    Background="Transparent">
-                                <Grid>
-
-                                    <!-- <MediaPlayerElement x:Name="CalibrationPreviewMediaElement" -->
-                                    <!--                     Stretch="UniformToFill" Margin="0,0,0,80" -->
-                                    <!--                     AreTransportControlsEnabled="False" -->
-                                    <!--                     HorizontalAlignment="Center" -->
-                                    <!--                     VerticalAlignment="Center" -->
-                                    <!--                     HorizontalContentAlignment="Center" -->
-                                    <!--                     VerticalContentAlignment="Center" /> -->
-
-                                    <Border Margin="0,0,0,0" Width="460" Height="80"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Bottom" Grid.Row="0"
-
-                                            CornerRadius="0,0,3,3"
-                                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="80" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <TextBlock x:Name="CalibrationCountdownLabel" HorizontalAlignment="Stretch"
-                                                       Opacity="{Binding #Root.CaptureModeManualOpacity}"
-                                                       VerticalAlignment="Stretch"
-                                                       Foreground="{DynamicResource SystemFillColorAttentionBrush}"
-                                                       Margin="0,3,0,0" Grid.Column="0"
-                                                       TextAlignment="Center"
-                                                       Text="~" FontSize="48" FontWeight="Bold">
-                                                <TextBlock.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </TextBlock.Transitions>
-                                            </TextBlock>
-
-                                            <!--Stability indicator: Scale BorderThickness from 3 to 20 for 0..1 stability-->
-                                            <!--Scale BorderBrush from White/Black to SystemFillColorAttentionBrush for 0..1-->
-                                            <!--Reset BorderThickness to 3 on pane opening and BorderBrush to White/Black-->
-                                            <!--Capture as: Stability > Target > Stability > Target > Stability...-->
-                                            <Border Grid.Column="0" Width="40" Height="40" CornerRadius="100"
-                                                    Opacity="{Binding #Root.CaptureModeAutomaticOpacity}"
-                                                    BorderThickness="4" HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}"
-                                                    x:Name="PointCaptureStabilityBorder">
-                                                <Border.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </Border.Transitions>
-                                            </Border>
-
-                                            <TextBlock x:Name="CalibrationInstructionsLabel" Grid.Column="1"
-                                                       Text="{utils:Translate '/GeneralPage/Calibration/Captions/Start'}"
-                                                       VerticalAlignment="Center" Margin="0,2,0,5"
-                                                       HorizontalAlignment="Stretch" FontSize="26"
-                                                       FontWeight="SemiBold" />
-
-                                        </Grid>
-                                    </Border>
-
-                                </Grid>
-                            </Border>
-
-                            <Grid Grid.Row="1" Margin="30,0,30,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="405" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button x:Name="StartAutoCalibrationButton" Click="StartAutoCalibrationButton_Click"
-                                        HorizontalAlignment="Stretch" Height="50" Grid.Column="0"
-                                        CornerRadius="4,0,0,4"
-                                        Content="{utils:Translate '/GeneralPage/Buttons/Calibration/Begin'}"
-                                        Classes="accent" FontWeight="SemiBold" />
-
-                                <Separator Grid.Column="1" />
-
-                                <ToggleButton Grid.Column="2"
-                                              IsChecked="{Binding #Root.CaptureModeAutomatic, Mode=TwoWay}"
-                                              x:Name="CalibrationCaptureModeToggleButton" Height="50"
-                                              BorderThickness="1"
-                                              IsCheckedChanged="CalibrationCaptureModeToggleButton_Toggled"
-                                              HorizontalAlignment="Stretch" CornerRadius="0,4,4,0">
-                                    <Grid>
-                                        <!-- <icons:FluentSymbolIcon IsVisible="{Binding #Root.CaptureModeManual}" -->
-                                        <!--                         Margin="-2,-1,0,0" Symbol="Timer24" Foreground="White" /> -->
-                                        <!-- <icons:FluentSymbolIcon IsVisible="{Binding #Root.CaptureModeAutomatic}" -->
-                                        <!--                         Margin="-1,-2,0,0" Symbol="Communication24" -->
-                                        <!--                         Foreground="{Binding #Root.CaptureToggleOnBrush}" /> -->
-                                    </Grid>
-                                </ToggleButton>
-                            </Grid>
-
-                            <Grid Margin="20,0,20,0" Width="460"
-                                  HorizontalAlignment="Stretch" Grid.Row="3"
-                                  IsVisible="{Binding #Root.CalibrationNormalMode}">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="270" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" IsTabStop="True"
-                                           FontWeight="SemiBold"
-                                           Margin="0,0,0,3" Grid.Column="0" TextAlignment="Center"
-                                           Text="{utils:Translate '/GeneralPage/Calibration/Titles/Points'}" />
-
-                                <controls:NumberBox Minimum="3" Maximum="5" Value="3" Grid.Column="1"
-                                                    x:Name="CalibrationPointsNumberBox"
-                                                    SpinButtonPlacementMode="Inline"
-                                                    Foreground="{DynamicResource FocusStrokeColorOuterBrush}"
-                                                    ValueChanged="CalibrationPointsNumberBox_ValueChanged"
-                                                    FontSize="26" FontWeight="Normal" SmallChange="1" LargeChange="1" />
-
-                            </Grid>
-
-                            <Grid Margin="20,0,20,0" Width="460"
-                                  HorizontalAlignment="Stretch" Grid.Row="5"
-                                  IsVisible="{Binding #Root.CalibrationNormalMode}">
-                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
-                                           Text="{utils:Translate '/GeneralPage/Calibration/Captions/Points'}"
-                                           Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
-
-                            <Grid Margin="20,0,20,0" Width="460"
-                                  HorizontalAlignment="Stretch" Grid.Row="3"
-                                  IsVisible="{Binding #Root.CalibrationRotationOnly}">
-                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
-                                           Text="{utils:Translate '/GeneralPage/Calibration/Captions/RotationOnly/Top'}"
-                                           Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
-
-                            <Grid Margin="20,0,20,0" Width="460"
-                                  HorizontalAlignment="Stretch" Grid.Row="5"
-                                  IsVisible="{Binding #Root.CalibrationRotationOnly}">
-                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top" FontWeight="SemiBold"
-                                           Text="{utils:Translate '/GeneralPage/Calibration/Captions/RotationOnly/Bottom'}"
-                                           Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
-
-                            <Button x:Name="DiscardAutoCalibrationButton" Grid.Row="7"
-                                    Click="DiscardCalibrationButton_Click" CornerRadius="4" FontSize="14"
-                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" Margin="0,0,30,0" HorizontalAlignment="Right" />
-                        </Grid>
-                    </Grid>
-
-                    <Grid x:Name="ManualCalibrationPane">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="60" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock
-                            Text="{utils:Translate '/GeneralPage/Calibration/Headers/Manual'}"
-                            Margin="0,15,0,0" HorizontalAlignment="Center"
-                            FontSize="26" VerticalAlignment="Center" />
-
-                        <Grid Grid.Row="1" Margin="0,0,0,20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-
-                                <RowDefinition Height="20" />
-                                <RowDefinition Height="45" />
-                                <RowDefinition Height="20" />
-                                <RowDefinition Height="50" />
-                            </Grid.RowDefinitions>
-
-                            <Border Margin="0,0,0,0" Width="460" Height="80"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Bottom" Grid.Row="0"
-
-                                    CornerRadius="4"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-
-                                <Grid Margin="10,0" VerticalAlignment="Stretch"
-                                      HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border Margin="0,0,0,0" Width="50" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="100" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Brief/Left'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <TextBlock TextWrapping="Wrap" Margin="15,0,0,5"
-                                               Text="{utils:Translate '/GeneralPage/Calibration/LabelsWhat/Brief/Left'}"
-                                               HorizontalAlignment="Stretch" FontSize="23"
-                                               VerticalAlignment="Center" Grid.Column="1" />
-                                </Grid>
-                            </Border>
-
-                            <Border Margin="0,0,0,0" Width="460" Height="80"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Bottom" Grid.Row="1"
-
-                                    CornerRadius="4"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-
-                                <Grid Margin="10,0" VerticalAlignment="Stretch"
-                                      HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border Margin="0,0,0,0" Width="50" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="100" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Brief/Right'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <TextBlock TextWrapping="Wrap" Margin="15,0,0,5"
-                                               Text="{utils:Translate '/GeneralPage/Calibration/LabelsWhat/Brief/Right'}"
-                                               HorizontalAlignment="Stretch" FontSize="23"
-                                               VerticalAlignment="Center" Grid.Column="1" />
-                                </Grid>
-                            </Border>
-
-                            <Border Margin="0,0,0,0" Width="460" Height="80"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Bottom" Grid.Row="2"
-
-                                    CornerRadius="4"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-
-                                <Grid Margin="10,0" VerticalAlignment="Stretch"
-                                      HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border x:Name="LabelFineTuneNormal" IsVisible="True"
-                                            Margin="0,0,0,0" Padding="5,0" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Left'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <Border x:Name="LabelFineTuneVive" IsVisible="False"
-                                            Margin="0,0,0,0" Padding="5,0" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Left'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <TextBlock TextWrapping="Wrap" Margin="15,0,0,5"
-                                               HorizontalAlignment="Stretch" FontSize="23"
-                                               VerticalAlignment="Center" Grid.Column="1"
-                                               Text="{utils:Translate '/GeneralPage/Calibration/LabelsWhat/Grips/Left'}" />
-                                </Grid>
-                            </Border>
-
-                            <Border Margin="0,0,0,0" Width="460" Height="80"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Bottom" Grid.Row="3"
-
-                                    CornerRadius="4"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-
-                                <Grid Margin="10,0" VerticalAlignment="Stretch"
-                                      HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border IsVisible="{Binding ElementName=LabelFineTuneNormal, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Right'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <Border IsVisible="{Binding ElementName=LabelFineTuneVive, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Grips/Right'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <TextBlock TextWrapping="Wrap" Margin="15,0,0,5"
-                                               Text="{utils:Translate '/GeneralPage/Calibration/LabelsWhat/Grips/Right'}"
-                                               HorizontalAlignment="Stretch" FontSize="23"
-                                               VerticalAlignment="Center" Grid.Column="1" />
-                                </Grid>
-                            </Border>
-
-                            <Border Margin="0,0,0,0" Width="460" Height="80"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Bottom" Grid.Row="4"
-
-                                    CornerRadius="4"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-
-                                <Grid Margin="10,0" VerticalAlignment="Stretch"
-                                      HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border IsVisible="{Binding ElementName=LabelFineTuneNormal, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Both'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <Border IsVisible="{Binding ElementName=LabelFineTuneVive, Path=IsVisible}"
-                                            Margin="0,0,0,0" Padding="5,0" Height="50"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Grid.Row="0" CornerRadius="4" BorderThickness="5"
-                                            BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}">
-                                        <TextBlock
-                                            Text="{utils:Translate '/GeneralPage/Calibration/Labels/Triggers/Both'}"
-                                            FontWeight="Bold" FontSize="27" Margin="0,0,0,4"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-
-                                    <TextBlock TextWrapping="Wrap" Margin="15,0,0,5"
-                                               Text="{utils:Translate '/GeneralPage/Calibration/LabelsWhat/Triggers'}"
-                                               HorizontalAlignment="Stretch" FontSize="23"
-                                               VerticalAlignment="Center" Grid.Column="1" />
-                                </Grid>
-                            </Border>
-
-                            <Grid Margin="20,0,20,0" Width="460"
-                                  HorizontalAlignment="Stretch" Grid.Row="6">
-                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="SemiBold"
-                                           Text="{utils:Translate '/GeneralPage/Calibration/Labels/InputsNotice'}"
-                                           Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                           TextWrapping="Wrap" />
-                            </Grid>
-
-                            <Button Grid.Row="8" Click="DiscardCalibrationButton_Click" CornerRadius="4" FontSize="14"
-                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" Margin="0,0,30,0" HorizontalAlignment="Right" />
-                        </Grid>
-                    </Grid>
-                </Grid>
-            </SplitView.Pane>
-        </SplitView>
+                </SplitView.Pane>
+            </SplitView>
+
+            <general:CalibrationView x:Name="CalibrationView" />
+        </Grid>
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -1074,29 +43,29 @@
 
                 <Grid.RowDefinitions>
                     <RowDefinition Height="60" />
-                    <RowDefinition Height="{Binding #Root.TrackingControlsGridHeight}" />
+                    <RowDefinition Height="{Binding TrackingControlsGridHeight}" />
                     <RowDefinition Height="0" />
                     <RowDefinition Height="0" />
-                    <RowDefinition Height="{Binding #Root.DeviceControlsGridHeight}" />
+                    <RowDefinition Height="{Binding DeviceControlsGridHeight}" />
                 </Grid.RowDefinitions>
 
                 <!--Standard header-->
                 <TextBlock FontWeight="SemiBold" FontSize="25" Margin="40,20,0,0" Grid.Row="0"
-                           IsVisible="{Binding #Root.ServiceNotRelay}"
+                           IsVisible="{Binding ServiceNotRelay}"
                            Text="{utils:Translate '/GeneralPage/Titles/Trackers'}" />
 
                 <!--Tracking relay header-->
                 <TextBlock FontWeight="SemiBold" FontSize="25" Margin="40,20,0,0" Grid.Row="0"
-                           IsVisible="{Binding #Root.ServiceIsRelay}"
+                           IsVisible="{Binding ServiceIsRelay}"
                            Text="{utils:Translate '/GeneralPage/Titles/Relay'}" />
 
                 <!--Forwarded devices list-->
                 <Grid HorizontalAlignment="Stretch" Grid.Row="1" VerticalAlignment="Stretch"
-                      IsVisible="{Binding #Root.ServiceIsRelay}">
+                      IsVisible="{Binding ServiceIsRelay}">
 
                     <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                   VerticalScrollBarVisibility="Visible">
-                        <controls:ItemsRepeater ItemsSource="{Binding #Root.SelectedDevices}">
+                        <controls:ItemsRepeater ItemsSource="{Binding SelectedDevices}">
                             <controls:ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="mvvm:TrackingDevice">
                                     <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
@@ -1150,7 +119,7 @@
 
                 <!--Standard tracker control buttons-->
                 <Grid HorizontalAlignment="Stretch" Grid.Row="1"
-                      IsVisible="{Binding #Root.ServiceNotRelay}">
+                      IsVisible="{Binding ServiceNotRelay}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
@@ -1167,8 +136,9 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Button FontSize="15" x:Name="CalibrationButton" Click="CalibrationButton_Click"
-                                IsVisible="True" IsEnabled="{Binding #Root.AllowCalibration}"
+                        <Button FontSize="15" x:Name="CalibrationButton"
+                                Command="{Binding #CalibrationView.OpenCalibrationPaneCommand}"
+                                IsVisible="True" IsEnabled="{Binding AllowCalibration}"
                                 Content="{utils:Translate '/GeneralPage/Buttons/Calibration/Begin'}"
                                 VerticalContentAlignment="Center" FontWeight="SemiBold" Grid.Column="0"
                                 Padding="55,0" Margin="10,10,10,10" CornerRadius="4"
@@ -1202,7 +172,7 @@
                                 <controls:FAMenuFlyout>
                                     <controls:MenuFlyoutItem x:Name="OffsetsButton" Click="OffsetsButton_Click"
                                                              Tag="offsets"
-                                                             IsEnabled="{Binding #Root.ServiceStatusOk}"
+                                                             IsEnabled="{Binding ServiceStatusOk}"
                                                              Text="{utils:Translate '/GeneralPage/Buttons/Offsets'}">
                                         <controls:MenuFlyoutItem.IconSource>
                                             <controls:SymbolIconSource Symbol="Ruler" />
@@ -1226,8 +196,9 @@
                                 VerticalAlignment="Stretch" IsVisible="False" />-->
                     </Grid>
 
-                    <ToggleButton x:Name="ToggleTrackersButton" IsCheckedChanged="ToggleTrackersButton_Toggled"
-                                  IsEnabled="{Binding #Root.ServiceStatusOk}" Opacity="1.0"
+                    <ToggleButton x:Name="ToggleTrackersButton" Command="{Binding #Root.ToggleTrackersButtonToggled}"
+                                  CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                                  IsEnabled="{Binding ServiceStatusOk}" Opacity="1.0"
                                   VerticalContentAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                   FontWeight="SemiBold" Margin="40,10" CornerRadius="4"
                                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Row="0">
@@ -1237,7 +208,7 @@
                                                   Easing="CircularEaseInOut" />
                             </Transitions>
                         </ToggleButton.Transitions>
-                        
+
                         <ToggleButton.Content>
                             <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                 <TextBlock x:Name="ToggleTrackersButtonText" FontSize="15"
@@ -1263,7 +234,7 @@
                     <StackPanel Orientation="Vertical" VerticalAlignment="Bottom" Margin="0,0,0,20">
 
                         <StackPanel Orientation="Vertical" VerticalAlignment="Bottom" Margin="0,0,5,0"
-                                    IsVisible="{Binding #Root.ServiceNotRelay}">
+                                    IsVisible="{Binding ServiceNotRelay}">
                             <Grid x:Name="DeviceTitleContainer" HorizontalAlignment="Stretch">
                                 <TextBlock FontWeight="SemiBold" FontSize="25"
                                            Text="{utils:Translate '/GeneralPage/Titles/Device'}"
@@ -1327,8 +298,9 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Button Height="40" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                        x:Name="DeviceSettingsButton" Click="DeviceSettingsButton_Click"
-                                        Content="{Binding #Root.DeviceSettingsText}"
+                                        x:Name="DeviceSettingsButton"
+                                        Command="{Binding #Root.DeviceSettingsButtonClickedCommand}"
+                                        Content="{Binding DeviceSettingsText}"
                                         Classes="accent" FontWeight="SemiBold"
                                         Margin="40,0" FontSize="15" IsVisible="True" />
                             </Grid>
@@ -1363,12 +335,12 @@
                             <StackPanel Orientation="Horizontal" Margin="40,0,20,0">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                            FontWeight="SemiBold"
-                                           Text="{Binding #Root.ServiceStatusLabel}"
+                                           Text="{Binding ServiceStatusLabel}"
                                            Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                            FontWeight="SemiBold"
                                            Margin="5,0,0,0" x:Name="ServerStatusLabel"
-                                           Text="{Binding #Root.ServiceStatusText[0]}" />
+                                           Text="{Binding ServiceStatusText[0]}" />
                             </StackPanel>
 
                             <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
@@ -1377,7 +349,7 @@
 
                                     Padding="0,0,5,10" Width="440"
                                     Margin="0,5,0,0" CornerRadius="4"
-                                    IsVisible="{Binding #Root.ServiceStatusError}"
+                                    IsVisible="{Binding ServiceStatusError}"
                                     x:Name="ServerErrorWhatGrid">
 
                                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
@@ -1385,24 +357,25 @@
                                                FontWeight="SemiBold"
                                                Margin="10,7,0,0" FontFamily="Consolas"
                                                x:Name="ServerErrorLabel"
-                                               Text="{Binding #Root.ServiceStatusText[1]}"
-                                               IsVisible="{Binding #Root.ServiceStatusError}"
+                                               Text="{Binding ServiceStatusText[1]}"
+                                               IsVisible="{Binding ServiceStatusError}"
                                                Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
 
                                     <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
                                                FontWeight="SemiBold"
-                                               IsVisible="{Binding #Root.ServiceStatusError}"
+                                               IsVisible="{Binding ServiceStatusError}"
                                                x:Name="ServerErrorWhatText"
-                                               Text="{Binding #Root.ServiceStatusText[2]}"
+                                               Text="{Binding ServiceStatusText[2]}"
                                                Foreground="{DynamicResource SystemFillColorNeutralBrush}"
                                                Margin="10,30,5,0" TextWrapping="Wrap" />
                                 </Grid>
                             </Border>
 
                             <Button Height="40" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                    x:Name="ServiceSettingsButton" Click="ServiceSettingsButton_Click"
-                                    IsVisible="{Binding #Root.ServiceStatusError}"
-                                    Content="{Binding #Root.ServiceSettingsText}"
+                                    x:Name="ServiceSettingsButton"
+                                    Command="{Binding #Root.ServiceSettingsButtonClickedCommand}"
+                                    IsVisible="{Binding ServiceStatusError}"
+                                    Content="{Binding ServiceSettingsText}"
                                     Classes="accent"
                                     FontWeight="SemiBold" Margin="40,10" FontSize="15" />
 
@@ -1423,299 +396,10 @@
                 </ScrollViewer>
             </Grid>
 
-            <!--Skeleton canvas-->
-            <Viewbox Grid.Column="1" ZIndex="-1" Stretch="UniformToFill"
-                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                     x:Name="SkeletonViewbox"
-                     SizeChanged="SkeletonViewbox_OnSizeChanged">
-                <Grid x:Name="DrawingContainerGrid" ClipToBounds="True">
-                    <Canvas Width="640" Height="480" Opacity="0.0"
-                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                            x:Name="SkeletonDrawingCanvas"
-                            Loaded="SkeletonDrawingCanvas_Loaded">
-                        <Canvas.Transitions>
-                            <Transitions>
-                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                  Easing="CircularEaseInOut" />
-                            </Transitions>
-                        </Canvas.Transitions>
-                        <Canvas.Clip>
-                            <RectangleGeometry Rect="0,0,10000000,10000000" />
-                        </Canvas.Clip>
-                    </Canvas>
-
-                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          x:Name="CanvasGrid" Opacity="0.0" ZIndex="-1">
-                        <Grid.Transitions>
-                            <Transitions>
-                                <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                  Easing="CircularEaseInOut" />
-                            </Transitions>
-                        </Grid.Transitions>
-                        <controls1:SKCanvasView HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                Width="640" Height="480" PaintSurface="OnPaintSurface"
-                                                x:Name="CanvasView" />
-                    </Grid>
-                </Grid>
-            </Viewbox>
-
-
-            <!--Background-->
-            <Grid Background="Black" Grid.Column="1" ZIndex="-2"
-                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-
-            <!--No Skeleton-->
-            <Viewbox Grid.Column="1" HorizontalAlignment="Stretch" Margin="20"
-                     VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
-                <Border Padding="35, 20,35,23" CornerRadius="25" x:Name="NoSkeletonNotice">
-                    <Border.Background>
-                        <!-- <media:BackdropBlurBrush Amount="25.0" /> -->
-                        <SolidColorBrush Color="#80000000" />
-                    </Border.Background>
-
-                    <Border.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                              Easing="CircularEaseInOut" />
-                        </Transitions>
-                    </Border.Transitions>
-                    
-                    <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                Margin="0,-10,0,0">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <controls:FontIcon Glyph="&#xE7BA;" FontSize="45" FontWeight="Bold" Foreground="White" />
-                            <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
-                                       Text="{utils:Translate '/GeneralPage/Captions/Preview/NoSkeleton'}" />
-                        </StackPanel>
-
-                        <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
-                                   Text="{utils:Translate '/GeneralPage/Captions/Preview/NoSkeletonText'}"
-                                   x:Name="NoSkeletonTextNotice" TextAlignment="Center" Foreground="White" />
-                    </StackPanel>
-                </Border>
-            </Viewbox>
-
-            <!--Skeleton Disabled-->
-            <Viewbox Grid.Column="1" HorizontalAlignment="Stretch" Margin="20"
-                     VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
-                <Border Padding="35, 20,35,23" CornerRadius="25" x:Name="PreviewDisabledNotice">
-                    <Border.Background>
-                        <!-- <media:BackdropBlurBrush Amount="25.0" /> -->
-                        <SolidColorBrush Color="#80000000" />
-                    </Border.Background>
-
-                    <Border.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                              Easing="CircularEaseInOut" />
-                        </Transitions>
-                    </Border.Transitions>
-
-                    <StackPanel Opacity="1.0" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                Margin="0,-10,0,0">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <controls:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
-                            <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
-                                       Text="{utils:Translate '/GeneralPage/Captions/Preview/Disabled'}" />
-                        </StackPanel>
-
-                        <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
-                                   Foreground="White" TextAlignment="Center"
-                                   Text="{utils:Translate '/GeneralPage/Captions/Preview/DisabledText'}" />
-                    </StackPanel>
-                </Border>
-            </Viewbox>
-
-            <!--Outta focus-->
-            <Viewbox Grid.Column="1" HorizontalAlignment="Stretch" Margin="20"
-                     VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
-                <StackPanel Opacity="0.0" HorizontalAlignment="Center" VerticalAlignment="Center"
-                            x:Name="OutOfFocusNotice" Margin="0,-10,0,0">
-                    <StackPanel.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                              Easing="CircularEaseInOut" />
-                        </Transitions>
-                    </StackPanel.Transitions>
-
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <controls:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
-                        <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
-                                   Text="{utils:Translate '/GeneralPage/Captions/Preview/NoFocus'}" />
-                    </StackPanel>
-
-                    <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
-                               Text="{utils:Translate '/GeneralPage/Captions/Preview/NoFocusText'}"
-                               Foreground="White" TextAlignment="Center" />
-                </StackPanel>
-            </Viewbox>
-
-            <!--Dashboard is closed-->
-            <Viewbox Grid.Column="1" HorizontalAlignment="Stretch" Margin="20"
-                     VerticalAlignment="Stretch" Stretch="Uniform" StretchDirection="DownOnly">
-                <StackPanel Opacity="0.0" HorizontalAlignment="Center" VerticalAlignment="Center"
-                            x:Name="DashboardClosedNotice" Margin="0,-10,0,0">
-                    <StackPanel.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                              Easing="CircularEaseInOut" />
-                        </Transitions>
-                    </StackPanel.Transitions>
-
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <controls:FontIcon Glyph="&#xE946;" FontSize="45" FontWeight="Bold" Foreground="White" />
-                        <TextBlock Margin="10,0,0,7" FontSize="50" FontWeight="SemiBold" Foreground="White"
-                                   Text="{utils:Translate '/GeneralPage/Captions/Preview/NoDashboard'}" />
-                    </StackPanel>
-
-                    <TextBlock Margin="0,-5,0,0" FontSize="25" FontWeight="Medium" HorizontalAlignment="Center"
-                               Foreground="White" TextAlignment="Center"
-                               Text="{utils:Translate '/GeneralPage/Captions/Preview/NoDashboardText'}" />
-                </StackPanel>
-            </Viewbox>
-
-            <StackPanel Orientation="Vertical" x:Name="TrackingStateLabelsPanel"
-                        Grid.Column="1" Margin="0,0,20,20"
-                        Opacity="0.0" VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Foreground="White"
-                               Text="{utils:Translate '/GeneralPage/Labels/Tracking'}"
-                               FontSize="13" FontWeight="SemiBold" Margin="0,0,8,2" />
-                    <Border Height="16" Width="16" Background="White" CornerRadius="10" />
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" Margin="0,10,0,0" HorizontalAlignment="Right">
-                    <TextBlock Foreground="White" FontSize="13" FontWeight="SemiBold" Margin="0,0,8,2"
-                               Text="{utils:Translate '/GeneralPage/Labels/Inferred'}" />
-                    <Border Height="16" Width="16" Background="{DynamicResource SystemFillColorAttentionBrush}"
-                            CornerRadius="10" />
-                </StackPanel>
-            </StackPanel>
-
-            <Grid x:Name="PreviewContainerGrid" Background="Transparent" Grid.Column="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="20" />
-                    <RowDefinition Height="35" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="35" />
-                    <RowDefinition Height="20" />
-                </Grid.RowDefinitions>
-
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" MinWidth="180" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <Grid Grid.Row="1" Grid.Column="0">
-                    <ToggleSplitButton x:Name="SkeletonToggleButton" Click="SkeletonToggleButton_Click"
-                                       IsChecked="True" VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                       IsTabStop="False" Margin="20,0,0,0" CornerRadius="4" Padding="12,0"
-                                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch" FontSize="15"
-                                       HorizontalContentAlignment="Center">
-
-                        <ToggleSplitButton.Flyout>
-                            <Flyout Placement="Bottom"
-                                    Opening="ToggleButtonFlyout_Opening"
-                                    Closing="ToggleButtonFlyout_Closing">
-                                <Grid Margin="0,0,0,0" ColumnDefinitions="9*,2*">
-
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="1"
-                                               FontWeight="Medium" Margin="30,0,0,0"
-                                               Text="{utils:Translate '/GeneralPage/Captions/Preview/Force'}"
-                                               Grid.Column="0" x:Name="ForceRenderText" />
-                                    <CheckBox x:Name="ForceRenderCheckBox" Grid.Column="0"
-                                              IsCheckedChanged="ForceRenderCheckBox_Toggled"
-                                              HorizontalAlignment="Left" VerticalAlignment="Center"
-                                              MinWidth="0" MinHeight="0" Margin="0,2,0,0" IsChecked="False" />
-
-                                </Grid>
-                            </Flyout>
-                        </ToggleSplitButton.Flyout>
-                    </ToggleSplitButton>
-                </Grid>
-
-                <Grid Grid.Row="1" Grid.Column="1">
-                    <ToggleButton x:Name="CameraToggleButton" Click="CameraToggleButton_Click"
-                                  IsVisible="{Binding #Root.DeviceSupportsCamera}"
-                                  IsChecked="False" VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                  IsTabStop="False" Margin="10,0,0,0" CornerRadius="4"
-                                  Padding="12,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                        <ToggleButton.Content>
-                            <avalonia:SymbolIcon Symbol="Camera" />
-                        </ToggleButton.Content>
-                    </ToggleButton>
-                </Grid>
-
-                <!--Flyout for manifest and reregister errors-->
-                <FlyoutBase.AttachedFlyout>
-                    <Flyout Placement="RightEdgeAlignedBottom"
-                            Opening="ToggleButtonFlyout_Opening"
-                            Closing="ToggleButtonFlyout_Closing">
-                        <Flyout.FlyoutPresenterTheme>
-                            <ControlTheme TargetType="FlyoutPresenter">
-                                <Setter Property="CornerRadius" Value="8" />
-                                <Setter Property="Background"
-                                        Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                            </ControlTheme>
-                        </Flyout.FlyoutPresenterTheme>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-
-                            <Grid Grid.Row="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <Button FontSize="15" Click="DismissSetErrorButton_Click"
-                                        Content="{utils:Translate '/SettingsPage/Buttons/Error/Dismiss'}"
-                                        VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                        Margin="5,10,0,0" CornerRadius="4" Grid.Column="1"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch" />
-                            </Grid>
-
-                            <TextBlock FontSize="15" HorizontalAlignment="Stretch"
-                                       x:Name="SetErrorFlyoutText"
-                                       VerticalAlignment="Stretch"
-                                       Grid.Row="0" FontWeight="SemiBold"
-                                       Text="[NO CONTENT SET]" />
-
-                        </Grid>
-                    </Flyout>
-                </FlyoutBase.AttachedFlyout>
-
-            </Grid>
+            <general:SkeletonView x:Name="SkeletonView" DataContext="{Binding #Root.DataContext}" Grid.Column="1" />
         </Grid>
 
         <Grid>
-            <controls:TeachingTip x:Name="NoCalibrationTeachingTip"
-                                  Closed="NoCalibrationTeachingTip_Closed"
-                                  PreferredPlacement="Top"
-                                  IsLightDismissEnabled="True"
-                                  Title="{utils:Translate '/GeneralPage/Tips/NoCalibration/Header'}"
-                                  Subtitle="{utils:Translate '/GeneralPage/Tips/NoCalibration/Footer'}">
-                <controls:TeachingTip.IconSource>
-                    <controls:FontIconSource Glyph="&#xE7BA;" />
-                </controls:TeachingTip.IconSource>
-            </controls:TeachingTip>
-
-            <controls:TeachingTip x:Name="CaptureModeTeachingTip"
-                                  Target="{Binding ElementName=CalibrationCaptureModeToggleButton}"
-                                  Title="{utils:Translate '/NUX/CaptureTip/Title'}"
-                                  Subtitle="{utils:Translate '/NUX/CaptureTip/Content'}"
-                                  PreferredPlacement="Top"
-                                  IsLightDismissEnabled="False"
-                                  Closing="CaptureModeTeachingTip_OnClosing" />
-
             <controls:TeachingTip x:Name="CalibrationTeachingTip"
                                   Target="{Binding ElementName=ContextGridContainer}"
                                   Title="{utils:Translate '/NUX/Tip3/Title'}"
@@ -1728,7 +412,7 @@
                                   CloseButtonClick="CalibrationTeachingTip_CloseButtonClick" />
 
             <controls:TeachingTip x:Name="FreezeTrackingTeachingTip"
-                                  Closed="NoCalibrationTeachingTip_Closed"
+                                  CloseButtonCommand="{Binding AllowNavigationCommand}"
                                   Target="{Binding ElementName=ToggleFreezeButton}"
                                   PreferredPlacement="Top"
                                   IsLightDismissEnabled="True"
@@ -1742,7 +426,7 @@
             <controls:TeachingTip x:Name="ToggleTrackersTeachingTip"
                                   Target="{Binding ElementName=ToggleTrackersButton}"
                                   Title="{utils:Translate '/NUX/Tip2/Title'}"
-                                  Subtitle="{Binding #Root.AutoStartTipText}"
+                                  Subtitle="{Binding AutoStartTipText}"
                                   CloseButtonContent="{utils:Translate '/NUX/Next'}"
                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
                                   PreferredPlacement="Bottom"
@@ -1758,8 +442,8 @@
                                   ActionButtonContent="{utils:Translate '/NUX/Prev'}"
                                   PreferredPlacement="Top"
                                   IsLightDismissEnabled="False"
-                                  ActionButtonClick="StatusTeachingTip_ActionButtonClick"
-                                  CloseButtonClick="StatusTeachingTip_CloseButtonClick" />
+                                  ActionButtonCommand="{Binding #Root.StatusTeachingTipActionCommand}"
+                                  CloseButtonCommand="{Binding #Root.StatusTeachingTipClosedCommand}" />
         </Grid>
     </Grid>
 </UserControl>

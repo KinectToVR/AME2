@@ -7,8 +7,9 @@
              xmlns:mdxaml="https://github.com/whistyun/Markdown.Avalonia.Tight"
              xmlns:utils="clr-namespace:Amethyst.Utils"
              xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
+             xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Name="Root">
+             x:DataType="viewModels:MainViewModel">
 
     <Grid x:Name="RootGrid" RowDefinitions="Auto,*">
         <Grid Name="TitleBarHost" ZIndex="1"
@@ -174,170 +175,36 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- <controls:InfoBar x:Name="PluginsUpdateInfoBar" Grid.Row="0" Opacity="0.0" -->
-                <!--                   IsOpen="False" IsClosable="False" Margin="3,-5,3,3" Severity="Informational" -->
-                <!--                   Title="{utils:Translate '/SharedStrings/Updates/PluginUpdates/Title'}" -->
-                <!--                   Message="{utils:Translate '/SharedStrings/Updates/PluginUpdates/Message'}"> -->
-                <!-- -->
-                <!--     <controls:InfoBar.ActionButton> -->
-                <!--         <Button HorizontalAlignment="Right" Click="PluginsUpdateButton_Click" -->
-                <!--                 Classes="accent" -->
-                <!--                 Content="{utils:Translate '/SharedStrings/Buttons/PluginUpdates/Inspect'}" /> -->
-                <!--     </controls:InfoBar.ActionButton> -->
-                <!-- </controls:InfoBar> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowPluginsUpdatePendingBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowPluginsUpdatePendingBar}"> -->
-                <!--     <controls:InfoBar x:Name="PluginsUpdatePendingInfoBar" Opacity="0.0" -->
-                <!--                       IsOpen="False" IsClosable="False" Margin="3,-5,3,3" Severity="Informational" -->
-                <!--                       Title="{utils:Translate '/SharedStrings/Plugins/Updates/Headers/Downloading'}" -->
-                <!--                       Message="{utils:Translate '/SharedStrings/Plugins/Updates/Headers/Preparing'}"> -->
-                <!-- -->
-                <!--         <controls:InfoBar.Content> -->
-                <!--             <StackPanel Margin="-45,0,1,0" HorizontalAlignment="Stretch" Orientation="Vertical"> -->
-                <!--                 <ProgressBar x:Name="PluginsUpdatePendingProgressBar" Value="100" -->
-                <!--                              IsIndeterminate="True" HorizontalAlignment="Stretch" /> -->
-                <!--             </StackPanel> -->
-                <!--         </controls:InfoBar.Content> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowUpdateBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowUpdateBar}"> -->
-                <!--     <controls:InfoBar x:Name="UpdateInfoBar" Opacity="0.0" -->
-                <!--                       IsOpen="False" IsClosable="False" Margin="3,0,3,3" Severity="Informational" -->
-                <!--                       Title="{utils:Translate '/SharedStrings/Updates/NewUpdateFound'}" -->
-                <!--                       Message="{utils:Translate '/SharedStrings/Updates/NewUpdateMessage'}"> -->
-                <!-- -->
-                <!--         <controls:InfoBar.ActionButton> -->
-                <!--             <Button HorizontalAlignment="Right" Click="InstallNowButton_Click" -->
-                <!--                     Classes="accent" -->
-                <!--                     Content="{utils:Translate '/SharedStrings/Buttons/Updates/Install'}" /> -->
-                <!--         </controls:InfoBar.ActionButton> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowUpdateDownloadingBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowUpdateBar}"> -->
-                <!--     <controls:InfoBar x:Name="UpdateDownloadingInfoBar" Opacity="0.0" -->
-                <!--                       IsOpen="False" IsClosable="False" Margin="3,0,3,3" Severity="Informational" -->
-                <!--                       Title="{utils:Translate '/SharedStrings/Updates/Headers/Downloading'}" -->
-                <!--                       Message="{utils:Translate '/SharedStrings/Updates/Statuses/Downloading'}"> -->
-                <!-- -->
-                <!--         <controls:InfoBar.Content> -->
-                <!--             <ProgressBar x:Name="UpdateDownloadingProgress" IsIndeterminate="False" -->
-                <!--                          HorizontalAlignment="Stretch" Margin="-45,0,1,0" /> -->
-                <!--         </controls:InfoBar.Content> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowPluginsInstallBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowPluginsInstallBar}"> -->
-                <!--     <controls:InfoBar x:Name="PluginsInstallInfoBar" Grid.Row="0" Opacity="0.0" -->
-                <!--                       IsOpen="False" IsClosable="False" Margin="3,-5,3,3" Severity="Informational" -->
-                <!--                       Title="{utils:Translate '/SharedStrings/Updates/PluginInstall/Title'}" -->
-                <!--                       Message="{utils:Translate '/SharedStrings/Updates/PluginInstall/Message'}"> -->
-                <!-- -->
-                <!--         <controls:InfoBar.ActionButton> -->
-                <!--             <Button HorizontalAlignment="Right" Click="PluginsInstallButton_Click" -->
-                <!--                     Classes="accent" -->
-                <!--                     Content="{utils:Translate '/SharedStrings/Updates/PluginInstall/Action'}" /> -->
-                <!--         </controls:InfoBar.ActionButton> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowPluginsUninstallBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowPluginsUninstallBar}"> -->
-                <!--     <controls:InfoBar x:Name="PluginsUninstallInfoBar" Grid.Row="0" Opacity="0.0" -->
-                <!--                       IsOpen="False" IsClosable="False" Margin="3,-5,3,3" Severity="Informational" -->
-                <!--                       Title="{utils:Translate '/SharedStrings/Updates/PluginUninstall/Title'}" -->
-                <!--                       Message="{utils:Translate '/SharedStrings/Updates/PluginUninstall/Message'}"> -->
-                <!-- -->
-                <!--         <controls:InfoBar.ActionButton> -->
-                <!--             <Button HorizontalAlignment="Right" Click="PluginsInstallButton_Click" -->
-                <!--                     Classes="accent" -->
-                <!--                     Content="{utils:Translate '/SharedStrings/Updates/PluginUninstall/Action'}" /> -->
-                <!--         </controls:InfoBar.ActionButton> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowReloadBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowReloadBar}"> -->
-                <!--     <controls:InfoBar x:Name="ReloadInfoBar" Opacity="0.0" -->
-                <!--                       IsOpen="False" IsClosable="False" Margin="3,0,3,3" Severity="Warning" -->
-                <!--                       Title="{utils:Translate '/DevicesPage/Devices/Reload/Title'}" -->
-                <!--                       Message="{utils:Translate '/DevicesPage/Devices/Reload/Content'}"> -->
-                <!-- -->
-                <!--         <controls:InfoBar.ActionButton> -->
-                <!--             <Button HorizontalAlignment="Right" Click="ReloadInfoBar_CloseButtonClick" -->
-                <!--                     Content="{utils:Translate '/DevicesPage/Devices/Reload/Restart'}" /> -->
-                <!--         </controls:InfoBar.ActionButton> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowNoticeBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowNoticeBar}"> -->
-                <!--     <controls:InfoBar x:Name="NoticeInfoBar" Opacity="0.0" -->
-                <!--                       Closing="InfoBar_Closing" -->
-                <!--                       IsOpen="False" IsClosable="False" Margin="3,0,3,3" -->
-                <!--                       Severity="Warning" Title="?????" Message="?????"> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowEmulationBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowEmulationBar}"> -->
-                <!--     <controls:InfoBar Opacity="{Binding #Root.EmulationBarOpacity}" Closing="InfoBar_Closing" -->
-                <!--                       IsClosable="False" x:Name="EmulationBar" Severity="Informational" -->
-                <!--                       IsOpen="{Binding #Root.ShowEmulationBar}" Margin="3,0,3,3" -->
-                <!--                       Title="{utils:Translate '/Main/InfoBars/Emulation/Title'}" -->
-                <!--                       Message="{utils:Translate '/Main/InfoBars/Emulation/Message'}"> -->
-                <!-- -->
-                <!--         REMOVE -->
-                <!--         <controls:InfoBar.ActionButton> -->
-                <!--             <Button HorizontalAlignment="Right" Click="HeadsetCalibrationButton_OnClick" -->
-                <!--                     Content="{utils:Translate '/GeneralPage/Buttons/Calibration/Begin'}" /> -->
-                <!--         </controls:InfoBar.ActionButton> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <Grid Grid.Row="0" -->
-                <!--       Opacity="{Binding #Root.CanShowPlaybackBar, Converter={StaticResource BoolToOpacityConverter}}" -->
-                <!--       IsVisible="{Binding #Root.CanShowPlaybackBar}"> -->
-                <!--     <controls:InfoBar Opacity="0.0" Closing="InfoBar_Closing" IsClosable="False" -->
-                <!--                       IsOpen="{Binding #Root.ShowPlaybackBar}" Margin="3,0,3,3" Severity="Informational" -->
-                <!--                       Title="{Binding #Root.PlaybackTitle}" -->
-                <!--                       Message="{utils:Translate '/Main/InfoBars/Playback/Message'}"> -->
-                <!-- -->
-                <!--         <controls:InfoBar.ActionButton> -->
-                <!--             <Button HorizontalAlignment="Right" Click="StopPlaybackButton_OnClick" -->
-                <!--                     Content="{utils:Translate '/Main/InfoBars/Playback/Stop'}" /> -->
-                <!--         </controls:InfoBar.ActionButton> -->
-                <!--     </controls:InfoBar> -->
-                <!-- </Grid> -->
-                <!-- -->
-                <!-- <controls:InfoBar x:Name="RelayActiveInfoBar" Grid.Row="1" Opacity="1.0" -->
-                <!--                   IsOpen="{Binding #Root.ShowRelayActiveInfoBar}" -->
-                <!--                   IsClosable="{Binding #Root.RelayActiveInfoBarClosable}" -->
-                <!--                   Margin="3,-5,3,3" -->
-                <!--                   Severity="{Binding #Root.RelayActiveBarSeverity}" -->
-                <!--                   Title="{Binding #Root.RelayActiveInfoBarTitle}" -->
-                <!--                   Message="{Binding #Root.RelayActiveInfoBarContent}"> -->
-                <!-- -->
-                <!--     <controls:InfoBar.ActionButton> -->
-                <!--         <Button HorizontalAlignment="Right" Click="RelayBarButton_Click" -->
-                <!--                 IsVisible="{Binding #Root.ShowRelayActiveInfoBarButton}" -->
-                <!--                 Content="{Binding #Root.RelayActiveInfoBarButtonContent}" /> -->
-                <!--     </controls:InfoBar.ActionButton> -->
-                <!-- </controls:InfoBar> -->
-
+                <controls:InfoBar Grid.Row="0" Margin="3" Severity="{Binding Notice.Severity}"
+                                  IconSource="{Binding Notice.IconSource}"
+                                  Opacity="{Binding ShowNotice, Converter={StaticResource BoolToOpacityConverter}}"
+                                  IsOpen="{Binding ShowNotice}" IsClosable="{Binding Notice.Closable}" 
+                                  Title="{Binding Notice.Title}" Message="{Binding Notice.Message}">
+                    
+                    <controls:InfoBar.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.3"
+                                              Easing="CircularEaseInOut" />
+                        </Transitions>
+                    </controls:InfoBar.Transitions>
+                    
+                    <controls:InfoBar.ActionButton>
+                        <Button HorizontalAlignment="Right" Classes="accent"
+                                IsVisible="{Binding Notice.ActionValid}"
+                                Command="{Binding Notice.RunActionCommand}"
+                                Content="{Binding Notice.ActionContent}" />
+                    </controls:InfoBar.ActionButton>
+                    
+                    <controls:InfoBar.Content>
+                        <StackPanel Margin="-45,0,1,0" HorizontalAlignment="Stretch" Orientation="Vertical"
+                                    IsVisible="{Binding Notice.ShowProgress}">
+                            <ProgressBar Value="{Binding Notice.ProgressValue}" 
+                                         IsIndeterminate="{Binding Notice.ProgressValid}"
+                                         HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </controls:InfoBar.Content>
+                </controls:InfoBar>
+                
                 <controls:NavigationView x:Name="NavView" Grid.Row="2"
                                          IsTabStop="False"
                                          Margin="0,0,0,0"

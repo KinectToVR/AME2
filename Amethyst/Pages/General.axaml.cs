@@ -1,89 +1,85 @@
 using System.ComponentModel;
-using System.Numerics;
 using Amethyst.Classes;
-using Amethyst.MVVM;
-using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
-using static Amethyst.Classes.Shared.TeachingTips;
-using Path = System.IO.Path;
-using Amethyst.Controls;
-using Amethyst.Installer.ViewModels;
+using Amethyst.ViewModels;
 using Avalonia;
-using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Shapes;
-using Avalonia.Input;
-using Avalonia.Labs.Controls;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Media.Animation;
-using SkiaSharp;
+using static Amethyst.Classes.Shared.TeachingTips;
 
 namespace Amethyst.Pages;
 
 public sealed partial class General : UserControl, INotifyPropertyChanged
 {
-    public static bool IsPreviewActive { get; set; }
-    public bool CalibrationRotationOnly { get; set; }
-    public bool CalibrationNormalMode => !CalibrationRotationOnly;
-
-    private static string _calibratingDeviceGuid = "";
-    private bool _autoCalibrationStillPending;
-    private bool _allowCameraPreviewHandling;
-
-    private bool _calibrationPending;
+    private GeneralViewModel Context => DataContext as GeneralViewModel;
+    
     private bool _generalPageLoadedOnce;
-    private bool _isCurrentWindowActiveBackup;
     private bool _isSpawningBlocked;
-    private bool _offsetsPageNavigated;
-    private bool _captureToggleEnabled = true;
-
-    private int _captureModeClicksCount;
-    private int _previousOffsetPageIndex;
-    private bool _showSkeletonPrevious = true;
-    private bool _skeletonDrawingCanvassLoadedOnce;
-
+    
     public General()
     {
         InitializeComponent();
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
+        
+        DataContext = new GeneralViewModel();
+        Context.OnOffsetsClosing += (_, b) =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                // Close the pane now
+                OffsetsView.DisplayMode = SplitViewDisplayMode.Overlay;
+                OffsetsView.IsPaneOpen = false;
+                Context.IsNavigationAllowed = true;
+            });
+
+            if (b)
+            {
+                // Play a sound
+                AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
+                Interfacing.CurrentAppState = "general";
+
+                // Save backend offsets' values to settings/file
+                AppData.Settings.SaveSettings();
+            }
+            else
+            {
+                // Discard backend offsets' values by re-reading them from settings
+                lock (Interfacing.UpdateLock)
+                {
+                    AppData.Settings.ReadSettings();
+                    AppData.Settings.CheckSettings();
+                }
+
+                Logger.Info($"Force refreshing offsets MVVM for page: '{GetType().FullName}'...");
+                AppData.Settings.TrackersVector.ToList().ForEach(x => x.OnPropertyChanged());
+
+                // Play a sound
+                AppSounds.PlayAppSound(AppSounds.AppSoundType.GoBack);
+                Interfacing.CurrentAppState = "general";
+            }
+        };
 
         Shared.General.ToggleTrackersButton = ToggleTrackersButton;
-        Shared.General.SkeletonToggleButton = SkeletonToggleButton;
-        Shared.General.ForceRenderCheckBox = ForceRenderCheckBox;
         Shared.General.OffsetsButton = OffsetsButton;
         Shared.General.CalibrationButton = CalibrationButton;
-        Shared.General.ServiceSettingsButton = ServiceSettingsButton;
         Shared.General.DeviceNameLabel = SelectedDeviceNameLabel;
         Shared.General.DeviceStatusLabel = TrackingDeviceStatusLabel;
         Shared.General.ErrorWhatText = ErrorWhatText;
         Shared.General.TrackingDeviceErrorLabel = TrackingDeviceErrorLabel;
-        Shared.General.ServerStatusLabel = ServerStatusLabel;
-        Shared.General.ServerErrorLabel = ServerErrorLabel;
-        Shared.General.ServerErrorWhatText = ServerErrorWhatText;
-        Shared.General.ForceRenderText = ForceRenderText;
         Shared.General.ToggleTrackersButtonText = ToggleTrackersButtonText;
         Shared.General.ErrorButtonsGrid = ErrorButtonsGrid;
         Shared.General.ErrorWhatGrid = ErrorWhatGrid;
-        Shared.General.ServerErrorWhatGrid = ServerErrorWhatGrid;
         Shared.General.ToggleFreezeButton = ToggleFreezeButton;
         Shared.General.AdditionalDeviceErrorsHyperlink = AdditionalDeviceErrorsHyperlink;
 
         GeneralPage.ToggleTrackersTeachingTip = ToggleTrackersTeachingTip;
         GeneralPage.StatusTeachingTip = StatusTeachingTip;
-
-        Logger.Info($"Registering devices MVVM for page: '{GetType().FullName}'...");
-        TrackingDeviceTreeView.ItemsSource = AppPlugins.TrackingDevicesList.Values;
-
-        //Logger.Info($"Setting graphical resources for: '{CalibrationPreviewMediaElement.GetType().FullName}'...");
-        //CalibrationPreviewMediaElement.Source = MediaSource.CreateFromUri(
-        //    new Uri(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Assets", "CalibrationDirections.mp4")));
-        //CalibrationPreviewMediaElement.MediaPlayer.CommandManager.IsEnabled = false;
-
+        
         Logger.Info("Registering a detached binary semaphore " +
                     $"reload handler for '{GetType().FullName}'...");
 
@@ -107,83 +103,6 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         });
     }
 
-    public IEnumerable<AppTracker> EnabledTrackers =>
-        Design.IsDesignMode ?
-            [
-                new AppTracker(),
-                new AppTracker(),
-                new AppTracker()
-            ] :
-            AppData.Settings.TrackersVector.Where(x => x.IsActive);
-
-    private List<Line> BoneLines { get; } = new(24);
-    private List<Ellipse> JointPoints { get; } = new(60);
-
-    public string ServiceSettingsText => Interfacing.LocalizedJsonString(
-        "/SettingsPage/Buttons/ServiceSettings").Format(AppPlugins.CurrentServiceEndpoint.Name);
-
-    public string DeviceSettingsText => Interfacing.LocalizedJsonString(
-        "/GeneralPage/Buttons/DeviceSettings").Format(AppPlugins.BaseTrackingDevice.Name);
-
-    public string AutoStartTipText => Interfacing.LocalizedJsonString(
-        "/NUX/Tip2/Content").Format(AppPlugins.CurrentServiceEndpoint.Name);
-
-    public string ServiceStatusLabel => Interfacing.LocalizedJsonString(
-        "/GeneralPage/Captions/DriverStatus/Label").Format(AppPlugins.CurrentServiceEndpoint.Name);
-
-    public bool AllowCalibration => Interfacing.AppTrackersInitialized && ServiceStatusOk && ServiceNotRelay;
-
-    public bool ServiceStatusError => AppPlugins.CurrentServiceEndpoint.StatusError;
-
-    public bool ServiceStatusOk => AppPlugins.CurrentServiceEndpoint.StatusOk;
-
-    public bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
-
-    public bool ServiceIsRelay => AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
-
-    public bool DeviceSupportsCamera => AppPlugins.BaseTrackingDevice.IsCameraSupported;
-
-    private SolidColorBrush CaptureToggleOnBrush => new(_captureToggleEnabled ? Colors.Black : Colors.White);
-
-    public bool CaptureModeAutomatic
-    {
-        get => AppData.Settings.PoseCaptureAutomatic;
-        set
-        {
-            AppData.Settings.PoseCaptureAutomatic = value;
-            AppData.Settings.SaveSettings();
-            OnPropertyChanged("CaptureModeAutomatic");
-            OnPropertyChanged("CaptureModeManual");
-            OnPropertyChanged("CaptureModeAutomaticOpacity");
-            OnPropertyChanged("CaptureModeManualOpacity");
-        }
-    }
-
-    public bool CaptureModeManual => !CaptureModeAutomatic;
-
-    public double CaptureModeAutomaticOpacity => CaptureModeAutomatic ? 1.0 : 0.0;
-
-    public double CaptureModeManualOpacity => CaptureModeAutomatic ? 0.0 : 1.0;
-
-    public IEnumerable<TrackingDevice> SelectedDevices => new List<TrackingDevice>()
-        .Append(AppPlugins.BaseTrackingDevice).Concat(
-            AppData.Settings.OverrideDevicesGuidMap.Select(overrideGuid =>
-                AppPlugins.GetDevice(overrideGuid).Device));
-
-    public GridLength TrackingControlsGridHeight => ServiceIsRelay ? new GridLength(1, GridUnitType.Star) : new GridLength(170);
-    public GridLength DeviceControlsGridHeight => ServiceIsRelay ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
-
-    public string[] ServiceStatusText
-    {
-        get
-        {
-            var message = StringUtils.SplitStatusString(AppPlugins.CurrentServiceEndpoint.ServiceStatusString);
-            return message is null || message.Length < 3 ?
-                ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"] :
-                message; // If everything is all right this time
-        }
-    }
-
     public new event PropertyChangedEventHandler PropertyChanged;
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -194,7 +113,6 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         // Execute the handler
         Page_LoadedHandler();
 
-        _allowCameraPreviewHandling = true;
         AppPlugins.BaseTrackingDevice.IsCameraEnabled =
             AppData.Settings.CameraPreviewEnabled;
 
@@ -235,7 +153,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     private void TryAutoSpawnEnabledTrackers(int retries = 0)
     {
         if (!TryAutoSpawnEnabledTrackersInternal() && retries >= 0)
-            Dispatcher.UIThread.Post(async () =>
+            Dispatcher.UIThread.Post(async void () =>
             {
                 await Task.Delay(2000); // Wait for the service to load everything
                 Logger.Info($"Checking the selected service endpoint again... ({retries})");
@@ -253,7 +171,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             return Interfacing.IsServiceEndpointPresent &&
                    AppPlugins.CurrentServiceEndpoint.StatusOk;
 
-        Dispatcher.UIThread.Post(async () =>
+        Dispatcher.UIThread.Post(async void () =>
         {
             // Disable manual spawn controls (NOT console)
             ToggleTrackersButton.Opacity = 0.5;
@@ -322,674 +240,6 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         return true;
     }
 
-    private void NoCalibrationTeachingTip_Closed(TeachingTip sender, TeachingTipClosedEventArgs args)
-    {
-        Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
-    }
-
-    private void CancelPaneClosing(object o, CancelRoutedEventArgs args)
-    {
-        // args.Cancel = true;
-    }
-
-    private void DiscardOffsetsButton_Click(object sender, RoutedEventArgs e)
-    {
-        // Discard backend offsets' values by re-reading them from settings
-        lock (Interfacing.UpdateLock)
-        {
-            AppData.Settings.ReadSettings();
-            AppData.Settings.CheckSettings();
-        }
-
-        Logger.Info($"Force refreshing offsets MVVM for page: '{GetType().FullName}'...");
-        AppData.Settings.TrackersVector.ToList().ForEach(x => x.OnPropertyChanged());
-        OnPropertyChanged(); // Reload offset values
-
-        // Close the pane now
-        OffsetsView.DisplayMode = SplitViewDisplayMode.Overlay;
-        OffsetsView.IsPaneOpen = false;
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.GoBack);
-
-        AllowNavigation(true);
-        Interfacing.CurrentAppState = "general";
-    }
-
-    private void SaveOffsetsButton_Click(object sender, RoutedEventArgs e)
-    {
-        // Close the pane now
-        OffsetsView.DisplayMode = SplitViewDisplayMode.Overlay;
-        OffsetsView.IsPaneOpen = false;
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-
-        AllowNavigation(true);
-        Interfacing.CurrentAppState = "general";
-
-        // Save backend offsets' values to settings/file
-        AppData.Settings.SaveSettings();
-    }
-
-    private async void TrackingDeviceTreeView_ItemInvoked(object o, SelectionChangedEventArgs args)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished) return;
-        if (args.AddedItems.Count <= 0) return;
-
-        // Block erred device selects
-        if (args.AddedItems[0] is not TrackingDevice node || node.StatusError)
-        {
-            // Set the correct target
-            NoCalibrationTeachingTip.Target =
-                TrackingDeviceTreeView.ContainerFromItem(args.AddedItems[0]);
-
-            // Hide the tail and open the tip
-            NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-            NoCalibrationTeachingTip.PreferredPlacement = TeachingTipPlacementMode.Bottom;
-
-            Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-            NoCalibrationTeachingTip.IsOpen = true;
-
-            await Task.Delay(300);
-            return; // Give up
-        }
-
-        // If no actual calibration is supported
-        if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions == null &&
-            (node.TrackedJoints.All(x => x.Role != TrackedJointType.JointHead) ||
-             AppPlugins.CurrentServiceEndpoint.HeadsetPose == null))
-        {
-            // Set the correct target
-            NoCalibrationTeachingTip.Target =
-                TrackingDeviceTreeView.ContainerFromItem(args.AddedItems[0]);
-
-            // Hide the tail and open the tip
-            NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-            NoCalibrationTeachingTip.PreferredPlacement = TeachingTipPlacementMode.Bottom;
-
-            Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-            NoCalibrationTeachingTip.IsOpen = true;
-
-            await Task.Delay(300);
-            return; // Give up
-        }
-
-        // Show the calibration choose pane / calibration
-        AutoCalibrationPane.IsVisible = false;
-        ManualCalibrationPane.IsVisible = false;
-
-        CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Inline;
-        CalibrationModeSelectView.IsPaneOpen = true;
-
-        CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Overlay;
-        CalibrationRunningView.IsPaneOpen = false;
-
-        AllowNavigation(false);
-
-        // Set the app state
-        Interfacing.CurrentAppState = "calibration";
-
-        // Set the calibration device
-        _calibratingDeviceGuid = node.Guid;
-
-        _showSkeletonPrevious = AppData.Settings.SkeletonPreviewEnabled; // Back up
-        AppData.Settings.SkeletonPreviewEnabled = true; // Change to show
-        SetSkeletonVisibility(true); // Change to show
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-
-        // Used as head position override -> calibrate
-        var headOverride = AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive &&
-                                                                    ((x.IsOverridden && x.IsPositionOverridden && x.ManagingDeviceGuid == node.Guid) ||
-                                                                     (!x.IsPositionOverridden && AppData.Settings.TrackingDeviceGuid == node.Guid)));
-
-        // If auto-calibration is not supported, proceed straight to manual
-        // Test: supports if the device provides a head joint / otherwise not
-        if (node.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) || headOverride)
-        {
-            // If manual calibration is not supported, proceed straight to automatic
-            if ((AppPlugins.CurrentServiceEndpoint.HeadsetPose != null &&
-                 AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null) ||
-                headOverride) ExecuteAutomaticCalibration();
-
-            return; // Else open the selection pane
-        }
-
-        // Still here? the test must have failed then
-        Logger.Info($"Device ({node.Name}, {node.Guid}) does not provide a {TrackedJointType.JointHead} " +
-                    "and can't be calibrated with automatic calibration! Proceeding to manual now...");
-
-        // Open the pane and start the calibration
-        await ExecuteManualCalibration();
-    }
-
-    private void AutoCalibrationButton_Click(object sender, RoutedEventArgs e)
-    {
-        ExecuteAutomaticCalibration();
-    }
-
-    private async void ManualCalibrationButton_Click(object sender, RoutedEventArgs e)
-    {
-        await ExecuteManualCalibration();
-    }
-
-    private async void StartAutoCalibrationButton_Click(object sender, RoutedEventArgs e)
-    {
-        // Set up the calibration image : start
-        //CalibrationPreviewMediaElement.MediaPlayer.Play();
-
-        // Set the [calibration pending] bool
-        _calibrationPending = true;
-        _autoCalibrationStillPending = true;
-
-        // Play a nice sound - starting
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationStart);
-        CalibrationCaptureModeToggleButton.IsEnabled = false;
-        CalibrationCaptureModeToggleButton.BorderThickness = new Thickness(0);
-
-        _captureToggleEnabled = false;
-        OnPropertyChanged("CaptureToggleOnBrush");
-
-        // Disable the start button and change [cancel]'s text
-        StartAutoCalibrationButton.IsEnabled = false;
-        CalibrationPointsNumberBox.IsEnabled = false;
-
-        DiscardAutoCalibrationButton.Content =
-            Interfacing.LocalizedJsonString("/GeneralPage/Buttons/Abort");
-
-        if (CalibrationRotationOnly)
-            // Rotation-only calibration
-            await _CalibrateAutomaticRotation();
-        else
-            // Actual automatic calibration
-            await _CalibrateAutomatic();
-
-        // Reset by re-reading the settings if aborted
-        if (!_calibrationPending)
-        {
-            lock (Interfacing.UpdateLock)
-            {
-                AppData.Settings.ReadSettings();
-                AppData.Settings.CheckSettings();
-            }
-
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationAborted);
-        }
-        // Else save I guess
-        else
-        {
-            AppData.Settings.SaveSettings();
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-        }
-
-        // Notify that we're finished
-        CalibrationCountdownLabel.Text = "~";
-        CalibrationInstructionsLabel.Text =
-            Interfacing.LocalizedJsonString(_calibrationPending ? "/GeneralPage/Calibration/Captions/Done" : "/GeneralPage/Calibration/Captions/Aborted");
-
-        await Task.Delay(2200);
-
-        // Exit the pane
-        CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-        CalibrationDeviceSelectView.IsPaneOpen = false;
-
-        CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-        CalibrationModeSelectView.IsPaneOpen = false;
-
-        CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Overlay;
-        CalibrationRunningView.IsPaneOpen = false;
-
-        AllowNavigation(true);
-        Interfacing.CurrentAppState = "general";
-
-        NoSkeletonTextNotice.Text = Interfacing.LocalizedJsonString("/GeneralPage/Captions/Preview/NoSkeletonText");
-
-        _calibrationPending = false; // We're finished
-        _autoCalibrationStillPending = false;
-
-        AppData.Settings.SkeletonPreviewEnabled = _showSkeletonPrevious; // Change to whatever
-        SetSkeletonVisibility(_showSkeletonPrevious); // Change to whatever
-    }
-
-    private async Task _CalibrateAutomaticRotation()
-    {
-        // Head joint position with HMD orientation
-        (Vector3 Position, Quaternion Orientation) headHmdPose = (Vector3.Zero, Quaternion.Identity);
-
-        // Reset the origin
-        AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
-
-        // Setup helper variables
-        await Task.Delay(1000);
-
-        // Wait for the user to move
-        CalibrationInstructionsLabel.Text =
-            Interfacing.LocalizedJsonString("/GeneralPage/Calibration/Captions/Orientation/Stand");
-
-        if (AppData.Settings.PoseCaptureAutomatic)
-        {
-            // Stability capture mode - wait until stable enough
-            var signaledStabilityOnce = false;
-            var moveController = new JointStabilityDetector();
-
-            while (_calibrationPending)
-            {
-                //var neutralBrush = Application.Current
-                //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
-                //var accentBrush = Application.Current
-                //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
-                var stability = moveController.Update(Interfacing
-                    .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
-
-                PointCaptureStabilityBorder.BorderThickness = new Thickness(
-                    stability.Map(0.0, 0.9, 4.0, 20.0));
-                //PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                //    .Blend(accentBrush, stability); // Make the border more colorful too
-
-                switch (stability)
-                {
-                    case > 0.9 when !signaledStabilityOnce:
-                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-                        signaledStabilityOnce = true;
-                        break;
-                    case < 0.3 when signaledStabilityOnce:
-                        signaledStabilityOnce = false;
-                        break;
-                }
-
-                if (stability > 0.95)
-                    break; // End the loop
-
-                await Task.Delay(100);
-            }
-        }
-        else
-        {
-            // Standard capture mode - wait 3 seconds
-            for (var i = 3; i >= 0; i--)
-            {
-                if (!_calibrationPending) break; // Check for exiting
-
-                // Update the countdown label
-                CalibrationCountdownLabel.Text = i.ToString();
-
-                // Exit if aborted
-                if (!_calibrationPending) break;
-
-                // Play a nice sound - tick / move
-                if (i > 0) // Don't play the last one!
-                    AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-
-                await Task.Delay(1000);
-                if (!_calibrationPending) break; // Check for exiting
-            }
-        }
-
-        CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
-            $"/GeneralPage/Calibration/Captions/Orientation/" +
-            $"LookAt/{(_calibratingDeviceGuid.Contains("KINECT") ? "Kinect" : "Other")}");
-
-        if (AppData.Settings.PoseCaptureAutomatic)
-        {
-            // Stability capture mode - wait until moved at least 0.5m
-            var signaledStabilityOnce = false;
-            var moveController = new JointStabilityDetector();
-
-            while (_calibrationPending)
-            {
-                //var neutralBrush = Application.Current
-                //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
-                //var accentBrush = Application.Current
-                //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
-                var stability = moveController.Update(Interfacing
-                    .Plugins.GetHmdPose.Orientation.EulerAngles());
-
-                PointCaptureStabilityBorder.BorderThickness = new Thickness(
-                    stability.Map(0.0, 0.9, 4.0, 20.0));
-                //PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                //    .Blend(accentBrush, stability); // Make the border more colorful too
-
-                switch (stability)
-                {
-                    case > 0.9 when !signaledStabilityOnce:
-                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-                        signaledStabilityOnce = true;
-                        break;
-                    case < 0.3 when signaledStabilityOnce:
-                        signaledStabilityOnce = false;
-                        break;
-                }
-
-                if (stability > 0.95)
-                {
-                    // Add the position and break the loop
-                    headHmdPose = (AppData.Settings.TrackersVector.FirstOrDefault(
-                                       x => x.Role is TrackerType.TrackerHead && x.IsActive, null)?.Position ??
-                                   Vector3.Zero, Interfacing.Plugins.GetHmdPose.Orientation);
-
-                    CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
-                        "/GeneralPage/Calibration/Captions/Captured");
-
-                    break;
-                }
-
-                await Task.Delay(100);
-            }
-        }
-        else
-        {
-            // Standard capture mode - wait 3 seconds
-            for (var i = 3; i >= 0; i--)
-            {
-                if (!_calibrationPending) break; // Check for exiting
-
-                // Update the countdown label
-                CalibrationCountdownLabel.Text = i.ToString();
-
-                switch (i)
-                {
-                    // Play a nice sound - tick / stand (w/o the last one!)
-                    case > 0:
-                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-                        break;
-
-                    // Capture user's position at t_end-1, update the label text
-                    case 0:
-                        headHmdPose = (AppData.Settings.TrackersVector.FirstOrDefault(
-                                           x => x.Role is TrackerType.TrackerHead && x.IsActive, null)?.Position ??
-                                       Vector3.Zero, Interfacing.Plugins.GetHmdPose.Orientation);
-
-                        CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
-                            "/GeneralPage/Calibration/Captions/Captured");
-                        break;
-                }
-
-                await Task.Delay(1000);
-                if (!_calibrationPending) break; // Check for exiting
-            }
-        }
-
-        // Exit if aborted
-        if (_calibrationPending)
-        {
-            // Play a nice sound - tick / captured
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationPointCaptured);
-
-            await Task.Delay(1000);
-        }
-
-        // Bring back the standard stability border (optional)
-        PointCaptureStabilityBorder.BorderThickness = new Thickness(_calibrationPending ? 20 : 4);
-        //PointCaptureStabilityBorder.BorderBrush = _calibrationPending ?
-        //    Application.Current.Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>() :
-        //    new SolidColorBrush(Application.Current.Resources["SystemFillColorCritical"].As<Color>());
-
-        // Do the actual calibration after capturing points
-        if (_calibrationPending)
-        {
-            //// Calibrate (AmethystSupport/CLI)
-            //var (translation, rotation) = (
-            //    new Vector3(0f, 1.7f, 0f) - headHmdPose.Position,
-            //    Quaternion.CreateFromYawPitchRoll(
-            //        Support.QuaternionYaw(headHmdPose.Orientation.Projected()), 0, 0));
-
-            //Logger.Info("Automatic orientation calibration concluded!\n" +
-            //            $"Head position: {headHmdPose.Position}\n" +
-            //            $"HMD orientation: {headHmdPose.Orientation}\n" +
-            //            $"Recovered t: {translation}\n" +
-            //            $"Recovered R: {rotation}");
-
-            //AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
-            //AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
-            //AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero; // TODO
-        }
-    }
-
-    private async Task _CalibrateAutomatic()
-    {
-        // Reset the origin
-        AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
-
-        // Setup helper variables
-        List<Vector3> hmdPositions = [], headPositions = [];
-        await Task.Delay(1000);
-
-        // Loop over total 3 points (by default)
-        for (var point = 0; point < AppData.Settings.CalibrationPointsNumber; point++)
-        {
-            // Wait for the user to move
-            CalibrationInstructionsLabel.Text =
-                Interfacing.LocalizedJsonString("/GeneralPage/Calibration/Captions/Move")
-                    .Format(point + 1, AppData.Settings.CalibrationPointsNumber);
-
-            if (AppData.Settings.PoseCaptureAutomatic)
-            {
-                // Stability capture mode - wait until moved at least 0.5m
-                var signaledStabilityOnce = false;
-                var moveController = new JointStabilityDetector { Target = Interfacing.DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position };
-
-                while (_calibrationPending)
-                {
-                    //var neutralBrush = Application.Current
-                    //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
-                    //var accentBrush = Application.Current
-                    //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
-                    var stability = moveController.Update(Interfacing
-                        .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
-
-                    PointCaptureStabilityBorder.BorderThickness = new Thickness(
-                        stability.Map(0.0, 0.9, 4.0, 20.0));
-                    //PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                    //    .Blend(accentBrush, stability); // Make the border more colorful too
-
-                    switch (stability)
-                    {
-                        case > 0.9 when !signaledStabilityOnce:
-                            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-                            signaledStabilityOnce = true;
-                            break;
-                        case < 0.3 when signaledStabilityOnce:
-                            signaledStabilityOnce = false;
-                            break;
-                    }
-
-                    if (stability > 0.95)
-                        break; // End the loop
-
-                    await Task.Delay(100);
-                }
-            }
-            else
-            {
-                // Standard capture mode - wait 3 seconds
-                for (var i = 3; i >= 0; i--)
-                {
-                    if (!_calibrationPending) break; // Check for exiting
-
-                    // Update the countdown label
-                    CalibrationCountdownLabel.Text = i.ToString();
-
-                    // Exit if aborted
-                    if (!_calibrationPending) break;
-
-                    // Play a nice sound - tick / move
-                    if (i > 0) // Don't play the last one!
-                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-
-                    await Task.Delay(1000);
-                    if (!_calibrationPending) break; // Check for exiting
-                }
-            }
-
-            CalibrationInstructionsLabel.Text =
-                Interfacing.LocalizedJsonString("/GeneralPage/Calibration/Captions/Stand")
-                    .Format(point + 1, AppData.Settings.CalibrationPointsNumber);
-
-            if (AppData.Settings.PoseCaptureAutomatic)
-            {
-                // Stability capture mode - wait until moved at least 0.5m
-                var signaledStabilityOnce = false;
-                var moveController = new JointStabilityDetector();
-
-                while (_calibrationPending)
-                {
-                    //var neutralBrush = Application.Current
-                    //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
-                    //var accentBrush = Application.Current
-                    //    .Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>();
-                    var stability = moveController.Update(Interfacing
-                        .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
-
-                    PointCaptureStabilityBorder.BorderThickness = new Thickness(
-                        stability.Map(0.0, 0.9, 4.0, 20.0));
-                    //PointCaptureStabilityBorder.BorderBrush = neutralBrush
-                    //    .Blend(accentBrush, stability); // Make the border more colorful too
-
-                    switch (stability)
-                    {
-                        case > 0.9 when !signaledStabilityOnce:
-                            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-                            signaledStabilityOnce = true;
-                            break;
-                        case < 0.3 when signaledStabilityOnce:
-                            signaledStabilityOnce = false;
-                            break;
-                    }
-
-                    if (stability > 0.95)
-                    {
-                        // Add the position and break the loop
-                        hmdPositions.Add(Interfacing.Plugins.GetHmdPose.Position);
-                        headPositions.Add(Interfacing.DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
-
-                        CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
-                            "/GeneralPage/Calibration/Captions/Captured");
-
-                        break;
-                    }
-
-                    await Task.Delay(100);
-                }
-            }
-            else
-            {
-                // Standard capture mode - wait 3 seconds
-                for (var i = 3; i >= 0; i--)
-                {
-                    if (!_calibrationPending) break; // Check for exiting
-
-                    // Update the countdown label
-                    CalibrationCountdownLabel.Text = i.ToString();
-
-                    switch (i)
-                    {
-                        // Play a nice sound - tick / stand (w/o the last one!)
-                        case > 0:
-                            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
-                            break;
-
-                        // Capture user's position at t_end-1, update the label text
-                        case 0:
-                            hmdPositions.Add(Interfacing.Plugins.GetHmdPose.Position);
-                            headPositions.Add(Interfacing.DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
-
-                            CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
-                                "/GeneralPage/Calibration/Captions/Captured");
-                            break;
-                    }
-
-                    await Task.Delay(1000);
-                    if (!_calibrationPending) break; // Check for exiting
-                }
-            }
-
-            // Exit if aborted
-            if (!_calibrationPending) break;
-
-            // Play a nice sound - tick / captured
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationPointCaptured);
-
-            await Task.Delay(1000);
-            if (!_calibrationPending) break; // Check for exiting
-        }
-
-        // Bring back the standard stability border (optional)
-        PointCaptureStabilityBorder.BorderThickness = new Thickness(_calibrationPending ? 20 : 4);
-        //PointCaptureStabilityBorder.BorderBrush = _calibrationPending ?
-        //    Application.Current.Resources["SystemFillColorAttentionBrush"].As<SolidColorBrush>() :
-        //    new SolidColorBrush(Application.Current.Resources["SystemFillColorCritical"].As<Color>());
-
-        // Do the actual calibration after capturing points
-        if (_calibrationPending)
-        {
-            // Calibrate (AmethystSupport/CLI)
-            //var (translation, rotation) = Support.SVD(
-            //    headPositions.Select(x => x.Projected()).ToArray(),
-            //    hmdPositions.Select(x => x.Projected()).ToArray()).T();
-
-            //Logger.Info("Automatic calibration concluded!\n" +
-            //            $"Head positions: {headPositions.ToArray()}\n" +
-            //            $"HMD positions: {hmdPositions.ToArray()}\n" +
-            //            $"Recovered t: {translation}\n" +
-            //            $"Recovered R: {rotation}");
-
-            //AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
-            //AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
-            //AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero; // TODO
-        }
-    }
-
-    private void CalibrationPointsNumberBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished) return;
-
-        // Attempt automatic fixes
-        if (double.IsNaN(CalibrationPointsNumberBox.Value))
-            CalibrationPointsNumberBox.Value = AppData.Settings.CalibrationPointsNumber;
-
-        AppData.Settings.CalibrationPointsNumber = (uint)CalibrationPointsNumberBox.Value;
-        AppData.Settings.SaveSettings(); // Save it
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
-    }
-
-    private void DiscardCalibrationButton_Click(object sender, RoutedEventArgs e)
-    {
-        // Just exit
-        if (!_calibrationPending && !_autoCalibrationStillPending)
-        {
-            CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-            CalibrationDeviceSelectView.IsPaneOpen = false;
-
-            CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-            CalibrationModeSelectView.IsPaneOpen = false;
-
-            CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Overlay;
-            CalibrationRunningView.IsPaneOpen = false;
-
-            AllowNavigation(true);
-
-            // Play a sound
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-            Interfacing.CurrentAppState = "general";
-
-            NoSkeletonTextNotice.Text = Interfacing.LocalizedJsonString("/GeneralPage/Captions/Preview/NoSkeletonText");
-
-            AppData.Settings.SkeletonPreviewEnabled = _showSkeletonPrevious; // Change to whatever
-            SetSkeletonVisibility(_showSkeletonPrevious); // Change to whatever
-        }
-        // Begin abort
-        else
-        {
-            _calibrationPending = false;
-        }
-    }
-
     private void CalibrationTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
     {
         // Play a sound
@@ -1010,130 +260,6 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         StatusTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
         StatusTeachingTip.IsOpen = true;
-    }
-
-    private async void CalibrationButton_Click(object sender, RoutedEventArgs e)
-    {
-        // If no overrides
-        if (AppData.Settings.OverrideDevicesGuidMap.Count < 1)
-        {
-            // Get our current device
-            var trackingDevice = AppPlugins.BaseTrackingDevice;
-
-            // If the status isn't OK, cry about it
-            if (trackingDevice.StatusError)
-            {
-                // Set the correct target
-                NoCalibrationTeachingTip.Target = DeviceTitleContainer;
-
-                // Hide the tail and open the tip
-                NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-                NoCalibrationTeachingTip.PreferredPlacement = TeachingTipPlacementMode.Top;
-
-                Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-                NoCalibrationTeachingTip.IsOpen = true;
-
-                await Task.Delay(300);
-                return; // Give up
-            }
-
-            // Show the calibration choose pane / calibration
-            AutoCalibrationPane.IsVisible = false;
-            ManualCalibrationPane.IsVisible = false;
-
-            CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-            CalibrationDeviceSelectView.IsPaneOpen = false;
-
-            CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Inline;
-            CalibrationModeSelectView.IsPaneOpen = true;
-
-            CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Overlay;
-            CalibrationRunningView.IsPaneOpen = false;
-
-            AllowNavigation(false);
-
-            // Set the app state
-            Interfacing.CurrentAppState = "calibration";
-
-            // Set the calibration device
-            _calibratingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
-
-            _showSkeletonPrevious = AppData.Settings.SkeletonPreviewEnabled; // Back up
-            AppData.Settings.SkeletonPreviewEnabled = true; // Change to show
-            SetSkeletonVisibility(true); // Change to show
-
-            // Play a sound
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-
-            // If auto-calibration is not supported, proceed straight to manual
-            // Test: supports if the device provides a head joint / otherwise not
-            if (trackingDevice.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) &&
-                AppPlugins.CurrentServiceEndpoint.HeadsetPose != null)
-            {
-                // If manual calibration is not supported, proceed straight to automatic
-                if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null ||
-                    AppData.Settings.TrackersVector.Any( // The device is managing JointHead -> calibrate
-                        x => x.Role is TrackerType.TrackerHead && x.IsActive && !x.IsOverridden &&
-                             x.ManagingDeviceGuid == _calibratingDeviceGuid))
-                    ExecuteAutomaticCalibration();
-
-                return; // Else open the selection pane
-            }
-
-            // Still here? the test must have failed then
-            Logger.Info($"Device ({trackingDevice.Name}, {trackingDevice.Guid}) " +
-                        $"does not provide a {TrackedJointType.JointHead} " +
-                        "and can't be calibrated with automatic calibration! Proceeding to manual now...");
-
-            // Open the pane and start the calibration
-            await ExecuteManualCalibration();
-        }
-        else
-        {
-            // Show the device selector pane
-            AutoCalibrationPane.IsVisible = false;
-            ManualCalibrationPane.IsVisible = false;
-
-
-            // If all used devices are erred: cry about it
-            if (AppPlugins.TrackingDevicesList.Values
-                .Where(plugin => plugin.IsBase || plugin.IsOverride)
-                .All(device => device.StatusError))
-            {
-                // Set the correct target
-                NoCalibrationTeachingTip.Target = DeviceTitleContainer;
-                NoCalibrationTeachingTip.PreferredPlacement = TeachingTipPlacementMode.Top;
-
-                // Hide the tail and open the tip
-                NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-
-                Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-                NoCalibrationTeachingTip.IsOpen = true;
-
-                await Task.Delay(300);
-                return; // Give up
-            }
-
-            // Else proceed to calibration device pick
-            CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Inline;
-            CalibrationDeviceSelectView.IsPaneOpen = true;
-
-            CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-            CalibrationModeSelectView.IsPaneOpen = false;
-
-            CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Overlay;
-            CalibrationRunningView.IsPaneOpen = false;
-
-            AllowNavigation(false);
-            Interfacing.CurrentAppState = "calibration";
-
-            _showSkeletonPrevious = AppData.Settings.SkeletonPreviewEnabled; // Back up
-            AppData.Settings.SkeletonPreviewEnabled = true; // Change to show
-            SetSkeletonVisibility(true); // Change to show
-
-            // Play a sound
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-        }
     }
 
     private void ToggleFreezeButton_Click(object sender, RoutedEventArgs e)
@@ -1184,7 +310,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         // Open the pane now
         OffsetsView.DisplayMode = SplitViewDisplayMode.Inline;
         OffsetsView.IsPaneOpen = true;
-        AllowNavigation(false);
+        Context.IsNavigationAllowed = false;
 
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
@@ -1200,15 +326,16 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(FreezeOnlyLowerToggle.IsChecked ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
-    private async void ToggleTrackersButton_Toggled(object sender, RoutedEventArgs e)
+    [RelayCommand]
+    public async Task ToggleTrackersButtonToggled(bool e)
     {
-        if (ToggleTrackersButton.IsChecked == true)
-            ToggleTrackersButton_Checked(sender, e);
+        if (e)
+            await ToggleTrackersButton_Checked();
         else
-            ToggleTrackersButton_Unchecked(sender, e);
+            ToggleTrackersButton_Unchecked();
     }
-
-    private async void ToggleTrackersButton_Checked(object sender, RoutedEventArgs e)
+    
+    private async Task ToggleTrackersButton_Checked()
     {
         Logger.Info("Trackers initialization requested!");
         if (_isSpawningBlocked)
@@ -1259,7 +386,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         OnPropertyChanged(); // Refresh the UI
     }
 
-    private void ToggleTrackersButton_Unchecked(object sender, RoutedEventArgs e)
+    private void ToggleTrackersButton_Unchecked()
     {
         Logger.Info("Trackers removal requested!");
         if (_isSpawningBlocked)
@@ -1310,7 +437,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         CalibrationTeachingTip.IsOpen = true;
     }
 
-    private void StatusTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
+    [RelayCommand]
+    private void StatusTeachingTipAction()
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1323,7 +451,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         CalibrationTeachingTip.IsOpen = true;
     }
 
-    private async void StatusTeachingTip_CloseButtonClick(TeachingTip sender, EventArgs args)
+    [RelayCommand]
+    private async Task StatusTeachingTipClosed()
     {
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
@@ -1340,7 +469,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             new EntranceNavigationTransitionInfo());
 
         await Task.Delay(500);
-        
+
         // Show the next tip
         SettingsPage.ManageTrackersTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
         SettingsPage.ManageTrackersTeachingTip.IsOpen = true;
@@ -1355,7 +484,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
             Shared.General.AdditionalDeviceErrorsHyperlinkTappedEvent.Start();
     }
 
-    private async void ServiceSettingsButton_Click(object sender, RoutedEventArgs e)
+    [RelayCommand]
+    private async Task ServiceSettingsButtonClicked()
     {
         // Go to the bottom of the settings page to view service endpoint settings
 
@@ -1372,7 +502,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         Shared.Settings.PageMainScrollViewer?.ScrollToEnd();
     }
 
-    private async void DeviceSettingsButton_Click(object sender, RoutedEventArgs e)
+    [RelayCommand]
+    private async Task DeviceSettingsButtonClicked()
     {
         // Go to the devices page to view device settings
 
@@ -1401,833 +532,6 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         Shared.Events.ReloadDevicesPageEvent?.Set(); // Full reload
     }
 
-    private void CameraImage_OnSizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        // Don't handle preloads
-        if (!_skeletonDrawingCanvassLoadedOnce) return;
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not { } imageSource ||
-            !AppData.Settings.CameraPreviewEnabled)
-        {
-            // If no image, keep the Canvas at its default size
-            if (AppPlugins.BaseTrackingDevice.Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV2")
-            {
-                SkeletonDrawingCanvas.Width = 1920;
-                SkeletonDrawingCanvas.Height = 1080;
-            }
-            else
-            {
-                SkeletonDrawingCanvas.Width = 640;
-                SkeletonDrawingCanvas.Height = 480;
-            }
-
-            Canvas.SetLeft(SkeletonDrawingCanvas, 0);
-            Canvas.SetTop(SkeletonDrawingCanvas, 0);
-            return;
-        }
-
-        var sourceAspectRatio = imageSource.Width / imageSource.Height;
-        var containerAspectRatio = DrawingContainerGrid.Bounds.Width / DrawingContainerGrid.Bounds.Height;
-
-        double newCanvasWidth, newCanvasHeight;
-        if (sourceAspectRatio > containerAspectRatio)
-        {
-            // The image is wider than the container
-            newCanvasWidth = DrawingContainerGrid.Bounds.Width;
-            newCanvasHeight = newCanvasWidth / sourceAspectRatio;
-        }
-        else
-        {
-            // The image is taller than the container
-            newCanvasHeight = DrawingContainerGrid.Bounds.Height;
-            newCanvasWidth = newCanvasHeight * sourceAspectRatio;
-        }
-
-        // Center the canvas to match the visible part of the image
-        SkeletonDrawingCanvas.Width = newCanvasWidth;
-        SkeletonDrawingCanvas.Height = newCanvasHeight;
-
-        Canvas.SetLeft(SkeletonDrawingCanvas, (DrawingContainerGrid.Bounds.Width - newCanvasWidth) / 2);
-        Canvas.SetTop(SkeletonDrawingCanvas, (DrawingContainerGrid.Bounds.Height - newCanvasHeight) / 2);
-    }
-
-    private void SkeletonDrawingCanvas_Loaded(object sender, RoutedEventArgs e)
-    {
-        // Don't handle reloads
-        if (_skeletonDrawingCanvassLoadedOnce) return;
-        SkeletonDrawingCanvas.Children.Clear();
-
-        // Manual init is necessary (XAML something something)
-        for (var i = 0; i < BoneLines.Capacity; i++)
-        {
-            BoneLines.Add(new Line());
-            SkeletonDrawingCanvas.Children.Add(BoneLines[i]);
-        }
-
-        // Manual init is necessary (XAML something something)
-        for (var i = 0; i < JointPoints.Capacity; i++)
-        {
-            JointPoints.Add(new Ellipse());
-            SkeletonDrawingCanvas.Children.Add(JointPoints[i]);
-        }
-
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
-        timer.Tick += (_, _) =>
-        {
-            if (Interfacing.IsExitingNow) return;
-
-            if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
-                AppData.Settings.CameraPreviewEnabled)
-            {
-                CanvasView.InvalidateSurface();
-                SkeletonViewbox_OnSizeChanged(SkeletonViewbox, null);
-            }
-
-            IsPreviewActive = false;
-            var windowActive = Interfacing.IsCurrentWindowActive();
-
-            if (_isCurrentWindowActiveBackup != windowActive &&
-                Shared.Main.AppTitleLabel is not null)
-            {
-                Shared.Main.AppTitleLabel.Opacity = windowActive ? 1.0 : 0.5;
-                _isCurrentWindowActiveBackup = windowActive;
-            }
-
-            if (AppPlugins.BaseTrackingDevice.CameraImage is null ||
-                !AppData.Settings.CameraPreviewEnabled)
-            {
-                // If no image, keep the Canvas at its default size
-                if (AppPlugins.BaseTrackingDevice.Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV2")
-                {
-                    SkeletonDrawingCanvas.Width = 1920;
-                    SkeletonDrawingCanvas.Height = 1080;
-                }
-                else
-                {
-                    SkeletonDrawingCanvas.Width = 640;
-                    SkeletonDrawingCanvas.Height = 480;
-                }
-
-                Canvas.SetLeft(SkeletonDrawingCanvas, 0);
-                Canvas.SetTop(SkeletonDrawingCanvas, 0);
-            }
-
-            // If we've disabled the preview
-            if (!AppData.Settings.SkeletonPreviewEnabled)
-            {
-                // Hide the UI, only show that viewing is disabled
-                (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
-                (NoSkeletonNotice.Opacity, OutOfFocusNotice.Opacity) = (0, 0);
-                (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity) = (0, 1);
-
-                // Show/hide the camera preview if it's the only thing active
-                if (AppPlugins.CurrentServiceEndpoint.IsAmethystVisible && windowActive)
-                {
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) =
-                        (AppData.Settings.CameraPreviewEnabled ? 1 : 0, AppData.Settings.CameraPreviewEnabled);
-                    HandleCameraImagePreview(); // Refresh
-                }
-                else
-                {
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
-                }
-
-                return; // Nothing more to do anyway
-            }
-
-            // If the preview isn't forced
-            if (!AppData.Settings.ForceSkeletonPreview)
-            {
-                // If the dashboard's closed
-                if (!AppPlugins.CurrentServiceEndpoint.IsAmethystVisible)
-                {
-                    // Hide the UI, only show that viewing is disabled
-                    (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
-                    (NoSkeletonNotice.Opacity, OutOfFocusNotice.Opacity) = (0, 0);
-                    (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity) = (1, 0);
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
-                    return; // Nothing more to do anyway
-                }
-
-                // If we're out of focus (skip if we're gonna do a VROverlay)
-                if (!windowActive)
-                {
-                    // Hide the UI, only show that viewing is disabled
-                    (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
-                    (NoSkeletonNotice.Opacity, OutOfFocusNotice.Opacity) = (0, 1);
-                    (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity) = (0, 0);
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
-                    return; // Nothing more to do anyway
-                }
-            }
-
-            // Finally handle everything
-            IsPreviewActive = true;
-            HandleCameraImagePreview();
-
-            // Else hide the notices
-            (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity,
-                OutOfFocusNotice.Opacity) = (0, 0, 0); // Only these for now
-            CanvasGrid.Opacity = AppData.Settings.CameraPreviewEnabled ? 1 : 0;
-
-            // Detect mismatch
-            if (AppPlugins.BaseTrackingDevice.CameraImage is { } bmp)
-                if ((int)CanvasView.Width != bmp.Width ||
-                    (int)CanvasView.Height != bmp.Height)
-                {
-                    CanvasView.Width = bmp.Width;
-                    CanvasView.Height = bmp.Height;
-                }
-
-            var trackingDevice = AppPlugins.BaseTrackingDevice;
-            var joints = trackingDevice.TrackedJoints
-                .Where(x => AppData.Settings.TrackingDeviceGuid is not
-                                "K2VRTEAM-AME2-APII-DVCE-CARAMLAMTHST" ||
-                            x.TrackingState is not TrackedJointState.StateNotTracked).ToList();
-
-            //if (AppData.Settings.TrackingDeviceGuid is "K2VRTEAM-AME2-APII-DVCE-CARAMLAMTHST" &&
-            //    joints.Any(x => x.Role is TrackedJointType.JointSpineShoulder))
-            //{
-            //    var waistPose = joints.First(x => x.Role is TrackedJointType.JointSpineShoulder).Position;
-            //    joints.ForEach(x => x.Position = (x.Position - waistPose) with { Z = 3.0f });
-            //}
-
-#if DEBUG
-            // Okay to do this here => the preview is forced on calibration
-            StartAutoCalibrationButton.IsEnabled =
-                (CalibrationRotationOnly ? AppPlugins.CurrentServiceEndpoint.HeadsetPose?.Orientation is not null : trackingDevice.IsSkeletonTracked)
-                && !_calibrationPending && !_autoCalibrationStillPending;
-#else
-            // Okay to do this here => the preview is forced on calibration
-            StartAutoCalibrationButton.IsEnabled =
-                trackingDevice.IsSkeletonTracked
-                  && !_calibrationPending && !_autoCalibrationStillPending;
-#endif
-
-            if (!trackingDevice.IsSkeletonTracked)
-            {
-                // Hide the UI, only show that viewing is disabled
-                (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
-                NoSkeletonNotice.Opacity = 1.0; // Say it
-                return; // Nothing more to do anyway
-            }
-
-            // Show the UI
-            (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (1, 1);
-            NoSkeletonNotice.Opacity = 0;
-
-            // Clear visibilities
-            BoneLines.ForEach(x => x.IsVisible = false);
-            JointPoints.ForEach(x => x.IsVisible = false);
-
-            // Draw the skeleton with from-to lines
-            // Head
-            if (joints.Any(x => x.Role == TrackedJointType.JointNeck))
-            {
-                // If extended (like kinect v2)
-                SkBone(BoneLines[0], JointPoints[0], ref joints,
-                    TrackedJointType.JointHead, TrackedJointType.JointNeck);
-                SkBone(BoneLines[1], JointPoints[1], ref joints,
-                    TrackedJointType.JointNeck, TrackedJointType.JointSpineShoulder);
-            }
-            else
-            {
-                // Else skip neck and try with spine-shoulder
-                SkBone(BoneLines[0], JointPoints[0], ref joints,
-                    TrackedJointType.JointHead, TrackedJointType.JointSpineShoulder);
-            }
-
-            // Upper left limb
-            SkBone(BoneLines[2], JointPoints[2], ref joints,
-                TrackedJointType.JointSpineShoulder, TrackedJointType.JointShoulderLeft);
-            SkBone(BoneLines[3], JointPoints[3], ref joints,
-                TrackedJointType.JointShoulderLeft, TrackedJointType.JointElbowLeft);
-            SkBone(BoneLines[4], JointPoints[4], ref joints,
-                TrackedJointType.JointElbowLeft, TrackedJointType.JointWristLeft);
-            SkBone(BoneLines[5], JointPoints[5], ref joints,
-                TrackedJointType.JointWristLeft, TrackedJointType.JointHandLeft);
-            SkBone(BoneLines[6], JointPoints[6], ref joints,
-                TrackedJointType.JointHandLeft, TrackedJointType.JointHandTipLeft);
-            SkBone(BoneLines[7], JointPoints[7], ref joints,
-                TrackedJointType.JointHandLeft, TrackedJointType.JointThumbLeft);
-
-            // Upper right limb
-            SkBone(BoneLines[8], JointPoints[8], ref joints,
-                TrackedJointType.JointSpineShoulder, TrackedJointType.JointShoulderRight);
-            SkBone(BoneLines[9], JointPoints[9], ref joints,
-                TrackedJointType.JointShoulderRight, TrackedJointType.JointElbowRight);
-            SkBone(BoneLines[10], JointPoints[10], ref joints,
-                TrackedJointType.JointElbowRight, TrackedJointType.JointWristRight);
-            SkBone(BoneLines[11], JointPoints[11], ref joints,
-                TrackedJointType.JointWristRight, TrackedJointType.JointHandRight);
-            SkBone(BoneLines[12], JointPoints[12], ref joints,
-                TrackedJointType.JointHandRight, TrackedJointType.JointHandTipRight);
-            SkBone(BoneLines[13], JointPoints[13], ref joints,
-                TrackedJointType.JointHandRight, TrackedJointType.JointThumbRight);
-
-            // Spine
-            SkBone(BoneLines[14], JointPoints[14], ref joints,
-                TrackedJointType.JointSpineShoulder, TrackedJointType.JointSpineMiddle);
-            SkBone(BoneLines[15], JointPoints[15], ref joints,
-                TrackedJointType.JointSpineMiddle, TrackedJointType.JointSpineWaist);
-
-            // Lower left limb
-            SkBone(BoneLines[16], JointPoints[16], ref joints,
-                TrackedJointType.JointSpineWaist, TrackedJointType.JointHipLeft);
-            SkBone(BoneLines[17], JointPoints[17], ref joints,
-                TrackedJointType.JointHipLeft, TrackedJointType.JointKneeLeft);
-            SkBone(BoneLines[18], JointPoints[18], ref joints,
-                TrackedJointType.JointKneeLeft, TrackedJointType.JointFootLeft);
-            SkBone(BoneLines[19], JointPoints[19], ref joints,
-                TrackedJointType.JointFootLeft, TrackedJointType.JointFootTipLeft);
-
-            // Lower right limb
-            SkBone(BoneLines[20], JointPoints[20], ref joints,
-                TrackedJointType.JointSpineWaist, TrackedJointType.JointHipRight);
-            SkBone(BoneLines[21], JointPoints[21], ref joints,
-                TrackedJointType.JointHipRight, TrackedJointType.JointKneeRight);
-            SkBone(BoneLines[22], JointPoints[22], ref joints,
-                TrackedJointType.JointKneeRight, TrackedJointType.JointFootRight);
-            SkBone(BoneLines[23], JointPoints[23], ref joints,
-                TrackedJointType.JointFootRight, TrackedJointType.JointFootTipRight);
-
-            // Waist
-            SkPoint(JointPoints[24], joints.FirstOrDefault(x =>
-                    x.Role == TrackedJointType.JointSpineWaist, null),
-                AppData.Settings.TrackersVector[0].IsOverriddenPair);
-
-            // Left Foot
-            SkPoint(JointPoints[25], joints.FirstOrDefault(x =>
-                    x.Role == TrackedJointType.JointFootLeft, null),
-                AppData.Settings.TrackersVector[1].IsOverriddenPair);
-
-            // Right Foot
-            SkPoint(JointPoints[26], joints.FirstOrDefault(x =>
-                    x.Role == TrackedJointType.JointFootRight, null),
-                AppData.Settings.TrackersVector[2].IsOverriddenPair);
-
-            // Left Elbow
-            SkPoint(JointPoints[27], joints.FirstOrDefault(x =>
-                    x.Role == TrackedJointType.JointElbowLeft, null),
-                AppData.Settings.TrackersVector[3].IsOverriddenPair);
-
-            // Right Elbow
-            SkPoint(JointPoints[28], joints.FirstOrDefault(x =>
-                    x.Role == TrackedJointType.JointElbowRight, null),
-                AppData.Settings.TrackersVector[4].IsOverriddenPair);
-
-            // Left Knee
-            SkPoint(JointPoints[29], joints.FirstOrDefault(x =>
-                    x.Role == TrackedJointType.JointKneeLeft, null),
-                AppData.Settings.TrackersVector[5].IsOverriddenPair);
-
-            // Right Knee
-            SkPoint(JointPoints[30], joints.FirstOrDefault(x =>
-                    x.Role == TrackedJointType.JointKneeRight, null),
-                AppData.Settings.TrackersVector[6].IsOverriddenPair);
-
-            // The rest
-            var jointPointIndex = 31;
-            foreach (var trackedJoint in joints.Where(x => x.Role == TrackedJointType.JointManual))
-            {
-                if (JointPoints.Count <= jointPointIndex) return; // Too much, oof!
-                SkPoint(JointPoints[jointPointIndex++], trackedJoint, (false, false));
-            }
-        };
-
-        timer.Start();
-        _skeletonDrawingCanvassLoadedOnce = true;
-    }
-
-    private void SkeletonToggleButton_Click(object o, RoutedEventArgs routedEventArgs)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished) return;
-
-        AppData.Settings.SkeletonPreviewEnabled = SkeletonToggleButton.IsChecked;
-        AppData.Settings.SaveSettings();
-
-        SkeletonToggleButton.Content = Interfacing.LocalizedJsonString(
-            AppData.Settings.SkeletonPreviewEnabled ? "/GeneralPage/Buttons/Skeleton/Hide" : "/GeneralPage/Buttons/Skeleton/Show");
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppData.Settings.SkeletonPreviewEnabled ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
-
-        ForceRenderCheckBox.IsEnabled =
-            SkeletonToggleButton.IsChecked;
-        ForceRenderText.Opacity =
-            SkeletonToggleButton.IsChecked ? 1.0 : 0.5;
-    }
-
-    private void HandleCameraImagePreview()
-    {
-        // Reset camera source if currently in use
-        AppPlugins.BaseTrackingDevice.IsCameraEnabled = _allowCameraPreviewHandling && AppData.Settings.CameraPreviewEnabled;
-    }
-
-    private void CameraToggleButton_Click(object sender, RoutedEventArgs args)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished) return;
-
-        AppPlugins.BaseTrackingDevice.IsCameraEnabled = CameraToggleButton.IsChecked ?? false;
-        AppData.Settings.CameraPreviewEnabled = CameraToggleButton.IsChecked ?? false;
-        AppData.Settings.SaveSettings();
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppData.Settings.CameraPreviewEnabled ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
-    }
-
-    private void ToggleButtonFlyout_Opening(object sender, EventArgs e)
-    {
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-    }
-
-    private void ToggleButtonFlyout_Closing(object o, CancelEventArgs cancelEventArgs)
-    {
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-    }
-
-    private void ForceRenderCheckBox_Toggled(object sender, RoutedEventArgs e)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished) return;
-        if (sender is not CheckBox { IsLoaded: true } box) return;
-
-        AppData.Settings.ForceSkeletonPreview = box.IsChecked ?? false;
-        SetSkeletonForce(AppData.Settings.ForceSkeletonPreview);
-        AppData.Settings.SaveSettings();
-
-        // Play a sound
-        AppSounds.PlayAppSound((box.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
-    }
-
-    private void DismissSetErrorButton_Click(object sender, RoutedEventArgs e)
-    {
-        FlyoutBase.GetAttachedFlyout(PreviewContainerGrid)?.Hide();
-    }
-
-    private void SkPoint(Ellipse ellipse, TrackedJoint joint,
-        (bool Position, bool Orientation) overrideStatus)
-    {
-        // Give up, no such joint
-        if (joint is null) return;
-
-        const double matWidthDefault = 700, matHeightDefault = 600;
-        double matWidth = SkeletonDrawingCanvas.Bounds.Width,
-            matHeight = SkeletonDrawingCanvas.Bounds.Height;
-
-        // Eventually fix sizes
-        if (matWidth < 1) matWidth = matWidthDefault;
-        if (matHeight < 1) matHeight = matHeightDefault;
-
-        // Where to scale by 1.0 in perspective
-        const double normalDistance = 3;
-
-        double normalEllipseStrokeSize = 2, normalEllipseSize = 8;
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
-        {
-            var actualHeight = Math.Max(AppPlugins.BaseTrackingDevice.CameraImage?.Height ?? 0.0, 480.0);
-
-            normalEllipseStrokeSize *= actualHeight / 480.0;
-            normalEllipseSize *= actualHeight / 480.0;
-        }
-
-        // Compose perspective constants, make it 70%
-        var multiply = .7 * (normalDistance /
-                             (joint.Position.Z > 0.0 ? joint.Position.Z : 3.0));
-
-        var a = Shared.Main.AttentionBrush;
-
-        ellipse.StrokeThickness = normalEllipseStrokeSize;
-        ellipse.Width = normalEllipseSize;
-        ellipse.Height = normalEllipseSize;
-
-        if (joint.TrackingState != TrackedJointState.StateTracked)
-        {
-            ellipse.Stroke = a;
-            ellipse.Fill = a;
-        }
-        else
-        {
-            ellipse.Stroke = new SolidColorBrush(Colors.White);
-            ellipse.Fill = new SolidColorBrush(Colors.White);
-        }
-
-        // Change the stroke based on overrides
-        ellipse.Stroke = overrideStatus.Position switch
-        {
-            // Both
-            true when overrideStatus.Orientation => new SolidColorBrush(Colors.BlueViolet),
-            // Position
-            true => new SolidColorBrush(Colors.DarkOliveGreen),
-            // Orientation
-            false when overrideStatus.Orientation => new SolidColorBrush(Colors.IndianRed),
-            // None
-            _ => null
-        };
-
-        // Select the smaller scale to preserve somewhat uniform skeleton scaling
-        double sScaleW = matWidth / matWidthDefault,
-            sScaleH = matHeight / matHeightDefault;
-
-        // Move the ellipse to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
-            AppPlugins.BaseTrackingDevice.MapCoordinate(joint.Position, out var mapped))
-            ellipse.Margin = new Thickness(
-                mapped.Left - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
-                mapped.Top - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
-                0, 0
-            );
-        else
-            ellipse.Margin = new Thickness(
-                // Left
-                joint.Position.X * 300.0 *
-                Math.Min(sScaleW, sScaleH) * multiply +
-                matWidth / 2.0 - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
-                // Top
-                joint.Position.Y * -300.0 *
-                Math.Min(sScaleW, sScaleH) * multiply +
-                matHeight / 3.0 - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
-                // Not used
-                0, 0
-            );
-
-        ellipse.IsVisible = true;
-    }
-
-    private bool SkLine(Line line, TrackedJoint fromJoint, TrackedJoint toJoint)
-    {
-        // Give up, no such bone/joints
-        if (fromJoint is null || toJoint is null)
-        {
-            line.IsVisible = false;
-            return false;
-        }
-
-        const double matWidthDefault = 700, matHeightDefault = 600;
-        double matWidth = SkeletonDrawingCanvas.Bounds.Width,
-            matHeight = SkeletonDrawingCanvas.Bounds.Height;
-
-        // Eventually fix sizes
-        if (matWidth < 1) matWidth = matWidthDefault;
-        if (matHeight < 1) matHeight = matHeightDefault;
-
-        // Where to scale by 1.0 in perspective
-        const double normalDistance = 3;
-
-        double normalLineStrokeSize = 4;
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
-            normalLineStrokeSize *= Math.Max(AppPlugins.BaseTrackingDevice.CameraImage?.Height ?? 0.0, 480.0) / 480.0;
-
-        // Compose perspective constants, make it 70%
-        var fromMultiply = .7 * (normalDistance /
-                                 (fromJoint.Position.Z > 0.0 ? fromJoint.Position.Z : 3.0));
-        var toMultiply = .7 * (normalDistance /
-                               (toJoint.Position.Z > 0.0 ? toJoint.Position.Z : 3.0));
-
-        line.StrokeThickness = normalLineStrokeSize;
-        if (fromJoint.TrackingState != TrackedJointState.StateTracked ||
-            toJoint.TrackingState != TrackedJointState.StateTracked)
-            line.Stroke = Shared.Main.AttentionBrush;
-        else
-            line.Stroke = new SolidColorBrush(Colors.White);
-
-        // Select the smaller scale to preserve somewhat uniform skeleton scaling
-        double sScaleW = matWidth / matWidthDefault,
-            sScaleH = matHeight / matHeightDefault;
-
-        // Move the line to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
-            AppPlugins.BaseTrackingDevice.MapCoordinate(fromJoint.Position, out var fromMapped) &&
-            AppPlugins.BaseTrackingDevice.MapCoordinate(toJoint.Position, out var toMapped))
-        {
-            line.StartPoint = (fromMapped.Left, fromMapped.Top).AsPoint();
-            line.EndPoint = (toMapped.Left, toMapped.Top).AsPoint();
-        }
-        else
-        {
-            line.StartPoint = (fromJoint.Position.X * 300.0 *
-                Math.Min(sScaleW, sScaleH) * fromMultiply + matWidth / 2.0,
-                fromJoint.Position.Y * -300.0 *
-                Math.Min(sScaleW, sScaleH) * fromMultiply + matHeight / 3.0).AsPoint();
-
-            line.EndPoint = (toJoint.Position.X * 300.0 *
-                Math.Min(sScaleW, sScaleH) * toMultiply + matWidth / 2.0,
-                toJoint.Position.Y * -300.0 *
-                Math.Min(sScaleW, sScaleH) * toMultiply + matHeight / 3.0).AsPoint();
-        }
-
-        line.IsVisible = true;
-        return true; // All good
-    }
-
-    private void SkBone(Line line, Ellipse point,
-        ref List<TrackedJoint> joints,
-        TrackedJointType jointTypeStart,
-        TrackedJointType jointTypeEnd)
-    {
-        // Search for the desired joints
-        var fromJoint = joints.FirstOrDefault(
-            x => x.Role == jointTypeStart, null);
-        var toJoint = joints.FirstOrDefault(
-            x => x.Role == jointTypeEnd, null);
-
-        // Try drawing a full bone line
-        // Redirect to points if failed
-        if (SkLine(line, fromJoint, toJoint)) return;
-
-        // Auto-handles (hides) if null
-        SkPoint(point, fromJoint, (false, false));
-        SkPoint(point, toJoint, (false, false));
-    }
-
-    private void ExecuteAutomaticCalibration()
-    {
-        CalibrationRotationOnly = // Set up automatic calibration mode
-            AppPlugins.CurrentServiceEndpoint.HeadsetPose is not null &&
-            AppPlugins.CurrentServiceEndpoint.HeadsetPose.Value.Position == Vector3.Zero &&
-            AppPlugins.CurrentServiceEndpoint.HeadsetPose.Value.Orientation != Quaternion.Zero &&
-            AppData.Settings.TrackersVector.Any(x =>
-                x.Role is TrackerType.TrackerHead && x.IsActive &&
-                ((x.IsOverridden && x.IsPositionOverridden && x.ManagingDeviceGuid == _calibratingDeviceGuid) ||
-                 (!x.IsPositionOverridden && AppData.Settings.TrackingDeviceGuid == _calibratingDeviceGuid)));
-
-        OnPropertyChanged("CalibrationRotationOnly");
-        OnPropertyChanged("CalibrationNormalMode");
-
-        // Set up the calibration image : reset and stop
-        //CalibrationPreviewMediaElement.MediaPlayer.Position = TimeSpan.Zero;
-        //CalibrationPreviewMediaElement.MediaPlayer.Pause();
-
-        AutoCalibrationPane.IsVisible = true;
-        ManualCalibrationPane.IsVisible = false;
-
-        CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Inline;
-        CalibrationRunningView.IsPaneOpen = true;
-        CalibrationCaptureModeToggleButton.IsEnabled = true;
-        CalibrationCaptureModeToggleButton.BorderThickness = new Thickness(1);
-
-        _captureToggleEnabled = true;
-        OnPropertyChanged("CaptureToggleOnBrush");
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-        Interfacing.CurrentAppState = "calibration_auto";
-
-        StartAutoCalibrationButton.IsEnabled = true;
-        CalibrationPointsNumberBox.IsEnabled = true;
-        CalibrationPointsNumberBox.Value = AppData.Settings.CalibrationPointsNumber;
-
-        CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
-            "/GeneralPage/Calibration/Captions/Start");
-        NoSkeletonTextNotice.Text = Interfacing.LocalizedJsonString(
-            "/GeneralPage/Captions/Preview/NoSkeletonTextCalibrating");
-        DiscardAutoCalibrationButton.Content = Interfacing.LocalizedJsonString(
-            "/GeneralPage/Buttons/Cancel");
-
-        CalibrationCountdownLabel.Text = "~";
-        _captureModeClicksCount = 0; // Reset the counter
-
-        PointCaptureStabilityBorder.BorderThickness = new Thickness(4);
-        //PointCaptureStabilityBorder.BorderBrush = Application.Current
-        //    .Resources["TextFillColorPrimaryBrush"].As<SolidColorBrush>();
-
-        if (AppData.Settings.PoseCaptureTipShown) return;
-        Shared.Main.Dispatcher.Invoke(async () =>
-        {
-            await Task.Delay(500);
-
-            // Show the 'calibration capture mode' teaching tip
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-
-            //CaptureModeTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-
-            Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-            CaptureModeTeachingTip.IsOpen = true;
-            AppData.Settings.PoseCaptureTipShown = true;
-
-            AppData.Settings.SaveSettings();
-        });
-    }
-
-    private async Task ExecuteManualCalibration()
-    {
-        // Set up as default (just in case)
-        LabelFineTuneVive.IsVisible = false;
-        LabelFineTuneNormal.IsVisible = true;
-
-        // Swap (optionally)
-        if (AppPlugins.CurrentServiceEndpoint.TrackingSystemName.Contains("knuckles",
-                StringComparison.OrdinalIgnoreCase) ||
-            AppPlugins.CurrentServiceEndpoint.TrackingSystemName.Contains("index",
-                StringComparison.OrdinalIgnoreCase) ||
-            AppPlugins.CurrentServiceEndpoint.TrackingSystemName.Contains("vive",
-                StringComparison.OrdinalIgnoreCase))
-        {
-            LabelFineTuneVive.IsVisible = true;
-            LabelFineTuneNormal.IsVisible = false;
-        }
-
-        // Set up panels
-        AutoCalibrationPane.IsVisible = false;
-        ManualCalibrationPane.IsVisible = true;
-
-        CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Inline;
-        CalibrationRunningView.IsPaneOpen = true;
-
-        Interfacing.CurrentAppState = "calibration_manual";
-
-        // Set the [calibration pending] bool
-        _calibrationPending = true;
-
-        // Play a nice sound - starting
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationStart);
-
-        // Set up (a lot of) helper variables
-        var calibrationFirstTime = true;
-        float tempYaw = 0, tempPitch = 0;
-
-        // pitch, yaw, roll
-        var anglesVector3 = Vector3.Zero;
-        var rotationQuaternion = Quaternion.CreateFromYawPitchRoll(
-            anglesVector3.Y, anglesVector3.X, anglesVector3.Z);
-
-        // Copy the empty matrices to settings
-        AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotationQuaternion;
-        AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = Vector3.Zero;
-
-        bool calibrationConfirm = false, calibrationModeSwap = false;
-
-        void OnCalibrationConfirmed(object o, EventArgs eventArgs)
-        {
-            calibrationConfirm = true;
-        }
-
-        void OnCalibrationModeChanged(object o, EventArgs eventArgs)
-        {
-            calibrationModeSwap = true;
-        }
-
-        if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.CalibrationConfirmed is not null)
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.CalibrationConfirmed += OnCalibrationConfirmed;
-        if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.CalibrationModeChanged is not null)
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.CalibrationModeChanged += OnCalibrationModeChanged;
-
-        // Loop over until finished
-        while (!calibrationConfirm)
-        {
-            // Wait for a mode switch
-            while (!calibrationModeSwap && !calibrationConfirm)
-            {
-                // Apply to the global base
-                AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] +=
-                    AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.MovePositionValues ?? Vector3.Zero;
-
-                await Task.Delay(7);
-
-                // Exit if aborted
-                if (!_calibrationPending) break;
-            }
-
-            // Play mode swap sound
-            if (_calibrationPending && !calibrationConfirm)
-                AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationPointCaptured);
-
-            // Set up the calibration origin
-            if (calibrationFirstTime)
-                AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] =
-                    Interfacing.DeviceRelativeTransformOrigin.ValueOr(_calibratingDeviceGuid).Position;
-
-            // Cache the calibration first_time
-            calibrationFirstTime = false;
-            await Task.Delay(1000);
-
-            // Reset the swap event
-            calibrationModeSwap = false;
-
-            // Wait for a mode switch
-            while (!calibrationModeSwap && !calibrationConfirm)
-            {
-                tempYaw += AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.AdjustRotationValues
-                    .Y ?? 0f; // Left X
-                tempPitch += AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.AdjustRotationValues
-                    .X ?? 0f; // Right Y
-
-                anglesVector3 = new Vector3(tempPitch, tempYaw, 0f);
-                rotationQuaternion = Quaternion.CreateFromYawPitchRoll(
-                    anglesVector3.Y, anglesVector3.X, anglesVector3.Z);
-
-                // Copy the empty matrices to settings
-                AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotationQuaternion;
-
-                await Task.Delay(7);
-
-                // Exit if aborted
-                if (!_calibrationPending) break;
-            }
-
-            // Wait a bit for the switch
-            await Task.Delay(1000);
-
-            // Reset the swap event
-            calibrationModeSwap = false;
-
-            // Play mode swap sound
-            if (_calibrationPending && !calibrationConfirm)
-                AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationPointCaptured);
-
-            // Exit if aborted
-            if (!_calibrationPending) break;
-        }
-
-        if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.CalibrationConfirmed is not null)
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.CalibrationConfirmed -= OnCalibrationConfirmed;
-        if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.CalibrationModeChanged is not null)
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.CalibrationModeChanged -= OnCalibrationModeChanged;
-
-        // Reset by re-reading the settings if aborted
-        if (!_calibrationPending)
-        {
-            lock (Interfacing.UpdateLock)
-            {
-                AppData.Settings.ReadSettings();
-                AppData.Settings.CheckSettings();
-            }
-
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationAborted);
-        }
-        // Else save I guess
-        else
-        {
-            AppData.Settings.SaveSettings();
-            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
-            await Task.Delay(1000);
-        }
-
-        // Exit the pane and reset
-        CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-        CalibrationDeviceSelectView.IsPaneOpen = false;
-
-        CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
-        CalibrationModeSelectView.IsPaneOpen = false;
-
-        CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Overlay;
-        CalibrationRunningView.IsPaneOpen = false;
-
-        AllowNavigation(true);
-        Interfacing.CurrentAppState = "general";
-
-        _calibrationPending = false; // We're finished
-        AppData.Settings.SkeletonPreviewEnabled = _showSkeletonPrevious;
-        SetSkeletonVisibility(_showSkeletonPrevious); // Change to whatever
-    }
-
     private void Button_ClickSound(object sender, RoutedEventArgs e)
     {
         // Don't even care if we're not set up yet
@@ -2236,79 +540,12 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
     }
 
-    private void SetSkeletonVisibility(bool IsVisible, bool force = false)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished && !force) return;
-
-        Shared.General.ForceRenderCheckBox.IsEnabled = IsVisible;
-        Shared.General.SkeletonToggleButton.IsChecked = IsVisible;
-        Shared.General.ForceRenderText.Opacity = IsVisible ? 1.0 : 0.5;
-        Shared.General.SkeletonToggleButton.Content = Interfacing.LocalizedJsonString(
-            IsVisible ? "/GeneralPage/Buttons/Skeleton/Hide" : "/GeneralPage/Buttons/Skeleton/Show");
-    }
-
-    private void SetCameraEnabled(bool IsVisible, bool force = false)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished && !force) return;
-
-        CameraToggleButton.IsChecked = IsVisible;
-        AppPlugins.BaseTrackingDevice.IsCameraEnabled = IsVisible;
-    }
-
-    private void SetSkeletonForce(bool IsVisible, bool force = false)
-    {
-        // Don't even care if we're not set up yet
-        if (!Shared.General.GeneralTabSetupFinished && !force) return;
-        Shared.General.ForceRenderCheckBox.IsChecked = IsVisible;
-    }
-
-    private void AllowNavigation(bool allow)
-    {
-        Shared.Main.NavigationBlockerGrid.IsHitTestVisible = !allow;
-    }
-
-    //private void OffsetsControlPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    //{
-    //    // Don't even care if we're not set up yet
-    //    if (!((sender as Pivot)?.IsLoaded ?? false)) return;
-
-    //    if (_offsetsPageNavigated)
-    //    {
-    //        // The last item
-    //        if (((Pivot)sender).SelectedIndex == ((Pivot)sender).Items.Count - 1)
-    //            AppSounds.PlayAppSound(_previousOffsetPageIndex == 0 ? AppSounds.AppSoundType.MovePrevious : AppSounds.AppSoundType.MoveNext);
-
-    //        // The first item
-    //        else if (((Pivot)sender).SelectedIndex == 0)
-    //            AppSounds.PlayAppSound(_previousOffsetPageIndex == ((Pivot)sender).Items.Count - 1 ?
-    //                AppSounds.AppSoundType.MoveNext :
-    //                AppSounds.AppSoundType.MovePrevious);
-
-    //        // Default
-    //        else
-    //            AppSounds.PlayAppSound(((Pivot)sender).SelectedIndex > _previousOffsetPageIndex ?
-    //                AppSounds.AppSoundType.MoveNext :
-    //                AppSounds.AppSoundType.MovePrevious);
-    //    }
-
-    //    // Cache
-    //    _previousOffsetPageIndex = ((Pivot)sender).SelectedIndex;
-    //    _offsetsPageNavigated = true;
-    //}
-
     public void OnPropertyChanged(string propName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
 
         // Setup boiler
         Shared.General.GeneralTabSetupFinished = false;
-
-        // Setup the preview button
-        SetSkeletonVisibility(AppData.Settings.SkeletonPreviewEnabled, true);
-        SetCameraEnabled(AppData.Settings.CameraPreviewEnabled, true);
-        SetSkeletonForce(AppData.Settings.ForceSkeletonPreview, true);
 
         // Setup the freeze button
         ToggleFreezeButton.IsChecked = Interfacing.IsTrackingFrozen;
@@ -2330,102 +567,13 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 Interfacing.AppTrackersInitialized ? "/GeneralPage/Buttons/TrackersToggle/Disconnect" : "/GeneralPage/Buttons/TrackersToggle/Reconnect");
         }
 
-        // Set up the skeleton toggle button
-        SkeletonToggleButton.Content = Interfacing.LocalizedJsonString(
-            AppData.Settings.SkeletonPreviewEnabled ? "/GeneralPage/Buttons/Skeleton/Hide" : "/GeneralPage/Buttons/Skeleton/Show");
-
         // Setup end
         Shared.General.GeneralTabSetupFinished = true;
     }
 
     private void Page_OnUnloaded(object sender, RoutedEventArgs e)
     {
-        _allowCameraPreviewHandling = false;
         AppPlugins.BaseTrackingDevice.IsCameraEnabled = false;
-    }
-
-    private void CaptureModeTeachingTip_OnClosing(TeachingTip sender, TeachingTipClosingEventArgs args)
-    {
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-        Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
-    }
-
-    private void CalibrationCaptureModeToggleButton_Toggled(object sender, RoutedEventArgs e)
-    {
-        // Don't even care if we're not set up yet
-        if (sender is not ToggleButton { IsLoaded: true } button) return;
-        AppSounds.PlayAppSound((button.IsChecked ?? false) ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
-
-        // Show the 'calibration capture mode' teaching tip
-        if (_captureModeClicksCount++ < 5) return;
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-
-        //CaptureModeTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-        _captureModeClicksCount = 2; // Reset the counter (a bit...)
-
-        Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-        CaptureModeTeachingTip.IsOpen = true;
-        AppData.Settings.PoseCaptureTipShown = true;
-    }
-
-    private void OffsetsControlPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        // TODO
-    }
-
-    private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs e)
-    {
-        if (sender is not SKCanvasView { IsLoaded: true }) return;
-
-        var canvas = e.Surface.Canvas;
-        canvas.Clear(SKColors.Black);
-
-        if (AppPlugins.BaseTrackingDevice.CameraImage is null ||
-            AppPlugins.BaseTrackingDevice.CameraImage.Width == 0 ||
-            AppPlugins.BaseTrackingDevice.CameraImage.Height == 0 ||
-            !AppData.Settings.CameraPreviewEnabled)
-            return;
-
-        try
-        {
-            canvas.DrawBitmap(AppPlugins.BaseTrackingDevice.CameraImage, 0, 0, new SKPaint());
-        }
-        catch (Exception)
-        {
-            // ignored
-        }
-    }
-
-    private void SkeletonViewbox_OnSizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (sender is not Viewbox { IsLoaded: true } viewbox) return;
-
-        var child = DrawingContainerGrid;
-        
-        // Get the original size of the child (desired size)
-        var childWidth = child.Bounds.Width;
-        var childHeight = child.Bounds.Height;
-
-        if (childWidth <= 0 || childHeight <= 0)
-            return;
-
-        // Get the current Viewbox size
-        var vbWidth = viewbox.Bounds.Width;
-        var vbHeight = viewbox.Bounds.Height;
-
-        if (vbWidth <= 0 || vbHeight <= 0)
-            return;
-
-        // Compute UniformToFill scale
-        double scale = Math.Max(vbWidth / childWidth, vbHeight / childHeight);
-
-        // Compute offset to center the scaled child
-        double offsetX = (vbWidth - childWidth * scale) / 2.0;
-        double offsetY = (vbHeight - childHeight * scale) / 2.0;
-
-        // Apply RenderTransform: scale is already handled by Viewbox, so we just translate
-        child.RenderTransform = new TranslateTransform(offsetX, offsetY);
     }
 }
 

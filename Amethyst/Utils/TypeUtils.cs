@@ -644,8 +644,10 @@ public static class UriExtensions
 
     public static async Task Launch(this string uri)
     {
-        return; // TODO
+        Logger.Warn("TODO Tried to start the app with URI: " + uri);
 
+        return; //TODO
+        
         try
         {
             // If we've found who asked
@@ -794,5 +796,15 @@ public class FlyoutTemplateSelector : IDataTemplate
     public bool Match(object data)
     {
         return Templates.ContainsKey(data?.GetType() ?? typeof(object));
+    }
+}
+
+public static class GridExtensions
+{
+    public static T InGrid<T>(this T control, int row, int column = 0) where T : Control
+    {
+        Grid.SetRow(control, row);
+        Grid.SetColumn(control, column);
+        return control;
     }
 }

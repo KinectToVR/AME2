@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Controls;
@@ -245,12 +247,25 @@ public partial class MainViewModel : ObservableObject
         {
             NoticeType.Testing, new NoticeViewModel()
             {
-                IsOpen = true,
+                IsOpen = !Debugger.IsAttached,
                 Closable = false,
                 Severity = InfoBarSeverity.Error,
                 IconSource = new SymbolIconSource() { Symbol = Symbol.Warning },
                 Title = "This is a technical preview version of Amethyst.",
-                Message = $"Please report any bugs or inconsistencies you encounter." +
+                Message = "Please report any bugs or inconsistencies you encounter." +
+                          (AppData.VersionString.Internal.StartsWith("AZ") ? string.Empty : $" ID: {AppData.VersionString.Internal}"),
+                ActionContent = "Discord",
+                Action = () => TopLevel.GetTopLevel(Shared.Main.Window)?.Launcher.LaunchUriAsync("https://discord.gg/YBQCRDG".ToUri())
+            }
+        },
+        {
+            NoticeType.Debug, new NoticeViewModel()
+            {
+                IsOpen = Debugger.IsAttached,
+                Closable = false,
+                Severity = InfoBarSeverity.Warning,
+                Title = "Debugger attached.",
+                Message = "To evaluate application commands, double tap the large icon on the Info page." +
                           (AppData.VersionString.Internal.StartsWith("AZ") ? string.Empty : $" ID: {AppData.VersionString.Internal}")
             }
         },
@@ -405,5 +420,6 @@ public enum NoticeType
     Playback,
     Plugin,
     RelayActive,
-    Testing
+    Testing,
+    Debug
 }

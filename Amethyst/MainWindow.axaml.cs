@@ -1078,6 +1078,44 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // Register a theme watchdog
         NavView.ActualThemeVariantChanged += MainWindow_ActualThemeChanged;
 
+        // Show the testing notice
+        if (!_mainPageLoadedOnce && !Debugger.IsAttached)
+            new ContentDialog()
+            {
+                DefaultButton = ContentDialogButton.Close,
+                IsPrimaryButtonEnabled = false,
+                IsSecondaryButtonEnabled = false,
+                CloseButtonText = "Ok",
+                Content = new Grid()
+                {
+                    MaxHeight = 550,
+                    Margin = new Thickness(0, -40, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star), },
+                    Children =
+                    {
+                        new TextBlock() { Text = "Amethyst 2.0 Technical Preview", FontSize = 30, Margin = new Thickness(0, 0, 0, 20) }.InGrid(0),
+                        new TextBlock()
+                        {
+                            FontSize = 16,
+                            MaxHeight = 450,
+                            TextWrapping = TextWrapping.Wrap,
+                            Text = "This is a testing build of Amethyst 2.0, currently being dragged through the Avalonia porting process.\n\n" +
+                                   "Things will break. Some of them already have. That’s normal.\n\n" +
+                                   "If (when) you find something that doesn't work:\n" +
+                                   "• Report it directly to the me (公彦赤屋先/akaya) or\n" +
+                                   "• Post it on the Discord server, preferably pinging a team member\n\n" +
+                                   "Please:\n" +
+                                   "• Check and toggle everything you can\n" +
+                                   "• Test edge cases and invalid data inputs\n" +
+                                   "• Try to break stuff, if you feel like it\n\n" +
+                                   "By continuing, you acknowledge that this is an unstable test build. Please confirm, and report any issues you encounter.\n\n" +
+                                   "Thank you for helping shape the new Amethyst! 💜",
+                        }.InGrid(1)
+                    }
+                }
+            }.ShowAsync();
+
         // Mark as loaded
         _mainPageLoadedOnce = true;
     }

@@ -644,10 +644,6 @@ public static class UriExtensions
 
     public static async Task Launch(this string uri)
     {
-        Logger.Warn("TODO Tried to start the app with URI: " + uri);
-
-        return; //TODO
-        
         try
         {
             // If we've found who asked

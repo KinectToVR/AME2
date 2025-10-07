@@ -38,6 +38,8 @@ public partial class LargeDialog : UserControl
 
     public void Show()
     {
+        ContentBorder.Child = Child;
+        
         _host ??= new DialogHost();
         _host.Content = this;
 
@@ -55,6 +57,8 @@ public partial class LargeDialog : UserControl
         {
             Opacity = 0.0;
             await Task.Delay(200);
+            
+            ContentBorder.Child = null;
 
             if (_host is null) return;
             OverlayLayer.Children?.Remove(_host);

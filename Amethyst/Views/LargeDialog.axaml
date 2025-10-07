@@ -8,7 +8,7 @@
     <Grid KeyDown="InputElement_OnKeyDown" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <Grid KeyDown="InputElement_OnKeyDown" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
               Background="#10000000" IsHitTestVisible="True" Tapped="InputElement_OnTapped" />
-        <Border Classes="cardSingle" Child="{Binding #Root.Child}" Padding="0" Margin="160, 80"
+        <Border Classes="cardSingle" x:Name="ContentBorder" Padding="0" Margin="160, 80"
                 Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" ZIndex="1"
                 HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="True" />
     </Grid>

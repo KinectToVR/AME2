@@ -14,6 +14,7 @@ public static partial class Logger
 {
     public static string LogFilePath { get; set; }
     public static EventHandler<string> OnLogMessage { get; set; }
+    public static string Tag { get; set; } = "";
 
     #region Log Functions
 
@@ -166,7 +167,7 @@ public static partial class Logger
         }
 
 #if DEBUG
-        Debug.WriteLine(message);
+        Debug.WriteLine((string.IsNullOrEmpty(Tag) ? "" : $"[{Tag}] ") + message);
 #endif
     }
 
@@ -190,7 +191,7 @@ public static partial class Logger
         }
 
 #if DEBUG
-        Debug.WriteLine(message);
+        Debug.WriteLine((string.IsNullOrEmpty(Tag) ? "" : $"[{Tag}] ") + message);
 #endif
     }
 
@@ -214,7 +215,7 @@ public static partial class Logger
         }
 
 #if DEBUG
-        Debug.WriteLine(message);
+        Debug.WriteLine((string.IsNullOrEmpty(Tag) ? "" : $"[{Tag}] ") + message);
 #endif
     }
 

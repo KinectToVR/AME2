@@ -8,6 +8,7 @@
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:controls1="clr-namespace:Amethyst.Controls"
     xmlns:models="clr-namespace:Amethyst.Models"
+    xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
     Loaded="Page_Loaded" mc:Ignorable="d" Background="Transparent"
     x:Name="Root">
 
@@ -45,7 +46,7 @@
                                     Watermark="{utils:Translate '/SharedStrings/Plugins/Store/Contents/Search'}"
                                     TextChanged="SearchTextBox_TextChanged"
                                     x:Name="SearchTextBox" KeyDown="SearchTextBox_KeyDown" />
-                                <Button VerticalAlignment="Bottom" Grid.Column="1"
+                                <Button VerticalAlignment="Stretch" Grid.Column="1"
                                         x:Name="SearchButton" Click="SearchButton_Click">
                                     <Button.Content>
                                         <Grid>
@@ -201,7 +202,7 @@
                                     </Grid>
 
                                     <Grid Grid.Row="0" Opacity="0.0" x:Name="SearchResultsGrid">
-                                        <ScrollViewer Margin="0,20,-8,20" Padding="0,-20,8,-20"
+                                        <ScrollViewer Padding="20,0" Margin="-20,0"
                                                       HorizontalAlignment="Stretch">
                                             <controls:ItemsRepeater HorizontalAlignment="Stretch"
                                                                     Margin="0,0,0,20"
@@ -227,7 +228,8 @@
                                                                         IsVisible="{Binding Official}"
                                                                         Margin="0,5,10,0" Width="17" Height="17">
                                                                         <controls:InfoBadge.IconSource>
-                                                                            <controls:FontIconSource Glyph="&#xE73E;"
+                                                                            <controls:SymbolIconSource
+                                                                                Symbol="Checkmark"
                                                                                 Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                                                         </controls:InfoBadge.IconSource>
                                                                     </controls:InfoBadge>
@@ -493,6 +495,29 @@
                                                                                             <!--             UriSource="{Binding Avatar}" /> -->
                                                                                             <!--     </PersonPicture.ProfilePicture> -->
                                                                                             <!-- </PersonPicture> -->
+
+                                                                                            <Border Width="32"
+                                                                                                CornerRadius="16" ClipToBounds="True"
+                                                                                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                                                                                                <Grid
+                                                                                                    ClipToBounds="True"
+                                                                                                    VerticalAlignment="Stretch"
+                                                                                                    HorizontalAlignment="Stretch">
+                                                                                                    <Image
+                                                                                                        asyncImageLoader:ImageLoader.Source="{Binding Avatar}"
+                                                                                                        IsVisible="{Binding ShowAvatar}"
+                                                                                                        ClipToBounds="True" />
+
+                                                                                                    <TextBlock
+                                                                                                        FontSize="15"
+                                                                                                        FontWeight="SemiBold"
+                                                                                                        TextAlignment="Center"
+                                                                                                        HorizontalAlignment="Center"
+                                                                                                        VerticalAlignment="Center"
+                                                                                                        Text="{Binding Initials}"
+                                                                                                        IsVisible="{Binding !ShowAvatar}" />
+                                                                                                </Grid>
+                                                                                            </Border>
 
                                                                                             <TextBlock
                                                                                                 Margin="0,0,15,0"

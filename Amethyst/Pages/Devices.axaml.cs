@@ -33,8 +33,6 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         Shared.Devices.SetAsBaseButton = SetAsBaseButton;
         Shared.Devices.DeselectDeviceButton = DeselectDeviceButton;
         Shared.Devices.SelectedDeviceSettingsRootLayoutPanel = SelectedDeviceSettingsRootLayoutPanel;
-        Shared.Devices.DevicesMainContentGridOuter = DevicesMainContentGridOuter;
-        Shared.Devices.DevicesMainContentGridInner = DevicesMainContentGridInner;
 
         Shared.TeachingTips.DevicesPage.DeviceControlsTeachingTip = DeviceControlsTeachingTip;
         Shared.TeachingTips.DevicesPage.DevicesListTeachingTip = DevicesListTeachingTip;
@@ -345,16 +343,16 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         Shared.TeachingTips.InfoPage.HelpTeachingTip.IsOpen = true;
     }
 
-    private void DisconnectDeviceButton_Click(object sender, RoutedEventArgs e)
+    private async void DisconnectDeviceButton_Click(object sender, RoutedEventArgs e)
     {
         Logger.Info($"Now disconnecting tracking device {AppData.Settings.SelectedTrackingDeviceGuid}...");
 
         if (AppPlugins.TrackingDevicesList.TryGetValue(
                 AppData.Settings.SelectedTrackingDeviceGuid, out var device))
-            device.Shutdown();
+            await device.Shutdown();
 
         // Update the status here
-        AppPlugins.HandleDeviceRefresh(false);
+        await AppPlugins.HandleDeviceRefresh(false);
 
         // Update other statuses
         AppPlugins.UpdateTrackingDevicesInterface();
@@ -492,7 +490,7 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
 
             // Update the status here
             Logger.Info("Updating the device status and management interface...");
-            AppPlugins.HandleDeviceRefresh(false);
+            AppPlugins.HandleDeviceRefreshSync();
 
             // Additionally check settings
             Logger.Info("Checking the configuration before continuing...");

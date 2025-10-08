@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Numerics;
 using Amethyst.Contract;
 using Amethyst.Models;
-using Amethyst.Models;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -33,7 +32,7 @@ public class DeviceStub : ITrackingDevice
         new() { Name = "Default", Role = TrackedJointType.JointManual }
     ];
 
-    public void OnLoad()
+    public Task OnLoad()
     {
         Debug.WriteLine("Loaded");
 
@@ -51,18 +50,22 @@ public class DeviceStub : ITrackingDevice
                 }
             }
         };
+        
+        return Task.CompletedTask;
     }
 
-    public void Initialize()
+    public Task Initialize()
     {
         Debug.WriteLine("Initializing");
         IsInitialized = true;
+        return Task.CompletedTask;
     }
 
-    public void Shutdown()
+    public Task Shutdown()
     {
         Debug.WriteLine("Shutting down");
         IsInitialized = false;
+        return Task.CompletedTask;
     }
 
     public void Update()
@@ -107,7 +110,7 @@ public class ServiceStub : IServiceEndpoint
         TrackerType.TrackerRightHand
     ];
 
-    public void OnLoad()
+    public Task OnLoad()
     {
         Debug.WriteLine("Loaded");
 
@@ -125,20 +128,23 @@ public class ServiceStub : IServiceEndpoint
                 }
             }
         };
+        
+        return Task.CompletedTask;
     }
 
-    public int Initialize()
+    public Task Initialize()
     {
         Debug.WriteLine("Initializing");
         IsInitialized = true;
 
-        return 0;
+        return Task.CompletedTask;
     }
 
-    public void Shutdown()
+    public Task Shutdown()
     {
         Debug.WriteLine("Shutting down");
         IsInitialized = false;
+        return Task.CompletedTask;
     }
 
     public void Heartbeat()

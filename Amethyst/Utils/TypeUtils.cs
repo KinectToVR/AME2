@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
+using Amethyst.Models;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -13,6 +14,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media.Transformation;
 using Avalonia.Metadata;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using RestSharp;
@@ -795,12 +797,59 @@ public class FlyoutTemplateSelector : IDataTemplate
     }
 }
 
-public static class GridExtensions
+internal static partial class Extensions
 {
     public static T InGrid<T>(this T control, int row, int column = 0) where T : Control
     {
         Grid.SetRow(control, row);
         Grid.SetColumn(control, column);
         return control;
+    }
+
+    public static async Task ForEachAsync<T>(this IEnumerable<T> source, Func<T, Task> func)
+    {
+        await Parallel.ForEachAsync(source, async (arg, _) => await func(arg));
+    }
+
+    public static async Task Reload(this List<TrackingDevice> devices)
+    {
+        await devices.ForEachAsync(async x => await x.OnLoad());
+    }
+
+    public static async Task Reload(this List<ServiceEndpoint> services)
+    {
+        await services.ForEachAsync(async x => await x.OnLoad());
+    }
+
+    public static async Task Reload(this SortedDictionary<string, TrackingDevice>.ValueCollection devices)
+    {
+        await devices.ForEachAsync(async x => await x.OnLoad());
+    }
+
+    public static async Task Reload(this SortedDictionary<string, ServiceEndpoint>.ValueCollection services)
+    {
+        await services.ForEachAsync(async x => await x.OnLoad());
+    }
+
+    public static void ExecuteReload(this SortedDictionary<string, TrackingDevice>.ValueCollection devices)
+    {
+        Dispatcher.UIThread.Post(async void () =>
+            await devices.ForEachAsync(async x => await x.OnLoad()));
+    }
+
+    public static void ExecuteReload(this SortedDictionary<string, ServiceEndpoint>.ValueCollection services)
+    {
+        Dispatcher.UIThread.Post(async void () =>
+            await services.ForEachAsync(async x => await x.OnLoad()));
+    }
+
+    public static void ReloadAll(this SortedDictionary<string, TrackingDevice> devices)
+    {
+        devices?.Values.ExecuteReload();
+    }
+
+    public static void ReloadAll(this SortedDictionary<string, ServiceEndpoint> services)
+    {
+        services?.Values.ExecuteReload();
     }
 }

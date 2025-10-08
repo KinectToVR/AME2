@@ -62,11 +62,11 @@ public static class Shared
             ReloadPluginsPageEvent?.Set();
             ReloadVendorPagesEvent?.Set();
 
-            Main.Dispatcher?.Post(() =>
+            Main.Dispatcher?.Post(async void () =>
             {
                 // Reload other stuff, like statuses
                 AppPlugins.UpdateTrackingDevicesInterface();
-                AppPlugins.HandleDeviceRefresh(false);
+                await AppPlugins.HandleDeviceRefresh(false);
             });
         }
     }
@@ -77,7 +77,7 @@ public static class Shared
         public static List<(string Tag, Type Page)> Pages;
 
         public static MainViewModel Context;
-        
+
         // Info bars
         public static NoticeViewModel PluginsUpdatePendingInfoBar => Context.Notices[NoticeType.PluginsUpdatePending];
         public static NoticeViewModel PluginsInstallInfoBar => Context.Notices[NoticeType.PluginsInstall];
@@ -100,8 +100,10 @@ public static class Shared
         public static Frame MainContentFrame;
 
         public static SolidColorBrush
-            AttentionBrush, NeutralBrush, 
-            CriticalBrush, PrimaryBrush;
+            AttentionBrush,
+            NeutralBrush,
+            CriticalBrush,
+            PrimaryBrush;
 
         public static Flyout EulaFlyout;
         public static TextBlock EulaHeader;
@@ -310,11 +312,9 @@ public static class Shared
         public static Expander FlipDropDown;
 
         public static CheckBox
-            ExternalFlipCheckBox,
-            CheckOverlapsCheckBox;
+            ExternalFlipCheckBox;
 
         public static TextBlock
-            SetErrorFlyoutText,
             ExternalFlipStatusLabel;
 
         public static StackPanel
@@ -336,9 +336,7 @@ public static class Shared
 
         public static Grid
             DeviceErrorGrid,
-            TrackingDeviceChangePanel,
-            DevicesMainContentGridOuter,
-            DevicesMainContentGridInner;
+            TrackingDeviceChangePanel;
 
         public static Button
             SetAsOverrideButton,
@@ -348,11 +346,8 @@ public static class Shared
         public static ListBox DevicesTreeView;
         public static StackPanel SelectedDeviceSettingsRootLayoutPanel;
 
-        public static void ReloadSelectedDeviceSync(bool manual, bool reconnect = false)
+        private static void ReloadSelectedDeviceImpl(bool manual, bool reconnect = false)
         {
-            // Update the status here
-            AppPlugins.HandleDeviceRefresh(reconnect);
-
             // Update GeneralPage status
             AppPlugins.UpdateTrackingDevicesInterface();
 
@@ -391,11 +386,22 @@ public static class Shared
             }
         }
 
-        public static Task ReloadSelectedDevice(bool manual, bool reconnect = false)
+        public static async Task ReloadSelectedDevice(bool manual, bool reconnect = false)
         {
+            // Update the status here
+            await AppPlugins.HandleDeviceRefresh(reconnect);
+
             // Reload the device
-            ReloadSelectedDeviceSync(manual, reconnect);
-            return Task.CompletedTask;
+            ReloadSelectedDeviceImpl(manual, reconnect);
+        }
+        
+        public static void ReloadSelectedDeviceSync(bool manual)
+        {
+            // Update the status here
+            AppPlugins.HandleDeviceRefreshSync();
+
+            // Reload the device
+            ReloadSelectedDeviceImpl(manual);
         }
     }
 

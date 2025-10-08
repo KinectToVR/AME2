@@ -459,4 +459,7 @@ public partial class StorePluginContributor
             Logger.Warn(e);
         }
     }
+
+    public bool ShowAvatar => Avatar is not null;
+    public string Initials => Name[..int.Min(2, Name.Length - 1)].ToUpper();
 }

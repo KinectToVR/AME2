@@ -276,12 +276,12 @@ public static class Interfacing
         try
         {
             // Disconnect all loaded devices
-            AppPlugins.TrackingDevicesList.Values
-                .ToList().ForEach(device => device.Shutdown());
+            await AppPlugins.TrackingDevicesList.Values
+                .ToList().ForEachAsync(async device => await device.Shutdown());
 
             // Disconnect all loaded services
-            AppPlugins.ServiceEndpointsList.Values
-                .ToList().ForEach(service => service.Shutdown());
+            await AppPlugins.ServiceEndpointsList.Values
+                .ToList().ForEachAsync(async service => await service.Shutdown());
         }
         catch (Exception)
         {

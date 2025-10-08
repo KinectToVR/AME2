@@ -95,9 +95,9 @@
                     <TextBlock Text="{utils:Translate '/InfoPage/Credits/MainTeam/Roles/Akaya'}"
                                FontWeight="SemiBold" Grid.Row="0" Grid.Column="0"
                                VerticalAlignment="Center" HorizontalAlignment="Left" />
-                    <HyperlinkButton NavigateUri="https://github.com/KimihikoAkayasaki"
+                    <HyperlinkButton NavigateUri="https://github.com/meruune"
                                      FontWeight="SemiBold" Grid.Row="0" Grid.Column="2">
-                        KimihikoAkayasaki
+                        meruune
                     </HyperlinkButton>
                     <TextBlock FontWeight="SemiBold" Grid.Row="0" Grid.Column="4"
                                VerticalAlignment="Center" HorizontalAlignment="Left">

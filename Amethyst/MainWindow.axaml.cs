@@ -843,7 +843,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         // Priority: Connect to the tracking service
         Logger.Info("Initializing the selected service endpoint...");
-        AppPlugins.CurrentServiceEndpoint.Initialize();
+        await AppPlugins.CurrentServiceEndpoint.Initialize();
 
         Logger.Info("Checking the selected service endpoint...");
         Interfacing.ServiceEndpointSetup();
@@ -887,7 +887,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         // Initialize the loaded base device now
         Logger.Info("Initializing the selected base device...");
-        AppPlugins.BaseTrackingDevice.Initialize();
+        await AppPlugins.BaseTrackingDevice.Initialize();
 
         // Validate and initialize the loaded override devices now
         Logger.Info("Checking if saved override devices exist in loaded plugins...");
@@ -912,7 +912,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
             // Still here? We must be fine then, initialize the device
             Logger.Info($"Initializing the selected override device ({overrideGuid})...");
-            AppPlugins.GetDevice(overrideGuid).Device.Initialize();
+            Task.Run(async void () => await AppPlugins.GetDevice(overrideGuid).Device.Initialize());
             return false; // This override is OK, let's keep it
         });
 
@@ -938,23 +938,23 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
             // Still here? We must be fine then, initialize the device
             Logger.Info($"Initializing the selected override device ({overrideGuid})...");
-            AppPlugins.GetDevice(overrideGuid).Device.Initialize();
+            await AppPlugins.GetDevice(overrideGuid).Device.Initialize();
         }
 
         Logger.Info("Checking application settings config for loaded plugins...");
         AppData.Settings.CheckSettings();
 
         // Second check and try after 3 seconds
-        _ = Task.Run(() =>
+        _ = Task.Run(async void () =>
         {
             // The Base device
             if (!AppPlugins.BaseTrackingDevice.IsInitialized)
-                AppPlugins.BaseTrackingDevice.Initialize();
+                await AppPlugins.BaseTrackingDevice.Initialize();
 
             // All valid override devices
-            AppData.Settings.OverrideDevicesGuidMap
+            await AppData.Settings.OverrideDevicesGuidMap
                 .Where(x => !AppPlugins.GetDevice(x).Device.IsInitialized).ToList()
-                .ForEach(device => AppPlugins.GetDevice(device).Device.Initialize());
+                .ForEachAsync(async x => await AppPlugins.GetDevice(x).Device.Initialize());
         });
 
         Logger.Info("Pushing control pages the global collection...");
@@ -987,9 +987,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                 // Rebuild devices' settings
                 // (Trick the device into rebuilding its interface)
-                Dispatcher.UIThread.Post(() =>
-                    AppPlugins.TrackingDevicesList.Values.ToList()
-                        .ForEach(plugin => plugin.OnLoad()));
+                AppPlugins.TrackingDevicesList.ReloadAll();
 
                 Shared.Events.ReloadInfoBarsEvent?.Invoke(this, EventArgs.Empty);
                 Shared.Events.ReloadMainWindowEvent.Reset(); // Reset the event
@@ -1152,8 +1150,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Devices.DevicesJointsValid = false;
 
         // Reload plugins' interfaces
-        AppPlugins.TrackingDevicesList.Values.ToList().ForEach(x => x.OnLoad());
-        AppPlugins.ServiceEndpointsList.Values.ToList().ForEach(x => x.OnLoad());
+        AppPlugins.TrackingDevicesList.ReloadAll();
+        AppPlugins.ServiceEndpointsList.ReloadAll();
 
         // We're done with our changes now!
         Shared.Devices.DevicesJointsValid = true;

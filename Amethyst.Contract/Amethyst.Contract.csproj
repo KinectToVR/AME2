@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>Amethyst Plugin API Contract</Title>
-    <Version>2.0.0</Version>
+    <Version>2.2.0</Version>
     <Platforms>x64</Platforms>
   </PropertyGroup>
 

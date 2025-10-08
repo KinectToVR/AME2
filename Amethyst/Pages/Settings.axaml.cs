@@ -39,8 +39,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Shared.Settings.FlipToggle = FlipToggle;
         Shared.Settings.FlipDropDown = FlipDropDown;
         Shared.Settings.ExternalFlipCheckBox = ExternalFlipCheckBox;
-        Shared.Settings.CheckOverlapsCheckBox = CheckOverlapsCheckBox;
-        Shared.Settings.SetErrorFlyoutText = SetErrorFlyoutText;
         Shared.Settings.ExternalFlipStatusLabel = ExtFlipStatusLabel;
         Shared.Settings.ExternalFlipStatusStackPanel = ExtFlipStatusStackPanel;
         Shared.Settings.FlipDropDownContainer = FlipDropDownContainer;
@@ -362,8 +360,8 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Shared.Devices.DevicesJointsValid = false;
 
         // Reload plugins' interfaces
-        AppPlugins.TrackingDevicesList.Values.ToList().ForEach(x => x.OnLoad());
-        AppPlugins.ServiceEndpointsList.Values.ToList().ForEach(x => x.OnLoad());
+        AppPlugins.TrackingDevicesList.ReloadAll();
+        AppPlugins.ServiceEndpointsList.ReloadAll();
 
         // Request page reloads
         Translator.Get.OnPropertyChanged();
@@ -875,16 +873,16 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         }
     }
 
-    private void RefreshServiceButton_Click(object o, RoutedEventArgs routedEventArgs)
+    private async void RefreshServiceButton_Click(object o, RoutedEventArgs routedEventArgs)
     {
         Logger.Info($"Now reinitializing service endpoint {AppPlugins.CurrentServiceEndpoint.Guid}...");
-        AppPlugins.CurrentServiceEndpoint.Initialize();
+        await AppPlugins.CurrentServiceEndpoint.Initialize();
 
         // Force refresh all the valid pages
         Shared.Events.RequestInterfaceReload(false);
 
         // Update other components (may be moved to MVVM)
-        AppPlugins.HandleDeviceRefresh(false);
+        await AppPlugins.HandleDeviceRefresh(false);
         AppPlugins.UpdateTrackingDevicesInterface();
         AlternativeConnectionOptionsButton.Flyout?.Hide();
 
@@ -917,12 +915,12 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Shared.Devices.DevicesJointsValid = true;
     }
 
-    private void ShutdownServiceButton_Click(object sender, RoutedEventArgs e)
+    private async void ShutdownServiceButton_Click(object sender, RoutedEventArgs e)
     {
         try
         {
             Logger.Info($"Now shutting down service endpoint {AppPlugins.CurrentServiceEndpoint.Guid}...");
-            AppPlugins.CurrentServiceEndpoint.Shutdown();
+            await AppPlugins.CurrentServiceEndpoint.Shutdown();
         }
         catch (Exception ex)
         {
@@ -934,7 +932,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Shared.Events.RequestInterfaceReload(false);
 
         // Update other components (may be moved to MVVM)
-        AppPlugins.HandleDeviceRefresh(false);
+        AppPlugins.HandleDeviceRefreshSync();
         AppPlugins.UpdateTrackingDevicesInterface();
         AlternativeConnectionOptionsButton.Flyout?.Hide();
 
@@ -995,122 +993,129 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
     private async void SelectedServiceComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is not ComboBox { IsLoaded: true } comboBox) return;
-
-        if (comboBox.SelectedIndex < 0)
-        {
-            comboBox.SelectedItem = e.RemovedItems[0];
-            return;
-        }
-
-        // Get the selected device by its vector index
-        var selectedService = AppPlugins.ServiceEndpointsList.Values
-            .ElementAt(comboBox.SelectedIndex);
-
-        // Check if not null
-        if (selectedService is null)
-        {
-            Logger.Info("The newly selected service appears to be null, aborting!");
-            return; // Abandon this one and don't care further
-        }
-
-        // Check if the selected service isn't already set
-        if (selectedService == AppPlugins.CurrentServiceEndpoint) return;
-        Logger.Info("The selected service endpoint was requested to be changed to " +
-                    $"({selectedService.Guid}, {selectedService.Name})!");
-
-        // Check and disable previous service's provided [freeze] action handlers
-        if (AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions?.TrackingFreezeToggled is not null)
-        {
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.TrackingFreezeToggled -= Main.FreezeActionToggled;
-        }
-
-        // Check and disable previous service's provided [flip] action handlers
-        if (AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions?.SkeletonFlipToggled is not null)
-        {
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.SkeletonFlipToggled -= Main.FlipActionToggled;
-        }
-
-        // Set up the co/re/disconnect button
-        Shared.General.ToggleTrackersButton.IsChecked = false;
-        Shared.General.ToggleTrackersButtonText.Text =
-            Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned ?
-                "/GeneralPage/Buttons/TrackersToggle/Reconnect" :
-                "/GeneralPage/Buttons/TrackersToggle/Connect");
-
-        // Mark the service as non-failed, disable trackers
-        Interfacing.ServiceEndpointFailure = false;
-        Interfacing.AppTrackersInitialized = false;
-
-        await Task.Delay(300); // Wait until disabled
-        Interfacing.AppTrackersSpawned = false;
-
         try
         {
-            // Try disabling the currently selected service endpoint
-            Logger.Info("Shutting down the currently selected service " +
-                        $"({AppPlugins.CurrentServiceEndpoint.Guid}, " +
-                        $"{AppPlugins.CurrentServiceEndpoint.Name})...");
+            if (sender is not ComboBox { IsLoaded: true } comboBox) return;
 
-            AppPlugins.CurrentServiceEndpoint.Shutdown();
+            if (comboBox.SelectedIndex < 0)
+            {
+                comboBox.SelectedItem = e.RemovedItems[0];
+                return;
+            }
+
+            // Get the selected device by its vector index
+            var selectedService = AppPlugins.ServiceEndpointsList.Values
+                .ElementAt(comboBox.SelectedIndex);
+
+            // Check if not null
+            if (selectedService is null)
+            {
+                Logger.Info("The newly selected service appears to be null, aborting!");
+                return; // Abandon this one and don't care further
+            }
+
+            // Check if the selected service isn't already set
+            if (selectedService == AppPlugins.CurrentServiceEndpoint) return;
+            Logger.Info("The selected service endpoint was requested to be changed to " +
+                        $"({selectedService.Guid}, {selectedService.Name})!");
+
+            // Check and disable previous service's provided [freeze] action handlers
+            if (AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions?.TrackingFreezeToggled is not null)
+            {
+                AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions.TrackingFreezeToggled -= Main.FreezeActionToggled;
+            }
+
+            // Check and disable previous service's provided [flip] action handlers
+            if (AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions?.SkeletonFlipToggled is not null)
+            {
+                AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions.SkeletonFlipToggled -= Main.FlipActionToggled;
+            }
+
+            // Set up the co/re/disconnect button
+            Shared.General.ToggleTrackersButton.IsChecked = false;
+            Shared.General.ToggleTrackersButtonText.Text =
+                Interfacing.LocalizedJsonString(Interfacing.AppTrackersSpawned ?
+                    "/GeneralPage/Buttons/TrackersToggle/Reconnect" :
+                    "/GeneralPage/Buttons/TrackersToggle/Connect");
+
+            // Mark the service as non-failed, disable trackers
+            Interfacing.ServiceEndpointFailure = false;
+            Interfacing.AppTrackersInitialized = false;
+
+            await Task.Delay(300); // Wait until disabled
+            Interfacing.AppTrackersSpawned = false;
+
+            try
+            {
+                // Try disabling the currently selected service endpoint
+                Logger.Info("Shutting down the currently selected service " +
+                            $"({AppPlugins.CurrentServiceEndpoint.Guid}, " +
+                            $"{AppPlugins.CurrentServiceEndpoint.Name})...");
+
+                await AppPlugins.CurrentServiceEndpoint.Shutdown();
+            }
+            catch (Exception ex)
+            {
+                Logger.Info($"Shutting down service endpoint {AppPlugins.CurrentServiceEndpoint.Guid} failed! " +
+                            $"Exception: {ex.GetType().Name} in {ex.Source}: {ex.Message}\n{ex.StackTrace}");
+            }
+
+            // Update the selected service in application settings
+            AppData.Settings.ServiceEndpointGuid = selectedService.Guid;
+
+            // Check and use service's provided [flip] action handlers
+            if (AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions?.TrackingFreezeToggled is not null)
+            {
+                AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions.TrackingFreezeToggled += Main.FreezeActionToggled;
+            }
+
+            // Check and use service's provided [flip] action handlers
+            if (AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions?.SkeletonFlipToggled is not null)
+            {
+                AppPlugins.CurrentServiceEndpoint
+                    .ControllerInputActions.SkeletonFlipToggled += Main.FlipActionToggled;
+            }
+
+            // Re-initialize just in case
+            Logger.Info("Now reinitializing service endpoint " +
+                        $"{AppPlugins.CurrentServiceEndpoint.Guid}...");
+
+            await AppPlugins.CurrentServiceEndpoint.Initialize();
+            Interfacing.ServiceEndpointSetup(); // Refresh
+
+            // Reload everything we can
+            lock (Interfacing.UpdateLock)
+            {
+                // Block MVVM (partial)
+                Shared.Devices.DevicesJointsValid = false;
+
+                // Request page reloads
+                Translator.Get.OnPropertyChanged();
+                Shared.Events.RequestInterfaceReload();
+
+                // Request manager reloads
+                AppData.Settings.OnPropertyChanged();
+                AppData.Settings.TrackersVector.ToList()
+                    .ForEach(x => x.OnPropertyChanged());
+
+                // Check and save settings
+                AppData.Settings.CheckSettings();
+                AppData.Settings.SaveSettings();
+
+                // We're done with our changes now!
+                Shared.Devices.DevicesJointsValid = true;
+            }
         }
         catch (Exception ex)
         {
-            Logger.Info($"Shutting down service endpoint {AppPlugins.CurrentServiceEndpoint.Guid} failed! " +
-                        $"Exception: {ex.GetType().Name} in {ex.Source}: {ex.Message}\n{ex.StackTrace}");
-        }
-
-        // Update the selected service in application settings
-        AppData.Settings.ServiceEndpointGuid = selectedService.Guid;
-
-        // Check and use service's provided [flip] action handlers
-        if (AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions?.TrackingFreezeToggled is not null)
-        {
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.TrackingFreezeToggled += Main.FreezeActionToggled;
-        }
-
-        // Check and use service's provided [flip] action handlers
-        if (AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions?.SkeletonFlipToggled is not null)
-        {
-            AppPlugins.CurrentServiceEndpoint
-                .ControllerInputActions.SkeletonFlipToggled += Main.FlipActionToggled;
-        }
-
-        // Re-initialize just in case
-        Logger.Info("Now reinitializing service endpoint " +
-                    $"{AppPlugins.CurrentServiceEndpoint.Guid}...");
-
-        AppPlugins.CurrentServiceEndpoint.Initialize();
-        Interfacing.ServiceEndpointSetup(); // Refresh
-
-        // Reload everything we can
-        lock (Interfacing.UpdateLock)
-        {
-            // Block MVVM (partial)
-            Shared.Devices.DevicesJointsValid = false;
-
-            // Request page reloads
-            Translator.Get.OnPropertyChanged();
-            Shared.Events.RequestInterfaceReload();
-
-            // Request manager reloads
-            AppData.Settings.OnPropertyChanged();
-            AppData.Settings.TrackersVector.ToList()
-                .ForEach(x => x.OnPropertyChanged());
-
-            // Check and save settings
-            AppData.Settings.CheckSettings();
-            AppData.Settings.SaveSettings();
-
-            // We're done with our changes now!
-            Shared.Devices.DevicesJointsValid = true;
+            Logger.Error(ex);
         }
     }
 

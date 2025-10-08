@@ -166,9 +166,9 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
     }
 
     // This is called after the app loads the plugin
-    public void OnLoad()
+    public async Task OnLoad()
     {
-        Service.OnLoad();
+        await Service.OnLoad();
     }
 
     // This is called right before the pose compose
@@ -178,17 +178,17 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
     }
 
     // This initializes/connects to the service
-    public void Initialize()
+    public async Task Initialize()
     {
-        Service.Initialize();
+        await Service.Initialize();
     }
 
     // This is called when the service is closed
-    public void Shutdown()
+    public async Task Shutdown()
     {
         try
         {
-            Service.Shutdown();
+            await Service.Shutdown();
         }
         catch (Exception ex)
         {

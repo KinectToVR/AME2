@@ -1157,7 +1157,7 @@ public partial class App : Application
     // Send a non-dismissible tip about reloading the app
     private static void OnWatcherOnChanged(object o, FileSystemEventArgs fileSystemEventArgs)
     {
-        Dispatcher.UIThread.Post(() =>
+        Dispatcher.UIThread.Post(async void () =>
         {
             Logger.Info("String resource files have changed, reloading!");
             Logger.Info($"What happened: {fileSystemEventArgs.ChangeType}");
@@ -1183,8 +1183,8 @@ public partial class App : Application
                 Shared.Devices.DevicesJointsValid = false;
 
                 // Reload plugins' interfaces
-                AppPlugins.TrackingDevicesList.Values.ToList().ForEach(x => x.OnLoad());
-                AppPlugins.ServiceEndpointsList.Values.ToList().ForEach(x => x.OnLoad());
+                await AppPlugins.TrackingDevicesList.Values.Reload();
+                await AppPlugins.ServiceEndpointsList.Values.Reload();
             }
 
             // Request page reloads

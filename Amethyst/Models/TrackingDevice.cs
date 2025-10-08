@@ -170,15 +170,15 @@ public partial class TrackingDevice : INotifyPropertyChanged
     public event PropertyChangedEventHandler PropertyChanged;
 
     // This is called after the app loads the plugin
-    public void OnLoad()
+    public async Task OnLoad()
     {
-        Device.OnLoad();
+        await Device.OnLoad();
     }
 
     // This initializes/connects the device
-    public void Initialize()
+    public async Task Initialize()
     {
-        Device.Initialize();
+        await Device.Initialize();
 
         // Re-register joint changes handlers
         Device.TrackedJoints.CollectionChanged -= TrackedJoints_CollectionChanged;
@@ -186,9 +186,9 @@ public partial class TrackingDevice : INotifyPropertyChanged
     }
 
     // This is called when the device is closed
-    public void Shutdown()
+    public async Task Shutdown()
     {
-        Device.Shutdown();
+        await Device.Shutdown();
 
         // Unregister joint changes handlers
         Device.TrackedJoints.CollectionChanged -= TrackedJoints_CollectionChanged;
@@ -235,14 +235,14 @@ public partial class TrackingDevice : INotifyPropertyChanged
     private void TrackedJoints_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
     {
         if (Guid.Contains("KINECT") && Device.TrackedJoints.Count > 0) return;
-        Dispatcher.UIThread.Post(() =>
+        Dispatcher.UIThread.Post(async void () =>
         {
             Logger.Info($"Joints changed in {Guid}! Old: {e.OldItems?.Count} New: {e.NewItems?.Count}");
 
             // Stop the pose composer for now
             lock (UpdateLock)
             {
-                AppPlugins.HandleDeviceRefresh(false);
+                AppPlugins.HandleDeviceRefreshSync();
                 AppData.Settings.CheckSettings(); // Refresh
             }
 

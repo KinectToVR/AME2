@@ -226,7 +226,7 @@ public static class AppPlugins
         CheckFlipSupport();
     }
 
-    public static void HandleDeviceRefresh(bool shouldReconnect)
+    public static async Task HandleDeviceRefresh(bool shouldReconnect)
     {
         // Just give up if not set up yet
         if (Devices.ErrorWhatText is null) return;
@@ -236,7 +236,46 @@ public static class AppPlugins
         var currentDevice =
             GetDevice(AppData.Settings.SelectedTrackingDeviceGuid ?? AppData.Settings.TrackingDeviceGuid);
 
-        if (shouldReconnect) currentDevice.Device.Initialize();
+        if (shouldReconnect) await currentDevice.Device.Initialize();
+
+        // Update the status
+        var statusOk = currentDevice.Device.StatusOk;
+        Devices.ErrorWhatText.IsVisible = !statusOk;
+        Devices.DeviceErrorGrid.IsVisible = !statusOk;
+        Devices.TrackingDeviceErrorLabel.IsVisible = !statusOk;
+        Devices.TrackingDeviceChangePanel.IsVisible = statusOk;
+
+        // Update the device
+        var message = StringUtils.SplitStatusString(currentDevice.Device.DeviceStatusString);
+        if (message is null || message.Length < 3)
+            message = ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"];
+
+        Devices.DeviceNameLabel.Text = currentDevice.Device.Name;
+        Devices.DeviceStatusLabel.Text = message[0];
+        Devices.TrackingDeviceErrorLabel.Text = message[1];
+        Devices.ErrorWhatText.Text = message[2];
+
+        // Update device-provided settings
+        Devices.SelectedDeviceSettingsRootLayoutPanel.IsVisible =
+            currentDevice.Device.SettingsInterfaceRoot is Control;
+
+        Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Clear();
+        if (currentDevice.Device.SettingsInterfaceRoot is Control root)
+            Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Add(root);
+
+        // We're done
+        Devices.DevicesJointsValid = jointsValidBackup;
+    }
+
+    public static void HandleDeviceRefreshSync()
+    {
+        // Just give up if not set up yet
+        if (Devices.ErrorWhatText is null) return;
+
+        var jointsValidBackup = Devices.DevicesJointsValid;
+        Devices.DevicesJointsValid = false; // Block signals
+        var currentDevice =
+            GetDevice(AppData.Settings.SelectedTrackingDeviceGuid ?? AppData.Settings.TrackingDeviceGuid);
 
         // Update the status
         var statusOk = currentDevice.Device.StatusOk;
@@ -497,13 +536,13 @@ public static class AppPlugins
                     // Everything else HAS TO BE done in foreground
                     // We're messing with something that should've remained
                     //   static since after the app's started, after all...
-                    Dispatcher.UIThread.Post(() =>
+                    Dispatcher.UIThread.Post(async void () =>
                     {
                         try
                         {
                             // Update the status here
                             Logger.Info("Updating the device status and management interface...");
-                            HandleDeviceRefresh(false);
+                            await HandleDeviceRefresh(false);
 
                             // Additionally check settings
                             Logger.Info("Checking the configuration before continuing...");
@@ -559,13 +598,13 @@ public static class AppPlugins
                     // Everything else HAS TO BE done in foreground
                     // We're messing with something that should've remained
                     //   static since after the app's started, after all...
-                    Dispatcher.UIThread.Post(() =>
+                    Dispatcher.UIThread.Post(async void () =>
                     {
                         try
                         {
                             // Update the status here
                             Logger.Info("Updating the device status and management interface...");
-                            HandleDeviceRefresh(false);
+                            await HandleDeviceRefresh(false);
 
                             // Additionally check settings
                             Logger.Info("Checking the configuration before continuing...");
@@ -621,13 +660,13 @@ public static class AppPlugins
                     // Everything else HAS TO BE done in foreground
                     // We're messing with something that should've remained
                     //   static since after the app's started, after all...
-                    Dispatcher.UIThread.Post(() =>
+                    Dispatcher.UIThread.Post(async void () =>
                     {
                         try
                         {
                             // Update the status here
                             Logger.Info("Updating the device status and management interface...");
-                            HandleDeviceRefresh(false);
+                            await HandleDeviceRefresh(false);
 
                             // Additionally check settings
                             Logger.Info("Checking the configuration before continuing...");
@@ -668,6 +707,6 @@ public static class AppPlugins
         }
 
         // Reload the devices list on the (well...) *devices* page
-        Shared.Events.RequestReloadRemoteDevicesEvent?.Invoke(null, EventArgs.Empty);
+        Events.RequestReloadRemoteDevicesEvent?.Invoke(null, EventArgs.Empty);
     }
 }

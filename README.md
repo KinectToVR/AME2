@@ -47,9 +47,20 @@ Don't get your hopes too high up...
             4.1.1.3. Timing- and stability-based capture mode will be selectable, but not overridable
 
 ### 5. Joint-based offsets
-    5.0. Similar to how owoTrackVR works internally, anchoring virtual its joint to the HMD position
-    5.1. Ability to set a tracker’s (joint’s) pose to be reported relatively to an other, given one
-        5.1.1 Head-based reference anchor may also be used, in case the selected tracking service supports HMD pose reporting
+    5.1. Similar to how owoTrackVR works internally, anchoring virtual its joint to the HMD position
+    5.2. Ability to set a tracker’s (joint’s) pose to be reported relatively to an other, given one
+        5.2.1. Head-based reference anchor may also be used, in case the selected tracking service supports HMD pose reporting
+
+### 6. Improved guided setup
+    6.1. Making the endpoint set up and installation more foolproof
+        6.1.1. With a big colored "Which one should I choose?" button that explains you everything
+            6.1.1.1. SteamVR is always the superior choice whenever possible (so, when VRChat is executed through SteamVR on PC, which is the most used platform)
+            6.1.1.2. OSC has to be used only if you're either playing VRChat from your standalone headset or (for whatever strange reason) you're not executing VRChat through SteamVR
+            6.1.1.3. Using OSC will make you lose very nice features such as calibration and Standable support (for example)
+    6.2. (Maybe) A button for replaying the setup without reinstalling Amethyst
+        6.2.1. Could be used for a quick re-setup and installation of dependencies
+            6.2.1.1. Of course you can still set up Amethyst from the normal menus, but maybe the first set up screen can be result simpler for some people...
+            
 
 Want to add something? Well, go on; it's not like we're going to implement it anyway!
 

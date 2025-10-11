@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download and extract plugins
+      - name: Download and extract plugins - [any]
         shell: pwsh
         run: |
           $plugins = @(
@@ -17,14 +17,41 @@ jobs:
           )
 
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          New-Item -ItemType Directory -Force -Path Plugins | Out-Null
+          New-Item -ItemType Directory -Force -Path Plugins_ANY | Out-Null
 
           foreach ($plugin in $plugins) {
             Write-Host "Downloading $plugin ..."
             gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts ame2-latest
 
             Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
-              $dest = "Plugins/$plugin"
+              $dest = "Plugins_ANY/$plugin"
+              New-Item -ItemType Directory -Force -Path $dest | Out-Null
+              Expand-Archive -Path $_.FullName -DestinationPath $dest -Force
+              Remove-Item $_.FullName
+            }
+          }
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download and extract plugins - [windows]
+        shell: pwsh
+        run: |
+          $plugins = @(
+            "plugin_Kinect360",
+            "plugin_KinectOne",
+            "plugin_owoTrackVR",
+            "plugin_PSMoveService"
+          )
+
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          New-Item -ItemType Directory -Force -Path Plugins_WINDOWS | Out-Null
+
+          foreach ($plugin in $plugins) {
+            Write-Host "Downloading $plugin ..."
+            gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts ame2-latest
+
+            Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
+              $dest = "Plugins_WINDOWS/$plugin"
               New-Item -ItemType Directory -Force -Path $dest | Out-Null
               Expand-Archive -Path $_.FullName -DestinationPath $dest -Force
               Remove-Item $_.FullName
@@ -49,7 +76,7 @@ jobs:
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
             /p:RuntimeIdentifier=linux-x64 /p:SelfContained=true /p:PublishDir=bin/Release/linux
 
-          Copy-Item -Path "Plugins" -Destination "Amethyst.Desktop/bin/Release/linux/Plugins" -Recurse
+          Copy-Item -Path "Plugins_ANY" -Destination "Amethyst.Desktop/bin/Release/linux/Plugins" -Recurse
           
           cd Amethyst.Desktop/bin/Release/linux/
           7z a AME2-$(Get-Date -Format 'yyyyMMdd')-LINUX.zip *
@@ -60,7 +87,8 @@ jobs:
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
             /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishDir=bin/Release/windows
 
-          Copy-Item -Path "Plugins" -Destination "Amethyst.Desktop/bin/Release/windows/Plugins" -Recurse
+          Copy-Item -Path "Plugins_ANY" -Destination "Amethyst.Desktop/bin/Release/windows/Plugins" -Recurse
+          Copy-Item -Path "Plugins_WINDOWS" -Destination "Amethyst.Desktop/bin/Release/windows/Plugins" -Recurse
           
           cd Amethyst.Desktop/bin/Release/windows/
           7z a AME2-$(Get-Date -Format 'yyyyMMdd')-WINDOWS.zip *

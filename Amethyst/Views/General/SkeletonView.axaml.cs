@@ -106,7 +106,7 @@ public partial class SkeletonView : UserControl
             sScaleH = matHeight / matHeightDefault;
 
         // Move the ellipse to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+        if (AppPlugins.BaseTrackingDevice.IsCameraSupported &&
             AppPlugins.BaseTrackingDevice.MapCoordinate(joint.Position, out var mapped))
             ellipse.Margin = new Thickness(
                 mapped.Left - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
@@ -172,7 +172,7 @@ public partial class SkeletonView : UserControl
             sScaleH = matHeight / matHeightDefault;
 
         // Move the line to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+        if (AppPlugins.BaseTrackingDevice.IsCameraSupported &&
             AppPlugins.BaseTrackingDevice.MapCoordinate(fromJoint.Position, out var fromMapped) &&
             AppPlugins.BaseTrackingDevice.MapCoordinate(toJoint.Position, out var toMapped))
         {

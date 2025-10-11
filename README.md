@@ -52,16 +52,20 @@ Don't get your hopes too high up...
         5.2.1. Head-based reference anchor may also be used, in case the selected tracking service supports HMD pose reporting
 
 ### 6. Improved guided setup
-    6.1. Making the endpoint set up and installation more foolproof
-        6.1.1. With a big colored "Which one should I choose?" button that explains you everything
-            6.1.1.1. SteamVR is always the superior choice whenever possible (so, when VRChat is executed through SteamVR on PC, which is the most used platform)
-            6.1.1.2. OSC has to be used only if you're either playing VRChat from your standalone headset or (for whatever strange reason) you're not executing VRChat through SteamVR
-            6.1.1.3. Using OSC will make you lose very nice features such as calibration and Standable support (for example)
-    6.2. (Maybe) A button for replaying the setup without reinstalling Amethyst
-        6.2.1. Could be used for a quick re-setup and installation of dependencies
-            6.2.1.1. Of course you can still set up Amethyst from the normal menus, but maybe the first set up screen can be result simpler for some people...
+    6.0. In hope of decreasing the general disorientation regarding the setup, some changes need to be made to simplify and streamline the "experience"
+        6.0.1. Each plugin can show an information dialog when it is selected to provide extra information about itself. This must not be a 'help' button, but rather something shoved directly in people's faces.
+        6.0.2. Similar to points below, plugin_OSC's message should focus on eventual move to SteamVR/OpenVR, while mentioning its desired (proper) use
+            6.0.2.1. OpenVR's message may include information regarding HMD emulation and generic setup tips for experiencing less pain in the future
+        6.0.3. After showing the message, instead of the 'Next' button, a 'Cancel'/'Ok' model will be used in case of service endpoint setup
+    6.1. (Making the endpoint set up and installation more foolproof)
+        6.1.1. (With a big colored "Which one should I choose?" button that explains you everything)
+            6.1.1.1. (SteamVR is always the superior choice whenever possible (so, when VRChat is executed through SteamVR on PC, which is the most used platform))
+            6.1.1.2. (OSC has to be used only if you're either playing VRChat from your standalone headset or (for whatever strange reason) you're not executing VRChat through SteamVR)
+            6.1.1.3. (Using OSC will make you lose very nice features such as calibration and Standable support (for example))
+    6.2. ((Maybe) A button for replaying the setup without reinstalling Amethyst)
+        6.2.1. (Could be used for a quick re-setup and installation of dependencies)
+            6.2.1.1. (Of course you can still set up Amethyst from the normal menus, but maybe the first set up screen can be result simpler for some people...)
             
-
 Want to add something? Well, go on; it's not like we're going to implement it anyway!
 
 Anyway, thanks for still being here... ❤

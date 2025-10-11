@@ -48,7 +48,7 @@ jobs:
 
           foreach ($plugin in $plugins) {
             Write-Host "Downloading $plugin ..."
-            gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts ame2-latest
+            gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts ame-latest
 
             Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
               $dest = "Plugins_WINDOWS/$plugin"

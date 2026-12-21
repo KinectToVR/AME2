@@ -4,9 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Amethyst.Views.LargeDialog" x:Name="Root"
-             Opacity="0" Loaded="Control_OnLoaded">
-    <Grid KeyDown="InputElement_OnKeyDown" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-        <Grid KeyDown="InputElement_OnKeyDown" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+             Opacity="0" Focusable="True" KeyDown="InputElement_OnKeyDown" Loaded="Control_OnLoaded">
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
               Background="#10000000" IsHitTestVisible="True" Tapped="InputElement_OnTapped" />
         <Border Classes="cardSingle" x:Name="ContentBorder" Padding="0" Margin="160, 80"
                 Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" ZIndex="1"

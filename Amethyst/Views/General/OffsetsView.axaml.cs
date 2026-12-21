@@ -1,14 +1,20 @@
+using System.ComponentModel;
 using Amethyst.Classes;
+using Amethyst.Utils;
 using Amethyst.ViewModels;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
 namespace Amethyst.Views.General;
 
-public partial class OffsetsView : UserControl
+public partial class OffsetsView : UserControl, INotifyPropertyChanged
 {
+    private bool _offsetsPageNavigated;
+    private int _previousOffsetPageIndex;
     private GeneralViewModel Context => DataContext as GeneralViewModel;
-    
+
+    public new event PropertyChangedEventHandler PropertyChanged;
+
     public IEnumerable<AppTracker> EnabledTrackers =>
         Design.IsDesignMode ?
             [
@@ -16,49 +22,61 @@ public partial class OffsetsView : UserControl
                 new AppTracker(),
                 new AppTracker()
             ] :
-            AppData.Settings.TrackersVector.Where(x => x.IsActive);
+            AppData.Settings.TrackersVector.Where(x => x.IsActive).ToList();
 
     public OffsetsView()
     {
         InitializeComponent();
+        AppData.Settings.PropertyChanged += (_, args) =>
+        {
+            if (string.IsNullOrEmpty(args.PropertyName) || args.PropertyName == nameof(AppSettings.TrackersVector))
+                Refresh();
+        };
     }
-    
+
+    public void Refresh()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EnabledTrackers)));
+    }
+
+    private void OffsetsValueChanged(object sender, NumericUpDownValueChangedEventArgs e)
+    {
+        if (sender is not NumericUpDown { IsLoaded: true } box) return;
+        if (e.NewValue is null)
+        {
+            box.Value = 0;
+            return;
+        }
+
+        if (e.OldValue is not null && e.OldValue != e.NewValue)
+            AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+    }
+
     private void OffsetsControlPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // // Don't even care if we're not set up yet
-        // if (!((sender as Pivot)?.IsLoaded ?? false)) return;
-        //
-        // if (_offsetsPageNavigated)
-        // {
-        //     // The last item
-        //     if (((Pivot)sender).SelectedIndex == ((Pivot)sender).Items.Count - 1)
-        //         AppSounds.PlayAppSound(_previousOffsetPageIndex == 0 ? AppSounds.AppSoundType.MovePrevious : AppSounds.AppSoundType.MoveNext);
-        //
-        //     // The first item
-        //     else if (((Pivot)sender).SelectedIndex == 0)
-        //         AppSounds.PlayAppSound(_previousOffsetPageIndex == ((Pivot)sender).Items.Count - 1 ?
-        //             AppSounds.AppSoundType.MoveNext :
-        //             AppSounds.AppSoundType.MovePrevious);
-        //
-        //     // Default
-        //     else
-        //         AppSounds.PlayAppSound(((Pivot)sender).SelectedIndex > _previousOffsetPageIndex ?
-        //             AppSounds.AppSoundType.MoveNext :
-        //             AppSounds.AppSoundType.MovePrevious);
-        // }
-        //
-        // // Cache
-        // _previousOffsetPageIndex = ((Pivot)sender).SelectedIndex;
-        // _offsetsPageNavigated = true;
+        if (sender is not TabControl { IsLoaded: true } tab) return;
+
+        if (_offsetsPageNavigated && tab.SelectedIndex >= 0)
+        {
+            if (tab.SelectedIndex == tab.ItemCount - 1)
+                AppSounds.PlayAppSound(_previousOffsetPageIndex == 0 ? AppSounds.AppSoundType.MovePrevious : AppSounds.AppSoundType.MoveNext);
+            else if (tab.SelectedIndex == 0)
+                AppSounds.PlayAppSound(_previousOffsetPageIndex == tab.ItemCount - 1 ? AppSounds.AppSoundType.MoveNext : AppSounds.AppSoundType.MovePrevious);
+            else
+                AppSounds.PlayAppSound(tab.SelectedIndex > _previousOffsetPageIndex ? AppSounds.AppSoundType.MoveNext : AppSounds.AppSoundType.MovePrevious);
+        }
+
+        _previousOffsetPageIndex = tab.SelectedIndex;
+        _offsetsPageNavigated = true;
     }
-    
+
     private void DiscardOffsetsButton_Click(object sender, RoutedEventArgs e)
     {
-        Context.OnOffsetsClosing?.Invoke(this, false);
+        Context?.OnOffsetsClosing?.Invoke(this, false);
     }
 
     private void SaveOffsetsButton_Click(object sender, RoutedEventArgs e)
     {
-        Context.OnOffsetsClosing?.Invoke(this, true);
+        Context?.OnOffsetsClosing?.Invoke(this, true);
     }
 }

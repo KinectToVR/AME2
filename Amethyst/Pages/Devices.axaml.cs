@@ -50,7 +50,8 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
             .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
             .ToList().IndexOf(AppData.Settings.TrackingDeviceGuid);
 
-        TrackingDeviceTreeView.SelectedItem = TrackingDeviceTreeView.Items[devicesListIndex];
+        if (devicesListIndex >= 0 && devicesListIndex < TrackingDeviceTreeView.ItemCount)
+            TrackingDeviceTreeView.SelectedItem = TrackingDeviceTreeView.Items[devicesListIndex];
         AppData.Settings.SelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
         AppData.Settings.PreviousSelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
 
@@ -81,8 +82,8 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
         Shared.Events.RequestReloadRemoteDevicesEvent = (_, _) => Dispatcher.UIThread.Post(() =>
         {
             // Reload the devices list if it's changed
-            if (TrackingDeviceTreeView.ItemsSource is not IEnumerable<TrackingDevice> source ||
-                Equals(source.Select(x => x.Guid), AppPlugins.TrackingDevicesList.Values
+            if (TrackingDeviceTreeView.ItemsSource is IEnumerable<TrackingDevice> source &&
+                source.Select(x => x.Guid).SequenceEqual(AppPlugins.TrackingDevicesList.Values
                     .Where(x => x.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY").Select(x => x.Guid))) return;
 
             Logger.Info($"Registering devices MVVM for page: '{GetType().FullName}'...");
@@ -95,7 +96,8 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
                 .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
                 .ToList().IndexOf(AppData.Settings.TrackingDeviceGuid);
 
-            TrackingDeviceTreeView.SelectedItem = TrackingDeviceTreeView.Items[devicesListIndexNew];
+            if (devicesListIndexNew >= 0 && devicesListIndexNew < TrackingDeviceTreeView.ItemCount)
+                TrackingDeviceTreeView.SelectedItem = TrackingDeviceTreeView.Items[devicesListIndexNew];
             AppData.Settings.SelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
             AppData.Settings.PreviousSelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
         });
@@ -249,6 +251,9 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
 
         // Backup
         AppData.Settings.PreviousSelectedTrackingDeviceGuid = AppData.Settings.SelectedTrackingDeviceGuid;
+
+        // Refresh CombinedVisibility1 / CombinedVisibility2 and page bindings
+        OnPropertyChanged();
 
         await Task.Delay(10);
         WaistAndFeetTrackersExpander.InvalidateMeasure();
@@ -581,6 +586,12 @@ public sealed partial class Devices : UserControl, INotifyPropertyChanged
 
     public bool CombinedVisibility1 => CombineVisibility(WaistAndFeetTrackersExpander, KneesAndElbowsTrackersExpander, AdditionalTrackersExpander);
     public bool CombinedVisibility2 => CombineVisibility(WaistAndFeetOverridesExpander, KneesAndElbowsOverridesExpander, AdditionalOverridesExpander);
+
+    private void RelayDeviceButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Control button)
+            FlyoutBase.GetAttachedFlyout(button)?.ShowAt(TopLevel.GetTopLevel(this) as Control ?? this);
+    }
 
     private void ButtonFlyout_Opening(object sender, EventArgs e)
     {

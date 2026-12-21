@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 
 namespace Amethyst.Utils;
 
@@ -22,7 +22,7 @@ public class Support
      }
      */
 
-    public static float QuaternionYaw(Quaternion q) // TODO VERIFY
+    public static float QuaternionYaw(Quaternion q)
     {
         // Rotate forward vector (0, 0, 1) by quaternion
         var forward = Vector3.Transform(Vector3.UnitZ, q);
@@ -131,24 +131,28 @@ public class Support
         );
     }
 
-    // Converts quaternion to Euler angles (radians, XYZ order)
+    // Converts quaternion to Euler angles (radians, intrinsic XYZ order: Rx * Ry * Rz)
     private static Vector3 QuatToEuler(Quaternion q)
     {
-        // Roll (X-axis rotation)
-        var sinr_cosp = 2 * (q.W * q.X + q.Y * q.Z);
-        var cosr_cosp = 1 - 2 * (q.X * q.X + q.Y * q.Y);
-        var roll = MathF.Atan2(sinr_cosp, cosr_cosp);
+        q = Quaternion.Normalize(q);
 
-        // Pitch (Y-axis rotation)
-        var sinp = 2 * (q.W * q.Y - q.Z * q.X);
-        var pitch = MathF.Abs(sinp) >= 1 ? MathF.CopySign(Pi / 2, sinp) : MathF.Asin(sinp);
+        var r00 = 1f - 2f * (q.Y * q.Y + q.Z * q.Z);
+        var r01 = 2f * (q.X * q.Y - q.W * q.Z);
+        var r02 = 2f * (q.X * q.Z + q.W * q.Y);
+        var r10 = 2f * (q.X * q.Y + q.W * q.Z);
+        var r11 = 1f - 2f * (q.X * q.X + q.Z * q.Z);
+        var r12 = 2f * (q.Y * q.Z - q.W * q.X);
+        var r22 = 1f - 2f * (q.X * q.X + q.Y * q.Y);
 
-        // Yaw (Z-axis rotation)
-        var siny_cosp = 2 * (q.W * q.Z + q.X * q.Y);
-        var cosy_cosp = 1 - 2 * (q.Y * q.Y + q.Z * q.Z);
-        var yaw = MathF.Atan2(siny_cosp, cosy_cosp);
+        if (MathF.Abs(r02) < 0.999999f)
+        {
+            var x = MathF.Atan2(-r12, r22);
+            var y = MathF.Asin(Math.Clamp(r02, -1f, 1f));
+            var z = MathF.Atan2(-r01, r00);
+            return new Vector3(x, y, z);
+        }
 
-        return new Vector3(roll, pitch, yaw);
+        return new Vector3(0f, MathF.CopySign(Pi / 2f, r02), MathF.Atan2(r10, r11));
     }
 
     // Quaternion from two vectors (like Eigen::FromTwoVectors)
@@ -256,6 +260,9 @@ public class Support
         // Cancel Y component (ignore pitch and roll)
         fromVector.Y = 0f;
         toVector.Y = 0f;
+
+        if (fromVector.LengthSquared() < 1e-6f || toVector.LengthSquared() < 1e-6f)
+            return 0f;
 
         // Normalize (since removing Y breaks unit length)
         fromVector = Vector3.Normalize(fromVector);

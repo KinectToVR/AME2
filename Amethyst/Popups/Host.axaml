@@ -1,3 +1,7 @@
-<Window x:Class="Amethyst.Popups.Host"
-        xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+<windowing:AppWindow x:Class="Amethyst.Popups.Host"
+                     xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:windowing="clr-namespace:FluentAvalonia.UI.Windowing;assembly=FluentAvalonia"
+                     Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                     TransparencyLevelHint="Mica,AcrylicBlur,Transparent"
+                     Icon="avares://Amethyst/Assets/Visuals/ktvr.ico" />

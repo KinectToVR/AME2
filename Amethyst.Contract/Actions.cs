@@ -20,12 +20,8 @@ public interface IKeyInputAction : IComparable<IKeyInputAction>, IEquatable<IKey
 
     /// <summary>
     ///     Action image for binding UI to be shown in info
-    ///     MUST BE OF TYPE Microsoft.UI.Xaml.Controls.Image
+    ///     MUST BE OF TYPE Avalonia.Controls.Image (or Avalonia.Visual)
     /// </summary>
-    /// <remarks>
-    ///     Make this a getter and return an Image constructed
-    ///     during OnLoad, expect COM-related crashes otherwise
-    /// </remarks>
     public object? Image { get; set; }
 
     /// <summary>
@@ -64,12 +60,8 @@ public class KeyInputAction<T> : IKeyInputAction
 
     /// <summary>
     ///     Action image for binding UI to be shown in info
-    ///     MUST BE OF TYPE Microsoft.UI.Xaml.Controls.Image
+    ///     MUST BE OF TYPE Avalonia.Controls.Image (or Avalonia.Visual)
     /// </summary>
-    /// <remarks>
-    ///     Make this a getter and return an Image constructed
-    ///     during OnLoad, expect COM-related crashes otherwise
-    /// </remarks>
     public object? Image { get; set; }
 
     /// <summary>

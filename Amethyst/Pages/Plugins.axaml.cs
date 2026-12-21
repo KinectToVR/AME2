@@ -13,7 +13,6 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
-using KeySharp;
 using Newtonsoft.Json.Linq;
 using RestSharp;
 using static Amethyst.Classes.Interfacing;
@@ -33,6 +32,9 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
     {
         InitializeComponent();
 
+        SearcherGrid.AddHandler(DragDrop.DragOverEvent, SearcherGrid_DragOver);
+        SearcherGrid.AddHandler(DragDrop.DropEvent, SearcherGrid_Drop);
+
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         Shared.TeachingTips.PluginsPage.ManagerTeachingTip = PluginsListTeachingTip;
@@ -42,10 +44,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
             Dispatcher.UIThread.Post(() =>
             {
                 // API rate exceeded, show the authorization toast
-                SearchPlaceholderGrid.Opacity = 0.0;
-                SearchResultsGrid.Opacity = 0.0;
-                SearchErrorGrid.Opacity = 1.0;
-                NoResultsGrid.Opacity = 0.0;
+                SetOverlayVisibility(error: true);
 
                 SearchButton.IsEnabled = false;
                 SearchTextBox.IsEnabled = false;
@@ -159,10 +158,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
             SearchButton.IsEnabled = false;
             SearchTextBox.IsEnabled = false;
 
-            SearchPlaceholderGrid.Opacity = 0.0;
-            SearchResultsGrid.Opacity = 0.0;
-            SearchErrorGrid.Opacity = 0.0;
-            NoResultsGrid.Opacity = 0.0;
+            SetOverlayVisibility();
 
             // Mark as loading and trigger a partial refresh
             LoadingData = true;
@@ -206,18 +202,12 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                     });
 
                 // Show the status controls
-                SearchPlaceholderGrid.Opacity = 0.0;
-                SearchResultsGrid.Opacity = FoundStorePluginsList.Any() ? 1.0 : 0.0;
-                SearchErrorGrid.Opacity = 0.0;
-                NoResultsGrid.Opacity = FoundStorePluginsList.Any() ? 0.0 : 1.0;
+                SetOverlayVisibility(results: FoundStorePluginsList.Any(), noResults: !FoundStorePluginsList.Any());
             }
             else
             {
                 // Show the status controls
-                SearchPlaceholderGrid.Opacity = 0.0;
-                SearchResultsGrid.Opacity = 0.0;
-                SearchErrorGrid.Opacity = 1.0;
-                NoResultsGrid.Opacity = 0.0;
+                SetOverlayVisibility(error: true);
             }
         }
         catch (HttpRequestException ex)
@@ -232,10 +222,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                 Logger.Warn(ex);
 
                 // Show the status controls
-                SearchPlaceholderGrid.Opacity = 0.0;
-                SearchResultsGrid.Opacity = 0.0;
-                SearchErrorGrid.Opacity = 1.0;
-                NoResultsGrid.Opacity = 0.0;
+                SetOverlayVisibility(error: true);
             }
         }
         catch (Exception ex)
@@ -243,10 +230,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
             Logger.Warn(ex);
 
             // Show the status controls
-            SearchPlaceholderGrid.Opacity = 0.0;
-            SearchResultsGrid.Opacity = 0.0;
-            SearchErrorGrid.Opacity = 1.0;
-            NoResultsGrid.Opacity = 0.0;
+            SetOverlayVisibility(error: true);
         }
 
         // Refresh everything else
@@ -948,7 +932,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                 Logger.Info($"Validating the downloaded archive at {pluginArchive.Path}...");
 
                 // Search for a plugin dll
-                using var archive = ZipFile.OpenRead(pluginArchive.Path.AbsolutePath);
+                using var archive = ZipFile.OpenRead(pluginArchive.GetLocalPath());
                 if (archive.Entries.Any(x =>
                         x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
                 {
@@ -962,15 +946,15 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 
                     // Unpack the archive now
                     Logger.Info("Unpacking the new plugin from its package...");
-                    archive.ExtractToDirectory(downloadFolder.Path.AbsolutePath, true);
+                    archive.ExtractToDirectory(downloadFolder.GetLocalPath(), true);
 
                     archive.Dispose(); // Close the archive file, dispose
                     Logger.Info("Deleting the plugin installation package...");
-                    File.Delete(pluginArchive.Path.AbsolutePath); // Cleanup after the install
+                    File.Delete(pluginArchive.GetLocalPath()); // Cleanup after the install
 
                     // Move the plugin folder if everything's fine
                     Logger.Info($"Moving temp {downloadFolder.Path} to {installFolder.Path}...");
-                    Directory.Move(downloadFolder.Path.AbsolutePath, installFolder.Path.AbsolutePath);
+                    Directory.Move(downloadFolder.GetLocalPath(), installFolder.GetLocalPath());
 
                     // Wait a bit
                     await Task.Delay(3000);
@@ -1105,30 +1089,173 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         }
     }
 
-    //private void SearcherGrid_DragEnter(object sender, DragEventArgs e)
-    //{
-    //    if (e.DataView.Contains(StandardDataFormats.WebLink) ||
-    //        e.DataView.Contains(StandardDataFormats.Text) ||
-    //        e.DataView.Contains(StandardDataFormats.StorageItems))
-    //        e.AcceptedOperation = DataPackageOperation.Copy;
-    //}
+    private void SetOverlayVisibility(
+        bool placeholder = false,
+        bool error = false,
+        bool noResults = false,
+        bool deviceCode = false,
+        bool dropInstaller = false,
+        bool results = false)
+    {
+        SearchPlaceholderGrid.Opacity = placeholder ? 1.0 : 0.0;
+        SearchPlaceholderGrid.IsHitTestVisible = placeholder;
+
+        SearchErrorGrid.Opacity = error ? 1.0 : 0.0;
+        SearchErrorGrid.IsHitTestVisible = error;
+
+        NoResultsGrid.Opacity = noResults ? 1.0 : 0.0;
+        NoResultsGrid.IsHitTestVisible = noResults;
+
+        DeviceCodeGrid.Opacity = deviceCode ? 1.0 : 0.0;
+        DeviceCodeGrid.IsHitTestVisible = deviceCode;
+
+        DropInstallerGrid.Opacity = dropInstaller ? 1.0 : 0.0;
+        DropInstallerGrid.IsHitTestVisible = dropInstaller;
+
+        SearchResultsGrid.Opacity = results ? 1.0 : 0.0;
+        SearchResultsGrid.IsHitTestVisible = results;
+    }
+
+    private void SearcherGrid_DragOver(object sender, DragEventArgs e)
+    {
+        e.DragEffects = (e.Data.Contains(DataFormats.Files) || e.Data.Contains(DataFormats.Text))
+            ? DragDropEffects.Copy
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void SearcherGrid_Drop(object sender, DragEventArgs e)
+    {
+        if (!SearchTextBox?.IsEnabled ?? true) return;
+
+        if (e.Data.Contains(DataFormats.Files))
+        {
+            var items = e.Data.GetFiles()?.ToList() ?? [];
+            if (items.Count == 0) return;
+
+            SearchButton.IsEnabled = false;
+            SearchTextBox.IsEnabled = false;
+            SetOverlayVisibility(dropInstaller: true);
+            DropInstallerMessageTextBlock.Opacity = 0.0;
+            DropInstallerProgressRing.IsIndeterminate = true;
+            DropInstallerProgressRing.Opacity = 1.0;
+            DropInstallerErrorIcon.Opacity = 0.0;
+
+            var installedCount = 0;
+            var lastName = items[0].Name;
+            foreach (var item in items)
+            {
+                var localPath = item.GetLocalPath();
+                if (string.IsNullOrEmpty(localPath)) continue;
+                lastName = item.Name;
+
+                try
+                {
+                    if (item is IStorageFile && localPath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                    {
+                        DropInstallerHeaderTextBlock.Text =
+                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Validating");
+
+                        using var archive = ZipFile.OpenRead(localPath);
+                        if (!archive.Entries.Any(x => x.Name.StartsWith("plugin") && x.Name.EndsWith(".dll")))
+                            continue;
+
+                        DropInstallerHeaderTextBlock.Text =
+                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installing").Format(item.Name);
+
+                        var installFolder = await GetAppDataPluginFolder(
+                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
+                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+                        archive.ExtractToDirectory(installFolder.GetLocalPath(), true);
+                        installedCount++;
+                    }
+                    else if (item is IStorageFolder && Directory.Exists(localPath))
+                    {
+                        var dirInfo = new DirectoryInfo(localPath);
+                        var hasPluginDll = dirInfo.GetFiles("plugin*.dll", SearchOption.TopDirectoryOnly).Any();
+                        if (!hasPluginDll) continue;
+
+                        DropInstallerHeaderTextBlock.Text =
+                            LocalizedJsonString("/SharedStrings/Plugins/Drop/Headers/Installing").Format(dirInfo.Name);
+
+                        var installFolder = await GetAppDataPluginFolder(
+                            string.Join("_", Guid.NewGuid().ToString().ToUpper()
+                                .Split(Path.GetInvalidFileNameChars().Append('.').ToArray())));
+                        dirInfo.CopyToFolder(installFolder.GetLocalPath(), overwrite: true);
+                        installedCount++;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex);
+                }
+            }
+
+            if (installedCount > 0)
+            {
+                DropInstallerProgressRing.IsIndeterminate = false;
+                DropInstallerProgressRing.Value = 100;
+                DropInstallerHeaderTextBlock.Text = LocalizedJsonString(
+                    "/SharedStrings/Plugins/Drop/Headers/Installed").Format(lastName);
+                DropInstallerMessageTextBlock.Text = LocalizedJsonString(
+                    "/SharedStrings/Plugins/Drop/Statuses/Installed").Format(lastName);
+                DropInstallerMessageTextBlock.Opacity = 1.0;
+                Shared.Main.PluginsInstallInfoBar.IsOpen = true;
+                AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationComplete);
+                await Task.Delay(3000);
+            }
+            else
+            {
+                DropInstallerProgressRing.Opacity = 0.0;
+                DropInstallerErrorIcon.Opacity = 1.0;
+                DropInstallerHeaderTextBlock.Text = LocalizedJsonString(
+                    "/SharedStrings/Plugins/Drop/Headers/NotValid").Format(lastName);
+                AppSounds.PlayAppSound(AppSounds.AppSoundType.Error);
+                await Task.Delay(2500);
+            }
+
+            SearchButton.IsEnabled = true;
+            SearchTextBox.IsEnabled = true;
+            SetOverlayVisibility(placeholder: true);
+            return;
+        }
+
+        if (e.Data.Contains(DataFormats.Text))
+        {
+            var text = e.Data.GetText()?.Trim();
+            if (string.IsNullOrEmpty(text)) return;
+
+            if (text.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
+                Uri.TryCreate(text, UriKind.Absolute, out var zipUri))
+            {
+                await InstallRemoteZipPlugin(zipUri);
+            }
+            else if (text.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase) ||
+                     text.StartsWith("http://github.com/", StringComparison.OrdinalIgnoreCase))
+            {
+                SearchTextBox.Text = text;
+                await ExecuteSearch(text
+                    .Replace("https://github.com/", string.Empty, StringComparison.OrdinalIgnoreCase)
+                    .Replace("http://github.com/", string.Empty, StringComparison.OrdinalIgnoreCase));
+            }
+            else
+            {
+                SearchTextBox.Text = text;
+                await ExecuteSearch(text);
+            }
+        }
+    }
 
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (!string.IsNullOrEmpty((sender as TextBox)?.Text)) return;
-        SearchPlaceholderGrid.Opacity = 1.0;
-        SearchResultsGrid.Opacity = 0.0;
-        SearchErrorGrid.Opacity = 0.0;
-        NoResultsGrid.Opacity = 0.0;
+        SetOverlayVisibility(placeholder: true);
     }
 
     private async void LoginTextBlock_Tapped(object sender, TappedEventArgs tappedEventArgs)
     {
         // Hide everything else
-        SearchPlaceholderGrid.Opacity = 0.0;
-        SearchResultsGrid.Opacity = 0.0;
-        SearchErrorGrid.Opacity = 0.0;
-        NoResultsGrid.Opacity = 0.0;
+        SetOverlayVisibility();
 
         try
         {
@@ -1146,7 +1273,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
 
             // Update the app view with the received code
             DeviceCodeTextBlock.Text = code["user_code"]?.ToString() ?? "ERROR";
-            DeviceCodeGrid.Opacity = 1.0;
+            SetOverlayVisibility(deviceCode: true);
 
             // Open the default web browser to paste the auth code
             await Launcher.LaunchUriAsync(
@@ -1200,11 +1327,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
                             AppData.Settings.SaveSettings();
 
                             // Unblock the resource controls
-                            SearchPlaceholderGrid.Opacity = 1.0;
-                            SearchResultsGrid.Opacity = 0.0;
-                            SearchErrorGrid.Opacity = 0.0;
-                            DeviceCodeGrid.Opacity = 0.0;
-                            NoResultsGrid.Opacity = 0.0;
+                            SetOverlayVisibility(placeholder: true);
 
                             ResultForbiddenGrid.IsVisible = false;
                             SearchButton.IsEnabled = true;
@@ -1226,16 +1349,7 @@ public sealed partial class Plugins : UserControl, INotifyPropertyChanged
         }
 
         // Show the resource controls
-        SearchPlaceholderGrid.Opacity = 0.0;
-        SearchResultsGrid.Opacity = 0.0;
-        SearchErrorGrid.Opacity = 1.0;
-        DeviceCodeGrid.Opacity = 0.0;
-        NoResultsGrid.Opacity = 0.0;
-    }
-
-    public double BoolToOpacity(bool value)
-    {
-        return value ? 1.0 : 0.0;
+        SetOverlayVisibility(error: true);
     }
 
     private async void PluginsListTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)

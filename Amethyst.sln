@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36119.2
@@ -6,6 +6,10 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Amethyst", "Amethyst\Amethyst.csproj", "{4782AAF2-D7E3-2796-8E47-55FC2AFD5E77}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Amethyst.Desktop", "Amethyst.Desktop\Amethyst.Desktop.csproj", "{7D7D8ED2-ACB8-6BB7-ED9E-1DE839B17E36}"
+	ProjectSection(ProjectDependencies) = postProject
+		{4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F} = {4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F}
+		{4E5C3935-1830-BF42-F548-13900E891FDC} = {4E5C3935-1830-BF42-F548-13900E891FDC}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Amethyst.Contract", "Amethyst.Contract\Amethyst.Contract.csproj", "{44BA76A4-E5D3-4414-A06C-DC45D5234CC4}"
 EndProject
@@ -13,6 +17,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		Directory.Packages.props = Directory.Packages.props
 	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Plugins", "Plugins", "{B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "plugin_OpenVR", "Plugins\plugin_OpenVR\plugin_OpenVR\plugin_OpenVR.csproj", "{4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "plugin_Kinect360NiTE", "Plugins\plugin_Kinect360NiTE\plugin_Kinect360NiTE\plugin_Kinect360NiTE.csproj", "{4E5C3935-1830-BF42-F548-13900E891FDC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NiWrapper.Net", "Plugins\plugin_Kinect360NiTE\nite\NiWrapper.Net\NiWrapper.Net\NiWrapper.Net.csproj", "{43A406E2-E283-421B-B94A-364DC465705E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NiWrapper_NiTE.Net", "Plugins\plugin_Kinect360NiTE\nite\NiWrapper.Net\NiWrapper_NiTE.Net\NiWrapper_NiTE.Net.csproj", "{2360A08C-FAFD-4F27-B9E8-34BFD74E568F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -32,13 +46,33 @@ Global
 		{44BA76A4-E5D3-4414-A06C-DC45D5234CC4}.Debug|Any CPU.Build.0 = Debug|x64
 		{44BA76A4-E5D3-4414-A06C-DC45D5234CC4}.Release|Any CPU.ActiveCfg = Release|x64
 		{44BA76A4-E5D3-4414-A06C-DC45D5234CC4}.Release|Any CPU.Build.0 = Release|x64
+		{4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F}.Debug|Any CPU.Build.0 = Debug|x64
+		{4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F}.Release|Any CPU.ActiveCfg = Release|x64
+		{4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F}.Release|Any CPU.Build.0 = Release|x64
+		{4E5C3935-1830-BF42-F548-13900E891FDC}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{4E5C3935-1830-BF42-F548-13900E891FDC}.Debug|Any CPU.Build.0 = Debug|x64
+		{4E5C3935-1830-BF42-F548-13900E891FDC}.Release|Any CPU.ActiveCfg = Release|x64
+		{4E5C3935-1830-BF42-F548-13900E891FDC}.Release|Any CPU.Build.0 = Release|x64
+		{43A406E2-E283-421B-B94A-364DC465705E}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{43A406E2-E283-421B-B94A-364DC465705E}.Debug|Any CPU.Build.0 = Debug|x64
+		{43A406E2-E283-421B-B94A-364DC465705E}.Release|Any CPU.ActiveCfg = Release|x64
+		{43A406E2-E283-421B-B94A-364DC465705E}.Release|Any CPU.Build.0 = Release|x64
+		{2360A08C-FAFD-4F27-B9E8-34BFD74E568F}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{2360A08C-FAFD-4F27-B9E8-34BFD74E568F}.Debug|Any CPU.Build.0 = Debug|x64
+		{2360A08C-FAFD-4F27-B9E8-34BFD74E568F}.Release|Any CPU.ActiveCfg = Release|x64
+		{2360A08C-FAFD-4F27-B9E8-34BFD74E568F}.Release|Any CPU.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{4AE521D7-A5AC-4DE4-B855-1B0B1DB94C6F} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
+		{4E5C3935-1830-BF42-F548-13900E891FDC} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
+		{43A406E2-E283-421B-B94A-364DC465705E} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
+		{2360A08C-FAFD-4F27-B9E8-34BFD74E568F} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
+	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {699FFEA5-B2B9-4581-B32D-70CE35BE692E}
-	EndGlobalSection
-	GlobalSection(NestedProjects) = preSolution
 	EndGlobalSection
 EndGlobal

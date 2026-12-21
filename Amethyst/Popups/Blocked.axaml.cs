@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -17,6 +18,11 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
     private bool _blockedPageSetupFinished, _blockedPageLoadedOnce;
 
     private bool _blockHiddenSoundOnce;
+
+    [SetsRequiredMembers]
+    public Blocked() : this(string.Empty, [])
+    {
+    }
 
     [SetsRequiredMembers]
     public Blocked(string blockedPluginName, List<BlockingProcess> blockers)
@@ -43,7 +49,7 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
                     Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
-                Shared.Events.ReloadPluginsPageEvent.Reset();
+                Shared.Events.ReloadVendorPagesEvent.Reset();
             }
         });
 
@@ -229,21 +235,32 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
     {
         Logger.Info("Restart requested: trying to restart the app...");
 
+        var processPath = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(processPath) || !File.Exists(processPath))
+            processPath = OperatingSystem.IsWindows()
+                ? Interfacing.ProgramLocation.FullName.Replace(".dll", ".exe")
+                : Interfacing.ProgramLocation.FullName;
+
         // If we've found who asked
-        if (!File.Exists(Interfacing.ProgramLocation.FullName)) return;
+        if (!File.Exists(processPath)) return;
 
         // Log the caller
-        Logger.Info($"The current caller process is: {Interfacing.ProgramLocation.FullName}");
+        Logger.Info($"The current caller process is: {processPath}");
+
+        var psi = new ProcessStartInfo
+        {
+            FileName = processPath,
+            Arguments = $"Kill {IndexProcess.Id}"
+        };
+
+        if (OperatingSystem.IsWindows())
+        {
+            psi.UseShellExecute = true;
+            psi.Verb = "runas"; // Force UAC prompt
+        }
 
         // Start amethyst process kill slave
-        Process.Start(new ProcessStartInfo
-        {
-            // Pass same args
-            FileName = Interfacing.ProgramLocation.FullName.Replace(".dll", ".exe"),
-            Arguments = $"Kill {IndexProcess.Id}",
-            UseShellExecute = true,
-            Verb = "runas" // Force UAC prompt
-        });
+        Process.Start(psi);
     }
 
     private void CancelUpdateButton_Click(object sender, RoutedEventArgs e)
@@ -252,10 +269,11 @@ public sealed partial class Blocked : UserControl, INotifyPropertyChanged
         ParentWindow.Close();
     }
 
-    // private void FluentSymbolIcon_Tapped(object sender, TappedRoutedEventArgs e)
-    // {
-    //     PermissionsFlyout_Info.ShowAt(sender as FluentSymbolIcon);
-    // }
+    private void FluentSymbolIcon_Tapped(object sender, TappedEventArgs e)
+    {
+        if (sender is Control control)
+            (Resources["PermissionsFlyout_Info"] as Flyout)?.ShowAt(control);
+    }
 }
 
 public class BlockingProcess : INotifyPropertyChanged

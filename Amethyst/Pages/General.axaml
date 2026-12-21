@@ -23,7 +23,7 @@
                 <SplitView.Pane>
 
                     <Grid Margin="40,15">
-                        <general:OffsetsView DataContext="{Binding #Root.DataContext}" />
+                        <general:OffsetsView x:Name="OffsetsViewControl" DataContext="{Binding #Root.DataContext}" />
                     </Grid>
                 </SplitView.Pane>
             </SplitView>
@@ -196,7 +196,7 @@
                                 VerticalAlignment="Stretch" IsVisible="False" />-->
                     </Grid>
 
-                    <ToggleButton x:Name="ToggleTrackersButton" Command="{Binding #Root.ToggleTrackersButtonToggled}"
+                    <ToggleButton x:Name="ToggleTrackersButton" Command="{Binding #Root.ToggleTrackersButtonToggledCommand}"
                                   CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
                                   IsEnabled="{Binding ServiceStatusOk}" Opacity="1.0"
                                   VerticalContentAlignment="Stretch" HorizontalContentAlignment="Stretch"
@@ -316,7 +316,7 @@
                                 <HyperlinkButton.Content>
                                     <Grid ColumnDefinitions="Auto,Auto" HorizontalAlignment="Left"
                                           IsVisible="{Binding ElementName=AdditionalDeviceErrorsHyperlink, 
-                                                    Path=IsVisible, TargetNullValue=Collapsed}">
+                                                    Path=IsVisible, TargetNullValue=False}">
                                         <TextBlock Text="{utils:Translate '/GeneralPage/Captions/OtherErrors/Line1'}" />
                                         <controls:SymbolIcon Grid.Column="1" Margin="8,1,0,0" Symbol="ChevronRight" />
                                     </Grid>
@@ -413,6 +413,7 @@
 
             <controls:TeachingTip x:Name="FreezeTrackingTeachingTip"
                                   CloseButtonCommand="{Binding AllowNavigationCommand}"
+                                  Closed="FreezeTrackingTeachingTip_Closed"
                                   Target="{Binding ElementName=ToggleFreezeButton}"
                                   PreferredPlacement="Top"
                                   IsLightDismissEnabled="True"

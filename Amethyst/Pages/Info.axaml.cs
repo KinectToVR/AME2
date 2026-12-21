@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Services;
@@ -436,7 +436,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 
-    private async void TelemetryToggleSwitch_Toggled(object sender, RoutedEventArgs e)
+    private void TelemetryToggleSwitch_Toggled(object sender, RoutedEventArgs e)
     {
         if (!_infoPageLoadedOnce) return;
         AppData.Settings.IsTelemetryEnabled = (sender as ToggleSwitch)?.IsChecked ?? true;

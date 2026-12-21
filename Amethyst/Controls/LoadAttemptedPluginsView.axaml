@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:mvvm="using:Amethyst.Models"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:models="clr-namespace:Amethyst.Models"
     x:Name="Root">
@@ -18,45 +19,48 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" Margin="20,15,60,0"
+                    <Grid Grid.Row="0" Height="48" Margin="16,12,52,0"
                           x:DataType="models:LoadAttemptedPlugin"
                           VerticalAlignment="Top" ZIndex="1" DataContext="{Binding}"
-                          Tapped="ExpanderTitle_OnRightTapped" ColumnDefinitions="*,Auto">
+                          PointerPressed="ExpanderTitle_OnPointerPressed" ColumnDefinitions="*,Auto">
 
-                        <StackPanel Grid.Column="0" Margin="-5,0,0,0"
-                                    Orientation="Horizontal">
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal" VerticalAlignment="Center">
 
-                            <Button VerticalAlignment="Center" Margin="-10,0,4,0"
+                            <Button VerticalAlignment="Center" Margin="-6,0,6,0" Padding="6"
+                                    Background="Transparent" BorderThickness="0"
                                     IsVisible="{Binding CanUninstall}"
                                     Command="{Binding EnqueuePluginUninstallCommand}">
-                                <!-- <icons:FluentSymbolIcon Symbol="Delete20" /> -->
+                                <avalonia:SymbolIcon Symbol="Delete" FontSize="18" Width="18" Height="18" />
                             </Button>
 
-                            <Button VerticalAlignment="Center" Margin="-10,0,4,0"
+                            <Button VerticalAlignment="Center" Margin="-6,0,6,0" Padding="6"
+                                    Background="Transparent" BorderThickness="0"
                                     IsVisible="{Binding Uninstalling}"
                                     Command="{Binding CancelPluginUninstallCommand}">
-                                <!-- <icons:FluentSymbolIcon Symbol="DeleteArrowBack20" /> -->
+                                <avalonia:SymbolIcon Symbol="ArrowUndo" FontSize="18" Width="18" Height="18" />
                             </Button>
 
                             <controls:InfoBadge
                                 Background="{DynamicResource SystemFillColorCriticalBrush}"
-                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
                                 IsVisible="{Binding LoadError}"
-                                Margin="0,14,10,0" Width="17" Height="17">
+                                Margin="0,0,8,0" Width="17" Height="17">
                                 <controls:InfoBadge.IconSource>
                                     <controls:FontIconSource Glyph="&#xEDAE;"
                                                              Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                 </controls:InfoBadge.IconSource>
                             </controls:InfoBadge>
 
-                            <TextBlock FontWeight="SemiBold" FontSize="14" Margin="0,2,0,0"
+                            <TextBlock FontWeight="SemiBold" FontSize="14"
                                        Text="{Binding Name}"
+                                       ToolTip.Tip="{Binding Name}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center" />
 
                             <StackPanel Orientation="Horizontal"
-                                        VerticalAlignment="Bottom"
-                                        Margin="7,0,0,8"
+                                        VerticalAlignment="Center"
+                                        Margin="8,1,0,0"
                                         IsVisible="{Binding PublisherValid}">
                                 <TextBlock VerticalAlignment="Center"
                                            FontWeight="SemiBold" Opacity="0.5"
@@ -73,7 +77,7 @@
                         <ToggleSwitch IsChecked="{Binding IsLoaded, Mode=TwoWay}"
                                       IsEnabled="{Binding LoadSuccess}"
                                       Grid.Column="1"
-                                      Margin="0,1,-125,0"
+                                      Margin="8,0,0,0"
                                       OnContent="" OffContent=""
                                       VerticalAlignment="Center"
                                       HorizontalAlignment="Right" />
@@ -95,9 +99,10 @@
                         </Interaction.Behaviors>
 
                         <Expander.Content>
-                            <StackPanel Orientation="Vertical" Width="650">
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch"
+                                        Spacing="6" Margin="16,12,16,14">
                                 <controls:InfoBar
-                                    Severity="Informational" Margin="-14,-10,-14,5"
+                                    Severity="Informational" Margin="-16,-12,-16,6"
                                     Opacity="{Binding Uninstalling, Converter={StaticResource BoolToOpacityConverter}}"
                                     IsOpen="{Binding Uninstalling}"
                                     Message="{utils:Translate '/PluginStore/Captions/Uninstalling/Notice'}"
@@ -117,7 +122,7 @@
                                     </controls:InfoBar.Title>
                                 </controls:InfoBar>
 
-                                <controls:InfoBar Severity="Informational" Margin="-14,-10,-14,5"
+                                <controls:InfoBar Severity="Informational" Margin="-16,-12,-16,6"
                                                   Opacity="{Binding UpdateAvailable, Converter={StaticResource BoolToOpacityConverter}}"
                                                   IsOpen="{Binding UpdateAvailable}"
                                                   Title="{utils:Translate '/DevicesPage/Devices/Manager/Labels/UpdateAvailable'}"
@@ -152,7 +157,7 @@
 
                                         <StackPanel Orientation="Vertical" Grid.Column="1">
                                             <TextBlock FontWeight="SemiBold"
-                                                       Width="590" TextWrapping="Wrap"
+                                                       TextWrapping="Wrap"
                                                        Text="{Binding ErrorText}" />
                                             <TextBlock FontFamily="Consolas"
                                                        FontWeight="SemiBold"
@@ -179,6 +184,7 @@
                                     <TextBlock VerticalAlignment="Center" Grid.Column="1"
                                                FontWeight="SemiBold"
                                                TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding Guid}"
                                                Text="{Binding Guid}" />
                                 </Grid>
 
@@ -194,9 +200,14 @@
                                                Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Location'}" />
 
                                     <HyperlinkButton VerticalAlignment="Center" Grid.Column="1"
-                                                     FontWeight="SemiBold"
-                                                     Content="{Binding Folder}"
-                                                     Command="{Binding ShowDeviceFolderCommand}" />
+                                                     Padding="0" HorizontalAlignment="Stretch"
+                                                     HorizontalContentAlignment="Left"
+                                                     ToolTip.Tip="{Binding Folder}"
+                                                     Command="{Binding ShowDeviceFolderCommand}">
+                                        <TextBlock FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Folder}" />
+                                    </HyperlinkButton>
                                 </Grid>
 
                                 <Grid ColumnSpacing="7"
@@ -210,14 +221,16 @@
                                                FontWeight="SemiBold" Opacity="0.5"
                                                Text="{utils:Translate '/DevicesPage/Devices/Manager/Labels/Website'}" />
 
-                                    <TextBlock VerticalAlignment="Center" Grid.Column="1"
-                                               TextTrimming="CharacterEllipsis">
-                                        <HyperlinkButton NavigateUri="{Binding WebsiteUri}"
-                                                         Foreground="{DynamicResource SystemFillColorAttentionBrush}"
-                                                         FontWeight="SemiBold">
-                                            <Run Text="{Binding Website}" />
-                                        </HyperlinkButton>
-                                    </TextBlock>
+                                    <HyperlinkButton VerticalAlignment="Center" Grid.Column="1"
+                                                     Padding="0" HorizontalAlignment="Stretch"
+                                                     HorizontalContentAlignment="Left"
+                                                     NavigateUri="{Binding WebsiteUri}"
+                                                     ToolTip.Tip="{Binding Website}"
+                                                     Foreground="{DynamicResource SystemFillColorAttentionBrush}">
+                                        <TextBlock FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding Website}" />
+                                    </HyperlinkButton>
                                 </Grid>
                             </StackPanel>
                         </Expander.Content>
@@ -229,25 +242,23 @@
                         <StackPanel Orientation="Vertical">
 
                             <!--Links-->
-                            <TextBlock VerticalAlignment="Center"
-                                       FontWeight="SemiBold"
-                                       TextWrapping="Wrap"
+                            <WrapPanel Orientation="Horizontal"
                                        IsVisible="{Binding ShowDependencyLinks}">
-                                <TextBlock.Inlines>
-                                    <Run
-                                        Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
-                                    <Run Text="{Binding DependencyAdditionalLinksText}" />
-                                    <HyperlinkButton NavigateUri="{Binding DependencyLinkUri}"
-                                                     Foreground="{DynamicResource SystemFillColorAttentionBrush}">
-                                        <Run Text="{Binding DependencyDocsLinkText}" />
-                                    </HyperlinkButton>
-                                    <Run Text="{Binding DependencySeparatorText}" />
-                                    <HyperlinkButton NavigateUri="{Binding DependencySourceUri}"
-                                                     Foreground="{DynamicResource SystemFillColorAttentionBrush}">
-                                        <Run Text="{Binding DependencyDownloadLinkText}" />
-                                    </HyperlinkButton>
-                                </TextBlock.Inlines>
-                            </TextBlock>
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           Text="{utils:Translate '/SharedStrings/Plugins/Dep/Contents/DependencyNotFound'}" />
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           Text="{Binding DependencyAdditionalLinksText}" />
+                                <HyperlinkButton VerticalAlignment="Center" Padding="4,0"
+                                                 NavigateUri="{Binding DependencyLinkUri}"
+                                                 Foreground="{DynamicResource SystemFillColorAttentionBrush}"
+                                                 Content="{Binding DependencyDocsLinkText}" />
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
+                                           Text="{Binding DependencySeparatorText}" />
+                                <HyperlinkButton VerticalAlignment="Center" Padding="4,0"
+                                                 NavigateUri="{Binding DependencySourceUri}"
+                                                 Foreground="{DynamicResource SystemFillColorAttentionBrush}"
+                                                 Content="{Binding DependencyDownloadLinkText}" />
+                            </WrapPanel>
 
                             <!--Installer-->
                             <Grid IsVisible="{Binding ShowDependencyInstaller}">

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Amethyst.Utils;
@@ -93,7 +93,10 @@ public class OneEuroFilter
 
         // update the sampling frequency based on timestamps
         if (_lasttime != -1.0f && timestamp != -1.0f)
-            _freq = 1.0f / (timestamp - _lasttime);
+        {
+            var dt = timestamp - _lasttime;
+            if (dt > 1e-6f) _freq = 1.0f / dt;
+        }
         _lasttime = timestamp;
         // estimate the current variation per second 
         var dvalue = _x.HasLastRawValue() ? (value - _x.LastRawValue()) * _freq : 0.0f; // FIXME: 0.0 or value? 

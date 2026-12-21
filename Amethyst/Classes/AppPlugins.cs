@@ -134,7 +134,10 @@ public static class AppPlugins
 
                 // Should already be init-ed after 500ms, but check anyway
                 if (Devices.DevicesTreeView is null) return;
-                var devicesListIndex = TrackingDevicesList.Keys.ToList().IndexOf(failingOverrideGuid);
+                var devicesListIndex = TrackingDevicesList.Keys
+                    .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
+                    .ToList().IndexOf(failingOverrideGuid);
+                if (devicesListIndex < 0 || devicesListIndex >= Devices.DevicesTreeView.ItemCount) return;
                 var devicesListNode = Devices.DevicesTreeView.Items[devicesListIndex];
 
                 var skipAnimation = Devices.DevicesTreeView.SelectedItem == devicesListNode;
@@ -319,7 +322,8 @@ public static class AppPlugins
                          AppData.Settings.TrackersVector[0].IsActive &&
                          AppData.Settings.TrackersVector[0].IsOrientationOverridden &&
                          AppData.Settings.TrackersVector[0].OverrideGuid == overrideDeviceGuid))
-            return !TrackingDevicesList[overrideDeviceGuid].IsFlipSupported;
+            if (TrackingDevicesList.TryGetValue(overrideDeviceGuid, out var overrideDevice))
+                return !overrideDevice.IsFlipSupported;
 
         // If still not, then also check if the waist is disabled by any chance
         return !AppData.Settings.TrackersVector[0].IsActive &&
@@ -341,7 +345,7 @@ public static class AppPlugins
                 true :
                 false;
 
-        if (!AppData.Settings.IsFlipEnabled)
+        if (!AppData.Settings.IsFlipEnabled || !Settings.FlipToggle.IsEnabled)
         {
             Settings.FlipDropDown.IsEnabled = false;
             Settings.FlipDropDown.IsExpanded = false;
@@ -402,13 +406,17 @@ public static class AppPlugins
                 Interfacing.ShowToast(
                     Interfacing.LocalizedJsonString(
                         "/SharedStrings/Toasts/TrackersConfigChanged/Title"),
-                    String.Format(CurrentServiceEndpoint.Name),
+                    Interfacing.LocalizedJsonString(
+                        "/SharedStrings/Toasts/TrackersConfigChanged")
+                        .Format(CurrentServiceEndpoint.Name),
                     false, "focus_restart");
 
                 Interfacing.ShowServiceToast(
                     Interfacing.LocalizedJsonString(
                         "/SharedStrings/Toasts/TrackersConfigChanged/Title"),
-                    String.Format(CurrentServiceEndpoint.Name));
+                    Interfacing.LocalizedJsonString(
+                        "/SharedStrings/Toasts/TrackersConfigChanged")
+                        .Format(CurrentServiceEndpoint.Name));
             }
 
             // Compare with saved settings and unlock the restart
@@ -519,7 +527,7 @@ public static class AppPlugins
                             AppData.Settings.TrackingDeviceGuid =
                                 TrackingDevicesList.First(x => !x.Key.StartsWith("TRACKINGRELAY:") && !x.Value.IsOverride).Key;
                         }
-                        catch (Exception e)
+                        catch (Exception)
                         {
                             var deviceGuid = TrackingDevicesList.First(x => !x.Key.StartsWith("TRACKINGRELAY:")).Key;
                             AppData.Settings.OverrideDevicesGuidMap.Remove(deviceGuid);
@@ -584,15 +592,16 @@ public static class AppPlugins
 
                     // Deselect the device, update status
                     Logger.Info($"Replacing {replacedDevice.Key} in the devices list...");
+                    var relayDir = Path.GetDirectoryName(Assembly.GetAssembly(relay.Device.GetType())?.Location)
+                                   ?? Interfacing.TemporaryFolder.GetLocalPath();
                     TrackingDevicesList[replacedDevice.Key] = new TrackingDevice(
                         replacedDevice.Value.Name, replacedDevice.Key,
-                        Assembly.GetAssembly(replacedDevice.Value.Device.GetType())?.Location ?? @"C:\Amethyst\temp\",
+                        Assembly.GetAssembly(replacedDevice.Value.Device.GetType())?.Location ?? relayDir,
                         new Version("1.0.0.0"), replacedDevice.Value.Device)
                     {
                         HostMachineName = relayHostProperty.GetValue(relay.Device) as string,
                         LocalizationResourcesRoot = (new LocalisationFileJson(),
-                            Path.Join(Assembly.GetAssembly(relay.Device.GetType())?
-                                .Location ?? @"C:\Amethyst\temp\", "Strings"))
+                            Path.Join(relayDir, "Strings"))
                     };
 
                     // Everything else HAS TO BE done in foreground
@@ -637,7 +646,7 @@ public static class AppPlugins
                     });
                 }
 
-            // 2: Try to replace already existing devices
+            // 3: Add newly discovered remote devices
             foreach (var addedDevice in remoteDevices.Where(x => existingDevices.All(y => y.Key != x.Key)))
                 lock (Interfacing.UpdateLock)
                 {
@@ -646,15 +655,16 @@ public static class AppPlugins
 
                     // Deselect the device, update status
                     Logger.Info($"Adding {addedDevice.Key} to the devices list...");
+                    var relayDir = Path.GetDirectoryName(Assembly.GetAssembly(relay.Device.GetType())?.Location)
+                                   ?? Interfacing.TemporaryFolder.GetLocalPath();
                     TrackingDevicesList[addedDevice.Key] = new TrackingDevice(
                         addedDevice.Value.Name, addedDevice.Key,
-                        Assembly.GetAssembly(addedDevice.Value.Device.GetType())?.Location ?? @"C:\Amethyst\temp\",
+                        Assembly.GetAssembly(addedDevice.Value.Device.GetType())?.Location ?? relayDir,
                         new Version("1.0.0.0"), addedDevice.Value.Device)
                     {
                         HostMachineName = relayHostProperty.GetValue(relay.Device) as string,
                         LocalizationResourcesRoot = (new LocalisationFileJson(),
-                            Path.Join(Assembly.GetAssembly(relay.Device.GetType())?
-                                .Location ?? @"C:\Amethyst\temp\", "Strings"))
+                            Path.Join(relayDir, "Strings"))
                     };
 
                     // Everything else HAS TO BE done in foreground

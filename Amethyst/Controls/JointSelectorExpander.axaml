@@ -76,6 +76,7 @@
                                                      Background="{DynamicResource SystemFillColorAttentionBrush}"
                                                      HorizontalAlignment="Right" VerticalAlignment="Center"
                                                      Margin="3,0,0,-10" Width="17" Height="17"
+                                                     ToolTip.Tip="{Binding OverriddenByOtherDeviceString}"
                                                      Opacity="{Binding IsOverriddenOpacity}">
                                     <controls1:InfoBadge.IconSource>
                                         <controls1:FontIconSource

@@ -211,7 +211,7 @@
                                 Opening="ToggleButtonFlyout_Opening"
                                 Closing="ToggleButtonFlyout_Closing">
                             <CheckBox IsEnabled="{Binding IsSkeletonPreviewEnabled}"
-                                      Command="{Binding ToggledCommand}"
+                                      Command="{Binding ForceToggledCommand}"
                                       IsChecked="{Binding Settings.ForceSkeletonPreview, Mode=TwoWay}"
                                       HorizontalAlignment="Left" VerticalAlignment="Center"
                                       MinWidth="0" MinHeight="0" Margin="0,2,0,0"
@@ -224,7 +224,7 @@
             <Grid Grid.Row="1" Grid.Column="1">
                 <ToggleButton x:Name="CameraToggleButton" Click="CameraToggleButton_Click"
                               IsVisible="{Binding DeviceSupportsCamera}"
-                              IsChecked="False" VerticalContentAlignment="Center" FontWeight="SemiBold"
+                              IsChecked="{Binding Settings.CameraPreviewEnabled, Mode=OneWay}" VerticalContentAlignment="Center" FontWeight="SemiBold"
                               IsTabStop="False" Margin="10,0,0,0" CornerRadius="4"
                               Padding="12,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                     <ToggleButton.Content>

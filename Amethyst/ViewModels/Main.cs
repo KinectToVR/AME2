@@ -4,6 +4,7 @@ using Amethyst.Contract;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Controls;
@@ -215,6 +216,12 @@ public partial class MainViewModel : ObservableObject
                 Closable = false,
                 Severity = InfoBarSeverity.Informational,
                 MessageKey = "/Main/InfoBars/Playback/Message",
+                ActionContentKey = "/Main/InfoBars/Playback/Stop",
+                Action = () =>
+                {
+                    AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+                    Interfacing.ReplayManager.Cancel();
+                },
                 GetShow = () => Interfacing.ReplayManager.IsPlaying,
                 GetTitle = () => "/Main/InfoBars/Playback/Title".Localized()
                     .Format(string.IsNullOrEmpty(Interfacing.ReplayManager.RecordingName) ? "" : Interfacing.ReplayManager.RecordingName)
@@ -226,15 +233,12 @@ public partial class MainViewModel : ObservableObject
             {
                 Closable = false,
                 Severity = InfoBarSeverity.Informational,
-                // TitleKey
-                // MessageKey
-                // ActionContentKey
-                Title = "Amethyst running in relay mode!", // TODO localize
-                Message = "All available devices will be forwarded to the receiver.", // TODO localize
-                ActionContent = "Relay Settings", // TODO localize
+                TitleKey = "/Main/Info/Titles/Relay/Title",
+                MessageKey = "/Main/Info/Titles/Relay/Message",
+                ActionContentKey = "/Main/Info/Titles/Relay/Action",
                 Action = () =>
                 {
-                    // Navigate to the devices page
+                    // Navigate to the settings page
                     Shared.Main.MainNavigationView.SelectedItem =
                         Shared.Main.MainNavigationView.MenuItems[1];
 
@@ -279,7 +283,7 @@ public partial class MainViewModel : ObservableObject
     {
         try
         {
-            if (reopen)
+            if (reopen && OperatingSystem.IsWindows())
             {
                 // Register the active instance of the application for restart in the update method
                 var result = RelaunchHelper.RegisterApplicationRestart(null, RelaunchHelper.RestartFlags.NONE);
@@ -320,7 +324,10 @@ public partial class MainViewModel : ObservableObject
 
     public void Refresh()
     {
-        OnPropertyChanged(propertyName: null);
+        if (Dispatcher.UIThread.CheckAccess())
+            OnPropertyChanged(propertyName: null);
+        else
+            Dispatcher.UIThread.Post(() => OnPropertyChanged(propertyName: null));
     }
 
     #endregion
@@ -330,19 +337,46 @@ public partial class NoticeViewModel : ObservableObject
 {
     #region Auto-Properties
 
-    [ObservableProperty] public partial bool IsOpen { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Show))]
+    public partial bool IsOpen { get; set; }
+
     [ObservableProperty] public partial InfoBarSeverity Severity { get; set; }
-    [ObservableProperty] public partial string TitleKey { get; set; }
-    [ObservableProperty] public partial string MessageKey { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    public partial string TitleKey { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Message))]
+    public partial string MessageKey { get; set; }
+
     [ObservableProperty] public partial bool Closable { get; set; }
     [ObservableProperty] public partial bool ShowProgress { get; set; }
-    [ObservableProperty] public partial int ProgressValue { get; set; }
-    [ObservableProperty] public partial string ActionContentKey { get; set; }
-    [ObservableProperty] public partial Action Action { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProgressValid))]
+    [NotifyPropertyChangedFor(nameof(IsIndeterminate))]
+    public partial int ProgressValue { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActionContent))]
+    [NotifyPropertyChangedFor(nameof(ActionValid))]
+    public partial string ActionContentKey { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActionValid))]
+    public partial Action Action { get; set; }
+
     [ObservableProperty] public partial IconSource IconSource { get; set; }
 
-    [ObservableProperty] public partial Func<bool> GetShow { get; set; }
-    [ObservableProperty] public partial Func<string> GetTitle { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Show))]
+    public partial Func<bool> GetShow { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    public partial Func<string> GetTitle { get; set; }
 
     #endregion
 
@@ -388,6 +422,7 @@ public partial class NoticeViewModel : ObservableObject
         {
             field = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(ActionValid));
         }
     }
 

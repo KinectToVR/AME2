@@ -19,13 +19,37 @@ public partial class CalibrationView : UserControl
     private int _captureModeClicksCount;
     private bool _showSkeletonPrevious = true;
     private static string _calibratingDeviceGuid = "";
-    private bool _captureToggleEnabled = true;
+    private VlcBitmapPlayer _previewPlayer;
 
     private GeneralViewModel Context => DataContext as GeneralViewModel;
 
     public CalibrationView()
     {
         InitializeComponent();
+        Unloaded += (_, _) => StopAndDisposePreviewVideo();
+    }
+
+    private void EnsurePreviewPlayer(bool autoPlay)
+    {
+        if (_previewPlayer is not null)
+        {
+            if (autoPlay) _previewPlayer.Play();
+            else _previewPlayer.Stop();
+            return;
+        }
+
+        _previewPlayer = new VlcBitmapPlayer(960, 540);
+        _previewPlayer.Initialize(
+            CalibrationPreviewMediaElement,
+            "avares://Amethyst/Assets/Visuals/CalibrationDirections.mp4",
+            "CalibrationDirections.mp4",
+            autoPlay);
+    }
+
+    private void StopAndDisposePreviewVideo()
+    {
+        _previewPlayer?.Dispose();
+        _previewPlayer = null;
     }
 
     [RelayCommand]
@@ -40,12 +64,15 @@ public partial class CalibrationView : UserControl
         if (!Shared.General.GeneralTabSetupFinished) return;
         if (args.AddedItems.Count <= 0) return;
 
+        var selectedItem = args.AddedItems[0];
+        var selectedContainer = TrackingDeviceTreeView.ContainerFromItem(selectedItem);
+        TrackingDeviceTreeView.SelectedItem = null; // Allow re-selecting the same item next time
+
         // Block erred device selects
-        if (args.AddedItems[0] is not TrackingDevice node || node.StatusError)
+        if (selectedItem is not TrackingDevice node || node.StatusError)
         {
             // Set the correct target
-            NoCalibrationTeachingTip.Target =
-                TrackingDeviceTreeView.ContainerFromItem(args.AddedItems[0]);
+            NoCalibrationTeachingTip.Target = selectedContainer;
 
             // Hide the tail and open the tip
             NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
@@ -64,8 +91,7 @@ public partial class CalibrationView : UserControl
              AppPlugins.CurrentServiceEndpoint.HeadsetPose == null))
         {
             // Set the correct target
-            NoCalibrationTeachingTip.Target =
-                TrackingDeviceTreeView.ContainerFromItem(args.AddedItems[0]);
+            NoCalibrationTeachingTip.Target = selectedContainer;
 
             // Hide the tail and open the tip
             NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
@@ -133,6 +159,12 @@ public partial class CalibrationView : UserControl
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
     }
 
+    private void CaptureModeTeachingTip_Closed(TeachingTip sender, TeachingTipClosedEventArgs args)
+    {
+        Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
+    }
+
     private void AutoCalibrationButton_Click(object sender, RoutedEventArgs e)
     {
         ExecuteAutomaticCalibration();
@@ -146,7 +178,7 @@ public partial class CalibrationView : UserControl
     private async void StartAutoCalibrationButton_Click(object sender, RoutedEventArgs e)
     {
         // Set up the calibration image : start
-        //CalibrationPreviewMediaElement.MediaPlayer.Play();
+        EnsurePreviewPlayer(autoPlay: true);
 
         // Set the [calibration pending] bool
         Context.IsCalibrating = true;
@@ -157,10 +189,7 @@ public partial class CalibrationView : UserControl
         CalibrationCaptureModeToggleButton.IsEnabled = false;
         CalibrationCaptureModeToggleButton.BorderThickness = new Thickness(0);
 
-        _captureToggleEnabled = false;
-
         // Disable the start button and change [cancel]'s text
-        StartAutoCalibrationButton.IsEnabled = false;
         CalibrationPointsNumberBox.IsEnabled = false;
 
         DiscardAutoCalibrationButton.Content =
@@ -605,6 +634,8 @@ public partial class CalibrationView : UserControl
 
     private void DiscardCalibrationButton_Click(object sender, RoutedEventArgs e)
     {
+        _previewPlayer?.Stop();
+
         // Just exit
         if (!Context.IsCalibrating && !Context.AutoCalibrationStillPending)
         {
@@ -644,7 +675,8 @@ public partial class CalibrationView : UserControl
             // If the status isn't OK, cry about it
             if (trackingDevice.StatusError)
             {
-                // Hide the tail and open the tip
+                // Reset target and open the tip
+                NoCalibrationTeachingTip.Target = null;
                 NoCalibrationTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
                 NoCalibrationTeachingTip.PreferredPlacement = TeachingTipPlacementMode.BottomLeft;
 
@@ -717,7 +749,8 @@ public partial class CalibrationView : UserControl
                 .Where(plugin => plugin.IsBase || plugin.IsOverride)
                 .All(device => device.StatusError))
             {
-                // Set the correct target
+                // Reset target and open the tip
+                NoCalibrationTeachingTip.Target = null;
                 NoCalibrationTeachingTip.PreferredPlacement = TeachingTipPlacementMode.BottomLeft;
 
                 // Hide the tail and open the tip
@@ -731,6 +764,7 @@ public partial class CalibrationView : UserControl
             }
 
             // Else proceed to calibration device pick
+            TrackingDeviceTreeView.SelectedItem = null;
             CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Inline;
             CalibrationDeviceSelectView.IsPaneOpen = true;
 
@@ -764,8 +798,7 @@ public partial class CalibrationView : UserControl
                  (!x.IsPositionOverridden && AppData.Settings.TrackingDeviceGuid == _calibratingDeviceGuid)));
 
         // Set up the calibration image : reset and stop
-        //CalibrationPreviewMediaElement.MediaPlayer.Position = TimeSpan.Zero;
-        //CalibrationPreviewMediaElement.MediaPlayer.Pause();
+        EnsurePreviewPlayer(autoPlay: false);
 
         AutoCalibrationPane.IsVisible = true;
         ManualCalibrationPane.IsVisible = false;
@@ -775,13 +808,10 @@ public partial class CalibrationView : UserControl
         CalibrationCaptureModeToggleButton.IsEnabled = true;
         CalibrationCaptureModeToggleButton.BorderThickness = new Thickness(1);
 
-        _captureToggleEnabled = true;
-
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
         Interfacing.CurrentAppState = "calibration_auto";
 
-        StartAutoCalibrationButton.IsEnabled = true;
         CalibrationPointsNumberBox.IsEnabled = true;
         CalibrationPointsNumberBox.Value = AppData.Settings.CalibrationPointsNumber;
 

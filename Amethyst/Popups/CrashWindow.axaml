@@ -1,6 +1,7 @@
 <Window x:Class="Amethyst.Popups.CrashWindow"
         xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="avares://Amethyst/Assets/Visuals/ktvr.ico">
     <Grid x:Name="RGrid">
         <Grid ZIndex="1" RowDefinitions="28,*">
             <Grid Background="Transparent" VerticalAlignment="Stretch"

@@ -1,0 +1,17 @@
+{
+  "name": "SteamVR",
+  "description": "Ame2 plugin for SteamVR, including support for OpenVR-compatible devices.",
+  "guid": "K2VRTEAM-AME2-APII-SNDP-SENDPTOPENVR",
+  "type": "service",
+  "author": "K2VR Team",
+  "artifacts": [
+    {
+      "version": "2.0.0.0",
+      "contract": "2.2.0",
+      "platform": "any",
+      "name": "SteamVR",
+      "download": "plugin_OpenVR.zip",
+      "changelog": "Initial release of the OpenVR plugin."
+    }
+  ]
+}

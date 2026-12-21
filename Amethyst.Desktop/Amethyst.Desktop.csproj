@@ -1,10 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net8.0</TargetFrameworks>
 <!--    <OutputType>WinExe</OutputType>-->
     <OutputType>Exe</OutputType>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Amethyst\Assets\Visuals\ktvr.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);NU1507</NoWarn>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -26,4 +27,84 @@
 
     <ProjectReference Include="..\Amethyst\Amethyst.csproj"/>
   </ItemGroup>
+
+  <!-- Auto-pack built-in plugins into <OutDir>/Plugins and <PublishDir>/Plugins on Release / Publish -->
+  <ItemGroup>
+    <_CrossPlatformPluginProject Include="..\Plugins\plugin_OpenVR\plugin_OpenVR\plugin_OpenVR.csproj" PluginName="plugin_OpenVR" />
+    <_CrossPlatformPluginProject Include="..\Plugins\plugin_Kinect360NiTE\plugin_Kinect360NiTE\plugin_Kinect360NiTE.csproj" PluginName="plugin_Kinect360NiTE" />
+    <_PrebuiltWindowsPlugin Include="plugin_Kinect360" SourceDir="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish" />
+    <_PrebuiltWindowsPlugin Include="plugin_KinectOne" SourceDir="..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish" />
+  </ItemGroup>
+
+  <Target Name="BundlePluginsOnBuild"
+          AfterTargets="Build"
+          Condition="'$(TargetFramework)' != '' And '$(SkipBundlePlugins)' != 'true' And '$(_IsPublishing)' != 'true'">
+    <PropertyGroup>
+      <_PluginsDestRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(TargetDir)Plugins\'))))</_PluginsDestRoot>
+      <_IsTargetingWindows>true</_IsTargetingWindows>
+      <_IsTargetingWindows Condition="$(RuntimeIdentifier.StartsWith('linux')) Or $(RuntimeIdentifier.StartsWith('osx'))">false</_IsTargetingWindows>
+      <_IsTargetingWindows Condition="'$(RuntimeIdentifier)' == '' And !$([MSBuild]::IsOSPlatform('Windows'))">false</_IsTargetingWindows>
+    </PropertyGroup>
+
+    <Message Importance="High" Text="Packing built-in plugins into $(_PluginsDestRoot)" />
+
+    <MSBuild Projects="%(_CrossPlatformPluginProject.Identity)"
+             Targets="Publish"
+             Condition="Exists('%(_CrossPlatformPluginProject.Identity)')"
+             RemoveProperties="RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
+             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_CrossPlatformPluginProject.PluginName)\;SkipBundlePlugins=true" />
+
+    <ItemGroup Condition="'$(_IsTargetingWindows)' == 'true'">
+      <_Kinect360BuildFiles Include="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish\**\*"
+                            Condition="Exists('..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish')" />
+      <_KinectOneBuildFiles Include="..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish\**\*"
+                            Condition="Exists('..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish')" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_Kinect360BuildFiles)"
+          DestinationFiles="@(_Kinect360BuildFiles->'$(_PluginsDestRoot)plugin_Kinect360\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'@(_Kinect360BuildFiles)' != ''" />
+
+    <Copy SourceFiles="@(_KinectOneBuildFiles)"
+          DestinationFiles="@(_KinectOneBuildFiles->'$(_PluginsDestRoot)plugin_KinectOne\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'@(_KinectOneBuildFiles)' != ''" />
+  </Target>
+
+  <Target Name="BundlePluginsOnPublish"
+          AfterTargets="Publish"
+          Condition="'$(TargetFramework)' != '' And '$(PublishDir)' != '' And '$(SkipBundlePlugins)' != 'true'">
+    <PropertyGroup>
+      <_PluginsDestRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(PublishDir)Plugins\'))))</_PluginsDestRoot>
+      <_IsTargetingWindows>true</_IsTargetingWindows>
+      <_IsTargetingWindows Condition="$(RuntimeIdentifier.StartsWith('linux')) Or $(RuntimeIdentifier.StartsWith('osx'))">false</_IsTargetingWindows>
+      <_IsTargetingWindows Condition="'$(RuntimeIdentifier)' == '' And !$([MSBuild]::IsOSPlatform('Windows'))">false</_IsTargetingWindows>
+    </PropertyGroup>
+
+    <Message Importance="High" Text="Packing built-in plugins into $(_PluginsDestRoot)" />
+
+    <MSBuild Projects="%(_CrossPlatformPluginProject.Identity)"
+             Targets="Publish"
+             Condition="Exists('%(_CrossPlatformPluginProject.Identity)')"
+             RemoveProperties="RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
+             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_CrossPlatformPluginProject.PluginName)\;SkipBundlePlugins=true" />
+
+    <ItemGroup Condition="'$(_IsTargetingWindows)' == 'true'">
+      <_Kinect360PubFiles Include="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish\**\*"
+                          Condition="Exists('..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish')" />
+      <_KinectOnePubFiles Include="..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish\**\*"
+                          Condition="Exists('..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish')" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_Kinect360PubFiles)"
+          DestinationFiles="@(_Kinect360PubFiles->'$(_PluginsDestRoot)plugin_Kinect360\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'@(_Kinect360PubFiles)' != ''" />
+
+    <Copy SourceFiles="@(_KinectOnePubFiles)"
+          DestinationFiles="@(_KinectOnePubFiles->'$(_PluginsDestRoot)plugin_KinectOne\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'@(_KinectOnePubFiles)' != ''" />
+  </Target>
 </Project>

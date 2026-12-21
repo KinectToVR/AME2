@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Platform.Storage;
@@ -45,7 +45,8 @@ public static class PathsHandler
 
     public static async Task<IStorageFile> GetAppDataFile(string relativeFilePath)
     {
-        return await LocalFolder.CreateFileAsync(relativeFilePath);
+        return await LocalFolder.TryGetFileAsync(relativeFilePath) ??
+               await LocalFolder.CreateFileAsync(relativeFilePath);
     }
 
     public static async Task<IStorageFolder> GetAppDataPluginFolder(string relativeFilePath)
@@ -62,15 +63,21 @@ public static class PathsHandler
             : await (await GetPluginsTempFolder()).CreateFolderAsync(relativeFilePath);
     }
 
+    public static string GetLocalPath(this IStorageItem item)
+    {
+        return item?.TryGetLocalPath() ?? item?.Path.LocalPath ?? string.Empty;
+    }
+
     public static string GetAppDataFilePath(string relativeFilePath)
     {
-        return Path.Join(LocalFolder.Path.AbsolutePath, relativeFilePath);
+        return Path.Join(LocalFolder.GetLocalPath(), relativeFilePath);
     }
 
     public static string GetAppDataLogFilePath(string relativeFilePath)
     {
-        Directory.CreateDirectory(Path.Join(TemporaryFolder.Path.AbsolutePath, "Logs", "Amethyst"));
-        return Path.Join(TemporaryFolder.Path.AbsolutePath, "Logs", "Amethyst", relativeFilePath);
+        var logsDir = Path.Join(TemporaryFolder.GetLocalPath(), "Logs", "Amethyst");
+        Directory.CreateDirectory(logsDir);
+        return Path.Join(logsDir, relativeFilePath);
     }
 }
 
@@ -80,39 +87,39 @@ public class PluginsPathsHelper : IPathHelper
     public FileInfo ProgramLocation => PathsHandler.ProgramLocation;
 
     // AppData/TempState
-    public DirectoryInfo TemporaryFolder => new(PathsHandler.TemporaryFolder.Path.AbsolutePath);
+    public DirectoryInfo TemporaryFolder => new(PathsHandler.TemporaryFolder.GetLocalPath());
 
     // AppData/LocalState
-    public DirectoryInfo LocalFolder => new(PathsHandler.LocalFolder.Path.AbsolutePath);
+    public DirectoryInfo LocalFolder => new(PathsHandler.LocalFolder.GetLocalPath());
 
     // The location of ALL plugins folder
     public async Task<DirectoryInfo> GetPluginsFolder()
     {
-        return new DirectoryInfo((await PathsHandler.GetPluginsFolder()).Path.AbsolutePath);
+        return new DirectoryInfo((await PathsHandler.GetPluginsFolder()).GetLocalPath());
     }
 
     // The location of plugin working copies
     public async Task<DirectoryInfo> GetPluginsTempFolder()
     {
-        return new DirectoryInfo((await PathsHandler.GetPluginsTempFolder()).Path.AbsolutePath);
+        return new DirectoryInfo((await PathsHandler.GetPluginsTempFolder()).GetLocalPath());
     }
 
     // Get file from AppData/LocalState
     public async Task<FileInfo> GetAppDataFile(string relativeFilePath)
     {
-        return new FileInfo((await PathsHandler.GetAppDataFile(relativeFilePath)).Path.AbsolutePath);
+        return new FileInfo((await PathsHandler.GetAppDataFile(relativeFilePath)).GetLocalPath());
     }
 
     // Get folder from shared (not packed) plugin folder
     public async Task<DirectoryInfo> GetAppDataPluginFolder(string relativeFilePath)
     {
-        return new DirectoryInfo((await PathsHandler.GetAppDataPluginFolder(relativeFilePath)).Path.AbsolutePath);
+        return new DirectoryInfo((await PathsHandler.GetAppDataPluginFolder(relativeFilePath)).GetLocalPath());
     }
 
     // Get folder from working copy plugin folder
     public async Task<DirectoryInfo> GetTempPluginFolder(string relativeFilePath)
     {
-        return new DirectoryInfo((await PathsHandler.GetTempPluginFolder(relativeFilePath)).Path.AbsolutePath);
+        return new DirectoryInfo((await PathsHandler.GetTempPluginFolder(relativeFilePath)).GetLocalPath());
     }
 
     // Get file path from AppData/LocalState

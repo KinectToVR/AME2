@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using FluentIcons.Common;
 
 namespace Amethyst.Popups;
 
@@ -43,7 +44,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
                     Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
-                Shared.Events.ReloadPluginsPageEvent.Reset();
+                Shared.Events.ReloadVendorPagesEvent.Reset();
             }
         });
     }
@@ -154,19 +155,21 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
-    //
-    // private void FilesGrid_DragStarting(UIElement sender, DragStartingEventArgs args)
-    // {
-    //     try
-    //     {
-    //         Logger.Info("Copying collected data files to the drag context...");
-    //         args.Data.SetStorageItems(CollectedFiles.Select(x => x.DataFile));
-    //     }
-    //     catch (Exception e)
-    //     {
-    //         Logger.Error(e);
-    //     }
-    // }
+    private async void FilesGrid_OnPointerPressed(object sender, PointerPressedEventArgs e)
+    {
+        if (IsElevated || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        try
+        {
+            Logger.Info("Copying collected data files to the drag context...");
+            var dataObject = new DataObject();
+            dataObject.Set(DataFormats.Files, CollectedFiles.Select(x => x.DataFile).Where(x => x is not null).ToList());
+            await DragDrop.DoDragDrop(e, dataObject, DragDropEffects.Copy);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex);
+        }
+    }
 
     private async void CopyFilesButton_Click(object sender, RoutedEventArgs e)
     {
@@ -175,7 +178,7 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
             Logger.Info("Copying collected data files to a new data package...");
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             var dataObject = new DataObject();
-            dataObject.Set(DataFormats.Files, CollectedFiles.Select(x => x.DataFile).ToList());
+            dataObject.Set(DataFormats.Files, CollectedFiles.Select(x => x.DataFile).Where(x => x is not null).ToList());
             if (clipboard != null) await clipboard.SetDataObjectAsync(dataObject);
         }
         catch (Exception ex)
@@ -188,11 +191,11 @@ public sealed partial class Report : UserControl, INotifyPropertyChanged
 public class AppDataFile(IStorageItem file)
 {
     public IStorageItem DataFile { get; } = file;
-    public string Name => DataFile.Name;
+    public string Name => DataFile?.Name ?? string.Empty;
 
     public bool IsLog => Name.EndsWith(".log") || Name.EndsWith(".txt");
-    //
-    // public FluentSymbol Icon => IsLog
-    //     ? FluentSymbol.DocumentText24
-    //     : FluentSymbol.TableSettings24;
+
+    public Symbol Icon => IsLog
+        ? Symbol.DocumentText
+        : Symbol.Settings;
 }

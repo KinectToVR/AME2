@@ -1,85 +1,102 @@
 using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Utils;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Platform;
+using FluentAvalonia.Styling;
+using FluentAvalonia.UI.Windowing;
 
 namespace Amethyst.Popups;
 
 /// <summary>
 ///     An empty window that can be used on its own or navigated to within a Frame.
 /// </summary>
-public sealed partial class Host : Window
+public sealed partial class Host : AppWindow
 {
-    public Host(int width = 500, int height = 500)
+    private bool _single;
+
+    public Host() : this(500, 500)
+    {
+    }
+
+    public Host(int width, int height)
     {
         Logger.Info($"Constructing a new {GetType()}...");
         Logger.Info("Initializing shared XAML components...");
         InitializeComponent();
-        
-        if (Single) Closing += Host_Closed;
 
         Logger.Info("Making the app window available for children views... (XAML UI Window)");
         Shared.Main.Window = this;
 
         Logger.Info("Applying available window backdrops...");
-        TrySetMicaBackdrop();
+        TransparencyLevelHint = [WindowTransparencyLevel.Mica, WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Transparent];
+
+        if (OperatingSystem.IsWindows())
+        {
+            TitleBar.ExtendsContentIntoTitleBar = true;
+            TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
+        }
+        else
+        {
+            ExtendClientAreaToDecorationsHint = true;
+            ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.Default;
+            ExtendClientAreaTitleBarHeightHint = -1;
+        }
+
+        if (Application.Current is not null)
+        {
+            Application.Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;
+            Closed += (_, _) => Application.Current.ActualThemeVariantChanged -= OnActualThemeVariantChanged;
+        }
+
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) && IsWindows11 &&
+            ActualThemeVariant != FluentAvaloniaTheme.HighContrastTheme)
+        {
+            TryEnableMicaEffect();
+        }
 
         // Set up
         Logger.Info("Setting up the window decoration data...");
         Title = "Amethyst";
+        Width = width;
+        Height = height;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-        // Set titlebar/taskview icon
-        Logger.Info("Setting the App Window icon...");
-        // AppWindow.SetIcon(Path.Combine(
-        //     Interfacing.ProgramLocation.DirectoryName!, "Assets", "ktvr.ico"));
-
-        Logger.Info("Extending the window titlebar...");
-        // if (AppWindowTitleBar.IsCustomizationSupported())
-        // {
-        //     // Chad Windows 11
-        //     AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
-        //     AppWindow.TitleBar.SetDragRectangles([
-        //         new(0, 0, 10000000, 30)
-        //     ]);
-        //
-        //     AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
-        //     AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
-        //     AppWindow.TitleBar.ButtonHoverBackgroundColor =
-        //         AppWindow.TitleBar.ButtonPressedBackgroundColor;
-        // }
-        // else
-        //     // Poor ass Windows 10 <1809
-        // {
-        //     Logger.Warn("Time to get some updates for your archaic Windows install, man!");
-        // }
-
-        // Resize the window
-        Logger.Info("Resizing the application window...");
-        // AppWindow.Resize(new SizeInt32(width, height));
         Show(); // Activate
     }
 
-    private void Host_Closed(object sender, CancelEventArgs  eventArgs)
+    private void OnActualThemeVariantChanged(object sender, EventArgs e)
     {
-        // Handled(true) means Cancel()
-        // and Handled(false) means Continue()
-        // -> Block exiting until we're done
+        if (!IsWindows11) return;
+        if (ActualThemeVariant != FluentAvaloniaTheme.HighContrastTheme)
+        {
+            TryEnableMicaEffect();
+        }
+        else
+        {
+            ClearValue(BackgroundProperty);
+            ClearValue(TransparencyBackgroundFallbackProperty);
+        }
+    }
+
+    private void TryEnableMicaEffect()
+    {
+        if (OperatingSystem.IsWindows())
+            Background = new SolidColorBrush(Colors.Transparent);
+    }
+
+    private void Host_Closed(object sender, CancelEventArgs eventArgs)
+    {
         eventArgs.Cancel = true;
         if (Interfacing.IsExitPending) return;
 
-        // Handle all the exit actions (if needed)
         if (!Interfacing.IsExitHandled)
-        {
-            // Mark as mostly done
             Interfacing.IsExitPending = true;
-
-            Activated -= Window_Activated;
-            // _configurationSource = null;
-        }
 
         try
         {
-            // Call before exiting for subsequent invocations to launch a new process
             Shared.Main.NotificationManager?.Dispose();
         }
         catch (Exception)
@@ -87,92 +104,26 @@ public sealed partial class Host : Window
             // ignored
         }
 
-        // Finally allow exits
         eventArgs.Cancel = false;
         Environment.Exit(0);
     }
 
     public bool Result { get; set; } = false;
-    public bool Single { get; set; }
 
-    private void TrySetMicaBackdrop()
+    public bool Single
     {
-        // Logger.Info("Searching for supported backdrop systems...");
-        // if (!MicaController.IsSupported() && !DesktopAcrylicController.IsSupported())
-        // {
-        //     Logger.Info("Mica and acrylic are not supported! Time to update Windows, man!");
-        //     return; // Mica/acrylic is not supported on this system
-        // }
-        //
-        // Logger.Info("Creating a new system dispatcher helper...");
-        // _wsdqHelper = new WindowsSystemDispatcherQueueHelper();
-        //
-        // Logger.Info("Setting up the system dispatcher helper...");
-        // _wsdqHelper.EnsureWindowsSystemDispatcherQueueController();
-        //
-        // // Hooking up the policy object
-        // Logger.Info("Hooking up system backdrop policies...");
-        // _configurationSource = new SystemBackdropConfiguration();
-        //
-        // Logger.Info("Setting up activation and theme handlers...");
-        // Activated += Window_Activated;
-        //
-        // // Initial configuration state.
-        // Logger.Info("Initializing the configuration source...");
-        // _configurationSource.IsInputActive = true;
-        // SetConfigurationSourceTheme();
-        //
-        // if (MicaController.IsSupported())
-        // {
-        //     Logger.Info("Creating a new shared mica backdrop controller...");
-        //     _micaController = new MicaController();
-        //
-        //     // Enable the system backdrop.
-        //     // Note: Be sure to have "using WinRT;" to support the Window.As<...>() call.
-        //     Logger.Info("Registering the generated backdrop within the controller...");
-        //     _micaController.AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>());
-        //
-        //     Logger.Info("Configuring the backdrop within the controller...");
-        //     _micaController.SetSystemBackdropConfiguration(_configurationSource);
-        // }
-        // else if (DesktopAcrylicController.IsSupported())
-        // {
-        //     Logger.Info("Creating a new shared acrylic backdrop controller...");
-        //     _acrylicController = new DesktopAcrylicController();
-        //
-        //     // Enable the system backdrop.
-        //     // Note: Be sure to have "using WinRT;" to support the Window.As<...>() call.
-        //     Logger.Info("Registering the generated backdrop within the controller...");
-        //     _acrylicController.AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>());
-        //
-        //     Logger.Info("Configuring the backdrop within the controller...");
-        //     _acrylicController.SetSystemBackdropConfiguration(_configurationSource);
-        // }
-    }
-
-    private void Window_Activated(object sender, EventArgs eventArgs)
-    {
-        // _configurationSource.IsInputActive = args.WindowActivationState != WindowActivationState.Deactivated;
-    }
-
-    private void Window_ThemeChanged(object sender, object args)
-    {
-        // if (_configurationSource is not null) SetConfigurationSourceTheme();
-    }
-
-    private void SetConfigurationSourceTheme()
-    {
-        // _configurationSource.Theme = Application.Current.RequestedTheme switch
-        // {
-        //     ApplicationTheme.Dark => SystemBackdropTheme.Dark,
-        //     ApplicationTheme.Light => SystemBackdropTheme.Light,
-        //     _ => _configurationSource.Theme
-        // };
+        get => _single;
+        set
+        {
+            if (_single == value) return;
+            _single = value;
+            if (_single) Closing += Host_Closed;
+            else Closing -= Host_Closed;
+        }
     }
 
     public new void Activate()
     {
-        if (Content is Control element) element.ActualThemeVariantChanged += Window_ThemeChanged;
-        base.Activate(); // Activate the base window object
+        base.Activate();
     }
 }

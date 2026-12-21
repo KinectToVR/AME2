@@ -41,7 +41,7 @@
                     <CrossFade Duration="0:00:00.100" />
                 </TransitioningContentControl.PageTransition>
                 <TransitioningContentControl.ContentTemplate>
-                    <DataTemplate DataType="Bitmap">
+                    <DataTemplate DataType="x:String">
                         <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
                                    MaxLines="1" MaxWidth="800" />
                     </DataTemplate>

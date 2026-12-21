@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Avalonia.Platform;
 
@@ -44,7 +44,7 @@ public class MainPageViewModelBase : ViewModelBase
 
     public string IconKey
     {
-        get => string.IsNullOrEmpty(_iconKey) ? IconKey : _iconKey;
+        get => _iconKey;
         set => _iconKey = value;
     }
 

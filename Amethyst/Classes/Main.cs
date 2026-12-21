@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Numerics;
 using Amethyst.Contract;
 using Amethyst.Utils;
@@ -38,7 +38,7 @@ public static class Main
 
         // Also validate the result
         AppData.Settings.IsFlipEnabled =
-            AppPlugins.BaseTrackingDevice.IsFlipSupported && AppData.Settings.IsFlipEnabled;
+            AppPlugins.BaseTrackingDevice.IsFlipSupported && !AppData.Settings.IsFlipEnabled;
 
         // Save settings
         AppData.Settings.SaveSettings();
@@ -188,7 +188,7 @@ public static class Main
                             trackerBase.ConnectionState = false;
 
                             await AppPlugins.CurrentServiceEndpoint.SetTrackerStates([trackerBase]);
-                            await Task.Delay(25, token);
+                            await Task.Delay(25);
                         }
 
                         // Check and save settings
@@ -574,26 +574,30 @@ public static class Main
 #pragma warning disable CA1806 // Do not ignore method results
                         ISystemShell.Instance.TimeBeginPeriod(1);
 #pragma warning restore CA1806 // Do not ignore method results
-
-                        // Check the loop time occasionally
-                        if (serverLoops >= 10000)
+                        try
                         {
-                            serverLoops = 0; // Reset the counter for the next 10'000 service loops
-                            var elapsedTicks = loopStopWatch.ElapsedTicks; // Cache the elapsed time
-                            await Task.Delay(TimeSpan.FromTicks(diffTicks), cancellationToken.Token);
+                            // Check the loop time occasionally
+                            if (serverLoops >= 10000)
+                            {
+                                serverLoops = 0; // Reset the counter for the next 10'000 service loops
+                                var elapsedTicks = loopStopWatch.ElapsedTicks; // Cache the elapsed time
+                                await Task.Delay(TimeSpan.FromTicks(diffTicks), cancellationToken.Token);
 
-                            Logger.Info($"10000 loops have passed: this loop took {elapsedTicks} [ticks], " +
-                                        $"the loop's time after time correction (sleep) is: {loopStopWatch.ElapsedTicks} [ticks]");
+                                Logger.Info($"10000 loops have passed: this loop took {elapsedTicks} [ticks], " +
+                                            $"the loop's time after time correction (sleep) is: {loopStopWatch.ElapsedTicks} [ticks]");
+                            }
+                            else
+                            {
+                                serverLoops++; // Else increase passed loops counter and wait
+                                await Task.Delay(TimeSpan.FromTicks(diffTicks), cancellationToken.Token);
+                            }
                         }
-                        else
+                        finally
                         {
-                            serverLoops++; // Else increase passed loops counter and wait
-                            await Task.Delay(TimeSpan.FromTicks(diffTicks), cancellationToken.Token);
-                        }
-
 #pragma warning disable CA1806 // Do not ignore method results
-                        ISystemShell.Instance.TimeEndPeriod(1);
+                            ISystemShell.Instance.TimeEndPeriod(1);
 #pragma warning restore CA1806 // Do not ignore method results
+                        }
                     }
 
                     else if (loopStopWatch.ElapsedMilliseconds > 30)

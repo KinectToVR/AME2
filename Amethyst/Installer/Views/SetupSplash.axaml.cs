@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Utils;
@@ -16,6 +16,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
 
     private bool _blockHiddenSoundOnce;
     private bool _pageSetupFinished, _pageLoadedOnce;
+    private VlcBitmapPlayer _bgVideoPlayer;
 
     public bool AnimateEnding { get; set; } = true;
     public TimeSpan? ShowWait { get; set; } = null;
@@ -23,6 +24,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
     public SetupSplash()
     {
         InitializeComponent();
+        Unloaded += (_, _) => StopBackgroundVideo();
         
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
         Logger.Info("Registering a detached binary semaphore " +
@@ -40,12 +42,21 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
                     Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
-                ReloadPluginsPageEvent.Reset();
+                ReloadVendorPagesEvent.Reset();
             }
         });
     }
 
-    public ICustomSplash Splash { get; set; }
+    private ICustomSplash _splash;
+    public ICustomSplash Splash
+    {
+        get => _splash;
+        set
+        {
+            _splash = value;
+            OnPropertyChanged(nameof(Splash));
+        }
+    }
 
     public new event PropertyChangedEventHandler PropertyChanged;
 
@@ -76,8 +87,7 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
 
         if (!_pageLoadedOnce && (Splash?.ShowVideo ?? false))
         {
-            // BackgroundVideoElement.MediaPlayer.IsLoopingEnabled = true;
-            // BackgroundVideoElement.MediaPlayer.Play();
+            StartBackgroundVideo();
         }
 
         // Execute the handler
@@ -122,7 +132,10 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
         if (LanguageOptionBox.SelectedIndex < 0)
-            LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+        {
+            if (e.RemovedItems.Count > 0) LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+            return;
+        }
 
         // Overwrite the current language code
         AppData.Settings.AppLanguage = _languageList[LanguageOptionBox.SelectedIndex];
@@ -138,13 +151,26 @@ public sealed partial class SetupSplash : UserControl, INotifyPropertyChanged
         Translator.Get.OnPropertyChanged();
         RequestInterfaceReload();
 
-        // Request page reloads
-        Translator.Get.OnPropertyChanged();
-        RequestInterfaceReload();
-
         // Reload this page
         Page_LoadedHandler();
         OnPropertyChanged();
+    }
+
+    private void StartBackgroundVideo()
+    {
+        StopBackgroundVideo();
+        _bgVideoPlayer = new VlcBitmapPlayer(1280, 720);
+        _bgVideoPlayer.Initialize(
+            BackgroundVideoElement,
+            "avares://Amethyst/Assets/Visuals/SetupPost.mp4",
+            "SetupPost.mp4",
+            autoPlay: true);
+    }
+
+    private void StopBackgroundVideo()
+    {
+        _bgVideoPlayer?.Dispose();
+        _bgVideoPlayer = null;
     }
 
     private void OptionBox_DropDownOpened(object sender, EventArgs e)

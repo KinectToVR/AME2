@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
@@ -166,9 +166,11 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
     }
 
     // This is called after the app loads the plugin
-    public async Task OnLoad()
+    public Task OnLoad()
     {
-        await Service.OnLoad();
+        return Dispatcher.UIThread.CheckAccess()
+            ? Service.OnLoad()
+            : Dispatcher.UIThread.InvokeAsync(Service.OnLoad);
     }
 
     // This is called right before the pose compose
@@ -206,7 +208,7 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
 
     public void AssetsChanged(object o, FileSystemEventArgs fileSystemEventArgs)
     {
-        Dispatcher.UIThread.Post(() =>
+        Dispatcher.UIThread.Post(async void () =>
         {
             // Hot reload device string resources
             Logger.Info($"Service ({Guid}, {Name}) assets have changed, reloading!");
@@ -222,7 +224,7 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
 
             // Reload everything we can
             Shared.Devices.DevicesJointsValid = false;
-            Service.OnLoad(); // Reload settings
+            await Service.OnLoad(); // Reload settings
 
             // Force refresh all the valid pages
             Shared.Events.RequestInterfaceReload(false);

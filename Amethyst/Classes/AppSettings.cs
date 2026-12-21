@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Numerics;
@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using KeySharp;
 using Newtonsoft.Json;
 using TrackingDevice = Amethyst.Models.TrackingDevice;
@@ -65,6 +66,7 @@ public class AppSettings : INotifyPropertyChanged
 #pragma warning restore CA1822
 
     // GitHub API token, encrypted and stored using Keychain API
+    [JsonIgnore]
     public (bool Valid, string Token) GitHubToken
     {
         get
@@ -527,15 +529,16 @@ public class AppSettings : INotifyPropertyChanged
                     appTracker.OverrideGuid = "";
                     appTracker.IsPositionOverridden = false;
                     appTracker.IsOrientationOverridden = false;
+                    continue;
                 }
 
                 // Override joint ID check
                 Logger.Info($"Checking if tracker {appTracker.Serial} bound override joint ID " +
-                            $"({appTracker.SelectedTrackedJointId}) is valid for loaded plugins...");
+                            $"({appTracker.OverrideJointId}) is valid for loaded plugins...");
 
                 // ReSharper disable once InvertIf | Check if the specified override index is valid
-                if (AppPlugins.GetDevice(appTracker.OverrideGuid)
-                        .Device.TrackedJoints.Count <= appTracker.OverrideJointId)
+                var overrideDevice = AppPlugins.GetDevice(appTracker.OverrideGuid).Device;
+                if (overrideDevice is null || overrideDevice.TrackedJoints.Count <= appTracker.OverrideJointId)
                 {
                     Logger.Info($"The saved tracker {appTracker.Serial} bound joint ID " +
                                 $"({appTracker.OverrideJointId}) is invalid! Resetting it to the first one!");
@@ -551,7 +554,11 @@ public class AppSettings : INotifyPropertyChanged
     public void OnPropertyChanged(string propName = null)
     {
         if (BlockRaisedEvents) return; // Don't notify if blocked
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
+        if (Dispatcher.UIThread.CheckAccess())
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
+        else
+            Dispatcher.UIThread.Post(() =>
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName)));
     }
 }
 

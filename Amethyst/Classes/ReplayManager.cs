@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Numerics;
@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using Amethyst.Contract;
 using Amethyst.Utils;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Newtonsoft.Json;
 using static Amethyst.Classes.Shared.Events;
 
@@ -23,8 +24,7 @@ public class ReplayManager : INotifyPropertyChanged
 
     public ReplayManager()
     {
-        // Read [Recordings] from data
-        AsyncUtils.RunSync(ReadSavedRecordings);
+        // Recordings are loaded asynchronously in App.SetupCoreApplication after PathsHandler.Setup()
     }
 
     public bool IsPlaying
@@ -57,7 +57,7 @@ public class ReplayManager : INotifyPropertyChanged
     private Publisher CancelEvent { get; set; } = new();
     private TrackingRecording Recording { get; set; }
     public RecordingKeyframe Frame { get; set; }
-    public List<TrackingRecording> Recordings { get; private set; }
+    public List<TrackingRecording> Recordings { get; private set; } = [];
 
     public bool IsWorking
     {
@@ -84,7 +84,7 @@ public class ReplayManager : INotifyPropertyChanged
             var loopStopWatch = new Stopwatch();
             const long targetLoopTime = TimeSpan.TicksPerMillisecond * 33;
 
-            var tokenSource = new CancellationTokenSource();
+            using var tokenSource = new CancellationTokenSource();
             CancelEvent.OnCancelled += (_, _) => tokenSource.Cancel();
 
             Logger.Info("[Replay] Preparing the playback session...");
@@ -111,17 +111,27 @@ public class ReplayManager : INotifyPropertyChanged
 
                 var diff = loopStopWatch.ElapsedTicks;
 
+                var timerRaised = false;
+                try
+                {
 #pragma warning disable CA1806 // Do not ignore method results
-                if (OperatingSystem.IsWindows())
-                    ISystemShell.Instance.TimeBeginPeriod(1);
+                    if (OperatingSystem.IsWindows())
+                    {
+                        ISystemShell.Instance.TimeBeginPeriod(1);
+                        timerRaised = true;
+                    }
 #pragma warning restore CA1806 // Do not ignore method results
 
-                await Task.Delay(TimeSpan.FromTicks(Math.Clamp(
-                    targetLoopTime - diff, 0, targetLoopTime)), tokenSource.Token);
-
+                    await Task.Delay(TimeSpan.FromTicks(Math.Clamp(
+                        targetLoopTime - diff, 0, targetLoopTime)), tokenSource.Token);
+                }
+                finally
+                {
 #pragma warning disable CA1806 // Do not ignore method results
-                if (OperatingSystem.IsWindows())
-                    ISystemShell.Instance.TimeEndPeriod(1);
+                    if (timerRaised)
+                        ISystemShell.Instance.TimeEndPeriod(1);
+#pragma warning restore CA1806 // Do not ignore method results
+                }
 
                 loopStopWatch.Restart();
             }
@@ -169,7 +179,7 @@ public class ReplayManager : INotifyPropertyChanged
 
         Recording = recording;
 
-        var tokenSource = new CancellationTokenSource();
+        using var tokenSource = new CancellationTokenSource();
         CancelEvent.OnCancelled += (_, _) => tokenSource.Cancel();
 
         try
@@ -194,6 +204,7 @@ public class ReplayManager : INotifyPropertyChanged
 
         Frame = null;
         Recording = null;
+        RefreshMainWindowEvent?.Set();
     }
 
     public void Cancel()
@@ -209,7 +220,7 @@ public class ReplayManager : INotifyPropertyChanged
     public List<TrackedJoint> GetJointsOr(string guid, List<TrackedJoint> fallback)
     {
         if (!IsPlaying || Recording?.Motion is null || !Recording.PlayAsRaw ||
-            !Frame.Joints.TryGetValue(guid, out var value)) return fallback;
+            Frame?.Joints is null || !Frame.Joints.TryGetValue(guid, out var value)) return fallback;
 
         Vector3? positionOffset =
             Recording.MatchPosition && value.Any(x => x.Role is TrackedJointType.JointHead) &&
@@ -233,7 +244,7 @@ public class ReplayManager : INotifyPropertyChanged
         if (!IsPlaying || Recording?.Motion is null || Recording.PlayAsRaw)
             return fallback;
 
-        var value = Frame.Trackers;
+        var value = Frame?.Trackers;
         if (value is null) return fallback;
 
         Vector3? positionOffset =
@@ -270,7 +281,7 @@ public class ReplayManager : INotifyPropertyChanged
         Recording.PutHead(AppPlugins.CurrentServiceEndpoint.HeadsetPose?.Position);
     }
 
-    private async Task ReadSavedRecordings()
+    public async Task ReadSavedRecordings()
     {
         try
         {
@@ -294,7 +305,7 @@ public class ReplayManager : INotifyPropertyChanged
                     }
 
                     var recording = JsonConvert.DeserializeObject<TrackingRecording>(
-                        await File.ReadAllTextAsync(settingsFile.Path.AbsolutePath));
+                        await File.ReadAllTextAsync(settingsFile.GetLocalPath()));
                     if (recording is null)
                     {
                         Logger.Warn($"Settings.json of {subfolder.Name} was invalid!");
@@ -337,10 +348,10 @@ public class ReplayManager : INotifyPropertyChanged
                 {
                     var saveFolder = await recordingsFolder!.CreateFolderAsync(recording.FolderName);
 
-                    await File.WriteAllTextAsync((await saveFolder!.CreateFileAsync("settings.json"))!.Path.AbsolutePath,
+                    await File.WriteAllTextAsync((await saveFolder!.CreateFileAsync("settings.json"))!.GetLocalPath(),
                         JsonConvert.SerializeObject(recording, Formatting.Indented));
 
-                    VmdParser.Save(recording.Motion, (await saveFolder.CreateFileAsync("motion.vmd"))!.Path.AbsolutePath);
+                    VmdParser.Save(recording.Motion, (await saveFolder.CreateFileAsync("motion.vmd"))!.GetLocalPath());
                 }
                 catch (Exception ex)
                 {
@@ -358,7 +369,11 @@ public class ReplayManager : INotifyPropertyChanged
 
     public virtual void OnPropertyChanged(string propertyName = null)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        if (Dispatcher.UIThread.CheckAccess())
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        else
+            Dispatcher.UIThread.Post(() =>
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName)));
     }
 
     public class Publisher
@@ -443,7 +458,7 @@ public static partial class VmdExtensions
         {
             return await folder.GetFileAsync(name);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return null;
         }

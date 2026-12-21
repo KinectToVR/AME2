@@ -23,7 +23,8 @@ public partial class GeneralViewModel : ObservableObject
     public static GridLength DeviceControlsGridHeight => ServiceIsRelay ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
 
     public static IEnumerable<TrackingDevice> SelectedDevices => new List<TrackingDevice>().Append(AppPlugins.BaseTrackingDevice)
-        .Concat(AppData.Settings.OverrideDevicesGuidMap.Select(overrideGuid => AppPlugins.GetDevice(overrideGuid).Device));
+        .Concat(AppData.Settings.OverrideDevicesGuidMap.Select(overrideGuid => AppPlugins.GetDevice(overrideGuid).Device))
+        .Where(x => x is not null);
 
     #endregion
 
@@ -35,9 +36,19 @@ public partial class GeneralViewModel : ObservableObject
 
     #region Auto-Properties
 
-    [ObservableProperty] public partial bool IsCalibrating { get; set; }
-    [ObservableProperty] public partial bool CalibrationRotationOnly { get; set; }
-    [ObservableProperty] public partial bool AutoCalibrationStillPending { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AllowAutoCalibration))]
+    [NotifyPropertyChangedFor(nameof(IsSkeletonPreviewEnabled))]
+    [NotifyPropertyChangedFor(nameof(NoSkeletonText))]
+    public partial bool IsCalibrating { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AllowAutoCalibration))]
+    public partial bool CalibrationRotationOnly { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AllowAutoCalibration))]
+    public partial bool AutoCalibrationStillPending { get; set; }
 
     #endregion
 
@@ -57,6 +68,7 @@ public partial class GeneralViewModel : ObservableObject
             if (AppData.Settings.SkeletonPreviewEnabled == value) return;
             AppData.Settings.SkeletonPreviewEnabled = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(SkeletonToggleButtonText));
         }
     }
 
@@ -89,10 +101,17 @@ public partial class GeneralViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public void ForceToggled()
+    {
+        AppData.Settings.SaveSettings();
+        AppSounds.PlayAppSound(AppData.Settings.ForceSkeletonPreview ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
+        OnPropertyChanged(propertyName: null);
+    }
+
+    [RelayCommand]
     public void ToggledSilent()
     {
         AppData.Settings.SaveSettings();
-        AppSounds.PlayAppSound(AppData.Settings.SkeletonPreviewEnabled ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     [RelayCommand]
@@ -118,7 +137,7 @@ public partial class GeneralViewModel : ObservableObject
     #region Strings
 
     public string NoSkeletonText => Interfacing.LocalizedJsonString(
-        IsCalibrating ? "/GeneralPage/Captions/Preview/NoSkeletonText" : "/GeneralPage/Captions/Preview/NoSkeletonTextCalibrating");
+        IsCalibrating ? "/GeneralPage/Captions/Preview/NoSkeletonTextCalibrating" : "/GeneralPage/Captions/Preview/NoSkeletonText");
 
     public string SkeletonToggleButtonText => Interfacing.LocalizedJsonString(
         AppData.Settings.SkeletonPreviewEnabled ? "/GeneralPage/Buttons/Skeleton/Hide" : "/GeneralPage/Buttons/Skeleton/Show");

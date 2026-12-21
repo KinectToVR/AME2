@@ -52,18 +52,18 @@ public sealed partial class CrashDialog : UserControl
         DialogPrimaryButton.Click += primaryButtonHandler;
         DialogSecondaryButton.Click += secondaryButtonHandler;
 
-        // if (accentPrimaryButton) DialogPrimaryButton.Style = (Style)Resources["AccentButtonStyle"];
+        if (accentPrimaryButton) DialogPrimaryButton.Classes.Add("accent");
 
         LogFilesRun.Text = File.Exists(_logFileLocation)
-            ? "If you're looking the log file, it's"
-            : "If you're looking log files, they're";
+            ? "If you're looking for the log file, it's"
+            : "If you're looking for log files, they're";
     }
 
     private void LogsHyperlink_OnClick(object o, RoutedEventArgs routedEventArgs)
     {
         ISystemShell.Instance.OpenFolderAndSelectItem(File.Exists(_logFileLocation)
             ? _logFileLocation
-            : Path.Combine(Interfacing.TemporaryFolder.Path.AbsolutePath, "logs\\"));
+            : Path.Join(Interfacing.TemporaryFolder.GetLocalPath(), "Logs", "Amethyst"));
     }
 
     private async void DiscordHyperlink_OnClick(object o, RoutedEventArgs routedEventArgs)
@@ -79,12 +79,13 @@ public sealed partial class CrashDialog : UserControl
         ConfirmationFlyoutConfirmActionButton.Content = confirmButtonText;
         ConfirmationFlyoutCancelActionButton.Content = cancelButtonText;
 
-        ConfirmationFlyoutConfirmActionButton.IsVisible = string.IsNullOrEmpty(confirmButtonText);
-        ConfirmationFlyoutCancelActionButton.IsVisible = string.IsNullOrEmpty(cancelButtonText);
+        ConfirmationFlyoutConfirmActionButton.IsVisible = !string.IsNullOrEmpty(confirmButtonText);
+        ConfirmationFlyoutCancelActionButton.IsVisible = !string.IsNullOrEmpty(cancelButtonText);
 
         // Show the flyout
         _confirmationFlyoutRunning = true;
-        // ConfirmationFlyout.Placement = .TopEdgeAlignedLeft;
+        if (FlyoutBase.GetAttachedFlyout(DialogPrimaryButton) is Flyout flyout)
+            flyout.Placement = PlacementMode.TopEdgeAlignedLeft;
         FlyoutBase.ShowAttachedFlyout(DialogPrimaryButton);
 
         // Wait for the result
@@ -105,12 +106,13 @@ public sealed partial class CrashDialog : UserControl
         ConfirmationFlyoutConfirmActionButton.Content = confirmButtonText;
         ConfirmationFlyoutCancelActionButton.Content = cancelButtonText;
 
-        ConfirmationFlyoutConfirmActionButton.IsVisible = string.IsNullOrEmpty(confirmButtonText);
-        ConfirmationFlyoutCancelActionButton.IsVisible = string.IsNullOrEmpty(cancelButtonText);
+        ConfirmationFlyoutConfirmActionButton.IsVisible = !string.IsNullOrEmpty(confirmButtonText);
+        ConfirmationFlyoutCancelActionButton.IsVisible = !string.IsNullOrEmpty(cancelButtonText);
 
         // Show the flyout
         _confirmationFlyoutRunning = true;
-        // ConfirmationFlyout.Placement = FlyoutPlacementMode.TopEdgeAlignedRight;
+        if (FlyoutBase.GetAttachedFlyout(DialogPrimaryButton) is Flyout flyout)
+            flyout.Placement = PlacementMode.TopEdgeAlignedRight;
         FlyoutBase.GetAttachedFlyout(DialogPrimaryButton)?.ShowAt(DialogSecondaryButton);
 
         // Wait for the result

@@ -5,6 +5,7 @@
              xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
              xmlns:utils="clr-namespace:Amethyst.Utils"
              xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
              xmlns:models="clr-namespace:Amethyst.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Amethyst.Views.General.CalibrationView"
@@ -291,15 +292,11 @@
                                     CornerRadius="4"
                                     Background="Transparent">
                                 <Grid>
-
-                                    <!-- <MediaPlayerElement x:Name="CalibrationPreviewMediaElement" -->
-                                    <!--                     Stretch="UniformToFill" Margin="0,0,0,80" -->
-                                    <!--                     AreTransportControlsEnabled="False" -->
-                                    <!--                     HorizontalAlignment="Center" -->
-                                    <!--                     VerticalAlignment="Center" -->
-                                    <!--                     HorizontalContentAlignment="Center" -->
-                                    <!--                     VerticalContentAlignment="Center" /> -->
-                                    <!-- TODO SETUP -->
+                                    <Image x:Name="CalibrationPreviewMediaElement"
+                                           Stretch="UniformToFill"
+                                           Margin="0,0,0,80"
+                                           HorizontalAlignment="Stretch"
+                                           VerticalAlignment="Stretch" />
 
                                     <Border Margin="0,0,0,0" Width="460" Height="80"
                                             HorizontalAlignment="Stretch"
@@ -381,11 +378,12 @@
                                               IsCheckedChanged="CalibrationCaptureModeToggleButton_Toggled"
                                               HorizontalAlignment="Stretch" CornerRadius="0,4,4,0">
                                     <Grid>
-                                        <!-- <icons:FluentSymbolIcon IsVisible="{Binding #Root.CaptureModeManual}" -->
-                                        <!--                         Margin="-2,-1,0,0" Symbol="Timer24" Foreground="White" /> -->
-                                        <!-- <icons:FluentSymbolIcon IsVisible="{Binding #Root.CaptureModeAutomatic}" -->
-                                        <!--                         Margin="-1,-2,0,0" Symbol="Communication24" -->
-                                        <!--                         Foreground="{Binding #Root.CaptureToggleOnBrush}" /> -->
+                                        <avalonia:SymbolIcon
+                                            IsVisible="{Binding CaptureModeAutomatic, Converter={StaticResource InverseBoolConverter}}"
+                                            Margin="-2,-1,0,0" Symbol="Timer" FontSize="20" />
+                                        <avalonia:SymbolIcon
+                                            IsVisible="{Binding CaptureModeAutomatic}"
+                                            Margin="-1,-2,0,0" Symbol="Communication" FontSize="20" />
                                     </Grid>
                                 </ToggleButton>
                             </Grid>
@@ -694,6 +692,7 @@
         <Grid>
             <controls:TeachingTip x:Name="CaptureModeTeachingTip"
                                   CloseButtonCommand="{Binding AllowNavigationCommand}"
+                                  Closed="CaptureModeTeachingTip_Closed"
                                   Target="{Binding ElementName=CalibrationCaptureModeToggleButton}"
                                   Title="{utils:Translate '/NUX/CaptureTip/Title'}"
                                   Subtitle="{utils:Translate '/NUX/CaptureTip/Content'}"
@@ -702,6 +701,7 @@
 
             <controls:TeachingTip x:Name="NoCalibrationTeachingTip"
                                   CloseButtonCommand="{Binding AllowNavigationCommand}"
+                                  Closed="NoCalibrationTeachingTip_Closed"
                                   PreferredPlacement="Top"
                                   IsLightDismissEnabled="True"
                                   Title="{utils:Translate '/GeneralPage/Tips/NoCalibration/Header'}"

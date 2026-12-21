@@ -293,6 +293,11 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         AppData.Settings.SaveSettings();
     }
 
+    private void FreezeTrackingTeachingTip_Closed(TeachingTip sender, TeachingTipClosedEventArgs args)
+    {
+        Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
+    }
+
     private void OffsetsButton_Click(object sender, RoutedEventArgs e)
     {
         // Push saved offsets' by reading them from settings
@@ -306,6 +311,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         // Reload offset values
         Logger.Info($"Force refreshing offsets MVVM for page: '{GetType().FullName}'...");
         AppData.Settings.TrackersVector.ToList().ForEach(x => x.OnPropertyChanged());
+        OffsetsViewControl.Refresh();
 
         // Open the pane now
         OffsetsView.DisplayMode = SplitViewDisplayMode.Inline;
@@ -518,8 +524,11 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         // Should already be init-ed after 500ms, but check anyway
         if (Shared.Devices.DevicesTreeView is null) return;
-        var devicesListIndex = AppPlugins.TrackingDevicesList.Keys.ToList()
+        var devicesListIndex = AppPlugins.TrackingDevicesList.Keys
+            .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
+            .ToList()
             .IndexOf(AppData.Settings.TrackingDeviceGuid);
+        if (devicesListIndex < 0 || devicesListIndex >= Shared.Devices.DevicesTreeView.ItemCount) return;
         var devicesListNode = Shared.Devices.DevicesTreeView.Items[devicesListIndex];
 
         var skipAnimation = Shared.Devices.DevicesTreeView.SelectedItem == devicesListNode;
@@ -543,6 +552,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     public void OnPropertyChanged(string propName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
+        Context?.Refresh();
 
         // Setup boiler
         Shared.General.GeneralTabSetupFinished = false;

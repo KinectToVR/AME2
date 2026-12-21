@@ -117,17 +117,27 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             // If they appear to be mixed, return only the supported ones (see the upper line)
             // And if that fails, return only the non-supported trackers (not to pair mixed)
 
-            TrackersVector.GroupBy(x =>
-                    x.IsSupported == Trackers.FirstOrDefault()?.IsSupported &&
-                    (x.Role == Trackers.FirstOrDefault()?.Role ||
-                     x.Role == TypeUtils.PairedTrackerTypeDictionaryReverse[
-                         Trackers.FirstOrDefault()?.Role ?? TrackerType.TrackerHanded]))
-                .ToDictionary(x => x.Key)
-                .TryGetValue(true, out var c);
+            var trackers = Trackers;
+            var count = trackers.All(x => x.IsSupported) || trackers.All(x => !x.IsSupported)
+                ? trackers.Count
+                : trackers.Count(x => x.IsSupported);
 
-            return AppData.Settings.UseTrackerPairs ?
-                TrackersCount > 1 || (Trackers.Count == 1 && (c?.Count() ?? 1) == 1) :
-                TrackersCount == 1; // Either only (paired or mixed) or only the single ones
+            if (!AppData.Settings.UseTrackerPairs)
+                return count == 1;
+
+            if (count > 1) return true;
+            if (trackers.Count != 1) return false;
+
+            var first = trackers[0];
+            var reverseRole = TypeUtils.PairedTrackerTypeDictionaryReverse[first.Role];
+            var matchingCount = 0;
+            foreach (var x in TrackersVector)
+            {
+                if (x.IsSupported == first.IsSupported && (x.Role == first.Role || x.Role == reverseRole))
+                    matchingCount++;
+            }
+
+            return matchingCount == 1;
         }
     }
 
@@ -254,14 +264,14 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
 
     private void PositionFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if ((sender as ComboBox)!.SelectedIndex < 0 && !NoPositionFilteringRequested)
-            (sender as ComboBox)!.SelectedItem = e.RemovedItems[0];
+        if (sender is ComboBox { SelectedIndex: < 0 } cb && !NoPositionFilteringRequested && e.RemovedItems.Count > 0)
+            cb.SelectedItem = e.RemovedItems[0];
     }
 
     private void OrientationOptionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if ((sender as ComboBox)!.SelectedIndex < 0)
-            (sender as ComboBox)!.SelectedItem = e.RemovedItems[0];
+        if (sender is ComboBox { SelectedIndex: < 0 } cb && e.RemovedItems.Count > 0)
+            cb.SelectedItem = e.RemovedItems[0];
     }
 
     private void ActionConfigButton_OnClick(object sender, RoutedEventArgs e)
@@ -345,6 +355,12 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         AppData.Settings.SaveSettings();
     }
 
+    private void BindingPickerButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Control button)
+            FlyoutBase.GetAttachedFlyout(button)?.ShowAt(TopLevel.GetTopLevel(this) as Control ?? this);
+    }
+
     private void ButtonFlyout_Opening(object sender, EventArgs e)
     {
         // Play a sound
@@ -375,11 +391,13 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         InputActionBindingEntry.TreeCurrentAction = null;
     }
 
-    private async void Tree_ItemInvoked(object o, SelectionChangedEventArgs args)
+    private void Tree_ItemInvoked(object o, SelectionChangedEventArgs args)
     {
         if (o is not TreeView sender) return;
         if (!sender.IsLoaded) return;
-        if (args.AddedItems.Count < 1 || args.AddedItems[0] is not TreeViewNodeEx { HasData: true } node)
+        if (args.AddedItems.Count < 1) return;
+
+        if (args.AddedItems[0] is not TreeViewNodeEx { HasData: true } node)
         {
             sender.SelectionMode = SelectionMode.Toggle;
 

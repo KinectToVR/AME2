@@ -21,7 +21,6 @@ public partial class SplashScreen : UserControl
                 Dispatcher.UIThread.Post(() =>
                 {
                     var status = args.Status[..int.Min(args.Status.Length, 60)];
-                    ;
                     StatusProgressBar.Value = double.Clamp(args.Progress, 0.0, 1.0);
                     LoadingText.Content = $"{status}{(status.Length < args.Status.Length ? "..." : string.Empty)}";
                 });
@@ -32,7 +31,7 @@ public partial class SplashScreen : UserControl
     public SplashScreen()
     {
         InitializeComponent();
-        SplashText.Text = Splashes[new Random().Next(0, Splashes.Count - 1)];
+        SplashText.Text = Splashes[Random.Shared.Next(0, Splashes.Count)];
     }
 
     private static List<string> Splashes { get; } =
@@ -136,12 +135,12 @@ public partial class SplashScreen : UserControl
 
     private void InputElement_OnPointerPressed(object sender, PointerPressedEventArgs e)
     {
-        Shared.Main.Window.BeginMoveDrag(e);
+        Shared.Main.Window?.BeginMoveDrag(e);
     }
     
     private void CloseButton_OnClick(object sender, RoutedEventArgs e)
     {
-        Shared.Main.Window.Close();
+        Shared.Main.Window?.Close();
     }
 
 }

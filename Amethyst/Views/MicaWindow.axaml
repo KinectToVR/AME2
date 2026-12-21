@@ -1,16 +1,13 @@
-<Window xmlns="https://github.com/avaloniaui"
+<windowing:AppWindow xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:windowing="clr-namespace:FluentAvalonia.UI.Windowing;assembly=FluentAvalonia"
         x:Class="Amethyst.Views.MicaWindow"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
         TransparencyLevelHint="Mica,Transparent" Title="Amethyst"
-        Icon="/Assets/Visuals/ktvr.ico" Width="1500" Height="860"
-        ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaChromeHints="NoChrome"
-        ExtendClientAreaTitleBarHeightHint="-1"
-        SystemDecorations="BorderOnly">
+        Icon="avares://Amethyst/Assets/Visuals/ktvr.ico" Width="1500" Height="860">
 
     <TransitioningContentControl x:Name="ContentInner"
                                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
@@ -19,4 +16,4 @@
         </TransitioningContentControl.PageTransition>
     </TransitioningContentControl>
 
-</Window>
+</windowing:AppWindow>

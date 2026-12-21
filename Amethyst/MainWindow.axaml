@@ -30,9 +30,7 @@
                        VerticalAlignment="Center"
                        Grid.Column="1" />
 
-            <Border Grid.Column="2" Padding="6" Margin="0,-2,0,0">
-                <AutoCompleteBox ZIndex="1" Name="SearchBox" MaxHeight="40" MaxWidth="500" Watermark="Search" />
-            </Border>
+            <Grid Grid.Column="2" Height="36" Background="Transparent" />
             
             <StackPanel Grid.Column="4" VerticalAlignment="Center" 
                         IsVisible="{OnPlatform Windows='False', Default='True'}"
@@ -178,7 +176,8 @@
                 <controls:InfoBar Grid.Row="0" Margin="3" Severity="{Binding Notice.Severity}"
                                   IconSource="{Binding Notice.IconSource}"
                                   Opacity="{Binding ShowNotice, Converter={StaticResource BoolToOpacityConverter}}"
-                                  IsOpen="{Binding ShowNotice}" IsClosable="{Binding Notice.Closable}" 
+                                  IsOpen="{Binding ShowNotice, Mode=OneWay}" IsClosable="{Binding Notice.Closable}"
+                                  CloseButtonClick="InfoBar_OnCloseButtonClick"
                                   Title="{Binding Notice.Title}" Message="{Binding Notice.Message}">
                     
                     <controls:InfoBar.Transitions>
@@ -199,7 +198,7 @@
                         <StackPanel Margin="-45,0,1,0" HorizontalAlignment="Stretch" Orientation="Vertical"
                                     IsVisible="{Binding Notice.ShowProgress}">
                             <ProgressBar Value="{Binding Notice.ProgressValue}" 
-                                         IsIndeterminate="{Binding Notice.ProgressValid}"
+                                         IsIndeterminate="{Binding Notice.IsIndeterminate}"
                                          HorizontalAlignment="Stretch" />
                         </StackPanel>
                     </controls:InfoBar.Content>
@@ -523,12 +522,12 @@
                                     Closed="EulaFlyout_Closed">
 
                                 <Flyout.FlyoutPresenterTheme>
-                                    <ControlTheme TargetType="FlyoutPresenter">
+                                    <ControlTheme TargetType="FlyoutPresenter"
+                                                  BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
                                         <Setter Property="MaxHeight" Value="615" />
                                         <Setter Property="MaxWidth" Value="720" />
                                         <Setter Property="MinWidth" Value="720" />
-                                        <Setter Property="Margin" Value="30,15,0,0" />
-                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Padding" Value="12" />
                                         <Setter Property="CornerRadius" Value="8" />
                                         <Setter Property="Background"
                                                 Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />

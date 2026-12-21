@@ -18,7 +18,9 @@ namespace Amethyst.Views.General;
 public partial class SkeletonView : UserControl
 {
     private bool _skeletonDrawingCanvassLoadedOnce;
-    
+    private bool _allowCameraPreviewHandling;
+    private DispatcherTimer _drawTimer;
+
     private GeneralViewModel Context => DataContext as GeneralViewModel;
 
     private List<Line> BoneLines { get; } = new(24);
@@ -27,6 +29,17 @@ public partial class SkeletonView : UserControl
     public SkeletonView()
     {
         InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            _allowCameraPreviewHandling = true;
+            _drawTimer?.Start();
+        };
+        Unloaded += (_, _) =>
+        {
+            _allowCameraPreviewHandling = false;
+            _drawTimer?.Stop();
+            AppPlugins.BaseTrackingDevice.IsCameraEnabled = false;
+        };
     }
 
     private void ToggleButtonFlyout_Opening(object sender, EventArgs e)
@@ -84,19 +97,19 @@ public partial class SkeletonView : UserControl
         }
         else
         {
-            ellipse.Stroke = new SolidColorBrush(Colors.White);
-            ellipse.Fill = new SolidColorBrush(Colors.White);
+            ellipse.Stroke = Brushes.White;
+            ellipse.Fill = Brushes.White;
         }
 
         // Change the stroke based on overrides
         ellipse.Stroke = overrideStatus.Position switch
         {
             // Both
-            true when overrideStatus.Orientation => new SolidColorBrush(Colors.BlueViolet),
+            true when overrideStatus.Orientation => Brushes.BlueViolet,
             // Position
-            true => new SolidColorBrush(Colors.DarkOliveGreen),
+            true => Brushes.DarkOliveGreen,
             // Orientation
-            false when overrideStatus.Orientation => new SolidColorBrush(Colors.IndianRed),
+            false when overrideStatus.Orientation => Brushes.IndianRed,
             // None
             _ => null
         };
@@ -106,7 +119,8 @@ public partial class SkeletonView : UserControl
             sScaleH = matHeight / matHeightDefault;
 
         // Move the ellipse to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.IsCameraSupported &&
+        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+            AppData.Settings.CameraPreviewEnabled &&
             AppPlugins.BaseTrackingDevice.MapCoordinate(joint.Position, out var mapped))
             ellipse.Margin = new Thickness(
                 mapped.Left - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
@@ -165,14 +179,15 @@ public partial class SkeletonView : UserControl
             toJoint.TrackingState != TrackedJointState.StateTracked)
             line.Stroke = Shared.Main.AttentionBrush;
         else
-            line.Stroke = new SolidColorBrush(Colors.White);
+            line.Stroke = Brushes.White;
 
         // Select the smaller scale to preserve somewhat uniform skeleton scaling
         double sScaleW = matWidth / matWidthDefault,
             sScaleH = matHeight / matHeightDefault;
 
         // Move the line to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.IsCameraSupported &&
+        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+            AppData.Settings.CameraPreviewEnabled &&
             AppPlugins.BaseTrackingDevice.MapCoordinate(fromJoint.Position, out var fromMapped) &&
             AppPlugins.BaseTrackingDevice.MapCoordinate(toJoint.Position, out var toMapped))
         {
@@ -216,56 +231,6 @@ public partial class SkeletonView : UserControl
         SkPoint(point, toJoint, (false, false));
     }
 
-
-    private void CameraImage_OnSizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        // Don't handle preloads
-        if (!_skeletonDrawingCanvassLoadedOnce) return;
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not { } imageSource ||
-            !AppData.Settings.CameraPreviewEnabled)
-        {
-            // If no image, keep the Canvas at its default size
-            if (AppPlugins.BaseTrackingDevice.Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV2")
-            {
-                SkeletonDrawingCanvas.Width = 1920;
-                SkeletonDrawingCanvas.Height = 1080;
-            }
-            else
-            {
-                SkeletonDrawingCanvas.Width = 640;
-                SkeletonDrawingCanvas.Height = 480;
-            }
-
-            Canvas.SetLeft(SkeletonDrawingCanvas, 0);
-            Canvas.SetTop(SkeletonDrawingCanvas, 0);
-            return;
-        }
-
-        var sourceAspectRatio = imageSource.Width / imageSource.Height;
-        var containerAspectRatio = DrawingContainerGrid.Bounds.Width / DrawingContainerGrid.Bounds.Height;
-
-        double newCanvasWidth, newCanvasHeight;
-        if (sourceAspectRatio > containerAspectRatio)
-        {
-            // The image is wider than the container
-            newCanvasWidth = DrawingContainerGrid.Bounds.Width;
-            newCanvasHeight = newCanvasWidth / sourceAspectRatio;
-        }
-        else
-        {
-            // The image is taller than the container
-            newCanvasHeight = DrawingContainerGrid.Bounds.Height;
-            newCanvasWidth = newCanvasHeight * sourceAspectRatio;
-        }
-
-        // Center the canvas to match the visible part of the image
-        SkeletonDrawingCanvas.Width = newCanvasWidth;
-        SkeletonDrawingCanvas.Height = newCanvasHeight;
-
-        Canvas.SetLeft(SkeletonDrawingCanvas, (DrawingContainerGrid.Bounds.Width - newCanvasWidth) / 2);
-        Canvas.SetTop(SkeletonDrawingCanvas, (DrawingContainerGrid.Bounds.Height - newCanvasHeight) / 2);
-    }
-
     private void SkeletonDrawingCanvas_Loaded(object sender, RoutedEventArgs e)
     {
         // Don't handle reloads
@@ -287,9 +252,10 @@ public partial class SkeletonView : UserControl
         }
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        _drawTimer = timer;
         timer.Tick += (_, _) =>
         {
-            if (Interfacing.IsExitingNow) return;
+            if (Interfacing.IsExitingNow || !_allowCameraPreviewHandling || !IsLoaded) return;
 
             if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
                 AppData.Settings.CameraPreviewEnabled)
@@ -591,12 +557,12 @@ public partial class SkeletonView : UserControl
 
         // Compute UniformToFill scale
         double scale = Math.Max(vbWidth / childWidth, vbHeight / childHeight);
+        if (scale <= 0) return;
 
-        // Compute offset to center the scaled child
-        double offsetX = (vbWidth - childWidth * scale) / 2.0;
-        double offsetY = (vbHeight - childHeight * scale) / 2.0;
+        // Compute offset in pre-scale child coordinates (RenderTransform runs before Viewbox scaling)
+        double offsetX = (vbWidth - childWidth * scale) / (2.0 * scale);
+        double offsetY = (vbHeight - childHeight * scale) / (2.0 * scale);
 
-        // Apply RenderTransform: scale is already handled by Viewbox, so we just translate
         child.RenderTransform = new TranslateTransform(offsetX, offsetY);
     }
 }

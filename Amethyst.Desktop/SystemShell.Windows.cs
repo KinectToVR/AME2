@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -12,26 +12,6 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
 namespace Amethyst.Desktop;
-
-public static class SystemShellImpl
-{
-    public static void OpenFolderAndSelectItem(string path)
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"/select,\"{path}\"", UseShellExecute = true });
-        }
-        else if (OperatingSystem.IsMacOS())
-        {
-            Process.Start("open", $"-R \"{path}\"");
-        }
-        else if (OperatingSystem.IsLinux())
-        {
-            Process.Start("xdg-open", $"\"{path}\"");
-            // or "nautilus --select" if available
-        }
-    }
-}
 
 public class SystemShellWindows : ISystemShell
 {
@@ -58,7 +38,8 @@ public class SystemShellWindows : ISystemShell
 
     public void OpenFolderAndSelectItem(Uri path)
     {
-        Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"/select,\"{path.AbsolutePath}\"", UseShellExecute = true });
+        if (path is null) return;
+        OpenFolderAndSelectItem(path.LocalPath);
     }
 
     public Bitmap GetFileIcon(string path)
@@ -67,7 +48,7 @@ public class SystemShellWindows : ISystemShell
             return null;
 
         SHFILEINFO shinfo = new SHFILEINFO();
-        IntPtr result = SHGetFileInfoW(
+        _ = SHGetFileInfoW(
             path,
             0,
             ref shinfo,
@@ -92,13 +73,16 @@ public class SystemShellWindows : ISystemShell
     {
         ICONINFO iconInfo;
         if (!GetIconInfo(hIcon, out iconInfo))
-            throw new InvalidOperationException("Failed to get icon info.");
+            return null;
 
         try
         {
+            if (iconInfo.hbmColor == IntPtr.Zero)
+                return null;
+
             BITMAP bmp;
             if (GetObject(iconInfo.hbmColor, Marshal.SizeOf(typeof(BITMAP)), out bmp) == 0)
-                throw new InvalidOperationException("Failed to get bitmap.");
+                return null;
 
             int width = bmp.bmWidth;
             int height = Math.Abs(bmp.bmHeight);
@@ -238,15 +222,20 @@ public class SystemShellWindows : ISystemShell
 
     public bool IsProcessElevated(Process process)
     {
+        var handle = IntPtr.Zero;
+        var token = IntPtr.Zero;
+        var elevation = IntPtr.Zero;
         try
         {
-            var handle = OpenProcess(process, ProcessAccessFlags.QueryLimitedInformation);
-            if (!OpenProcessToken(handle, TOKEN_QUERY, out var token)) return true;
+            handle = OpenProcess(process, ProcessAccessFlags.QueryLimitedInformation);
+            if (handle == IntPtr.Zero || !OpenProcessToken(handle, TOKEN_QUERY, out token))
+                return true;
 
             GetTokenInformation(token, TOKEN_INFORMATION_CLASS.TokenElevation,
                 IntPtr.Zero, 0, out var length);
+            if (length == 0) return true;
 
-            var elevation = Marshal.AllocHGlobal((int)length);
+            elevation = Marshal.AllocHGlobal((int)length);
             if (!GetTokenInformation(token, TOKEN_INFORMATION_CLASS.TokenElevation,
                     elevation, length, out _)) return true;
 
@@ -255,6 +244,12 @@ public class SystemShellWindows : ISystemShell
         catch (Exception)
         {
             return true;
+        }
+        finally
+        {
+            if (elevation != IntPtr.Zero) Marshal.FreeHGlobal(elevation);
+            if (token != IntPtr.Zero) CloseHandle(token);
+            if (handle != IntPtr.Zero) CloseHandle(handle);
         }
     }
 
@@ -268,16 +263,22 @@ public class SystemShellWindows : ISystemShell
 
     public string GetProcessFilename(Process p)
     {
+        var ptr = IntPtr.Zero;
         try
         {
             var capacity = 2000;
             var builder = new StringBuilder(capacity);
-            var ptr = OpenProcess(ProcessAccessFlags.QueryLimitedInformation, false, p.Id);
+            ptr = OpenProcess(ProcessAccessFlags.QueryLimitedInformation, false, p.Id);
+            if (ptr == IntPtr.Zero) return null;
             return !QueryFullProcessImageName(ptr, 0, builder, ref capacity) ? null : builder.ToString();
         }
-        catch (Exception e)
+        catch (Exception)
         {
             return null;
+        }
+        finally
+        {
+            if (ptr != IntPtr.Zero) CloseHandle(ptr);
         }
     }
 
@@ -334,7 +335,7 @@ public class SystemShellWindows : ISystemShell
     [DllImport("advapi32.dll", SetLastError = true)]
     private static extern int RegCloseKey(IntPtr hKey);
 
-    private static string? ReadRegistryString(string subKey, string valueName)
+    private static string ReadRegistryString(string subKey, string valueName)
     {
         IntPtr hKey;
         int result = RegOpenKeyEx((UIntPtr)HKEY_LOCAL_MACHINE, subKey, 0, KEY_READ, out hKey);
@@ -418,6 +419,10 @@ public class SystemShellWindows : ISystemShell
         ProcessAccessFlags processAccess,
         bool bInheritHandle,
         int processId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr hObject);
 
     private struct TOKEN_ELEVATION
     {

@@ -4,72 +4,11 @@ namespace Amethyst.Utils;
 
 public static class JacobiSvd
 {
-    // public static void Main(string[] args)
-    // {
-    //     Console.WriteLine("\nSVD Transformation Demo");
-    //
-    //     const int N = 10; // Number of 3D points
-    //     Random random = new(42);
-    //
-    //     // Create N random Vector3 points
-    //     Vector3[] originalPoints = new Vector3[N];
-    //     for (int i = 0; i < N; i++)
-    //     {
-    //         originalPoints[i] = new Vector3(
-    //           random.NextSingle() * 10 - 5, // x: -5 to 5
-    //           random.NextSingle() * 10 - 5, // y: -5 to 5  
-    //           random.NextSingle() * 10 - 5  // z: -5 to 5
-    //         );
-    //     }
-    //
-    //     Console.WriteLine($"\nGenerated {N} original 3D points:");
-    //     for (int i = 0; i < N; i++)
-    //     {
-    //         Console.WriteLine($"Point {i}: {originalPoints[i]}");
-    //     }
-    //
-    //     // Create a transformation: random quaternion rotation + translation
-    //     Vector3 axis = Vector3.Normalize(new Vector3(
-    //       random.NextSingle() - 0.5f,
-    //       random.NextSingle() - 0.5f,
-    //       random.NextSingle() - 0.5f
-    //     ));
-    //     float angle = random.NextSingle() * (float)Math.PI; // 0 to π radians
-    //     Quaternion rotation = Quaternion.CreateFromAxisAngle(axis, angle);
-    //
-    //     Vector3 translation = new(
-    //       random.NextSingle() * 4 - 2, // -2 to 2
-    //       random.NextSingle() * 4 - 2,
-    //       random.NextSingle() * 4 - 2
-    //     );
-    //
-    //     Console.WriteLine($"\nTrue rotation quaternion: {rotation}");
-    //     Console.WriteLine($"True translation: {translation}");
-    //
-    //     // Transform the points using quaternion and translation
-    //     Vector3[] transformedPoints = new Vector3[N];
-    //     for (int i = 0; i < N; i++)
-    //     {
-    //         transformedPoints[i] = Vector3.Transform(originalPoints[i], rotation) + translation;
-    //     }
-    //
-    //     Console.WriteLine($"\nTransformed points:");
-    //     for (int i = 0; i < N; i++)
-    //     {
-    //         Console.WriteLine($"Point {i}: {transformedPoints[i]}");
-    //     }
-    //
-    //     RecoverTransformation(originalPoints, transformedPoints);
-    //
-    //     Console.WriteLine("\nEnd demo ");
-    //     Console.ReadLine();
-    // }
-
     public static (Vector3 translation, Quaternion rotation) RecoverTransformation(Vector3[] originalPoints, Vector3[] transformedPoints)
     {
-        Console.WriteLine("\n--- Recovering transformation using SVD ---");
-
         int N = originalPoints.Length;
+        if (N == 0 || transformedPoints.Length != N)
+            return (Vector3.Zero, Quaternion.Identity);
 
         // Step 1: Calculate centroids
         Vector3 centroidOriginal = Vector3.Zero;
@@ -84,9 +23,6 @@ public static class JacobiSvd
         centroidOriginal /= N;
         centroidTransformed /= N;
 
-        Console.WriteLine($"Original centroid: {centroidOriginal}");
-        Console.WriteLine($"Transformed centroid: {centroidTransformed}");
-
         // Step 2: Center the points
         Vector3[] centeredOriginal = new Vector3[N];
         Vector3[] centeredTransformed = new Vector3[N];
@@ -98,12 +34,10 @@ public static class JacobiSvd
         }
 
         // Step 3: Build cross-covariance matrix H = sum(pi * qi^T)
-        // where pi are original points, qi are transformed points
         float[][] H = MatMake(3, 3);
 
         for (int i = 0; i < N; i++)
         {
-            // Outer product: pi * qi^T
             Vector3 p = centeredOriginal[i];
             Vector3 q = centeredTransformed[i];
 
@@ -118,58 +52,85 @@ public static class JacobiSvd
             H[2][2] += p.Z * q.Z;
         }
 
-        Console.WriteLine("\nCross-covariance matrix H:");
-        MatShow(H, 4, 10);
-
-        // Step 4: Apply SVD to H
-
-        Console.WriteLine("\nApplying SVD to H...");
+        // Step 4: Apply SVD to H (H = U * S * V^T)
         SVD_Jacobi(H, out float[][] U, out float[][] Vh, out float[] s);
 
-        Console.WriteLine("\nSVD Results:");
-        Console.WriteLine("U matrix:");
-        MatShow(U, 4, 10);
-        Console.WriteLine("Singular values:");
-        VecShow(s, 4, 10);
-        Console.WriteLine("V^T matrix:");
-        MatShow(Vh, 4, 10);
+        // Ensure U is a full 3x3 orthonormal basis (handles rank-2 coplanar 3-point calibration)
+        CompleteOrthonormalBasis3x3(U, s);
 
         // Step 5: Compute rotation matrix R = V * U^T
         float[][] V = MatTranspose(Vh);
         float[][] Ut = MatTranspose(U);
         float[][] R = MatProduct(V, Ut);
 
-        Console.WriteLine("\nRecovered rotation matrix R:");
-        MatShow(R, 4, 10);
+        // Special reflection case (matches Eigen Kabsch / Amethyst.Support::SVD)
+        if (Determinant3x3(R) < 0.0f)
+        {
+            V[0][2] *= -1.0f;
+            V[1][2] *= -1.0f;
+            V[2][2] *= -1.0f;
+            R = MatProduct(V, Ut);
+        }
 
-        // Step 6: Convert rotation matrix to quaternion
-        Quaternion recoveredRotation = QuaternionFromRotationMatrix(R);
-        Console.WriteLine($"\nRecovered rotation quaternion: {recoveredRotation}");
+        // Step 6: Convert rotation matrix to unit quaternion
+        Quaternion recoveredRotation = Quaternion.Normalize(QuaternionFromRotationMatrix(R));
 
         // Step 7: Recover translation
         Vector3 recoveredTranslation = centroidTransformed - Vector3.Transform(centroidOriginal, recoveredRotation);
-        Console.WriteLine($"Recovered translation: {recoveredTranslation}");
-
-        // Step 8: Test accuracy
-        Console.WriteLine("\n--- Testing accuracy ---");
-        float totalError = 0.0f;
-        for (int i = 0; i < N; i++)
-        {
-            Vector3 predicted = Vector3.Transform(originalPoints[i], recoveredRotation) + recoveredTranslation;
-            Vector3 actual = transformedPoints[i];
-            float error = Vector3.Distance(predicted, actual);
-            totalError += error;
-
-            if (i < 3) // Show first few for brevity
-            {
-                Console.WriteLine($"Point {i}: Predicted={predicted}, Actual={actual}, Error={error:F6}");
-            }
-        }
-
-        float avgError = totalError / N;
-        Console.WriteLine($"Average reconstruction error: {avgError:F6}");
 
         return (recoveredTranslation, recoveredRotation);
+    }
+
+    static float Determinant3x3(float[][] m)
+    {
+        return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+             - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+             + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    }
+
+    static void CompleteOrthonormalBasis3x3(float[][] U, float[] s)
+    {
+        var c0Valid = s[0] > 0.0f && VecNorm(MatGetColumn(U, 0)) > 1e-6f;
+        var c1Valid = s[1] > 0.0f && VecNorm(MatGetColumn(U, 1)) > 1e-6f;
+        var c2Valid = s[2] > 0.0f && VecNorm(MatGetColumn(U, 2)) > 1e-6f;
+
+        if (c0Valid && c1Valid && c2Valid)
+            return;
+
+        if (!c0Valid)
+        {
+            U[0][0] = 1f; U[1][0] = 0f; U[2][0] = 0f;
+            U[0][1] = 0f; U[1][1] = 1f; U[2][1] = 0f;
+            U[0][2] = 0f; U[1][2] = 0f; U[2][2] = 1f;
+            return;
+        }
+
+        var u0 = Vector3.Normalize(new Vector3(U[0][0], U[1][0], U[2][0]));
+        Vector3 u1;
+        if (c1Valid)
+        {
+            u1 = new Vector3(U[0][1], U[1][1], U[2][1]);
+            u1 -= Vector3.Dot(u1, u0) * u0;
+            u1 = u1.LengthSquared() > 1e-6f
+                ? Vector3.Normalize(u1)
+                : PickOrthogonal(u0);
+        }
+        else
+        {
+            u1 = PickOrthogonal(u0);
+        }
+
+        var u2 = Vector3.Normalize(Vector3.Cross(u0, u1));
+
+        U[0][0] = u0.X; U[1][0] = u0.Y; U[2][0] = u0.Z;
+        U[0][1] = u1.X; U[1][1] = u1.Y; U[2][1] = u1.Z;
+        U[0][2] = u2.X; U[1][2] = u2.Y; U[2][2] = u2.Z;
+    }
+
+    static Vector3 PickOrthogonal(Vector3 u)
+    {
+        var axis = MathF.Abs(u.X) < 0.9f ? Vector3.UnitX : Vector3.UnitY;
+        return Vector3.Normalize(Vector3.Cross(u, axis));
     }
 
     static Quaternion QuaternionFromRotationMatrix(float[][] R)
@@ -358,7 +319,7 @@ public static class JacobiSvd
 
         if (count > 0)
         {
-            Console.WriteLine("Jacobi iterations did not converge");
+            Logger.Warn("Jacobi SVD iterations did not fully converge");
         }
 
         U = A;

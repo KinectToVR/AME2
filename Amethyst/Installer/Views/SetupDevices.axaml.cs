@@ -18,7 +18,7 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
 
-    private bool _blockHiddenSoundOnce, _blockSelectionOnce;
+    private bool _blockHiddenSoundOnce;
     private bool _pageSetupFinished, _pageLoadedOnce;
 
     public SetupDevices()
@@ -34,7 +34,8 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
             Content = "Next",
             Margin = new Thickness(0, 0, 10, 0),
             HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Bottom
+            VerticalAlignment = VerticalAlignment.Center,
+            Classes = { "accent" }
         };
 
         NextButton.Click += SetupData.LimitedSetup ? NextButtonNextPageOnClick : NextButton_Click;
@@ -51,14 +52,25 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
                     Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
-                ReloadPluginsPageEvent.Reset();
+                ReloadVendorPagesEvent.Reset();
             }
         });
     }
 
     private Button NextButton { get; }
     public RaisedEvent ContinueEvent { get; set; }
-    public List<SetupPlugin> Devices { get; set; }
+
+    private List<SetupPlugin> _devices = [];
+    public List<SetupPlugin> Devices
+    {
+        get => _devices;
+        set
+        {
+            _devices = value ?? [];
+            OnPropertyChanged(nameof(Devices));
+            OnPropertyChanged(nameof(GroupedDevices));
+        }
+    }
 
     private List<(Control Container, SetupPlugin Item)> SelectedDevices { get; set; } = [];
     private List<IDependency> DependenciesToInstall { get; set; }
@@ -66,8 +78,8 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
     private SemaphoreSlim NextButtonClickedSemaphore { get; } = new(0);
 
     public List<SetupPluginGroup> GroupedDevices =>
-        Devices.GroupBy(
-            device => device.CoreSetupData.GroupName ?? string.Empty,
+        (Devices ?? []).GroupBy(
+            device => device.CoreSetupData?.GroupName ?? string.Empty,
             device => device,
             (groupName, plugins) =>
                 new SetupPluginGroup { Name = groupName, Plugins = plugins.ToList() }
@@ -140,7 +152,10 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
         if (LanguageOptionBox.SelectedIndex < 0)
-            LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+        {
+            if (e.RemovedItems.Count > 0) LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+            return;
+        }
 
         // Overwrite the current language code
         AppData.Settings.AppLanguage = _languageList[LanguageOptionBox.SelectedIndex];
@@ -197,39 +212,41 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
-    // private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    // {
-    //     if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
-    //         .SelectionMode is SelectionMode.Single)
-    //     {
-    //         ((GridView)sender).SelectedItem = null;
-    //         _blockSelectionOnce = false;
-    //         return; // Nothing else to do right now
-    //     }
-    //
-    //     // Process the change - update the list of selected devices
-    //     e.RemovedItems?.ToList().ForEach(x => SelectedDevices
-    //         .Remove(((sender as GridView)?.ContainerFromItem(x)
-    //             as GridViewItem, x as SetupPlugin)));
-    //
-    //     e.AddedItems?.ToList().ForEach(x => SelectedDevices
-    //         .Add(((sender as GridView)?.ContainerFromItem(x)
-    //             as GridViewItem, x as SetupPlugin)));
-    //
-    //     // Process the change - hide/show the 'next' button
-    //     if (SelectedDevices?.Any() ?? false)
-    //     {
-    //         if (NextButtonContainer.Children.Any()) return;
-    //         NextButtonContainer.Children.Add(NextButton);
-    //         NextButton.Opacity = 1.0;
-    //     }
-    //     else
-    //     {
-    //         NextButton.Opacity = 0.0;
-    //         await Task.Delay(500); // Wait for the button to hide
-    //         NextButtonContainer.Children.Remove(NextButton);
-    //     }
-    // }
+    private async void PluginListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not ListBox listBox) return;
+
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+
+        foreach (var removed in e.RemovedItems.OfType<SetupPlugin>())
+            SelectedDevices.RemoveAll(x => x.Item == removed);
+
+        foreach (var added in e.AddedItems.OfType<SetupPlugin>())
+        {
+            if (!added.IsEnabled)
+            {
+                listBox.SelectedItems?.Remove(added);
+                continue;
+            }
+
+            if (SelectedDevices.All(x => x.Item != added))
+                SelectedDevices.Add((listBox.ContainerFromItem(added), added));
+        }
+
+        if (SelectedDevices.Count > 0)
+        {
+            if (!NextButtonContainer.Children.Contains(NextButton))
+                NextButtonContainer.Children.Add(NextButton);
+            NextButton.Opacity = 1.0;
+        }
+        else
+        {
+            NextButton.Opacity = 0.0;
+            await Task.Delay(500);
+            if (SelectedDevices.Count == 0)
+                NextButtonContainer.Children.Remove(NextButton);
+        }
+    }
 
     private async void NextButton_Click(object sender, RoutedEventArgs e)
     {
@@ -461,17 +478,6 @@ public sealed partial class SetupDevices : UserControl, INotifyPropertyChanged
             DependenciesToInstall.Add(dependency);
         else DependenciesToInstall.Remove(dependency);
     }
-
-    // private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
-    // {
-    //     AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
-    //     if (((sender as GridView)?.SelectionMode is SelectionMode.Single &&
-    //          e.ClickedItem != ((GridView)sender).SelectedItem) ||
-    //         (sender as GridView)?.SelectionMode is SelectionMode.Multiple) return;
-    //
-    //     _blockSelectionOnce = true;
-    //     ((GridView)sender).SelectedItem = null;
-    // }
 
     private void EulaFlyout_Opening(object sender, EventArgs e)
     {

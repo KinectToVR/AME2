@@ -58,9 +58,9 @@ public class SystemShellLinux : ISystemShell
     public Bitmap GetFileIcon(string path)
     {
         const int size = 32;
-        
+
         if (string.IsNullOrEmpty(path))
-            throw new ArgumentNullException(nameof(path));
+            return null;
 
         path = Path.GetFullPath(path);
 
@@ -119,12 +119,15 @@ public class SystemShellLinux : ISystemShell
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "/usr/bin/lsof",
-                Arguments = $"-F p -- \"{path}\"",
+                FileName = "lsof",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false
             };
+            psi.ArgumentList.Add("-F");
+            psi.ArgumentList.Add("p");
+            psi.ArgumentList.Add("--");
+            psi.ArgumentList.Add(path);
 
             using var proc = Process.Start(psi);
             if (proc == null)
@@ -202,7 +205,7 @@ public class SystemShellLinux : ISystemShell
         try
         {
             // /proc/<pid>/exe is a symlink to the executable
-            return Path.GetFullPath($"/proc/{p.Id}/exe");
+            return File.ResolveLinkTarget($"/proc/{p.Id}/exe", returnFinalTarget: true)?.FullName;
         }
         catch
         {

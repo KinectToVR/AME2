@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Utils;
@@ -38,12 +38,21 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
                     Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
-                ReloadPluginsPageEvent.Reset();
+                ReloadVendorPagesEvent.Reset();
             }
         });
     }
 
-    public ICustomError Error { get; set; }
+    private ICustomError _error;
+    public ICustomError Error
+    {
+        get => _error;
+        set
+        {
+            _error = value;
+            OnPropertyChanged(nameof(Error));
+        }
+    }
     public RaisedEvent ContinueEvent { get; set; }
 
     public new event PropertyChangedEventHandler PropertyChanged;
@@ -113,7 +122,10 @@ public sealed partial class SetupError : UserControl, INotifyPropertyChanged
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
         if (LanguageOptionBox.SelectedIndex < 0)
-            LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+        {
+            if (e.RemovedItems.Count > 0) LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+            return;
+        }
 
         // Overwrite the current language code
         AppData.Settings.AppLanguage = _languageList[LanguageOptionBox.SelectedIndex];

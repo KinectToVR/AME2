@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using Amethyst.Classes;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Contract;
@@ -19,8 +19,9 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
 {
     private readonly List<string> _languageList = [];
 
-    private bool _blockHiddenSoundOnce, _blockSelectionOnce;
+    private bool _blockHiddenSoundOnce;
     private bool _pageSetupFinished, _pageLoadedOnce;
+    private ListBox _activeServiceListBox;
 
     public SetupServices()
     {
@@ -35,7 +36,8 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
             Content = "Next",
             Margin = new Thickness(0, 0, 10, 0),
             HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Bottom,
+            VerticalAlignment = VerticalAlignment.Center,
+            Classes = { "accent" }
         };
 
         NextButton.Click += SetupData.LimitedSetup ? NextButtonNextPageOnClick : NextButton_Click;
@@ -52,23 +54,34 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
                     Dispatcher.UIThread.Post(Page_LoadedHandler);
 
                 // Reset the event
-                ReloadPluginsPageEvent.Reset();
+                ReloadVendorPagesEvent.Reset();
             }
         });
     }
 
     private Button NextButton { get; }
     public RaisedEvent ContinueEvent { get; set; }
-    public List<SetupPlugin> Services { get; set; }
 
-    private (UserControl Container, SetupPlugin Item)? SelectedService { get; set; }
+    private List<SetupPlugin> _services = [];
+    public List<SetupPlugin> Services
+    {
+        get => _services;
+        set
+        {
+            _services = value ?? [];
+            OnPropertyChanged(nameof(Services));
+            OnPropertyChanged(nameof(GroupedServices));
+        }
+    }
+
+    private (Control Container, SetupPlugin Item)? SelectedService { get; set; }
     private List<IDependency> DependenciesToInstall { get; set; }
     private List<IFix> FixesToApply { get; set; }
 	private SemaphoreSlim NextButtonClickedSemaphore { get; } = new(0);
 
     public List<SetupPluginGroup> GroupedServices =>
-        Services.GroupBy(
-            service => service.CoreSetupData.GroupName ?? string.Empty,
+        (Services ?? []).GroupBy(
+            service => service.CoreSetupData?.GroupName ?? string.Empty,
             service => service,
             (groupName, plugins) =>
                 new SetupPluginGroup
@@ -146,7 +159,10 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
         // Don't react to pre-init signals
         if (!_pageSetupFinished) return;
         if (LanguageOptionBox.SelectedIndex < 0)
-            LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+        {
+            if (e.RemovedItems.Count > 0) LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+            return;
+        }
 
         // Overwrite the current language code
         AppData.Settings.AppLanguage = _languageList[LanguageOptionBox.SelectedIndex];
@@ -202,36 +218,47 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
     {
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
-    //
-    // private async void PluginGridView_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    // {
-    //     if (_blockSelectionOnce && e.AddedItems.Any() && (sender as GridView)?
-    //         .SelectionMode is SelectionMode.Single)
-    //     {
-    //         ((GridView)sender).SelectedItem = null;
-    //         _blockSelectionOnce = false;
-    //         return; // Nothing else to do right now
-    //     }
-    //
-    //     // Process the change - update the list of selected services
-    //     SelectedService = (sender as GridView)?.SelectedItems
-    //         .Select(x => ((sender as GridView)?.ContainerFromItem(x)
-    //             as GridViewItem, x as SetupPlugin)).FirstOrDefault();
-    //
-    //     // Process the change - hide/show the 'next' button
-    //     if (SelectedService is not null)
-    //     {
-    //         if (NextButtonContainer.Children.Any()) return;
-    //         NextButtonContainer.Children.Add(NextButton);
-    //         NextButton.Opacity = 1.0;
-    //     }
-    //     else
-    //     {
-    //         NextButton.Opacity = 0.0;
-    //         await Task.Delay(500); // Wait for the button to hide
-    //         NextButtonContainer.Children.Remove(NextButton);
-    //     }
-    // }
+    private async void PluginListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not ListBox listBox) return;
+
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+
+        var selected = listBox.SelectedItem as SetupPlugin;
+        if (selected is not null && !selected.IsEnabled)
+        {
+            listBox.SelectedItem = null;
+            return;
+        }
+
+        if (selected is not null)
+        {
+            if (_activeServiceListBox is not null && _activeServiceListBox != listBox)
+                _activeServiceListBox.SelectedItem = null;
+
+            _activeServiceListBox = listBox;
+            SelectedService = (listBox.ContainerFromItem(selected), selected);
+        }
+        else if (_activeServiceListBox == listBox)
+        {
+            SelectedService = null;
+            _activeServiceListBox = null;
+        }
+
+        if (SelectedService is not null)
+        {
+            if (!NextButtonContainer.Children.Contains(NextButton))
+                NextButtonContainer.Children.Add(NextButton);
+            NextButton.Opacity = 1.0;
+        }
+        else
+        {
+            NextButton.Opacity = 0.0;
+            await Task.Delay(500);
+            if (SelectedService is null)
+                NextButtonContainer.Children.Remove(NextButton);
+        }
+    }
 
     private async void NextButton_Click(object sender, RoutedEventArgs e)
     {
@@ -455,16 +482,6 @@ public sealed partial class SetupServices : UserControl, INotifyPropertyChanged
             DependenciesToInstall.Add(dependency);
         else DependenciesToInstall.Remove(dependency);
     }
-
-    // private void PluginGridView_ItemClick(object sender, ItemClickEventArgs e)
-    // {
-    //     AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke); // Also play a sound
-    //     if ((sender as GridView)?.SelectionMode is SelectionMode.Single &&
-    //         e.ClickedItem != ((GridView)sender).SelectedItem) return;
-    //
-    //     _blockSelectionOnce = true;
-    //     ((GridView)sender).SelectedItem = null;
-    // }
 
     private void EulaFlyout_Opening(object sender, EventArgs e)
     {

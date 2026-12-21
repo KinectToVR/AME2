@@ -13,6 +13,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
@@ -25,6 +26,10 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     private readonly List<string> _languageList = [];
     private bool _settingsPageLoadedOnce;
     private LargeDialog _replayManagerDialog = null;
+    private Control _cachedServiceSettingsRoot;
+    private Control[] _cachedServiceSettingsPage = [];
+    private List<object> _cachedTrackerConfigItems;
+    private bool? _cachedUseTrackerPairs;
 
     public Settings()
     {
@@ -46,12 +51,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         SettingsPage.AutoStartTeachingTip = AutoStartTeachingTip;
         SettingsPage.ManageTrackersTeachingTip = ManageTrackersTeachingTip;
         SettingsPage.AddTrackersTeachingTip = AddTrackersTeachingTip;
-
-        // This 'ease in' transition will affect the added expander
-        AppData.Settings.TrackersVector.ToList().ForEach(tracker =>
-        {
-            tracker.OnPropertyChanged(); // Refresh the transition
-        });
 
         ResubscribeListeners(); // Register for any pending changes
         Interfacing.AppSettingsRead += (_, _) => ResubscribeListeners();
@@ -101,8 +100,20 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             .Select(x => new AppTrackerEntry { TrackerRole = x }).ToList();
     }
 
-    public List<object> TrackerConfigItems => ToggleableTrackerEntries
-        .Select(object (x) => x).Append(0).Append(AppData.Settings.UseTrackerPairs).ToList();
+    public List<object> TrackerConfigItems
+    {
+        get
+        {
+            if (_cachedTrackerConfigItems is null || _cachedUseTrackerPairs != AppData.Settings.UseTrackerPairs)
+            {
+                _cachedUseTrackerPairs = AppData.Settings.UseTrackerPairs;
+                _cachedTrackerConfigItems = ToggleableTrackerEntries
+                    .Select(object (x) => x).Append(0).Append(AppData.Settings.UseTrackerPairs).ToList();
+            }
+
+            return _cachedTrackerConfigItems;
+        }
+    }
 
     public FlyoutTemplateSelector TemplateSelector => new()
     {
@@ -115,10 +126,17 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     // MVVM stuff: service settings and its status
     public IEnumerable<Control> ServiceSettingsPage
     {
-        get =>
-        [
-            AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as Control
-        ];
+        get
+        {
+            var root = AppPlugins.CurrentServiceEndpoint.SettingsInterfaceRoot as Control;
+            if (!ReferenceEquals(_cachedServiceSettingsRoot, root))
+            {
+                _cachedServiceSettingsRoot = root;
+                _cachedServiceSettingsPage = root is not null ? [root] : [];
+            }
+
+            return _cachedServiceSettingsPage;
+        }
     }
 
     public IEnumerable<string> LoadedServiceNames
@@ -293,15 +311,20 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Push all the found languages
         if (!Design.IsDesignMode)
         {
-            if (Interfacing.GetAvailableResourceLanguages(entry =>
-                {
-                    _languageList.Add(Path.GetFileNameWithoutExtension(entry));
-                    LanguageOptionBox.Items.Add(Interfacing.GetLocalizedLanguageName(
-                        Path.GetFileNameWithoutExtension(entry)));
+            var availableLanguages = Interfacing.GetAvailableResourceLanguages();
+            if (availableLanguages.Count <= 0) return;
 
-                    if (Path.GetFileNameWithoutExtension(entry) == AppData.Settings.AppLanguage)
-                        LanguageOptionBox.SelectedIndex = LanguageOptionBox.Items.Count - 1;
-                }).Count <= 0) return;
+            var selectedLangIndex = -1;
+            foreach (var (code, displayName) in availableLanguages)
+            {
+                _languageList.Add(code);
+                LanguageOptionBox.Items.Add(displayName);
+                if (code == AppData.Settings.AppLanguage)
+                    selectedLangIndex = LanguageOptionBox.Items.Count - 1;
+            }
+
+            if (selectedLangIndex >= 0)
+                LanguageOptionBox.SelectedIndex = selectedLangIndex;
 
             // Clear available themes' list
             AppThemeOptionBox.Items.Clear();
@@ -316,7 +339,8 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
             // Check for autostart
             AutoStartCheckBox.IsChecked = AppPlugins.CurrentServiceEndpoint.AutoStartAmethyst;
-            Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
+            if (_settingsPageLoadedOnce)
+                Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
 
             // Optionally show the foreign language grid
             if (!File.Exists(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Strings",
@@ -338,7 +362,10 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         if (!Shared.Settings.SettingsTabSetupFinished) return;
 
         if (LanguageOptionBox.SelectedIndex < 0)
-            LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+        {
+            if (e.RemovedItems.Count > 0) LanguageOptionBox.SelectedItem = e.RemovedItems[0];
+            return;
+        }
 
         // Overwrite the current language code
         AppData.Settings.AppLanguage = _languageList[LanguageOptionBox.SelectedIndex];
@@ -364,6 +391,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppPlugins.ServiceEndpointsList.ReloadAll();
 
         // Request page reloads
+        _cachedTrackerConfigItems = null;
         Translator.Get.OnPropertyChanged();
         Shared.Events.RequestInterfaceReload();
 
@@ -400,18 +428,23 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         if (!Shared.Settings.SettingsTabSetupFinished) return;
 
         if (AppThemeOptionBox.SelectedIndex < 0)
-            AppThemeOptionBox.SelectedItem = e.RemovedItems[0];
+        {
+            if (e.RemovedItems.Count > 0) AppThemeOptionBox.SelectedItem = e.RemovedItems[0];
+            return;
+        }
 
         // Overwrite the current theme
         AppData.Settings.AppTheme = (uint)AppThemeOptionBox.SelectedIndex;
 
-        //Shared.Main.MainNavigationView.XamlRoot.Content.As<Grid>().RequestedTheme =
-        //    AppData.Settings.AppTheme switch
-        //    {
-        //        2 => ElementTheme.Light,
-        //        1 => ElementTheme.Dark,
-        //        _ => ElementTheme.Default
-        //    };
+        if (Application.Current is not null)
+        {
+            Application.Current.RequestedThemeVariant = AppData.Settings.AppTheme switch
+            {
+                2 => ThemeVariant.Light,
+                1 => ThemeVariant.Dark,
+                _ => ThemeVariant.Default
+            };
+        }
 
         // Save made changes
         AppData.Settings.SaveSettings();
@@ -612,7 +645,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         DimGrid.Opacity = 0.35;
         DimGrid.IsHitTestVisible = true;
 
-        FlyoutBase.ShowAttachedFlyout(LearnAboutFiltersButton);
+        FlyoutBase.GetAttachedFlyout(LearnAboutFiltersButton)?.ShowAt(TopLevel.GetTopLevel(this) as Control ?? this);
     }
 
     private void LearnAboutFiltersFlyout_Closed(object sender, EventArgs e)
@@ -709,6 +742,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         await Task.Delay(500);
 
         // Show the first tip
+        Interfacing.IsNuxPending = true;
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.35;
         Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
         MainPage.InitializerTeachingTip.IsOpen = true;
@@ -735,6 +769,10 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         // Read settings after reset
         AppData.Settings = new AppSettings(); // Reset settings
         AppData.Settings.SaveSettings(); // Save empty settings
+
+        // Also reset first-time setup flag so setup runs on restart
+        DefaultSettings.SetupFinished = false;
+        PathsHandler.LocalSettings.SaveSettings();
 
         /* Restart */
 
@@ -903,6 +941,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Shared.Devices.DevicesJointsValid = false;
 
         // Request page reloads
+        _cachedTrackerConfigItems = null;
         Translator.Get.OnPropertyChanged();
         Shared.Events.RequestInterfaceReload();
 
@@ -953,6 +992,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Shared.Devices.DevicesJointsValid = false;
 
         // Request page reloads
+        _cachedTrackerConfigItems = null;
         Translator.Get.OnPropertyChanged();
         Shared.Events.RequestInterfaceReload();
 
@@ -999,7 +1039,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
             if (comboBox.SelectedIndex < 0)
             {
-                comboBox.SelectedItem = e.RemovedItems[0];
+                if (e.RemovedItems.Count > 0) comboBox.SelectedItem = e.RemovedItems[0];
                 return;
             }
 

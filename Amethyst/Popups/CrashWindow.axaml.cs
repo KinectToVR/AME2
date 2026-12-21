@@ -1,10 +1,10 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Web;
 using Amethyst.Classes;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Avalonia.Styling;
 
 namespace Amethyst.Popups;
@@ -21,149 +21,8 @@ public sealed partial class CrashWindow : Window
         Notification
     }
 
-    [Flags]
-    public enum SetWindowPosFlags : uint
+    public CrashWindow() : this([])
     {
-        SwpAsyncwindowpos = 0x4000,
-
-        SwpDefererase = 0x2000,
-
-        SwpDrawframe = 0x0020,
-
-        SwpFramechanged = 0x0020,
-
-        SwpHidewindow = 0x0080,
-
-        SwpNoactivate = 0x0010,
-
-        SwpNocopybits = 0x0100,
-
-        SwpNomove = 0x0002,
-
-        SwpNoownerzorder = 0x0200,
-
-        SwpNoredraw = 0x0008,
-
-        SwpNoreposition = 0x0200,
-
-        SwpNosendchanging = 0x0400,
-
-        SwpNosize = 0x0001,
-
-        SwpNozorder = 0x0004,
-
-        SwpShowwindow = 0x0040
-    }
-
-
-    public enum SpecialWindowHandles
-    {
-        HwndTop = 0,
-        HwndBottom = 1,
-        HwndTopmost = -1,
-        HwndNotopmost = -2
-    }
-
-    public enum SystemMetric
-    {
-        SmCxscreen = 0, // 0x00
-        SmCyscreen = 1, // 0x01
-        SmCxvscroll = 2, // 0x02
-        SmCyhscroll = 3, // 0x03
-        SmCycaption = 4, // 0x04
-        SmCxborder = 5, // 0x05
-        SmCyborder = 6, // 0x06
-        SmCxdlgframe = 7, // 0x07
-        SmCxfixedframe = 7, // 0x07
-        SmCydlgframe = 8, // 0x08
-        SmCyfixedframe = 8, // 0x08
-        SmCyvthumb = 9, // 0x09
-        SmCxhthumb = 10, // 0x0A
-        SmCxicon = 11, // 0x0B
-        SmCyicon = 12, // 0x0C
-        SmCxcursor = 13, // 0x0D
-        SmCycursor = 14, // 0x0E
-        SmCymenu = 15, // 0x0F
-        SmCxfullscreen = 16, // 0x10
-        SmCyfullscreen = 17, // 0x11
-        SmCykanjiwindow = 18, // 0x12
-        SmMousepresent = 19, // 0x13
-        SmCyvscroll = 20, // 0x14
-        SmCxhscroll = 21, // 0x15
-        SmDebug = 22, // 0x16
-        SmSwapbutton = 23, // 0x17
-        SmCxmin = 28, // 0x1C
-        SmCymin = 29, // 0x1D
-        SmCxsize = 30, // 0x1E
-        SmCysize = 31, // 0x1F
-        SmCxsizeframe = 32, // 0x20
-        SmCxframe = 32, // 0x20
-        SmCysizeframe = 33, // 0x21
-        SmCyframe = 33, // 0x21
-        SmCxmintrack = 34, // 0x22
-        SmCymintrack = 35, // 0x23
-        SmCxdoubleclk = 36, // 0x24
-        SmCydoubleclk = 37, // 0x25
-        SmCxiconspacing = 38, // 0x26
-        SmCyiconspacing = 39, // 0x27
-        SmMenudropalignment = 40, // 0x28
-        SmPenwindows = 41, // 0x29
-        SmDbcsenabled = 42, // 0x2A
-        SmCmousebuttons = 43, // 0x2B
-        SmSecure = 44, // 0x2C
-        SmCxedge = 45, // 0x2D
-        SmCyedge = 46, // 0x2E
-        SmCxminspacing = 47, // 0x2F
-        SmCyminspacing = 48, // 0x30
-        SmCxsmicon = 49, // 0x31
-        SmCysmicon = 50, // 0x32
-        SmCysmcaption = 51, // 0x33
-        SmCxsmsize = 52, // 0x34
-        SmCysmsize = 53, // 0x35
-        SmCxmenusize = 54, // 0x36
-        SmCymenusize = 55, // 0x37
-        SmArrange = 56, // 0x38
-        SmCxminimized = 57, // 0x39
-        SmCyminimized = 58, // 0x3A
-        SmCxmaxtrack = 59, // 0x3B
-        SmCymaxtrack = 60, // 0x3C
-        SmCxmaximized = 61, // 0x3D
-        SmCymaximized = 62, // 0x3E
-        SmNetwork = 63, // 0x3F
-        SmCleanboot = 67, // 0x43
-        SmCxdrag = 68, // 0x44
-        SmCydrag = 69, // 0x45
-        SmShowsounds = 70, // 0x46
-        SmCxmenucheck = 71, // 0x47
-        SmCymenucheck = 72, // 0x48
-        SmSlowmachine = 73, // 0x49
-        SmMideastenabled = 74, // 0x4A
-        SmMousewheelpresent = 75, // 0x4B
-        SmXvirtualscreen = 76, // 0x4C
-        SmYvirtualscreen = 77, // 0x4D
-        SmCxvirtualscreen = 78, // 0x4E
-        SmCyvirtualscreen = 79, // 0x4F
-        SmCmonitors = 80, // 0x50
-        SmSamedisplayformat = 81, // 0x51
-        SmImmenabled = 82, // 0x52
-        SmCxfocusborder = 83, // 0x53
-        SmCyfocusborder = 84, // 0x54
-        SmTabletpc = 86, // 0x56
-        SmMediacenter = 87, // 0x57
-        SmStarter = 88, // 0x58
-        SmServerr2 = 89, // 0x59
-        SmMousehorizontalwheelpresent = 91, // 0x5B
-        SmCxpaddedborder = 92, // 0x5C
-        SmDigitizer = 94, // 0x5E
-        SmMaximumtouches = 95, // 0x5F
-
-        SmRemotesession = 0x1000, // 0x1000
-        SmShuttingdown = 0x2000, // 0x2000
-        SmRemotecontrol = 0x2001, // 0x2001
-
-
-        SmConvertibleslatemode = 0x2003,
-        SmSystemdocked = 0x2004
     }
 
     public CrashWindow(string[] args)
@@ -174,7 +33,7 @@ public sealed partial class CrashWindow : Window
         Logger.Info("Loading theme configurations...");
         RequestedThemeVariant = AppData.Settings.AppTheme switch
         {
-            2 => ThemeVariant.Dark,
+            2 => ThemeVariant.Light,
             1 => ThemeVariant.Dark,
             _ => ThemeVariant.Default
         };
@@ -411,69 +270,19 @@ public sealed partial class CrashWindow : Window
             }
         }
 
-        // Prepare window size consts
-        const int width = 400,
-            height = 295;
-
         try
         {
-            // Set window title, drag-space and size
+            // Set window title, icon, centering, and size
             Title = handlerTitle;
+            Width = 420;
+            Height = 320;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Amethyst/Assets/Visuals/crashhandler.ico")));
         }
         catch (Exception)
         {
             // ignored
         }
-
-        // SetWindowSize(WindowNative
-        //     .GetWindowHandle(this), width, height);
-        //
-        // var appWindow = AppWindow.GetFromWindowId(
-        //     Win32Interop.GetWindowIdFromWindow(
-        //         WindowNative.GetWindowHandle(this)));
-        //
-        // // Fix no icon in titlebar/task view
-        // appWindow.SetIcon(Path.Combine(
-        //     Directory.GetParent(Assembly.GetExecutingAssembly().Location)?.ToString() ?? string.Empty,
-        //     "Assets", "crashhandler.ico"));
-        //
-        // // Custom titlebar
-        // if (AppWindowTitleBar.IsCustomizationSupported())
-        // {
-        //     // Chad Windows 11
-        //
-        //     appWindow.TitleBar.ExtendsContentIntoTitleBar = true;
-        //     appWindow.TitleBar.SetDragRectangles([
-        //         new RectInt32(0, 0, 10000000, 30)
-        //     ]);
-        //
-        //     appWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
-        //     appWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
-        //     appWindow.TitleBar.ButtonHoverBackgroundColor =
-        //         appWindow.TitleBar.ButtonPressedBackgroundColor;
-        // }
-        // else
-        //     // Poor ass Windows 10
-        // {
-        //     ExtendsContentIntoTitleBar = true;
-        // }
-        //
-        // // Center the window on the screen
-        // SetWindowPos(WindowNative
-        //         .GetWindowHandle(this), 0x0000,
-        //     GetSystemMetrics(SystemMetric.SmCxscreen) / 2 - width / 2,
-        //     GetSystemMetrics(SystemMetric.SmCyscreen) / 2 - height / 2,
-        //     width, height, 0x0040); // SWP_SHOWWINDOW
-
-        // (Second try ...but first)
-        Activate();
-
-        // Another one
-        Show();
-
-        // // And show it (forcibly)
-        // SetForegroundWindow(WindowNative
-        //     .GetWindowHandle(this));
 
         // Construct the dialog
         DialogView = new CrashDialog
@@ -485,6 +294,9 @@ public sealed partial class CrashWindow : Window
 
         // And push it into the main grid
         RGrid.Children.Add(DialogView);
+
+        Show();
+        Activate();
     }
 
     private static HandlerMode CrashHandlerMode { get; set; } = HandlerMode.None;
@@ -533,38 +345,6 @@ public sealed partial class CrashWindow : Window
     {
         Close(); // Prior
         Environment.Exit(0);
-    }
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern UIntPtr OpenProcess(uint dwDesiredAccess, bool bInheritHandle, uint dwProcessId);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool CloseHandle(UIntPtr hObject);
-
-    [DllImport("User32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    public static extern uint GetDpiForWindow(IntPtr hwnd);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowPos")]
-    public static extern IntPtr SetWindowPos(IntPtr hWnd, int hWndInsertAfter,
-        int x, int y, int cx, int cy, int wFlags);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
-
-    [DllImport("user32.dll")]
-    private static extern int GetSystemMetrics(SystemMetric smIndex);
-
-    private void SetWindowSize(IntPtr hwnd, int width, int height)
-    {
-        var dpi = GetDpiForWindow(hwnd);
-        var scalingFactor = (float)dpi / 96;
-        width = (int)(width * scalingFactor);
-        height = (int)(height * scalingFactor);
-
-        SetWindowPos(hwnd, (int)SpecialWindowHandles.HwndTop,
-            0, 0, width, height,
-            (int)SetWindowPosFlags.SwpNomove);
     }
 
     private void ProcessEnded(object sender, EventArgs e)

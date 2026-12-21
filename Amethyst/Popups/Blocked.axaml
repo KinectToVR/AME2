@@ -4,6 +4,7 @@
              xmlns:popups="using:Amethyst.Popups"
              xmlns:utils="clr-namespace:Amethyst.Utils"
              xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
              Loaded="Page_Loaded" x:Name="Root">
 
     <Grid Margin="15,0">
@@ -61,20 +62,20 @@
                                                IsVisible="{Binding ProcessPath.Exists}"
                                                Height="24" Width="24" Margin="5,0,10,0" />
 
-                                        <!-- <icons:FluentIconElement -->
-                                        <!--     Grid.Column="0" Symbol="QuestionCircle24" -->
-                                        <!--     IsVisible="{Binding ProcessInvalid}" -->
-                                        <!--     Height="24" Width="24" Margin="5,0,10,0" /> -->
+                                        <avalonia:SymbolIcon
+                                            Grid.Column="0" Symbol="QuestionCircle"
+                                            IsVisible="{Binding ProcessInvalid}"
+                                            FontSize="24" Height="24" Width="24" Margin="5,0,10,0" />
 
                                         <TextBlock Grid.Column="1" Text="{Binding Process.ProcessName}" FontSize="15"
                                                    VerticalAlignment="Center" Margin="5,0,0,3" />
 
                                         <Button Grid.Column="3" Click="KillProcessButton_Click" DataContext="{Binding}">
                                             <StackPanel Orientation="Horizontal">
-                                                <!-- <icons:FluentSymbolIcon -->
-                                                <!--     Symbol="Shield20" IsVisible="{Binding IsElevated}" /> -->
-                                                <!-- <icons:FluentSymbolIcon -->
-                                                <!--     Symbol="Prohibited20" IsVisible="{Binding IsNotElevated}" /> -->
+                                                <avalonia:SymbolIcon
+                                                    Symbol="Shield" FontSize="20" IsVisible="{Binding IsElevated}" />
+                                                <avalonia:SymbolIcon
+                                                    Symbol="Prohibited" FontSize="20" IsVisible="{Binding IsNotElevated}" />
 
                                                 <TextBlock Margin="10,0,0,0"
                                                            FontSize="15"
@@ -82,9 +83,9 @@
                                             </StackPanel>
                                         </Button>
 
-                                        <!-- <icons:FluentSymbolIcon -->
-                                        <!--     Grid.Column="4" IsVisible="{Binding IsElevated}" Symbol="Info20" -->
-                                        <!--     Margin="8,0,3,0" Tapped="FluentSymbolIcon_Tapped" /> -->
+                                        <avalonia:SymbolIcon
+                                            Grid.Column="4" IsVisible="{Binding IsElevated}" Symbol="Info" FontSize="20"
+                                            Margin="8,0,3,0" Tapped="FluentSymbolIcon_Tapped" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -106,7 +107,7 @@
                     Content="{Binding #Root.SkipUpdatingText}" />
 
             <Button Grid.Column="1" Margin="5,0,0,0" x:Name="LanguageOptionButton">
-                <controls:FontIcon Glyph="&#xF2B7;" />
+                <avalonia:SymbolIcon Symbol="LocalLanguage" FontSize="16" Width="16" Height="16" />
 
                 <Button.Flyout>
                     <Flyout

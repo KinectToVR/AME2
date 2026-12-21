@@ -11,6 +11,7 @@ using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using DesktopNotifications;
 using Newtonsoft.Json;
 using static Amethyst.Classes.Shared;
 
@@ -25,7 +26,8 @@ public static class Interfacing
     public static bool
         IsExitingNow, // App closing check
         IsExitHandled, // If actions have been done
-        IsExitPending; // If actions are running
+        IsExitPending, // If actions are running
+        IsNuxPending; // If NUX tour is pending
 
     public static readonly object UpdateLock = new();
 
@@ -181,25 +183,23 @@ public static class Interfacing
     public static void ShowToast(string header, string text,
         bool highPriority = false, string action = "none")
     {
-        if (!ISystemShell.Instance.IsCurrentProcessElevated())
+        if (!ISystemShell.Instance.IsCurrentProcessElevated() || !OperatingSystem.IsWindows())
         {
-            // var payload =
-            //     $"<toast launch=\"action={action}&amp;actionId=00000\">" +
-            //     "<visual><binding template = \"ToastGeneric\">" +
-            //     (string.IsNullOrEmpty(header) ? "" : $"<text>{header}</text>") +
-            //     (string.IsNullOrEmpty(text) ? "" : $"<text>{text}</text>") +
-            //     "</binding></visual></toast>";
-            //
-            // Notification toast = new(payload)
-            // {
-            //     Tag = "Tag_AmethystNotifications",
-            //     Group = "Group_AmethystNotifications",
-            //     Priority = highPriority
-            //         ? AppNotificationPriority.High
-            //         : AppNotificationPriority.Default
-            // };
-            //
-            // Shared.Main.NotificationManager?.ShowNotification(toast); // TODO
+            try
+            {
+                if (Shared.Main.NotificationManager is null) return;
+                var toast = new Notification
+                {
+                    Title = header ?? string.Empty,
+                    Body = text ?? string.Empty
+                };
+
+                _ = Shared.Main.NotificationManager.ShowNotification(toast);
+            }
+            catch (Exception e)
+            {
+                Logger.Warn(e);
+            }
         }
         else if (File.Exists(ProgramLocation.FullName))
         {
@@ -216,10 +216,6 @@ public static class Interfacing
             }
         }
     }
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetForegroundWindow(nint hWnd);
 
     public static async Task HandleAppExit(int sleepMillis)
     {
@@ -263,7 +259,8 @@ public static class Interfacing
         try
         {
             // Unlock the crash file
-            File.Delete(CrashFile.FullName);
+            if (CrashFile is not null && File.Exists(CrashFile.FullName))
+                File.Delete(CrashFile.FullName);
         }
         catch (Exception)
         {
@@ -437,17 +434,9 @@ public static class Interfacing
         General.OffsetsButton.IsEnabled = false;
     }
 
-    [DllImport("user32.dll")]
-    public static extern nint GetActiveWindow();
-
     public static bool IsCurrentWindowActive()
     {
-        // if (Shared.Main.AppWindow is null)
-        //     return true; // Give up k?
-        //
-        // return GetActiveWindow() == Shared.Main.AppWindowId;
-
-        return true; // TODO
+        return Shared.Main.Window?.IsActive ?? true;
     }
 
     // Return a language name by code
@@ -455,45 +444,59 @@ public static class Interfacing
     // Returns: LANG_NATIVE (LANG_LOCALIZED) / Nihongo (Japanese)
     // https://stackoverflow.com/a/10607146/13934610
     // https://stackoverflow.com/a/51867679/13934610
+    private static string _cachedStringsFolder;
+    private static JsonNode _cachedLocalesJson;
+    private static string _cachedLocalesPath;
+
+    private static string ResolveStringsFolder()
+    {
+        if (_cachedStringsFolder is not null && Directory.Exists(_cachedStringsFolder))
+            return _cachedStringsFolder;
+
+        var stringsFolder = Path.Join(AppDirectoryName, "Strings");
+        if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
+            try
+            {
+                var defaults = JsonConvert.DeserializeObject<LocalizationSettings>(
+                                   File.ReadAllText(GetAppDataFilePath("Localization.json"))) ??
+                               new LocalizationSettings();
+
+                if (defaults.AmethystStringsFolder is not null &&
+                    Directory.Exists(defaults.AmethystStringsFolder))
+                    stringsFolder = defaults.AmethystStringsFolder;
+            }
+            catch (Exception e)
+            {
+                Logger.Info($"Localization settings checkout failed! Message: {e.Message}");
+            }
+
+        _cachedStringsFolder = stringsFolder;
+        return stringsFolder;
+    }
+
+    private static JsonNode GetLocalesJson()
+    {
+        var resourcePath = Path.Join(ResolveStringsFolder(), "locales.json");
+        if (_cachedLocalesJson is not null && _cachedLocalesPath == resourcePath)
+            return _cachedLocalesJson;
+
+        if (!File.Exists(resourcePath))
+        {
+            Logger.Error("Could not load language enumeration resources at " +
+                         $"\"{resourcePath}\", app interface will be broken!");
+            return null;
+        }
+
+        _cachedLocalesJson = JsonNode.Parse(File.ReadAllText(resourcePath));
+        _cachedLocalesPath = resourcePath;
+        return _cachedLocalesJson;
+    }
+
     public static string GetLocalizedLanguageName(string languageKey)
     {
         try
         {
-            // Load the locales.json from Strings/
-            var resourcePath = Path.Join(
-                AppDirectoryName, "Strings", "locales.json");
-
-            if (File.Exists(GetAppDataFilePath("Localization.json")))
-                try
-                {
-                    // Parse the loaded json
-                    var defaults = JsonConvert.DeserializeObject<LocalizationSettings>(
-                                       File.ReadAllText(GetAppDataFilePath("Localization.json"))) ??
-                                   new LocalizationSettings();
-
-                    if (defaults.AmethystStringsFolder is not null &&
-                        Directory.Exists(defaults.AmethystStringsFolder))
-                    {
-                        Logger.Info($"Overwriting the app strings path with {defaults.AmethystStringsFolder}!");
-                        resourcePath = Path.Join(defaults.AmethystStringsFolder, "locales.json");
-                    }
-                }
-                catch (Exception e)
-                {
-                    Logger.Info($"Localization settings checkout failed! Message: {e.Message}");
-                }
-            else Logger.Info("No default localization settings found! [Localization.json]");
-
-            // If the specified language doesn't exist somehow, fallback to 'en'
-            if (!File.Exists(resourcePath))
-            {
-                Logger.Error("Could not load language enumeration resources at " +
-                             $"\"{resourcePath}\", app interface will be broken!");
-                return languageKey; // Give up on trying
-            }
-
-            // Parse the loaded json
-            var jsonObject = JsonNode.Parse(File.ReadAllText(resourcePath));
+            var jsonObject = GetLocalesJson();
 
             // Check if the resource root is fine
             if (jsonObject is null)
@@ -610,36 +613,17 @@ public static class Interfacing
 // Get a list of all available languages <code: name>
     public static Dictionary<string, string> GetAvailableResourceLanguages(Action<string> entryProcessor = null)
     {
-        var stringsFolder = Path.Join(AppDirectoryName, "Strings");
-        if (File.Exists(GetAppDataFilePath("Localization.json")))
-            try
-            {
-                // Parse the loaded json
-                var defaults = JsonConvert.DeserializeObject<LocalizationSettings>(
-                                   File.ReadAllText(GetAppDataFilePath("Localization.json"))) ??
-                               new LocalizationSettings();
-
-                if (defaults.AmethystStringsFolder is not null &&
-                    Directory.Exists(defaults.AmethystStringsFolder))
-                    stringsFolder = defaults.AmethystStringsFolder;
-            }
-            catch (Exception e)
-            {
-                Logger.Info($"Localization settings checkout failed! Message: {e.Message}");
-            }
-        else Logger.Info("No default localization settings found! [Localization.json]");
-
+        var stringsFolder = ResolveStringsFolder();
         if (!Directory.Exists(stringsFolder)) return [];
 
         // Push all the found languages
         var result = new Dictionary<string, string>();
         foreach (var entry in Directory.EnumerateFiles(stringsFolder))
         {
-            if (Path.GetFileNameWithoutExtension(entry) == "locales") continue;
+            var code = Path.GetFileNameWithoutExtension(entry);
+            if (code == "locales") continue;
 
-            result[Path.GetFileNameWithoutExtension(entry)] =
-                GetLocalizedLanguageName(Path.GetFileNameWithoutExtension(entry));
-
+            result[code] = GetLocalizedLanguageName(code);
             entryProcessor?.Invoke(entry); // Custom processing
         }
 
@@ -764,11 +748,17 @@ public static class Interfacing
     {
         Logger.Info("Restart requested: trying to restart the app...");
 
+        var processPath = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(processPath) || !File.Exists(processPath))
+            processPath = OperatingSystem.IsWindows()
+                ? ProgramLocation.FullName.Replace(".dll", ".exe")
+                : ProgramLocation.FullName;
+
         // If we've found who asked
-        if (File.Exists(ProgramLocation.FullName))
+        if (File.Exists(filenameOverride ?? processPath))
         {
             // Log the caller
-            Logger.Info($"The current caller process is: {ProgramLocation.FullName}");
+            Logger.Info($"The current caller process is: {filenameOverride ?? processPath}");
 
             // Exit the app
             Logger.Info("Configuration has been reset, exiting in 500ms...");
@@ -781,19 +771,21 @@ public static class Interfacing
 
             var info = new ProcessStartInfo
             {
-                FileName = filenameOverride ?? ProgramLocation.FullName.Replace(".dll", ".exe"), Arguments = parameters // Pass same args
+                FileName = filenameOverride ?? processPath,
+                Arguments = parameters // Pass same args
             };
 
-            if (admin)
+            if (admin && OperatingSystem.IsWindows())
             {
                 info.UseShellExecute = true;
                 info.Verb = "runas";
             }
 
             // Restart and exit with code 0
-            if (ISystemShell.Instance.IsCurrentProcessElevated() && !admin)
+            if (OperatingSystem.IsWindows() && ISystemShell.Instance.IsCurrentProcessElevated() && !admin &&
+                string.IsNullOrEmpty(parameters))
             {
-                info.Arguments = filenameOverride ?? ProgramLocation.FullName.Replace(".dll", ".exe");
+                info.Arguments = filenameOverride ?? processPath;
                 info.FileName = "explorer.exe";
             }
 
@@ -985,6 +977,7 @@ public static class Interfacing
                                 $"\"{AppData.Settings.AppLanguage}\"!");
 
                     // Setup string hot reload watchdog
+                    device.AssetsWatcher?.Dispose();
                     device.AssetsWatcher = new FileSystemWatcher
                     {
                         Path = device.LocalizationResourcesRoot.Directory,
@@ -1027,6 +1020,7 @@ public static class Interfacing
                                 $"\"{AppData.Settings.AppLanguage}\"!");
 
                     // Setup string hot reload watchdog
+                    service.AssetsWatcher?.Dispose();
                     service.AssetsWatcher = new FileSystemWatcher
                     {
                         Path = service.LocalizationResourcesRoot.Directory,

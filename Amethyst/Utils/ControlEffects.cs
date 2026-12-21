@@ -72,10 +72,8 @@ public static class EffectExtensions
         if (!control.IsVisible) return;
 
         // Setup initial state
-        var translateTransform = new TranslateTransform(offset.X, offset.Y);
-        control.RenderTransform = translateTransform;
-        
-        // Build animation
+        control.RenderTransform = new TranslateTransform(offset.X, offset.Y);
+
         var anim = new Animation
         {
             Duration = TimeSpan.FromSeconds(durationSeconds),
@@ -88,8 +86,8 @@ public static class EffectExtensions
                     Setters =
                     {
                         new Setter(Visual.OpacityProperty, 0d),
-                        new Setter(TranslateTransform.XProperty, translateTransform.X),
-                        new Setter(TranslateTransform.YProperty, translateTransform.Y)
+                        new Setter(TranslateTransform.XProperty, (double)offset.X),
+                        new Setter(TranslateTransform.YProperty, (double)offset.Y)
                     }
                 },
                 new KeyFrame
@@ -104,12 +102,10 @@ public static class EffectExtensions
                 }
             }
         };
-        
-        // Since we have to animate both control + effect + transform, we can do:
+
         await anim.RunAsync(control);
 
-        // Optionally clean up: remove blur effect or transform, so it's normal
-        // control.Effect = null; // if you don’t want to keep effect
+        control.Opacity = 1d;
         control.RenderTransform = null;
     }
 }

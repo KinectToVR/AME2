@@ -5,7 +5,9 @@
              xmlns:utils="clr-namespace:Amethyst.Utils"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="1200"
              x:Class="Amethyst.Popups.Report"
+             xmlns:popups="using:Amethyst.Popups"
              xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
              x:CompileBindings="True"
              Loaded="Page_Loaded" x:Name="Root">
 
@@ -73,33 +75,26 @@
 
                                 <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                                         HorizontalAlignment="Center" CornerRadius="4" BorderThickness="1"
+                                        Padding="8" PointerPressed="FilesGrid_OnPointerPressed"
                                         Opacity="{Binding #Root.DragGridOpacity}">
-
-                                    <!-- <GridView IsEnabled="{Binding IsNotElevated}" -->
-                                    <!--           ItemsSource="{Binding CollectedFiles}" -->
-                                    <!--           SelectionMode="None" CanDragItems="False" IsHitTestVisible="False"> -->
-                                    <!--     <GridView.ItemContainerStyle> -->
-                                    <!--         <Style TargetType="GridViewItem"> -->
-                                    <!--             <Setter Property="Margin" Value="10" /> -->
-                                    <!--             </ControlTheme> -->
-                                    <!--     </GridView.ItemContainerStyle> -->
-                                    <!-- -->
-                                    <!--     <GridView.ItemsPanel> -->
-                                    <!--         <ItemsPanelTemplate> -->
-                                    <!--             <ItemsWrapGrid Margin="0,0,0,-5" -->
-                                    <!--                            HorizontalAlignment="Center" -->
-                                    <!--                            MaximumRowsOrColumns="4" Orientation="Horizontal" /> -->
-                                    <!--         </ItemsPanelTemplate> -->
-                                    <!--     </GridView.ItemsPanel> -->
-                                    <!-- -->
-                                    <!--     <GridView.ItemTemplate> -->
-                                    <!--         <DataTemplate x:DataType="popups:AppDataFile"> -->
-                                    <!--             <Grid> -->
-                                    <!--                 <icons:FluentIconElement Symbol="{Binding Icon}" /> -->
-                                    <!--             </Grid> -->
-                                    <!--         </DataTemplate> -->
-                                    <!--     </GridView.ItemTemplate> -->
-                                    <!-- </GridView> -->
+                                    <ItemsControl IsEnabled="{Binding #Root.IsNotElevated}"
+                                                  ItemsSource="{Binding #Root.CollectedFiles}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="popups:AppDataFile">
+                                                <StackPanel Margin="10" Spacing="4" HorizontalAlignment="Center"
+                                                            ToolTip.Tip="{Binding Name}">
+                                                    <avalonia:SymbolIcon Symbol="{Binding Icon}" FontSize="28" />
+                                                    <TextBlock Text="{Binding Name}" FontSize="11" MaxWidth="90"
+                                                               TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </Border>
 
                                 <TextBlock Margin="0,20,0,0" TextWrapping="Wrap"
@@ -126,7 +121,7 @@
                     Content="{utils:Translate '/ReportPage/Contents/Clipboard'}" />
 
             <Button Grid.Column="1" Margin="5,0,0,0" x:Name="LanguageOptionButton">
-                <controls:FontIcon Glyph="&#xF2B7;" />
+                <avalonia:SymbolIcon Symbol="LocalLanguage" FontSize="16" Width="16" Height="16" />
 
                 <Button.Flyout>
                     <Flyout

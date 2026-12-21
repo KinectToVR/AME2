@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Platform;
 using FluentAvalonia.Styling;
 using FluentAvalonia.UI.Windowing;
 
@@ -27,9 +28,19 @@ public partial class MicaWindow : AppWindow
             TitleBar.ExtendsContentIntoTitleBar = true;
             TitleBar.TitleBarHitTestType = TitleBarHitTestType.Complex;
         }
+        else
+        {
+            ExtendClientAreaToDecorationsHint = true;
+            ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.NoChrome;
+            ExtendClientAreaTitleBarHeightHint = -1;
+            SystemDecorations = SystemDecorations.BorderOnly;
+        }
 
         if (Application.Current != null)
+        {
             Application.Current.ActualThemeVariantChanged += OnActualThemeVariantChanged;
+            Closed += (_, _) => Application.Current.ActualThemeVariantChanged -= OnActualThemeVariantChanged;
+        }
 
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) return;
 

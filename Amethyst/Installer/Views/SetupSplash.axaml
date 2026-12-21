@@ -1,18 +1,17 @@
-﻿<UserControl
+<UserControl
     x:Class="Amethyst.Installer.Views.SetupSplash"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    xmlns:ic="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
     Loaded="Page_Loaded" x:Name="Root">
 
     <Grid>
-        <!-- <MediaPlayerControl x:Name="BackgroundVideoElement" IsVisible="{Binding Splash.ShowVideo}" -->
-        <!--                     Stretch="UniformToFill" AreTransportControlsEnabled="False" -->
-        <!--                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch" -->
-        <!--                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center" -->
-        <!--                     AutoPlay="True" Source="/Assets/Visuals/SetupPost.mp4" -->
-        <!--                     Opacity="{Binding ElementName=MainGrid, Path=Opacity}" /> -->
+        <Image x:Name="BackgroundVideoElement" IsVisible="{Binding #Root.Splash.ShowVideo}"
+               Stretch="UniformToFill"
+               HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+               Opacity="{Binding ElementName=MainGrid, Path=Opacity}" />
 
         <Grid Margin="0,0,0,3" VerticalAlignment="Top" HorizontalAlignment="Left">
             <Image Source="/Assets/Visuals/ktvr.png"
@@ -67,14 +66,15 @@
             </Grid>
 
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                        Orientation="Horizontal" Margin="10">
+                        Orientation="Horizontal" Margin="10" Spacing="10">
 
-                <Button HorizontalAlignment="Center" Content="{Binding #Root.Splash.ActionMessage}"
+                <Button Classes="accent" VerticalAlignment="Center"
+                        Content="{Binding #Root.Splash.ActionMessage}"
                         IsVisible="{Binding #Root.Splash.HasAction}" Click="ActionButton_Click" />
 
-                <Button HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                <Button VerticalAlignment="Center" Height="32"
                         x:Name="LanguageComboButton">
-                    <controls:FontIcon Glyph="&#xF2B7;" />
+                    <ic:SymbolIcon Symbol="LocalLanguage" FontSize="16" Width="16" Height="16" />
 
                     <Button.Flyout>
                         <Flyout

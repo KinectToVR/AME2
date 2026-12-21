@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Amethyst.Pages.Plugins"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -32,7 +32,8 @@
                                        Text="{utils:Translate '/DevicesPage/Devices/Manager/Title'}" />
                         </Grid>
 
-                        <Grid Grid.Row="1" Margin="45, 10, 20, 0" x:Name="SearcherGrid">
+                        <Grid Grid.Row="1" Margin="45, 10, 20, 0" x:Name="SearcherGrid"
+                              Background="Transparent" DragDrop.AllowDrop="True">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
@@ -140,7 +141,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <Grid Grid.Row="0" Opacity="0.0" x:Name="DeviceCodeGrid">
+                                    <Grid Grid.Row="0" Opacity="0.0" IsHitTestVisible="False" x:Name="DeviceCodeGrid">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="8*" MinWidth="250" MaxWidth="500" />
@@ -148,7 +149,7 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center"
                                                     HorizontalAlignment="Center" Margin="0,-55,0,0">
-                                            <TextBlock FontSize="90" Margin="0,0,0,15"
+                                            <SelectableTextBlock FontSize="90" Margin="0,0,0,15"
                                                        TextWrapping="Wrap" x:Name="DeviceCodeTextBlock"
                                                        Foreground="{DynamicResource SystemFillColorAttentionBrush}"
                                                        FontFamily="Consolas" />
@@ -201,7 +202,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <Grid Grid.Row="0" Opacity="0.0" x:Name="SearchResultsGrid">
+                                    <Grid Grid.Row="0" Opacity="0.0" IsHitTestVisible="False" x:Name="SearchResultsGrid">
                                         <ScrollViewer Padding="20,0" Margin="-20,0"
                                                       HorizontalAlignment="Stretch">
                                             <controls:ItemsRepeater HorizontalAlignment="Stretch"
@@ -211,22 +212,22 @@
                                                 <controls:ItemsRepeater.ItemTemplate>
                                                     <DataTemplate x:DataType="models:StorePlugin">
                                                         <Grid>
-                                                            <Grid Margin="20,25,60,0"
+                                                            <Grid Height="48" Margin="16,12,52,0"
                                                                   VerticalAlignment="Top" ZIndex="1">
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="*" />
                                                                     <ColumnDefinition Width="Auto" />
                                                                 </Grid.ColumnDefinitions>
 
-                                                                <StackPanel Grid.Column="0" Margin="-5,-3,0,0"
+                                                                <StackPanel Grid.Column="0" VerticalAlignment="Center"
                                                                             Orientation="Horizontal">
 
                                                                     <controls:InfoBadge
                                                                         Background="{DynamicResource SystemFillColorAttentionBrush}"
                                                                         HorizontalAlignment="Left"
-                                                                        VerticalAlignment="Top"
+                                                                        VerticalAlignment="Center"
                                                                         IsVisible="{Binding Official}"
-                                                                        Margin="0,5,10,0" Width="17" Height="17">
+                                                                        Margin="0,0,8,0" Width="17" Height="17">
                                                                         <controls:InfoBadge.IconSource>
                                                                             <controls:SymbolIconSource
                                                                                 Symbol="Checkmark"
@@ -684,8 +685,9 @@
                                    Text="{utils:Translate '/DevicesPage/Devices/Manager/Title'}" />
                     </Grid>
 
-                    <ScrollViewer Grid.Row="1" Margin="0,20,0,20" Padding="0,-20,20,-20" Width="700">
-                        <StackPanel Orientation="Vertical" Margin="0,0,0,20">
+                    <ScrollViewer Grid.Row="1" Margin="12,10,12,20" Padding="8,0,16,0"
+                                  HorizontalAlignment="Stretch" MaxWidth="720">
+                        <StackPanel Orientation="Vertical" Margin="0,0,0,20" Spacing="4">
 
                             <controls1:LoadAttemptedPluginsView
                                 x:Name="LoadedPluginsView"

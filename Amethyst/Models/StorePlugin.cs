@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.IO.Compression;
 using System.Net;
 using Amethyst.Classes;
@@ -231,18 +231,22 @@ public partial class StorePlugin : INotifyPropertyChanged
                 var pluginArchive = await downloadFolder.CreateFileAsync("package.zip");
 
                 // Create an output stream and push all the available data to it
-                await using var fsPluginArchive = await pluginArchive!.OpenWriteAsync();
-                await stream!.CopyToAsync(fsPluginArchive); // The runtime will do the rest for us
+                await using (var fsPluginArchive = await pluginArchive!.OpenWriteAsync())
+                {
+                    await stream!.CopyToAsync(fsPluginArchive); // The runtime will do the rest for us
+                }
+
+                await stream.DisposeAsync();
 
                 // Unpack the archive now
                 Logger.Info("Unpacking the new plugin from its archive...");
-                ZipFile.ExtractToDirectory(pluginArchive.Path.AbsolutePath, downloadFolder.Path.AbsolutePath, true);
+                ZipFile.ExtractToDirectory(pluginArchive.GetLocalPath(), downloadFolder.GetLocalPath(), true);
 
                 Logger.Info("Deleting the plugin installation package...");
-                File.Delete(pluginArchive.Path.AbsolutePath); // Cleanup after the install
+                File.Delete(pluginArchive.GetLocalPath()); // Cleanup after the install
 
                 // Rename the plugin folder if everything's fine
-                Directory.Move(downloadFolder.Path.AbsolutePath, installFolder.Path.AbsolutePath);
+                Directory.Move(downloadFolder.GetLocalPath(), installFolder.GetLocalPath());
             }
             catch (Exception e)
             {
@@ -352,6 +356,21 @@ public partial class StorePlugin : INotifyPropertyChanged
             var manifestResult = manifestResponse.Content.TryParseJson(out var manifest);
             if (!manifestResult || manifest is null) throw new Exception("The manifest was invalid!");
 
+            var currentPlatform = OperatingSystem.IsWindows() ? "windows"
+                : OperatingSystem.IsLinux() ? "linux"
+                : OperatingSystem.IsMacOS() ? "macos" : "any";
+            var artifacts = manifest["artifacts"] as JArray;
+            var artifact = artifacts?.OfType<JObject>().FirstOrDefault(a =>
+                               string.Equals(a["platform"]?.ToString(), currentPlatform, StringComparison.OrdinalIgnoreCase))
+                           ?? artifacts?.OfType<JObject>().FirstOrDefault(a =>
+                               string.Equals(a["platform"]?.ToString(), "any", StringComparison.OrdinalIgnoreCase))
+                           ?? artifacts?.OfType<JObject>().FirstOrDefault();
+
+            var versionStr = artifact?["version"]?.ToString() ?? manifest["version"]?.ToString() ?? "1.0.0.0";
+            var downloadAsset = artifact?["download"]?.ToString() ?? manifest["download_"]?.ToString();
+            var changelogStr = artifact?["changelog"]?.ToString() ?? manifest["changelog"]?.ToString();
+            var displayNameStr = artifact?["name"]?.ToString() ?? manifest["display_name"]?.ToString() ?? manifest["name"]?.ToString();
+
             // Add everything to the plugin data
             LatestRelease = new PluginRelease
             {
@@ -359,11 +378,11 @@ public partial class StorePlugin : INotifyPropertyChanged
                 Date = DateTime.Parse(release["published_at"]?.ToString() ?? string.Empty).ToLocalTime(),
                 Description = release["body"]?.ToString() ?? Repository.Description,
                 Guid = manifest["guid"]?.ToString(),
-                Version = "v" + (manifest["version"]?.ToString() ?? "1.0.0.0"),
-                Changelog = manifest["changelog"]?.ToString(),
-                DisplayName = manifest["display_name"]?.ToString(),
+                Version = "v" + versionStr,
+                Changelog = changelogStr,
+                DisplayName = displayNameStr,
                 Download = release["assets"]?.Children().FirstOrDefault(
-                        x => x["name"]?.ToString() == manifest["download_"]?.ToString(), null)?
+                        x => x["name"]?.ToString() == downloadAsset, null)?
                     ["browser_download_url"]?.ToString()
             };
 
@@ -461,5 +480,5 @@ public partial class StorePluginContributor
     }
 
     public bool ShowAvatar => Avatar is not null;
-    public string Initials => Name[..int.Min(2, Name.Length - 1)].ToUpper();
+    public string Initials => string.IsNullOrEmpty(Name) ? string.Empty : Name[..Math.Min(2, Name.Length)].ToUpper();
 }

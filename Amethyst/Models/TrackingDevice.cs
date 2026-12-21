@@ -170,9 +170,11 @@ public partial class TrackingDevice : INotifyPropertyChanged
     public event PropertyChangedEventHandler PropertyChanged;
 
     // This is called after the app loads the plugin
-    public async Task OnLoad()
+    public Task OnLoad()
     {
-        await Device.OnLoad();
+        return Dispatcher.UIThread.CheckAccess()
+            ? Device.OnLoad()
+            : Dispatcher.UIThread.InvokeAsync(Device.OnLoad);
     }
 
     // This initializes/connects the device
@@ -268,7 +270,7 @@ public partial class TrackingDevice : INotifyPropertyChanged
 
     public void AssetsChanged(object o, FileSystemEventArgs fileSystemEventArgs)
     {
-        Dispatcher.UIThread.Post(() =>
+        Dispatcher.UIThread.Post(async void () =>
         {
             // Hot reload device string resources
             Logger.Info($"Device ({Guid}, {Name}) assets have changed, reloading!");
@@ -284,7 +286,7 @@ public partial class TrackingDevice : INotifyPropertyChanged
 
             // Reload everything we can
             Shared.Devices.DevicesJointsValid = false;
-            Device.OnLoad(); // Reload settings
+            await Device.OnLoad(); // Reload settings
 
             // Force refresh all the valid pages
             Shared.Events.RequestInterfaceReload(false);

@@ -20,8 +20,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using Avalonia.Platform;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
@@ -41,15 +41,37 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
     private bool _mainPageInitFinished;
     private bool _mainPageLoadedOnce;
     private LargeDialog _licensesDialog;
+    private FileSystemWatcher _localPluginWatcher;
 
     private MainViewModel Context => DataContext as MainViewModel;
     public AppWindow Owner { get; set; }
+
+    private sealed class CachedNavigationPageFactory : INavigationPageFactory
+    {
+        private readonly Dictionary<Type, Control> _cache = new();
+
+        public Control GetPage(Type srcType)
+        {
+            if (!_cache.TryGetValue(srcType, out var page))
+            {
+                page = Activator.CreateInstance(srcType) as Control;
+                if (page is not null) _cache[srcType] = page;
+            }
+
+            return page;
+        }
+
+        public Control GetPageFromObject(object target) => target as Control;
+    }
+
+    private readonly CachedNavigationPageFactory _pageFactory = new();
 
     public MainWindow()
     {
         InitializeComponent();
         DataContext = new MainViewModel();
         Shared.Main.Context = Context;
+        ContentFrame.NavigationPageFactory = _pageFactory;
     }
 
     [Export(typeof(IAmethystHost))] private IAmethystHost AmethystPluginHost { get; set; }
@@ -146,7 +168,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // Iterate over all directories in Plugins dir and add all * dirs to catalogs
         Logger.Info("Searching for shared plugins now...");
         pluginDirectoryList.AddRange(Directory.EnumerateDirectories(
-            (await Interfacing.GetAppDataPluginFolder("")).Path.AbsolutePath,
+            (await Interfacing.GetAppDataPluginFolder("")).GetLocalPath(),
             "*", SearchOption.TopDirectoryOnly));
 
         pluginDirectoryList.RemoveAll(x => Path
@@ -309,63 +331,30 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     // Prepare a null context for instantiation
                     IDependencyInstaller installerContext = null;
+                    string installerGuid = plugin.Metadata.Guid;
 
                     try
                     {
-                        // Prepare assembly resources
-                        var coreAssemblies =
-                            Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-                        coreAssemblies.Add(
-                            Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
-
-                        // Load the failed assembly for metadata retrieval
-                        var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
-                            .LoadFromAssemblyPath(pluginLocation);
+                        using var mlc = ModuleAssemblyLoadContext.CreateMetadataLoadContext(pluginLocation);
+                        var metadataContext = mlc.LoadFromAssemblyPath(pluginLocation);
 
                         // Find the plugin export, if exists
                         var placeholderGuid = Guid.NewGuid().ToString().ToUpper();
                         var result = metadataContext.ExportedTypes.FirstOrDefault(x => x.CustomAttributes
                             .Any(export => export.ConstructorArguments.FirstOrDefault().Value?.ToString() is "Guid"));
+                        installerGuid = result?.GetMetadata("Guid", placeholderGuid) ?? plugin.Metadata.Guid;
 
                         // Check whether the plugin defines a dependency installer
                         if (result?.GetMetadata<Type>("DependencyInstaller") is not null)
                             try
                             {
-                                var contextResult = new AssemblyLoadContext(placeholderGuid)
+                                var contextResult = new ModuleAssemblyLoadContext(pluginLocation)
                                     .LoadFromAssemblyPath(pluginLocation)
                                     .GetType(result.GetMetadata<Type>(
                                         "DependencyInstaller")?.FullName ?? string.Empty, true);
 
                                 // Instantiate the installer and capture it for the outer scope
                                 installerContext = contextResult.Instantiate<IDependencyInstaller>();
-                            }
-                            catch (Exception ex)
-                            {
-                                Logger.Error(ex);
-                            }
-
-                        // Check whether the plugin defines a dependency installer
-                        // ReSharper disable once InvertIf | Metadata already checked
-                        if (installerContext is not null)
-                            try
-                            {
-                                // Set the device's string resources root to its provided folder
-                                // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                                Logger.Info(
-                                    $"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                    "default root language resource context (AppPlugins)...");
-
-                                Interfacing.Plugins.SetLocalizationResourcesRoot(
-                                    Path.Join(pluginFolder, "Strings"),
-                                    $"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
-
-                                Logger.Info(
-                                    $"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
-                                    "'s localization host (IAmethystHost)...");
-
-                                // Allow the installer to use Amethyst APIs
-                                installerContext.Host =
-                                    new CoreHost($"{result.GetMetadata("Guid", $"{placeholderGuid}")}");
                             }
                             catch (Exception ex)
                             {
@@ -417,6 +406,27 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                             Path.Join(pluginFolder, "Strings"))
                     });
 
+                    if (installerContext is not null)
+                        try
+                        {
+                            Logger.Info(
+                                $"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                "default root language resource context (AppPlugins)...");
+
+                            Interfacing.Plugins.SetLocalizationResourcesRoot(
+                                Path.Join(pluginFolder, "Strings"), installerGuid);
+
+                            Logger.Info(
+                                $"Overwriting ({plugin.Metadata.Name}, {plugin.Metadata.Guid}), INSTALLER " +
+                                "'s localization host (IAmethystHost)...");
+
+                            installerContext.Host = new CoreHost(installerGuid);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error(ex);
+                        }
+
                     // Set the device's string resources root to its provided folder
                     // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
                     Logger.Info($"Registering ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
@@ -426,7 +436,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
                                 "this it's just been loaded into the core app domain...");
-                    plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
+                    await plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
 
                     Logger.Info($"Device ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
                                 $"with the device class library dll at: {pluginLocation}\n" +
@@ -469,6 +479,15 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     });
                 }
             }
+
+#if DEBUG
+            if (!AppPlugins.TrackingDevicesList.ContainsKey(DeviceStub.StubGuid))
+            {
+                var stubDevice = DeviceStub.Get("Stub Device", DeviceStub.StubGuid);
+                await stubDevice.OnLoad();
+                AppPlugins.TrackingDevicesList.Add(stubDevice.Guid, stubDevice);
+            }
+#endif
 
             // Check if we have enough plugins to run the app
             if (!AppPlugins.TrackingDevicesList.Any(x => x.Key is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY"))
@@ -646,15 +665,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     try
                     {
-                        // Prepare assembly resources
-                        var coreAssemblies =
-                            Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-                        coreAssemblies.Add(
-                            Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
-
-                        // Load the failed assembly for metadata retrieval
-                        var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
-                            .LoadFromAssemblyPath(pluginLocation);
+                        using var mlc = ModuleAssemblyLoadContext.CreateMetadataLoadContext(pluginLocation);
+                        var metadataContext = mlc.LoadFromAssemblyPath(pluginLocation);
 
                         // Find the plugin export, if exists
                         var placeholderGuid = Guid.NewGuid().ToString().ToUpper();
@@ -665,7 +677,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                         if (result?.GetMetadata<Type>("DependencyInstaller") is not null)
                             try
                             {
-                                var contextResult = new AssemblyLoadContext(placeholderGuid)
+                                var contextResult = new ModuleAssemblyLoadContext(pluginLocation)
                                     .LoadFromAssemblyPath(pluginLocation)
                                     .GetType(result.GetMetadata<Type>(
                                         "DependencyInstaller")?.FullName ?? string.Empty, true);
@@ -720,7 +732,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
                                 "this it's just been loaded into the core app domain...");
-                    plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
+                    await plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
 
                     Logger.Info($"Service ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
                                 $"with the device class library dll at: {pluginLocation}\n" +
@@ -784,6 +796,15 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     });
                 }
             }
+
+#if DEBUG
+            if (!AppPlugins.ServiceEndpointsList.ContainsKey(ServiceStub.StubGuid))
+            {
+                var stubService = ServiceStub.Get("Stub Service", ServiceStub.StubGuid);
+                await stubService.OnLoad();
+                AppPlugins.ServiceEndpointsList.Add(stubService.Guid, stubService);
+            }
+#endif
 
             // Check if we have enough plugins to run the app
             if (AppPlugins.ServiceEndpointsList.Count < 1)
@@ -910,33 +931,11 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                 return true; // Remove this invalid override!
             }
 
-            // Still here? We must be fine then, initialize the device
-            Logger.Info($"Initializing the selected override device ({overrideGuid})...");
-            Task.Run(async void () => await AppPlugins.GetDevice(overrideGuid).Device.Initialize());
             return false; // This override is OK, let's keep it
         });
 
-        foreach (var overrideGuid in AppData.Settings.OverrideDevicesGuidMap)
+        foreach (var overrideGuid in AppData.Settings.OverrideDevicesGuidMap.ToList())
         {
-            Logger.Info($"Checking if override ({overrideGuid}) exists in loaded plugins...");
-            if (!AppPlugins.TrackingDevicesList.ContainsKey(overrideGuid))
-            {
-                // This override guid is invalid or missing
-                Logger.Info($"The saved override device ({overrideGuid}) is invalid! Resetting it to NONE!");
-                AppData.Settings.OverrideDevicesGuidMap.Remove(overrideGuid);
-                continue; // Skip this one then...
-            }
-
-            Logger.Info($"Checking if override ({overrideGuid}) doesn't derive from the base device...");
-            if (AppData.Settings.TrackingDeviceGuid == overrideGuid)
-            {
-                // Already being used as the base device
-                Logger.Info($"({overrideGuid}) is already set as Base! Resetting it to NONE!");
-                AppData.Settings.OverrideDevicesGuidMap.Remove(overrideGuid);
-                continue; // Skip this one then...
-            }
-
-            // Still here? We must be fine then, initialize the device
             Logger.Info($"Initializing the selected override device ({overrideGuid})...");
             await AppPlugins.GetDevice(overrideGuid).Device.Initialize();
         }
@@ -945,15 +944,17 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         AppData.Settings.CheckSettings();
 
         // Second check and try after 3 seconds
-        _ = Task.Run(async void () =>
+        _ = Task.Run(async () =>
         {
+            await Task.Delay(3000);
+
             // The Base device
             if (!AppPlugins.BaseTrackingDevice.IsInitialized)
                 await AppPlugins.BaseTrackingDevice.Initialize();
 
             // All valid override devices
             await AppData.Settings.OverrideDevicesGuidMap
-                .Where(x => !AppPlugins.GetDevice(x).Device.IsInitialized).ToList()
+                .Where(x => AppPlugins.GetDevice(x).Device is { IsInitialized: false }).ToList()
                 .ForEachAsync(async x => await AppPlugins.GetDevice(x).Device.Initialize());
         });
 
@@ -1007,7 +1008,11 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                 // Reload & restart the waiting loop
                 if (_mainPageLoadedOnce)
-                    Dispatcher.UIThread.Post(() => OnPropertyChanged());
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        OnPropertyChanged();
+                        Context?.Refresh();
+                    });
 
                 // Reset the event
                 Shared.Events.RefreshMainWindowEvent.Reset();
@@ -1033,7 +1038,8 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         if (Directory.Exists(Path.Combine(Interfacing.ProgramLocation.DirectoryName, "Plugins")))
         {
             // Setup device change watchdog : local devices
-            var localWatcher = new FileSystemWatcher
+            _localPluginWatcher?.Dispose();
+            _localPluginWatcher = new FileSystemWatcher
             {
                 Path = Path.Combine(Interfacing.ProgramLocation.DirectoryName, "Plugins"),
                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.DirectoryName,
@@ -1043,10 +1049,10 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
             };
 
             // Add event handlers : local
-            localWatcher.Changed += OnWatcherOnChanged;
-            localWatcher.Created += OnWatcherOnChanged;
-            localWatcher.Deleted += OnWatcherOnChanged;
-            localWatcher.Renamed += OnWatcherOnChanged;
+            _localPluginWatcher.Changed += OnWatcherOnChanged;
+            _localPluginWatcher.Created += OnWatcherOnChanged;
+            _localPluginWatcher.Deleted += OnWatcherOnChanged;
+            _localPluginWatcher.Renamed += OnWatcherOnChanged;
         }
 
         // Check settings once again and save
@@ -1070,6 +1076,17 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
     {
         if (!_mainPageInitFinished) return; // Don't care
 
+        // Apply saved application theme
+        if (Application.Current is not null)
+        {
+            Application.Current.RequestedThemeVariant = AppData.Settings.AppTheme switch
+            {
+                1 => ThemeVariant.Dark,
+                2 => ThemeVariant.Light,
+                _ => ThemeVariant.Default
+            };
+        }
+
         // Execute the handler
         MainGrid_LoadedHandler();
 
@@ -1078,7 +1095,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         // Show the testing notice
         if (!_mainPageLoadedOnce && !Debugger.IsAttached)
-            new ContentDialog()
+            _ = new ContentDialog()
             {
                 DefaultButton = ContentDialogButton.Close,
                 IsPrimaryButtonEnabled = false,
@@ -1118,30 +1135,26 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         _mainPageLoadedOnce = true;
     }
 
+    private SolidColorBrush ResolveThemeBrush(string key)
+    {
+        if (this.TryFindResource(key, ActualThemeVariant, out var result))
+        {
+            if (result is SolidColorBrush scb) return scb;
+            if (result is ISolidColorBrush iscb) return new SolidColorBrush(iscb.Color);
+            if (result is Color c) return new SolidColorBrush(c);
+        }
+
+        return new SolidColorBrush(Colors.Gray);
+    }
+
     private void MainWindow_ActualThemeChanged(object o, EventArgs eventArgs)
     {
         Interfacing.ActualTheme = NavView.ActualThemeVariant;
 
-        Shared.Main.AttentionBrush =
-            new SolidColorBrush(
-                this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1) ?
-                    (result1 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua :
-                    Colors.HotPink);
-
-        Shared.Main.NeutralBrush =
-            new SolidColorBrush(this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2) ?
-                (result2 as ImmutableSolidColorBrush)?.Color ?? Colors.Aqua :
-                Colors.HotPink);
-
-        Shared.Main.CriticalBrush =
-            this.TryFindResource("SystemFillColorCriticalBrush", ActualThemeVariant, out var result3) ?
-                (result3 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
-
-        Shared.Main.PrimaryBrush =
-            this.TryFindResource("TextFillColorPrimaryBrush", ActualThemeVariant, out var result4) ?
-                (result4 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
+        Shared.Main.AttentionBrush = ResolveThemeBrush("SystemFillColorAttentionBrush");
+        Shared.Main.NeutralBrush = ResolveThemeBrush("SystemFillColorNeutralBrush");
+        Shared.Main.CriticalBrush = ResolveThemeBrush("SystemFillColorCriticalBrush");
+        Shared.Main.PrimaryBrush = ResolveThemeBrush("TextFillColorPrimaryBrush");
 
         // Request page reloads
         Shared.Events.RequestInterfaceReload();
@@ -1157,12 +1170,14 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Devices.DevicesJointsValid = true;
 
         OnPropertyChanged(); // Reload all
+        Context?.Refresh();
         ReloadNavigationIcons();
     }
 
     private void MainGrid_LoadedHandler()
     {
         OnPropertyChanged(); // All
+        Context?.Refresh();
         ReloadNavigationIcons();
     }
 
@@ -1310,6 +1325,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         // Dismiss the current tip
         Shared.TeachingTips.MainPage.InitializerTeachingTip.IsOpen = false;
+        Interfacing.IsNuxPending = false;
 
         // Just dismiss the tip
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
@@ -1341,25 +1357,10 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         if (!_mainPageInitFinished) return; // Don't care
         Interfacing.ActualTheme = NavView.ActualThemeVariant;
 
-        Shared.Main.AttentionBrush =
-            this.TryFindResource("SystemFillColorAttentionBrush", ActualThemeVariant, out var result1) ?
-                (result1 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
-
-        Shared.Main.NeutralBrush =
-            this.TryFindResource("SystemFillColorNeutralBrush", ActualThemeVariant, out var result2) ?
-                (result2 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
-
-        Shared.Main.CriticalBrush =
-            this.TryFindResource("SystemFillColorCriticalBrush", ActualThemeVariant, out var result3) ?
-                (result3 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
-
-        Shared.Main.PrimaryBrush =
-            this.TryFindResource("TextFillColorPrimaryBrush", ActualThemeVariant, out var result4) ?
-                (result4 as SolidColorBrush) ?? new SolidColorBrush(Colors.Aqua) :
-                new SolidColorBrush(Colors.HotPink);
+        Shared.Main.AttentionBrush = ResolveThemeBrush("SystemFillColorAttentionBrush");
+        Shared.Main.NeutralBrush = ResolveThemeBrush("SystemFillColorNeutralBrush");
+        Shared.Main.CriticalBrush = ResolveThemeBrush("SystemFillColorCriticalBrush");
+        Shared.Main.PrimaryBrush = ResolveThemeBrush("TextFillColorPrimaryBrush");
 
         // NavView doesn't load any page by default, so load home page
         NavView.SelectedItem = NavView.MenuItems[0];
@@ -1369,9 +1370,14 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // here to load the home page.
         Shared.Main.NavigateToPage("general", new EntranceNavigationTransitionInfo());
 
+        // Pre-warm the Settings page while idle so the first switch to Settings doesn't stutter
+        Dispatcher.UIThread.Post(() => _pageFactory.GetPage(typeof(Pages.Settings)), DispatcherPriority.ContextIdle);
+
         // Show the startup tour teachingtip
         if (!AppData.Settings.FirstTimeTourShown && !Debugger.IsAttached)
         {
+            Interfacing.IsNuxPending = true;
+
             // Play a sound
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
 
@@ -1552,7 +1558,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                 await ShutdownController.ExecuteAllTasks();
 
                 // Mark as mostly done
-                Interfacing.IsExitPending = true;
+                Interfacing.IsExitHandled = true;
                 break;
             }
         }
@@ -1606,6 +1612,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         // Dismiss the current tip
         Shared.TeachingTips.MainPage.InitializerTeachingTip.IsOpen = false;
+        Interfacing.IsNuxPending = false;
 
         // Just dismiss the tip
         Shared.Main.InterfaceBlockerGrid.Opacity = 0.0;
@@ -1623,6 +1630,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         // Dismiss the current tip
         EndingTeachingTip.IsOpen = false;
+        Interfacing.IsNuxPending = false;
         await Task.Delay(200);
 
         // Unblock the interface
@@ -1643,23 +1651,40 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         Shared.Main.EulaFlyout.Hide();
     }
 
+    private void InfoBar_OnCloseButtonClick(InfoBar sender, EventArgs args)
+    {
+        if (Context?.Notice is not null)
+            Context.Notice.IsOpen = false;
+    }
+
     private void TitleBarHost_OnPointerPressed(object sender, PointerPressedEventArgs e)
     {
-        Shared.Main.Window.BeginMoveDrag(e);
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.ClickCount == 2)
+        {
+            MaximizeButton_OnClick(sender, e);
+            return;
+        }
+
+        Shared.Main.Window?.BeginMoveDrag(e);
     }
 
     private void CloseButton_OnClick(object sender, RoutedEventArgs e)
     {
-        Shared.Main.Window.Close();
+        Shared.Main.Window?.Close();
     }
 
     private void MaximizeButton_OnClick(object sender, RoutedEventArgs e)
     {
-        Shared.Main.Window.WindowState = Shared.Main.Window.WindowState is WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+        if (Shared.Main.Window is null) return;
+        Shared.Main.Window.WindowState = Shared.Main.Window.WindowState is WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
     }
 
     private void MinimizeButton_OnClick(object sender, RoutedEventArgs e)
     {
+        if (Shared.Main.Window is null) return;
         Shared.Main.Window.WindowState = WindowState.Minimized;
     }
 }

@@ -1,0 +1,12 @@
+﻿[submodule "Plugins/plugin_OpenVR/vendor/openvr"]
+	path = Plugins/plugin_OpenVR/vendor/openvr
+	url = https://github.com/ValveSoftware/openvr
+[submodule "Plugins/plugin_OpenVR/vendor/minhook"]
+	path = Plugins/plugin_OpenVR/vendor/minhook
+	url = https://github.com/KimihikoAkayasaki/minhook
+[submodule "Plugins/plugin_OpenVR/vendor/capnp"]
+	path = Plugins/plugin_OpenVR/vendor/capnp
+	url = https://github.com/capnproto/capnproto
+[submodule "Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net"]
+	path = Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net
+	url = https://github.com/meruune/NiWrapper.Net

@@ -3,62 +3,270 @@ name: Check-Build
 on: [push]
 
 jobs:
+  build-native-openvr:
+    name: Build OpenVR C++ driver (${{ matrix.os }} • ${{ matrix.preset }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            preset: x64-release
+            triplet: x64-windows-static
+            vcpkgPkgs: "capnproto minhook"
+            use_hooks: "ON"
+          - os: windows-latest
+            preset: x64-release-nohooks
+            triplet: x64-windows-static
+            vcpkgPkgs: "capnproto"
+            use_hooks: "OFF"
+          - os: ubuntu-latest
+            preset: linux-x64-release
+            triplet: x64-linux
+            vcpkgPkgs: "capnproto"
+            use_hooks: "OFF"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Set up Ninja (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Set up Ninja (cross-platform)
+        uses: seanmiddleditch/gha-setup-ninja@v4
+
+      - name: Set up MSVC developer command prompt (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Set up CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Set up vcpkg
+        id: runvcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: 0d9d4684352ba8de70bdf251c6fc9a3c464fa12b
+
+      - name: Install vcpkg packages (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $triplet = '${{ matrix.triplet }}'
+          $pkgsRaw = '${{ matrix.vcpkgPkgs }}'
+          $pkgs = $pkgsRaw -split '\s+' | Where-Object { $_ -and $_.Trim().Length -gt 0 }
+          [string[]]$vcpkgArgs = @()
+          foreach ($p in $pkgs) { $vcpkgArgs += ("$($p.Trim()):$triplet") }
+          if ($vcpkgArgs.Count -gt 0) { & "$env:VCPKG_ROOT\vcpkg.exe" install @vcpkgArgs }
+
+      - name: Install vcpkg packages (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          triplet='${{ matrix.triplet }}'
+          pkgs='${{ matrix.vcpkgPkgs }}'
+          args=""
+          for p in $pkgs; do args+="$p:$triplet "; done
+          "$VCPKG_ROOT/vcpkg" install $args
+
+      - name: Configure (CMake preset)
+        working-directory: ${{ github.workspace }}/Plugins/plugin_OpenVR
+        run: >-
+          cmake
+          --preset "${{ matrix.preset }}"
+          -DCMAKE_TOOLCHAIN_FILE="${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake"
+          -DUSE_HOOKS=${{ matrix.use_hooks }}
+
+      - name: Build (CMake preset)
+        working-directory: ${{ github.workspace }}/Plugins/plugin_OpenVR
+        run: cmake --build "out/build/${{ matrix.preset }}" --parallel
+
+      - name: Upload driver pack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openvr_driver_${{ matrix.preset }}_${{ runner.os }}
+          path: |
+            Plugins/plugin_OpenVR/out/build/${{ matrix.preset }}/driver_Amethyst/Pack/**
+          if-no-files-found: error
+
+  build-native-nite:
+    name: Build NiWrapper native libs (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          lfs: true
+
+      - name: Install tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y patchelf cmake build-essential
+
+      - name: Set up Ninja (Windows)
+        if: runner.os == 'Windows'
+        uses: seanmiddleditch/gha-setup-ninja@v4
+
+      - name: Set up MSVC developer command prompt (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build NiWrapper & NiWrapper_NiTE (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ROOT="Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net"
+          patchelf --set-soname libOpenNI2.so --force-rpath --set-rpath '$ORIGIN' "$ROOT/vendor/OpenNI/Redist/libOpenNI2.so"
+          patchelf --set-soname libNiTE2.so --force-rpath --set-rpath '$ORIGIN' "$ROOT/vendor/NiTE/Redist/libNiTE2.so"
+
+          cmake -S "$ROOT/NiWrapper" -B "$ROOT/NiWrapper/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$ROOT/NiWrapper/build" --parallel
+
+          cmake -S "$ROOT/NiWrapper_NiTE" -B "$ROOT/NiWrapper_NiTE/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$ROOT/NiWrapper_NiTE/build" --parallel
+
+          mkdir -p /tmp/nite_verify
+          cp "$ROOT/vendor/OpenNI/Redist/libOpenNI2.so" /tmp/nite_verify/
+          cp "$ROOT/vendor/NiTE/Redist/libNiTE2.so" /tmp/nite_verify/
+          cp "$ROOT/NiWrapper/build/libNiWrapper.so" /tmp/nite_verify/
+          cp "$ROOT/NiWrapper_NiTE/build/libNiWrapper_NiTE.so" /tmp/nite_verify/
+          cd /tmp
+          ! env -u LD_LIBRARY_PATH ldd /tmp/nite_verify/libNiWrapper.so | grep "not found"
+          ! env -u LD_LIBRARY_PATH ldd /tmp/nite_verify/libNiWrapper_NiTE.so | grep "not found"
+          ! env -u LD_LIBRARY_PATH ldd /tmp/nite_verify/libNiTE2.so | grep "not found"
+
+      - name: Build NiWrapper & NiWrapper_NiTE (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          $ROOT = "Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net"
+          cmake -S "$ROOT/NiWrapper" -B "$ROOT/NiWrapper/build" -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$ROOT/NiWrapper/build" --parallel
+
+          cmake -S "$ROOT/NiWrapper_NiTE" -B "$ROOT/NiWrapper_NiTE/build" -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$ROOT/NiWrapper_NiTE/build" --parallel
+
+      - name: Upload Linux NiWrapper artifacts
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nite_native_linux
+          path: |
+            Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/NiWrapper/build/libNiWrapper.so
+            Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/NiWrapper_NiTE/build/libNiWrapper_NiTE.so
+            Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/vendor/OpenNI/Redist/libOpenNI2.so
+            Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/vendor/NiTE/Redist/libNiTE2.so
+          if-no-files-found: error
+
+      - name: Upload Windows NiWrapper artifacts
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nite_native_windows
+          path: |
+            Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/NiWrapper/build/NiWrapper.dll
+            Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/NiWrapper_NiTE/build/NiWrapper_NiTE.dll
+          if-no-files-found: error
+
+  build-kinect-plugins:
+    name: Build Windows Kinect SDK plugins
+    runs-on: windows-latest
+    env:
+      KINECTSDK10_DIR: ${{ github.workspace }}\KinectSDK-v1.8\AttachedContainer\SDK18\Microsoft SDKs\Kinect\v1.8\
+      KINECTSDK20_DIR: D:\Microsoft SDKs\Kinect\v2.0_1409\
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install Kinect SDK 1.8 & 2.0
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force KinectSDK-v1.8 | Out-Null
+          Invoke-WebRequest "https://download.microsoft.com/download/E/1/D/E1DEC243-0389-4A23-87BF-F47DE869FC1A/KinectSDK-v1.8-Setup.exe" -OutFile KinectSDK-v1.8-Setup.exe
+          & "C:\Program Files (x86)\WiX Toolset v3.14\bin\dark.exe" KinectSDK-v1.8-Setup.exe -x KinectSDK-v1.8
+          Start-Process msiexec -ArgumentList "/a ${{ github.workspace }}\KinectSDK-v1.8\AttachedContainer\KinectSDK-v1.8-x64.msi /qn TARGETDIR=${{ github.workspace }}\KinectSDK-v1.8\AttachedContainer\SDK18" -Wait -NoNewWindow
+
+          New-Item -ItemType Directory -Force KinectSDK-v2.0 | Out-Null
+          Invoke-WebRequest "https://download.microsoft.com/download/F/2/D/F2D1012E-3BC6-49C5-B8B3-5ACFF58AF7B8/KinectSDK-v2.0_1409-Setup.exe" -OutFile KinectSDK-v2.0-Setup.exe
+          & "C:\Program Files (x86)\WiX Toolset v3.14\bin\dark.exe" KinectSDK-v2.0-Setup.exe -x KinectSDK-v2.0
+          Start-Process msiexec -ArgumentList "/a ${{ github.workspace }}\KinectSDK-v2.0\AttachedContainer\KinectSDK-v2.0_1409-x64.msi /passive /qn" -Wait -NoNewWindow
+
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Publish plugin_Kinect360
+        run: msbuild Plugins\plugin_Kinect360\plugin_Kinect360 /restore /p:Platform=x64 /p:PlatformTarget=x64 /p:Configuration=Release /p:RuntimeIdentifier=win-x64 /t:Publish /p:PublishProfile=Plugins\plugin_Kinect360\plugin_Kinect360\Properties\PublishProfiles\FolderProfile.pubxml
+
+      - name: Publish plugin_KinectOne
+        run: msbuild Plugins\plugin_KinectOne\plugin_KinectOne /restore /p:Platform=x64 /p:PlatformTarget=x64 /p:Configuration=Release /p:RuntimeIdentifier=win-x64 /t:Publish /p:PublishProfile=Plugins\plugin_KinectOne\plugin_KinectOne\Properties\PublishProfiles\FolderProfile.pubxml
+
+      - name: Upload plugin_Kinect360 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: win_plugin_Kinect360
+          path: Plugins/plugin_Kinect360/plugin_Kinect360/bin/Release/Publish/**
+          if-no-files-found: error
+
+      - name: Upload plugin_KinectOne artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: win_plugin_KinectOne
+          path: Plugins/plugin_KinectOne/plugin_KinectOne/bin/Release/Publish/**
+          if-no-files-found: error
+
   build-publish:
+    name: Build & Package AME2 Releases
+    needs: [build-native-openvr, build-native-nite, build-kinect-plugins]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
+          lfs: true
 
-      - name: Download and extract plugins - [any]
-        shell: pwsh
-        run: |
-          $plugins = @(
-            "plugin_Kinect360NiTE",
-            "plugin_OpenVR"
-          )
+      - name: Download OpenVR drivers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: openvr_driver_*
+          path: Plugins/plugin_OpenVR/drivers
+          merge-multiple: true
 
-          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          New-Item -ItemType Directory -Force -Path Plugins_ANY | Out-Null
+      - name: Download NiWrapper native libs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: nite_native_*
+          path: Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net
+          merge-multiple: true
 
-          foreach ($plugin in $plugins) {
-            Write-Host "Downloading $plugin ..."
-            gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts ame2-latest
+      - name: Download Windows Kinect360 plugin
+        uses: actions/download-artifact@v4
+        with:
+          name: win_plugin_Kinect360
+          path: Plugins/plugin_Kinect360/plugin_Kinect360/bin/Release/Publish
 
-            Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
-              $dest = "Plugins_ANY/$plugin"
-              New-Item -ItemType Directory -Force -Path $dest | Out-Null
-              Expand-Archive -Path $_.FullName -DestinationPath $dest -Force
-              Remove-Item $_.FullName
-            }
-          }
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Download and extract plugins - [windows]
-        shell: pwsh
-        run: |
-          $plugins = @(
-            "plugin_Kinect360",
-            "plugin_KinectOne",
-            "plugin_owoTrackVR",
-            "plugin_PSMoveService"
-          )
-
-          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          New-Item -ItemType Directory -Force -Path Plugins_WINDOWS | Out-Null
-
-          foreach ($plugin in $plugins) {
-            Write-Host "Downloading $plugin ..."
-            gh release download --repo "KinectToVR/$plugin" --pattern "*.zip" --dir artifacts ame-latest
-
-            Get-ChildItem artifacts -Filter *.zip | ForEach-Object {
-              $dest = "Plugins_WINDOWS/$plugin"
-              New-Item -ItemType Directory -Force -Path $dest | Out-Null
-              Expand-Archive -Path $_.FullName -DestinationPath $dest -Force
-              Remove-Item $_.FullName
-            }
-          }
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download Windows KinectOne plugin
+        uses: actions/download-artifact@v4
+        with:
+          name: win_plugin_KinectOne
+          path: Plugins/plugin_KinectOne/plugin_KinectOne/bin/Release/Publish
 
       - name: Inject build commit hash
         shell: pwsh
@@ -66,32 +274,31 @@ jobs:
           (Get-Content Amethyst/Classes/AppData.cs) -replace 'AZ_BUILD_NUMBER', $env:GITHUB_SHA | Set-Content Amethyst/Classes/AppData.cs
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
 
-      - name: Restore and build (publish) - Linux
+      - name: Publish & Pack - Linux
+        shell: pwsh
         run: |
-          dotnet publish Amethyst.Desktop `
+          dotnet publish Amethyst.Desktop/Amethyst.Desktop.csproj `
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
             /p:RuntimeIdentifier=linux-x64 /p:SelfContained=true /p:PublishDir=bin/Release/linux
 
-          Copy-Item -Path "Plugins_ANY" -Destination "Amethyst.Desktop/bin/Release/linux/Plugins" -Recurse
-          
-          cd Amethyst.Desktop/bin/Release/linux/
-          7z a AME2-$(Get-Date -Format 'yyyyMMdd')-LINUX.zip *
+          Push-Location Amethyst.Desktop/bin/Release/linux
+          7z a "AME2-$(Get-Date -Format 'yyyyMMdd')-LINUX.zip" *
+          Pop-Location
 
-      - name: Restore and build (publish) - Windows
+      - name: Publish & Pack - Windows
+        shell: pwsh
         run: |
-          dotnet publish Amethyst.Desktop `
+          dotnet publish Amethyst.Desktop/Amethyst.Desktop.csproj `
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
             /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishDir=bin/Release/windows
 
-          Copy-Item -Path "Plugins_ANY" -Destination "Amethyst.Desktop/bin/Release/windows/Plugins" -Recurse
-          Copy-Item -Path "Plugins_WINDOWS" -Destination "Amethyst.Desktop/bin/Release/windows/Plugins" -Recurse
-          
-          cd Amethyst.Desktop/bin/Release/windows/
-          7z a AME2-$(Get-Date -Format 'yyyyMMdd')-WINDOWS.zip *
+          Push-Location Amethyst.Desktop/bin/Release/windows
+          7z a "AME2-$(Get-Date -Format 'yyyyMMdd')-WINDOWS.zip" *
+          Pop-Location
 
       - name: Upload artifacts
         uses: "marvinpinto/action-automatic-releases@latest"
@@ -103,3 +310,11 @@ jobs:
           files: |
             ./Amethyst.Desktop/bin/Release/linux/AME2-*-LINUX.zip
             ./Amethyst.Desktop/bin/Release/windows/AME2-*-WINDOWS.zip
+
+      - uses: geekyeggo/delete-artifact@v5
+        with:
+          failOnError: false
+          name: |
+            openvr_driver_*
+            nite_native_*
+            win_plugin_*

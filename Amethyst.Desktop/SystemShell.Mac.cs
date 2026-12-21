@@ -40,59 +40,86 @@ public class SystemShellMac : ISystemShell
         OpenFolderAndSelectItem(path.LocalPath);
     }
 
-    [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
+    [DllImport("/usr/lib/libobjc.A.dylib")]
     private static extern IntPtr objc_getClass(string name);
 
-    [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
-    private static extern IntPtr objc_msgSend(IntPtr receiver, IntPtr selector, string arg);
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+    private static extern IntPtr objc_msgSend_string(IntPtr receiver, IntPtr selector, string arg);
 
-    [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+    private static extern IntPtr objc_msgSend_ptr(IntPtr receiver, IntPtr selector, IntPtr arg);
+
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+    private static extern IntPtr objc_msgSend_u64_ptr(IntPtr receiver, IntPtr selector, ulong arg1, IntPtr arg2);
+
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
     private static extern IntPtr objc_msgSend(IntPtr receiver, IntPtr selector);
 
-    [DllImport("/System/Library/Frameworks/AppKit.framework/AppKit")]
+    [DllImport("/usr/lib/libobjc.A.dylib", EntryPoint = "objc_msgSend")]
+    private static extern nuint objc_msgSend_nuint(IntPtr receiver, IntPtr selector);
+
+    [DllImport("/usr/lib/libobjc.A.dylib")]
     private static extern IntPtr sel_registerName(string selectorName);
 
-    // Helper to call AppKit’s NSWorkspace.sharedWorkspace.iconForFile:
+    // Helper to call AppKit's NSWorkspace.sharedWorkspace.iconForFile:
     public Bitmap GetFileIcon(string path)
     {
-        if (string.IsNullOrEmpty(path))
-            throw new ArgumentNullException(nameof(path));
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            return null;
 
-        // Equivalent Objective-C:
-        // NSImage* image = [[NSWorkspace sharedWorkspace] iconForFile:path];
-        var nsWorkspaceClass = objc_getClass("NSWorkspace");
-        var sharedSel = sel_registerName("sharedWorkspace");
-        var iconForFileSel = sel_registerName("iconForFile:");
-        var tiffSel = sel_registerName("TIFFRepresentation");
+        try
+        {
+            // NSString* nsPath = [NSString stringWithUTF8String:path];
+            var nsStringClass = objc_getClass("NSString");
+            var strWithUtf8Sel = sel_registerName("stringWithUTF8String:");
+            var nsPath = objc_msgSend_string(nsStringClass, strWithUtf8Sel, path);
+            if (nsPath == IntPtr.Zero) return null;
 
-        var sharedWorkspace = objc_msgSend(nsWorkspaceClass, sharedSel);
-        var nsImage = objc_msgSend(sharedWorkspace, iconForFileSel, path);
+            // NSImage* image = [[NSWorkspace sharedWorkspace] iconForFile:nsPath];
+            var nsWorkspaceClass = objc_getClass("NSWorkspace");
+            var sharedSel = sel_registerName("sharedWorkspace");
+            var iconForFileSel = sel_registerName("iconForFile:");
+            var tiffSel = sel_registerName("TIFFRepresentation");
 
-        if (nsImage == IntPtr.Zero)
-            throw new FileNotFoundException($"Could not get icon for {path}");
+            var sharedWorkspace = objc_msgSend(nsWorkspaceClass, sharedSel);
+            var nsImage = objc_msgSend_ptr(sharedWorkspace, iconForFileSel, nsPath);
+            if (nsImage == IntPtr.Zero) return null;
 
-        var tiffData = objc_msgSend(nsImage, tiffSel);
-        if (tiffData == IntPtr.Zero)
-            throw new InvalidOperationException("Failed to get TIFF representation.");
+            var tiffData = objc_msgSend(nsImage, tiffSel);
+            if (tiffData == IntPtr.Zero) return null;
 
-        // Read NSData* bytes
-        var tiffBytes = NSDataToBytes(tiffData);
-        using var ms = new MemoryStream(tiffBytes);
-        return new Bitmap(ms);
+            // Convert TIFF NSData -> PNG NSData via NSBitmapImageRep (SkiaSharp cannot decode TIFF)
+            // NSBitmapImageFileTypePNG = 4
+            var bitmapRepClass = objc_getClass("NSBitmapImageRep");
+            var imageRepWithDataSel = sel_registerName("imageRepWithData:");
+            var repUsingTypeSel = sel_registerName("representationUsingType:properties:");
+
+            var bitmapRep = objc_msgSend_ptr(bitmapRepClass, imageRepWithDataSel, tiffData);
+            if (bitmapRep == IntPtr.Zero) return null;
+
+            var pngData = objc_msgSend_u64_ptr(bitmapRep, repUsingTypeSel, 4UL, IntPtr.Zero);
+            if (pngData == IntPtr.Zero) return null;
+
+            var pngBytes = NSDataToBytes(pngData);
+            if (pngBytes.Length == 0) return null;
+
+            using var ms = new MemoryStream(pngBytes);
+            return new Bitmap(ms);
+        }
+        catch
+        {
+            return null;
+        }
     }
-
-    // Extract raw bytes from an NSData*
-    [DllImport("/System/Library/Frameworks/Foundation.framework/Foundation")]
-    private static extern IntPtr objc_msgSend(IntPtr receiver, IntPtr selector, out IntPtr length);
 
     private static byte[] NSDataToBytes(IntPtr nsData)
     {
         var bytesSel = sel_registerName("bytes");
         var lengthSel = sel_registerName("length");
-        objc_msgSend(nsData, lengthSel, out var length);
-        var len = length.ToInt64();
-        if (len == 0) return [];
+        var len = (long)objc_msgSend_nuint(nsData, lengthSel);
+        if (len <= 0) return [];
         var bytes = objc_msgSend(nsData, bytesSel);
+        if (bytes == IntPtr.Zero) return [];
         var buffer = new byte[len];
         Marshal.Copy(bytes, buffer, 0, (int)len);
         return buffer;
@@ -177,8 +204,8 @@ public class SystemShellMac : ISystemShell
         try
         {
             // Use POSIX getpwuid / kinfo_proc via sysctl if you need more detail.
-            // Here we use 'ps -o uid=' as a simple approach.
-            var psi = new ProcessStartInfo { FileName = "ps", Arguments = $"-o uid= -p {process.Id}", RedirectStandardOutput = true, UseShellExecute = false };
+            // Here we use 'ps -o euid=' to inspect effective UID.
+            var psi = new ProcessStartInfo { FileName = "ps", Arguments = $"-o euid= -p {process.Id}", RedirectStandardOutput = true, UseShellExecute = false };
             using var ps = Process.Start(psi);
             if (ps == null) return false;
             var uidStr = ps.StandardOutput.ReadToEnd().Trim();

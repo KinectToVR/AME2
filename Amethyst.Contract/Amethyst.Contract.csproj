@@ -14,7 +14,7 @@
     <Authors>K2VR</Authors>
     <Company>K2VR</Company>
     <PackageTags>Amethyst;K2VR;KinectToVR;VR;OpenVR;Fullbody Tracking</PackageTags>
-    <Description>This client class library lets you export your plugin library for Amethyst (AME2) with MEF. Compatible with dotnet. Contains additional functions and helper classes to make plugin developmnet easier.</Description>
+    <Description>This client class library lets you export your plugin library for Amethyst (AME2) with MEF. Compatible with dotnet. Contains additional functions and helper classes to make plugin development easier.</Description>
     <PackageIcon>ktvr.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RequireLicenseAcceptance>true</RequireLicenseAcceptance>
@@ -24,10 +24,7 @@
   
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.3.2"/>
-    <PackageReference Include="Avalonia.Labs.Controls" Version="11.3.1"/>
-    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="11.3.2"/>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="Splat" Version="16.2.1"/>
+    <PackageReference Include="SkiaSharp" Version="2.88.9"/>
   </ItemGroup>
 
   <ItemGroup>

@@ -101,8 +101,8 @@ public interface ITrackingDevice
     bool IsAppOrientationSupported { get; }
 
     /// <summary>
-    ///     Settings UI root / MUST BE OF TYPE Avalonia.Controls.UserControl
-    ///     Return new() of your implemented Page, and that's basically it!
+    ///     Settings UI root / MUST BE OF TYPE Avalonia.Controls.Control
+    ///     Return your implemented Control/UserControl, and that's basically it!
     /// </summary>
     object SettingsInterfaceRoot { get; }
 
@@ -164,8 +164,8 @@ public interface ITrackingDevice
 public interface IServiceEndpoint
 {
     /// <summary>
-    ///     Settings UI root / MUST BE OF TYPE Microsoft.UI.Xaml.Controls.Page
-    ///     Return new() of your implemented Page, and that's basically it!
+    ///     Settings UI root / MUST BE OF TYPE Avalonia.Controls.Control
+    ///     Return your implemented Control/UserControl, and that's basically it!
     /// </summary>
     object SettingsInterfaceRoot { get; }
 
@@ -466,7 +466,7 @@ public interface IAmethystHost
     bool SetLocalizationResourcesRoot(string path);
 
     /// <summary>
-    ///     Show a Windows toast notification
+    ///     Show a desktop toast notification
     /// </summary>
     void DisplayToast((string Title, string Text) message);
 
@@ -588,8 +588,8 @@ public interface IDependencyInstaller
 public interface ICoreSetupData
 {
     /// <summary>
-    ///     The icon that will be show during on-boarding setup
-    ///     Note: MUST BE OF Microsoft.UI.Xaml.Controls.IconElement
+    ///     The icon that will be shown during on-boarding setup
+    ///     Note: MUST BE OF Avalonia.Controls.Control (e.g. PathIcon)
     ///     Note: This icon will be auto-scaled, keep it high-res
     /// </summary>
     object PluginIcon { get; }

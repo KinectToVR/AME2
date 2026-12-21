@@ -16,13 +16,17 @@ public partial class LargeDialog : UserControl
         AvaloniaProperty.Register<LargeDialog, Control>(nameof(Child));
 
     private DialogHost _host;
+    private CancellationTokenSource _hideCts;
 
     public LargeDialog()
     {
         InitializeComponent();
     }
 
-    private OverlayLayer OverlayLayer => OverlayLayer.GetOverlayLayer(TopLevel.GetTopLevel(Shared.Main.Window)!);
+    private OverlayLayer OverlayLayer =>
+        Shared.Main.Window is not null && TopLevel.GetTopLevel(Shared.Main.Window) is { } topLevel
+            ? OverlayLayer.GetOverlayLayer(topLevel)
+            : null;
 
     public Control Child
     {
@@ -33,21 +37,35 @@ public partial class LargeDialog : UserControl
     private void InputElement_OnKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
             Hide();
+        }
     }
 
     public void Show()
     {
-        ContentBorder.Child = Child;
-        
-        _host ??= new DialogHost();
-        _host.Content = this;
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            _hideCts?.Cancel();
+            _hideCts?.Dispose();
+            _hideCts = null;
 
-        OverlayLayer.Children?.Add(_host);
+            var overlay = OverlayLayer;
+            if (overlay is null) return;
 
-        if (!IsLoaded) return; // Already shown once?
-        Dispatcher.UIThread.Invoke(() => Opacity = 1.0);
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
+            ContentBorder.Child = Child;
+
+            _host ??= new DialogHost();
+            _host.Content = this;
+
+            if (!overlay.Children.Contains(_host))
+                overlay.Children.Add(_host);
+
+            Opacity = 1.0;
+            Focus();
+            AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
+        });
     }
 
     public void Hide()
@@ -55,13 +73,25 @@ public partial class LargeDialog : UserControl
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
         Dispatcher.UIThread.Invoke(async void () =>
         {
-            Opacity = 0.0;
-            await Task.Delay(200);
-            
-            ContentBorder.Child = null;
+            _hideCts?.Cancel();
+            _hideCts?.Dispose();
+            var cts = _hideCts = new CancellationTokenSource();
 
-            if (_host is null) return;
-            OverlayLayer.Children?.Remove(_host);
+            Opacity = 0.0;
+            try
+            {
+                await Task.Delay(200, cts.Token);
+            }
+            catch (TaskCanceledException)
+            {
+                return;
+            }
+
+            if (cts.IsCancellationRequested) return;
+
+            ContentBorder.Child = null;
+            if (_host is not null)
+                OverlayLayer?.Children.Remove(_host);
         });
     }
 
@@ -73,5 +103,6 @@ public partial class LargeDialog : UserControl
     private void Control_OnLoaded(object sender, RoutedEventArgs e)
     {
         Opacity = 1.0;
+        Focus();
     }
 }

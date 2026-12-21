@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
@@ -428,14 +428,8 @@ public class SetupPlugin : INotifyPropertyChanged
     {
         try
         {
-            // Prepare assembly resources
-            var coreAssemblies =
-                Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-            coreAssemblies.Add(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
-
-            // Load the failed assembly for metadata retrieval
-            var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
-                .LoadFromAssemblyPath(pluginAssembly);
+            using var mlc = ModuleAssemblyLoadContext.CreateMetadataLoadContext(pluginAssembly);
+            var metadataContext = mlc.LoadFromAssemblyPath(pluginAssembly);
 
             // Prepare a null context for instantiation
             ICoreSetupData coreSetupDataContext = null;
@@ -446,11 +440,13 @@ public class SetupPlugin : INotifyPropertyChanged
             var result = metadataContext.ExportedTypes.FirstOrDefault(x => x.CustomAttributes
                 .Any(export => export.ConstructorArguments.FirstOrDefault().Value?.ToString() is "Guid"));
 
+            var pluginAlc = new ModuleAssemblyLoadContext(pluginAssembly);
+
             // Check whether the plugin defines a setup data element
             if (result?.GetMetadata<Type>("CoreSetupData") is not null)
                 try
                 {
-                    var contextResult = new AssemblyLoadContext(placeholderGuid)
+                    var contextResult = pluginAlc
                         .LoadFromAssemblyPath(pluginAssembly)
                         .GetType(result.GetMetadata<Type>(
                             "CoreSetupData")?.FullName ?? string.Empty, true);
@@ -468,7 +464,7 @@ public class SetupPlugin : INotifyPropertyChanged
             if (result.GetMetadata<Type>("DependencyInstaller") is not null)
                 try
                 {
-                    var contextResult = new AssemblyLoadContext(placeholderGuid)
+                    var contextResult = pluginAlc
                         .LoadFromAssemblyPath(pluginAssembly)
                         .GetType(result.GetMetadata<Type>(
                             "DependencyInstaller")?.FullName ?? string.Empty, true);

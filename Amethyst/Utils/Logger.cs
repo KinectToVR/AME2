@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
@@ -113,12 +113,12 @@ public static partial class Logger
     {
         if (Design.IsDesignMode) return;
 
-        LogFilePath = filePath == "" ?
-            $"{Assembly.GetCallingAssembly().GetName()}" +
+        LogFilePath = string.IsNullOrEmpty(filePath) ?
+            $"{Assembly.GetCallingAssembly().GetName().Name}" +
             $"_{DateTime.Now:yyyyMMdd-HHmmss.ffffff}.log" :
             filePath;
 
-        LogFilePath = Path.GetFullPath(filePath);
+        LogFilePath = Path.GetFullPath(LogFilePath);
         var dir = Path.GetFullPath(Path.GetDirectoryName(LogFilePath) ?? string.Empty);
 
         var loggingPathDidntExist = false;

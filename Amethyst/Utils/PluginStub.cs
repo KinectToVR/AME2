@@ -2,18 +2,64 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Numerics;
 using Amethyst.Contract;
+using Amethyst.Installer.ViewModels;
 using Amethyst.Models;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using FluentIcons.Avalonia;
+using FluentIcons.Common;
 using TrackingDevice = Amethyst.Models.TrackingDevice;
 
 namespace Amethyst.Utils;
 
+internal sealed class StubSetupData(Type pluginType, Symbol iconSymbol) : ICoreSetupData
+{
+    public object PluginIcon => new SymbolIcon { Symbol = iconSymbol };
+    public string GroupName => string.Empty;
+    public Type PluginType => pluginType;
+}
+
 public class DeviceStub : ITrackingDevice
 {
-    public static TrackingDevice Get(string guid) =>
-        new(guid, guid.Replace(" ", "-").ToUpper(), "", new Version(), new DeviceStub());
+    public const string StubGuid = "K2VRTEAM-AME2-APII-DVCE-STUBDEVICE";
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+    private static readonly (TrackedJointType Role, Vector3 BasePos)[] DefaultSkeleton =
+    [
+        (TrackedJointType.JointHead, new Vector3(0f, 0.55f, 2.4f)),
+        (TrackedJointType.JointNeck, new Vector3(0f, 0.38f, 2.4f)),
+        (TrackedJointType.JointSpineShoulder, new Vector3(0f, 0.32f, 2.4f)),
+        (TrackedJointType.JointSpineMiddle, new Vector3(0f, 0.08f, 2.4f)),
+        (TrackedJointType.JointSpineWaist, new Vector3(0f, -0.14f, 2.4f)),
+        (TrackedJointType.JointShoulderLeft, new Vector3(-0.20f, 0.30f, 2.4f)),
+        (TrackedJointType.JointElbowLeft, new Vector3(-0.34f, 0.04f, 2.4f)),
+        (TrackedJointType.JointWristLeft, new Vector3(-0.42f, -0.20f, 2.35f)),
+        (TrackedJointType.JointHandLeft, new Vector3(-0.45f, -0.26f, 2.34f)),
+        (TrackedJointType.JointShoulderRight, new Vector3(0.20f, 0.30f, 2.4f)),
+        (TrackedJointType.JointElbowRight, new Vector3(0.34f, 0.04f, 2.4f)),
+        (TrackedJointType.JointWristRight, new Vector3(0.42f, -0.20f, 2.35f)),
+        (TrackedJointType.JointHandRight, new Vector3(0.45f, -0.26f, 2.34f)),
+        (TrackedJointType.JointHipLeft, new Vector3(-0.11f, -0.18f, 2.4f)),
+        (TrackedJointType.JointKneeLeft, new Vector3(-0.12f, -0.60f, 2.4f)),
+        (TrackedJointType.JointFootLeft, new Vector3(-0.13f, -1.02f, 2.4f)),
+        (TrackedJointType.JointFootTipLeft, new Vector3(-0.13f, -1.06f, 2.28f)),
+        (TrackedJointType.JointHipRight, new Vector3(0.11f, -0.18f, 2.4f)),
+        (TrackedJointType.JointKneeRight, new Vector3(0.12f, -0.60f, 2.4f)),
+        (TrackedJointType.JointFootRight, new Vector3(0.13f, -1.02f, 2.4f)),
+        (TrackedJointType.JointFootTipRight, new Vector3(0.13f, -1.06f, 2.28f))
+    ];
+
+    public static TrackingDevice Get(string name = "Stub Device", string guid = null) =>
+        new(name, guid ?? name.Replace(" ", "-").ToUpper(), "", new Version(2, 0, 0, 0), new DeviceStub());
+
+    public static SetupPlugin CreateSetupPlugin() => new()
+    {
+        Name = "Stub Device",
+        Guid = StubGuid,
+        Publisher = "Amethyst Debug",
+        CoreSetupData = new StubSetupData(typeof(ITrackingDevice), Symbol.Bug)
+    };
 
     public bool IsInitialized { get; private set; }
     public bool IsSkeletonTracked => IsInitialized;
@@ -28,13 +74,18 @@ public class DeviceStub : ITrackingDevice
     public Uri ErrorDocsUri => new("https://raw.githubusercontent.com/KinectToVR/Amethyst/8494f846a6d7f1204c893e03fdbed5a2c38e7927/Amethyst/Assets/Visuals/crab.gif");
 
     public ObservableCollection<TrackedJoint> TrackedJoints { get; } =
-    [
-        new() { Name = "Default", Role = TrackedJointType.JointManual }
-    ];
+        new(DefaultSkeleton.Select(j => new TrackedJoint
+        {
+            Name = j.Role.ToString(),
+            Role = j.Role,
+            Position = j.BasePos,
+            Orientation = Quaternion.Identity,
+            TrackingState = TrackedJointState.StateTracked
+        }));
 
     public Task OnLoad()
     {
-        Debug.WriteLine("Loaded");
+        Debug.WriteLine("Stub Device loaded");
 
         SettingsInterfaceRoot = new Grid()
         {
@@ -43,33 +94,49 @@ public class DeviceStub : ITrackingDevice
                 new TextBlock()
                 {
                     Text = "This is a stub device for testing purposes.\n\n" +
-                           "It doesn't do anything useful, but it can be initialized and shut down.\n\n" +
-                           "If you see this, it means the plugin system is working correctly.",
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(10)
+                           "It simulates a live tracked skeleton so you can test calibration, offsets, and tracker controls without hardware.",
+                    TextWrapping = TextWrapping.Wrap
                 }
             }
         };
-        
+
         return Task.CompletedTask;
     }
 
     public Task Initialize()
     {
-        Debug.WriteLine("Initializing");
+        Debug.WriteLine("Stub Device initializing");
         IsInitialized = true;
+        Update();
         return Task.CompletedTask;
     }
 
     public Task Shutdown()
     {
-        Debug.WriteLine("Shutting down");
+        Debug.WriteLine("Stub Device shutting down");
         IsInitialized = false;
         return Task.CompletedTask;
     }
 
     public void Update()
     {
+        if (!IsInitialized) return;
+
+        var t = (float)_clock.Elapsed.TotalSeconds;
+        var swayX = MathF.Sin(t * 1.2f) * 0.03f;
+        var breathY = MathF.Sin(t * 2.0f) * 0.01f;
+
+        for (var i = 0; i < DefaultSkeleton.Length && i < TrackedJoints.Count; i++)
+        {
+            var basePos = DefaultSkeleton[i].BasePos;
+            var heightWeight = Math.Clamp((basePos.Y - (-1.06f)) / 1.61f, 0f, 1f);
+            TrackedJoints[i].Position = new Vector3(
+                basePos.X + swayX * heightWeight,
+                basePos.Y + breathY * heightWeight,
+                basePos.Z);
+            TrackedJoints[i].Orientation = Quaternion.Identity;
+            TrackedJoints[i].TrackingState = TrackedJointState.StateTracked;
+        }
     }
 
     public void SignalJoint(int jointId)
@@ -80,8 +147,18 @@ public class DeviceStub : ITrackingDevice
 
 public class ServiceStub : IServiceEndpoint
 {
-    public static ServiceEndpoint Get(string guid) =>
-        new(guid, guid.Replace(" ", "-").ToUpper(), "", new Version(), new ServiceStub());
+    public const string StubGuid = "K2VRTEAM-AME2-APII-SNDP-STUBSERVICE";
+
+    public static ServiceEndpoint Get(string name = "Stub Service", string guid = null) =>
+        new(name, guid ?? name.Replace(" ", "-").ToUpper(), "", new Version(2, 0, 0, 0), new ServiceStub());
+
+    public static SetupPlugin CreateSetupPlugin() => new()
+    {
+        Name = "Stub Service",
+        Guid = StubGuid,
+        Publisher = "Amethyst Debug",
+        CoreSetupData = new StubSetupData(typeof(IServiceEndpoint), Symbol.DeveloperBoard)
+    };
 
     private bool IsInitialized { get; set; }
     public bool IsRestartOnChangesNeeded => false;
@@ -90,8 +167,8 @@ public class ServiceStub : IServiceEndpoint
     public bool AutoStartAmethyst { get; set; } = false;
     public bool AutoCloseAmethyst { get; set; } = false;
     public bool IsAmethystVisible => true;
-    public string TrackingSystemName => "Amethyst";
-    public (Vector3 Position, Quaternion Orientation)? HeadsetPose => (Vector3.Zero, Quaternion.Identity);
+    public string TrackingSystemName => "StubVR";
+    public (Vector3 Position, Quaternion Orientation)? HeadsetPose => (new Vector3(0f, 1.65f, 0f), Quaternion.Identity);
     public object SettingsInterfaceRoot { get; private set; }
     public int ServiceStatus => IsInitialized ? 0 : 1;
     public string ServiceStatusString => IsInitialized ? "S_OK\nINITIALIZED\nIt's alive!" : "E_FAIL\nNOT INITIALIZED\nNeeds some love";
@@ -112,7 +189,7 @@ public class ServiceStub : IServiceEndpoint
 
     public Task OnLoad()
     {
-        Debug.WriteLine("Loaded");
+        Debug.WriteLine("Stub Service loaded");
 
         SettingsInterfaceRoot = new Grid()
         {
@@ -120,29 +197,26 @@ public class ServiceStub : IServiceEndpoint
             {
                 new TextBlock()
                 {
-                    Text = "This is a stub device for testing purposes.\n\n" +
-                           "It doesn't do anything useful, but it can be initialized and shut down.\n\n" +
-                           "If you see this, it means the plugin system is working correctly.",
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(10)
+                    Text = "This is a stub tracking service for testing purposes.\n\n" +
+                           "It accepts tracker states and poses locally without requiring SteamVR or any external runtime.",
+                    TextWrapping = TextWrapping.Wrap
                 }
             }
         };
-        
+
         return Task.CompletedTask;
     }
 
     public Task Initialize()
     {
-        Debug.WriteLine("Initializing");
+        Debug.WriteLine("Stub Service initializing");
         IsInitialized = true;
-
         return Task.CompletedTask;
     }
 
     public Task Shutdown()
     {
-        Debug.WriteLine("Shutting down");
+        Debug.WriteLine("Stub Service shutting down");
         IsInitialized = false;
         return Task.CompletedTask;
     }
@@ -164,7 +238,7 @@ public class ServiceStub : IServiceEndpoint
 
     public TrackerBase GetTrackerPose(string contains, bool canBeFromAmethyst = true)
     {
-        return new TrackerBase { Serial = "Stub Tracker", Role = TrackerType.TrackerHead, Position = Vector3.Zero, Orientation = Quaternion.Identity };
+        return new TrackerBase { Serial = "Stub Tracker", Role = TrackerType.TrackerHead, Position = new Vector3(0f, 1.65f, 0f), Orientation = Quaternion.Identity };
     }
 
     public Task<IEnumerable<(TrackerBase Tracker, bool Success)>> SetTrackerStates(IEnumerable<TrackerBase> trackerBases, bool wantReply = true)

@@ -1,4 +1,4 @@
-﻿using Amethyst.Utils;
+using Amethyst.Utils;
 using Amethyst.ViewModels;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -9,6 +9,7 @@ using DesktopNotifications;
 using FluentAvalonia.UI.Controls;
 using FluentAvalonia.UI.Media.Animation;
 using Markdown.Avalonia;
+using FluentIcons.Common;
 using Symbol = FluentIcons.Common.Symbol;
 using SymbolIcon = FluentIcons.Avalonia.SymbolIcon;
 
@@ -79,13 +80,14 @@ public static class Shared
         public static MainViewModel Context;
 
         // Info bars
-        public static NoticeViewModel PluginsUpdatePendingInfoBar => Context.Notices[NoticeType.PluginsUpdatePending];
-        public static NoticeViewModel PluginsInstallInfoBar => Context.Notices[NoticeType.PluginsInstall];
-        public static NoticeViewModel PluginsUninstallInfoBar => Context.Notices[NoticeType.PluginsUninstall];
-        public static NoticeViewModel NoticeInfoBar => Context.Notices[NoticeType.NoticeInfo];
-        public static NoticeViewModel ReloadInfoBar => Context.Notices[NoticeType.Reload];
-        public static NoticeViewModel UpdateDownloadingInfoBar => Context.Notices[NoticeType.UpdateDownloading];
-        public static NoticeViewModel UpdateInfoBar => Context.Notices[NoticeType.Update];
+        public static NoticeViewModel PluginsUpdateInfoBar => Context?.Notices[NoticeType.PluginsUpdate];
+        public static NoticeViewModel PluginsUpdatePendingInfoBar => Context?.Notices[NoticeType.PluginsUpdatePending];
+        public static NoticeViewModel PluginsInstallInfoBar => Context?.Notices[NoticeType.PluginsInstall];
+        public static NoticeViewModel PluginsUninstallInfoBar => Context?.Notices[NoticeType.PluginsUninstall];
+        public static NoticeViewModel NoticeInfoBar => Context?.Notices[NoticeType.NoticeInfo];
+        public static NoticeViewModel ReloadInfoBar => Context?.Notices[NoticeType.Reload];
+        public static NoticeViewModel UpdateDownloadingInfoBar => Context?.Notices[NoticeType.UpdateDownloading];
+        public static NoticeViewModel UpdateInfoBar => Context?.Notices[NoticeType.Update];
 
         // Main Window
         public static Mutex ApplicationMultiInstanceMutex;
@@ -111,7 +113,7 @@ public static class Shared
 
         public static bool EulaFlyoutResult;
         public static readonly SemaphoreSlim EulaFlyoutClosed = new(0);
-        public static INotificationManager NotificationManager; // TODO
+        public static INotificationManager NotificationManager;
 
         public static TopLevel TopLevel
         {
@@ -120,7 +122,7 @@ public static class Shared
 
         public static Dispatcher Dispatcher
         {
-            get => Dispatcher.UIThread; // TODO
+            get => Dispatcher.UIThread;
         }
 
         // Navigate the main view (w/ animations)
@@ -157,6 +159,7 @@ public static class Shared
             if (Interfacing.CurrentPageClass == "Amethyst.Pages.General")
             {
                 NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
+                NavigationItems.NavViewGeneralButtonIcon.IconVariant = IconVariant.Filled;
                 NavigationItems.NavViewGeneralButtonIcon.Foreground = AttentionBrush;
 
                 NavigationItems.NavViewGeneralButtonLabel.Opacity = 0.0;
@@ -169,11 +172,13 @@ public static class Shared
 
                 NavigationItems.NavViewGeneralButtonIcon.Foreground = NeutralBrush;
                 NavigationItems.NavViewGeneralButtonIcon.Symbol = Symbol.Home;
+                NavigationItems.NavViewGeneralButtonIcon.IconVariant = IconVariant.Regular;
             }
 
             if (Interfacing.CurrentPageClass == "Amethyst.Pages.Settings")
             {
                 NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
+                NavigationItems.NavViewSettingsButtonIcon.IconVariant = IconVariant.Filled;
                 NavigationItems.NavViewSettingsButtonIcon.Foreground = AttentionBrush;
 
                 NavigationItems.NavViewSettingsButtonLabel.Opacity = 0.0;
@@ -186,6 +191,7 @@ public static class Shared
 
                 NavigationItems.NavViewSettingsButtonIcon.Foreground = NeutralBrush;
                 NavigationItems.NavViewSettingsButtonIcon.Symbol = Symbol.Settings;
+                NavigationItems.NavViewSettingsButtonIcon.IconVariant = IconVariant.Regular;
             }
 
             if (Interfacing.CurrentPageClass == "Amethyst.Pages.Devices")
@@ -195,6 +201,7 @@ public static class Shared
 
                 NavigationItems.NavViewDevicesButtonIcon.Foreground = AttentionBrush;
                 NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugConnected;
+                NavigationItems.NavViewDevicesButtonIcon.IconVariant = IconVariant.Filled;
             }
             else
             {
@@ -203,11 +210,13 @@ public static class Shared
 
                 NavigationItems.NavViewDevicesButtonIcon.Foreground = NeutralBrush;
                 NavigationItems.NavViewDevicesButtonIcon.Symbol = Symbol.PlugDisconnected;
+                NavigationItems.NavViewDevicesButtonIcon.IconVariant = IconVariant.Regular;
             }
 
             if (Interfacing.CurrentPageClass == "Amethyst.Pages.Info")
             {
                 NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
+                NavigationItems.NavViewInfoButtonIcon.IconVariant = IconVariant.Filled;
                 NavigationItems.NavViewInfoButtonIcon.Foreground = AttentionBrush;
 
                 NavigationItems.NavViewInfoButtonLabel.Opacity = 0.0;
@@ -220,6 +229,7 @@ public static class Shared
 
                 NavigationItems.NavViewInfoButtonIcon.Foreground = NeutralBrush;
                 NavigationItems.NavViewInfoButtonIcon.Symbol = Symbol.Info;
+                NavigationItems.NavViewInfoButtonIcon.IconVariant = IconVariant.Regular;
             }
 
             if (Interfacing.CurrentPageClass == "Amethyst.Pages.Plugins")
@@ -229,6 +239,7 @@ public static class Shared
 
                 NavigationItems.NavViewPluginsButtonIcon.Foreground = AttentionBrush;
                 NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
+                NavigationItems.NavViewPluginsButtonIcon.IconVariant = IconVariant.Filled;
             }
             else
             {
@@ -237,6 +248,7 @@ public static class Shared
 
                 NavigationItems.NavViewPluginsButtonIcon.Foreground = NeutralBrush;
                 NavigationItems.NavViewPluginsButtonIcon.Symbol = Symbol.PuzzlePiece;
+                NavigationItems.NavViewPluginsButtonIcon.IconVariant = IconVariant.Regular;
             }
         }
 
@@ -356,7 +368,8 @@ public static class Shared
             AppData.Settings.PreviousSelectedTrackingDeviceGuid ??= AppData.Settings.TrackingDeviceGuid;
 
             // Refresh the device MVVM
-            AppPlugins.TrackingDevicesList[AppData.Settings.SelectedTrackingDeviceGuid].OnPropertyChanged();
+            if (AppPlugins.TrackingDevicesList.TryGetValue(AppData.Settings.SelectedTrackingDeviceGuid, out var selectedDevice))
+                selectedDevice.OnPropertyChanged();
 
             if (AppPlugins.IsBase(AppData.Settings.SelectedTrackingDeviceGuid))
             {

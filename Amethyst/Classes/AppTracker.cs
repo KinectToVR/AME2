@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Numerics;
 using Amethyst.Contract;
 using Amethyst.Models;
@@ -282,7 +282,7 @@ public class AppTracker : INotifyPropertyChanged
 
     [JsonIgnore]
     public string OrientationManagingDeviceGuid =>
-        IsPositionOverridden ? OverrideGuid : AppData.Settings.TrackingDeviceGuid;
+        IsOrientationOverridden ? OverrideGuid : AppData.Settings.TrackingDeviceGuid;
 
     [JsonIgnore]
     public string ManagingDevicePlaceholder =>
@@ -312,7 +312,7 @@ public class AppTracker : INotifyPropertyChanged
             var newValue = value >= 0 ? (uint)value : 0;
             
             if (_selectedTrackedJointId == newValue) return;
-            _selectedTrackedJointId = newValue; // TODO CHECK IF WORKS, APPLY TO OTHERS
+            _selectedTrackedJointId = newValue;
 
             AppData.Settings.CheckSettings(); // Full
             AppData.Settings.SaveSettings(); // Save it!
@@ -326,7 +326,11 @@ public class AppTracker : INotifyPropertyChanged
         get => IsActive ? (int)_overrideJointId : -1;
         set
         {
-            _overrideJointId = value >= 0 ? (uint)value : 0;
+            if (!Shared.Devices.DevicesJointsValid) return;
+            var newValue = value >= 0 ? (uint)value : 0;
+
+            if (_overrideJointId == newValue) return;
+            _overrideJointId = newValue;
 
             AppData.Settings.CheckSettings(); // Full
             AppData.Settings.SaveSettings(); // Save it!
@@ -342,7 +346,11 @@ public class AppTracker : INotifyPropertyChanged
         get => IsActive ? (int)_overrideJointId + 1 : -1;
         set
         {
-            _overrideJointId = value > 0 ? (uint)(value - 1) : 0;
+            if (!Shared.Devices.DevicesJointsValid) return;
+            var newValue = value > 0 ? (uint)(value - 1) : 0;
+
+            if (_overrideJointId == newValue) return;
+            _overrideJointId = newValue;
 
             AppData.Settings.CheckSettings(); // Full
             AppData.Settings.SaveSettings(); // Save it!
@@ -495,8 +503,8 @@ public class AppTracker : INotifyPropertyChanged
                         "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText")
                 ];
 
-            var jointsList = AppPlugins.GetDevice(AppData.Settings.SelectedTrackingDeviceGuid)
-                .Device.TrackedJoints.Select(x => x.Name).ToList();
+            var device = AppPlugins.GetDevice(AppData.Settings.SelectedTrackingDeviceGuid).Device;
+            var jointsList = device?.TrackedJoints.Select(x => x.Name).ToList() ?? [];
 
             jointsList.Insert(0, Interfacing.LocalizedJsonString(
                 "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText"));

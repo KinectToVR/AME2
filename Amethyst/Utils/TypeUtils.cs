@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.Composition;
+using System.ComponentModel.Composition;
 using System.ComponentModel.Composition.Primitives;
 using System.Diagnostics;
 using System.Globalization;
@@ -482,8 +482,9 @@ public static class TypeUtils
         transformMatrix *= Matrix.CreateTranslation(x, y);
         transformMatrix *= Matrix.CreateScale(1, 1);
 
-        control.RenderTransform = TransformOperations.Parse(
-            $"matrix({transformMatrix.M11},{transformMatrix.M12},{transformMatrix.M21},{transformMatrix.M22},{transformMatrix.M31},{transformMatrix.M32})");
+        control.RenderTransform = TransformOperations.Parse(string.Create(
+            CultureInfo.InvariantCulture,
+            $"matrix({transformMatrix.M11},{transformMatrix.M12},{transformMatrix.M21},{transformMatrix.M22},{transformMatrix.M31},{transformMatrix.M32})"));
     }
 }
 
@@ -644,14 +645,20 @@ public static class UriExtensions
         return new Uri(source);
     }
 
-    public static async Task Launch(this string uri)
+    public static Task Launch(this string uri)
     {
         try
         {
+            var processPath = Environment.ProcessPath;
+            if (string.IsNullOrEmpty(processPath) || !File.Exists(processPath))
+                processPath = OperatingSystem.IsWindows()
+                    ? Interfacing.ProgramLocation.FullName.Replace(".dll", ".exe")
+                    : Interfacing.ProgramLocation.FullName;
+
             // If we've found who asked
-            if (File.Exists(Interfacing.ProgramLocation.FullName))
+            if (File.Exists(processPath))
             {
-                var info = new ProcessStartInfo { FileName = Interfacing.ProgramLocation.FullName.Replace(".dll", ".exe"), Arguments = uri };
+                var info = new ProcessStartInfo { FileName = processPath, Arguments = uri };
 
                 try
                 {
@@ -667,6 +674,8 @@ public static class UriExtensions
         {
             Logger.Error(e);
         }
+
+        return Task.CompletedTask;
     }
 }
 
@@ -813,34 +822,38 @@ internal static partial class Extensions
 
     public static async Task Reload(this List<TrackingDevice> devices)
     {
-        await devices.ForEachAsync(async x => await x.OnLoad());
+        foreach (var x in devices) await x.OnLoad();
     }
 
     public static async Task Reload(this List<ServiceEndpoint> services)
     {
-        await services.ForEachAsync(async x => await x.OnLoad());
+        foreach (var x in services) await x.OnLoad();
     }
 
     public static async Task Reload(this SortedDictionary<string, TrackingDevice>.ValueCollection devices)
     {
-        await devices.ForEachAsync(async x => await x.OnLoad());
+        foreach (var x in devices) await x.OnLoad();
     }
 
     public static async Task Reload(this SortedDictionary<string, ServiceEndpoint>.ValueCollection services)
     {
-        await services.ForEachAsync(async x => await x.OnLoad());
+        foreach (var x in services) await x.OnLoad();
     }
 
     public static void ExecuteReload(this SortedDictionary<string, TrackingDevice>.ValueCollection devices)
     {
         Dispatcher.UIThread.Post(async void () =>
-            await devices.ForEachAsync(async x => await x.OnLoad()));
+        {
+            foreach (var x in devices.ToList()) await x.OnLoad();
+        });
     }
 
     public static void ExecuteReload(this SortedDictionary<string, ServiceEndpoint>.ValueCollection services)
     {
         Dispatcher.UIThread.Post(async void () =>
-            await services.ForEachAsync(async x => await x.OnLoad()));
+        {
+            foreach (var x in services.ToList()) await x.OnLoad();
+        });
     }
 
     public static void ReloadAll(this SortedDictionary<string, TrackingDevice> devices)

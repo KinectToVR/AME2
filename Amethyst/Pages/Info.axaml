@@ -19,9 +19,9 @@
                 <Flyout x:Key="CommandFlyout" ShowMode="Standard"
                         Placement="Top" Opening="CommandFlyout_Opening" Closing="CommandFlyout_Closing">
                     <Flyout.FlyoutPresenterTheme>
-                        <ControlTheme TargetType="FlyoutPresenter">
-                            <Setter Property="MinHeight" Value="35" />
-                            <Setter Property="MaxHeight" Value="35" />
+                        <ControlTheme TargetType="FlyoutPresenter"
+                                      BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
+                            <Setter Property="MinHeight" Value="60" />
                             <Setter Property="MaxWidth" Value="735" />
                             <Setter Property="MinWidth" Value="735" />
                             <Setter Property="Margin" Value="7,0,0,0" />
@@ -241,10 +241,6 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Text="korejan"
@@ -288,12 +284,12 @@
                 <TextBlock FontWeight="SemiBold" Margin="0,17,0,0"
                            Text="{utils:Translate '/InfoPage/Credits/Community'}" />
 
-                <TextBlock Opacity="0.5" FontWeight="Light" Margin="0,3,0,0">
-                    <Run>AME2</Run> <Run Text="{Binding #Root.Version}" />
-                    <!--AZ_COMMIT_DATA<Run>(</Run>
-                    <Hyperlink NavigateUri="AZ_COMMIT_LINK">AZ_COMMIT_SHA</Hyperlink>
-                    <Run>)</Run>AZ_COMMIT_DATA-->
-                </TextBlock>
+                <StackPanel Orientation="Horizontal" Spacing="4" Opacity="0.5" Margin="0,3,0,0">
+                    <TextBlock FontWeight="Light">
+                        <Run>AME2</Run> <Run Text="{Binding #Root.Version}" />
+                    </TextBlock>
+                    <!--AZ_COMMIT_DATA<HyperlinkButton Padding="0" NavigateUri="AZ_COMMIT_LINK" Content="(AZ_COMMIT_SHA)" />AZ_COMMIT_DATA-->
+                </StackPanel>
 
                 <TextBlock FontWeight="Light" Margin="0,10,0,0" Tapped="TelemetryTextBlock_Tapped"
                            Foreground="{DynamicResource SystemFillColorAttentionBrush}" FontSize="15"

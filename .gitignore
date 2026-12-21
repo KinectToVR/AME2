@@ -417,4 +417,8 @@ fabric.properties
 .idea/caches/build_file_checksums.ser
 .idea/
 
-Plugins/
+# Native plugin build artifacts
+Plugins/**/build/
+Plugins/plugin_OpenVR/drivers/
+Plugins/plugin_OpenVR/out/
+

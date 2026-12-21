@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.ComponentModel.Composition;
 using System.ComponentModel.Composition.Hosting;
 using System.ComponentModel.Composition.Primitives;
@@ -29,6 +29,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Scripting;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using RestSharp;
 using static Amethyst.Classes.Interfacing;
 
@@ -830,10 +831,23 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
             if (!manifestResult || manifest is null)
                 throw new Exception("The manifest was invalid!");
 
-            // Parse the received manifest
-            var remoteVersion = new Version(manifest["version"]?.ToString() ?? Version.ToString());
-            UpdateData = (Version.CompareTo(remoteVersion) < 0, manifest["download_"]?.ToString(),
-                remoteVersion, manifest["changelog"]?.ToString());
+            // Parse the received manifest (supports both AME2 artifacts[] and legacy flat schema)
+            var currentPlatform = OperatingSystem.IsWindows() ? "windows"
+                : OperatingSystem.IsLinux() ? "linux"
+                : OperatingSystem.IsMacOS() ? "macos" : "any";
+            var artifacts = manifest["artifacts"] as JArray;
+            var artifact = artifacts?.OfType<JObject>().FirstOrDefault(a =>
+                               string.Equals(a["platform"]?.ToString(), currentPlatform, StringComparison.OrdinalIgnoreCase))
+                           ?? artifacts?.OfType<JObject>().FirstOrDefault(a =>
+                               string.Equals(a["platform"]?.ToString(), "any", StringComparison.OrdinalIgnoreCase))
+                           ?? artifacts?.OfType<JObject>().FirstOrDefault();
+
+            var versionStr = artifact?["version"]?.ToString() ?? manifest["version"]?.ToString() ?? Version.ToString();
+            var downloadStr = artifact?["download"]?.ToString() ?? manifest["download_"]?.ToString();
+            var changelogStr = artifact?["changelog"]?.ToString() ?? manifest["changelog"]?.ToString();
+
+            var remoteVersion = new Version(versionStr);
+            UpdateData = (Version.CompareTo(remoteVersion) < 0, downloadStr, remoteVersion, changelogStr);
 
             // Try downloading the update if found
             if (UpdateFound)
@@ -897,12 +911,11 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
                 // Replace or create our installer file
                 Logger.Info($"[{Name}->{UpdateData.Version}] Creating the plugin archive...");
-                var pluginArchive = await (await Shared.Storage
-                    .TryGetFolderFromPathAsync(Folder))!.CreateFileAsync($"{UpdateData.Download}");
+                var archivePath = Path.Join(Folder, UpdateData.Download);
 
                 // Create an output stream and push all the available data to it
                 Logger.Info($"[{Name}->{UpdateData.Version}] Opening the plugin archive now...");
-                await using var fsPluginArchive = await pluginArchive!.OpenWriteAsync();
+                await using var fsPluginArchive = File.Create(archivePath);
 
                 Logger.Info($"[{Name}->{UpdateData.Version}] Trying to copy the download-able data...");
                 await stream!.CopyToAsync(fsPluginArchive); // The runtime will do the rest for us
@@ -2040,14 +2053,8 @@ public static partial class CollectionExtensions
 
                     try
                     {
-                        // Prepare assembly resources
-                        var coreAssemblies =
-                            Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll").ToList();
-                        coreAssemblies.Add(Path.Join(ProgramLocation.DirectoryName, "Amethyst.Contract.dll"));
-
-                        // Load the failed assembly for metadata retrieval
-                        var metadataContext = new MetadataLoadContext(new PathAssemblyResolver(coreAssemblies))
-                            .LoadFromAssemblyPath(fileInfo.FullName);
+                        using var mlc = ModuleAssemblyLoadContext.CreateMetadataLoadContext(fileInfo.FullName);
+                        var metadataContext = mlc.LoadFromAssemblyPath(fileInfo.FullName);
 
                         // Prepare a null context for instantiation
                         IDependencyInstaller installerContext = null;
@@ -2062,7 +2069,7 @@ public static partial class CollectionExtensions
                         {
                             try
                             {
-                                var contextResult = new AssemblyLoadContext(placeholderGuid)
+                                var contextResult = new ModuleAssemblyLoadContext(fileInfo.FullName)
                                     .LoadFromAssemblyPath(fileInfo.FullName)
                                     .GetType(result.GetMetadata<Type>(
                                         "DependencyInstaller")?.FullName ?? string.Empty, true);

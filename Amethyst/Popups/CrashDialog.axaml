@@ -16,10 +16,10 @@
 
                 <ScrollViewer
                     Grid.Row="0"
-                    Margin="{StaticResource ContentDialogContentScrollViewerMargin}"
+                    Margin="24,20,24,16"
                     HorizontalScrollBarVisibility="Disabled"
                     IsTabStop="False">
-                    <Grid Background="{DynamicResource SystemFillColorCriticalBrush}">
+                    <Grid Background="Transparent">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -28,13 +28,13 @@
 
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
                             <ContentControl
-                                Margin="{StaticResource ContentDialogTitleMargin}"
+                                Margin="0,0,0,12"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Top"
                                 x:Name="DialogTitle"
                                 FontSize="20"
                                 FontWeight="SemiBold"
-                                Foreground="{DynamicResource LayerFillColorDefaultBrush}"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                 IsTabStop="False">
                                 <ContentControl.Template>
                                     <ControlTemplate TargetType="ContentControl">
@@ -51,53 +51,53 @@
                             </ContentControl>
 
                             <TextBlock
-                                Margin="{StaticResource ContentDialogContentMargin}"
+                                Margin="0,0,0,8"
                                 HorizontalAlignment="Stretch" x:Name="DialogContent"
-                                FontFamily="{StaticResource ContentControlThemeFontFamily}"
                                 FontSize="{StaticResource ContentControlFontSize}"
-                                Foreground="{DynamicResource LayerFillColorDefaultBrush}"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
                         <ContentPresenter
                             Grid.Row="2"
-                            Margin="{StaticResource ContentDialogContentMargin}"
+                            Margin="0,8,0,0"
                             HorizontalAlignment="Stretch"
                             x:Name="DialogFooter"
-                            FontFamily="{StaticResource ContentControlThemeFontFamily}"
                             FontSize="{StaticResource ContentControlFontSize}"
-                            Foreground="{DynamicResource LayerFillColorDefaultBrush}"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             TextWrapping="Wrap">
-                            <ContentPresenter.Child>
-                                <TextBlock>
-                                    <LineBreak />
-                                    <Run x:Name="LogFilesRun" />
-                                    <HyperlinkButton Click="LogsHyperlink_OnClick">here</HyperlinkButton>
-                                    <LineBreak />
-                                    <Run>Please consider joining our</Run>
-                                    <HyperlinkButton Click="DiscordHyperlink_OnClick">Discord Server</HyperlinkButton>
-                                </TextBlock>
-                            </ContentPresenter.Child>
+                            <ContentPresenter.Content>
+                                <StackPanel Orientation="Vertical" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock x:Name="LogFilesRun" VerticalAlignment="Center" />
+                                        <HyperlinkButton Padding="0" Click="LogsHyperlink_OnClick" Content="here" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="Please consider joining our" VerticalAlignment="Center" />
+                                        <HyperlinkButton Padding="0" Click="DiscordHyperlink_OnClick" Content="Discord Server" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </ContentPresenter.Content>
                         </ContentPresenter>
 
                     </Grid>
                 </ScrollViewer>
 
                 <Grid Grid.Row="1"
+                      Margin="24,12,24,20"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Bottom"
                       Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition />
-                        <ColumnDefinition Width="{StaticResource ContentDialogButtonSpacing}" />
+                        <ColumnDefinition Width="8" />
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
 
                     <Button
                         x:Name="DialogPrimaryButton"
                         Grid.Column="1" FontWeight="SemiBold"
-                        Margin="{StaticResource ContentDialogButton1HostMargin}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
@@ -106,7 +106,9 @@
                         <FlyoutBase.AttachedFlyout>
                             <Flyout Closing="ConfirmationFlyout_Closing">
                                 <Flyout.FlyoutPresenterTheme>
-                                    <ControlTheme TargetType="FlyoutPresenter">
+                                    <ControlTheme TargetType="FlyoutPresenter"
+                                                  BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
+                                        <Setter Property="Padding" Value="12" />
                                         <Setter Property="CornerRadius" Value="8" />
                                         <Setter Property="Background"
                                                 Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
@@ -167,7 +169,6 @@
                         Grid.Column="3" FontWeight="SemiBold"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
-                        Margin="{StaticResource ContentDialogButton2HostMargin}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch" />
                 </Grid>

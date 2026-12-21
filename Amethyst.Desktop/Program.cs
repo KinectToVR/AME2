@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using Amethyst.Utils;
 using Avalonia;
@@ -26,7 +26,7 @@ internal class Program
         => AppBuilder.Configure(() => new App(NotificationManager))
             .UsePlatformDetect()
             .SetupShellHandlers()
-            // .SetupDesktopNotifications(out NotificationManager!)
+            .SetupDesktopNotifications(out NotificationManager!)
             .LogToTrace();
 }
 
@@ -40,44 +40,52 @@ public static class AppBuilderExtensions
         else if (OperatingSystem.IsMacCatalyst() || OperatingSystem.IsMacOS()) Shell = new SystemShellMac();
         else if (OperatingSystem.IsLinux()) Shell = new SystemShellLinux();
 
+        if (Shell is not null)
+            builder.AfterSetup(_ => Locator.CurrentMutable.Register(() => Shell));
+
         return builder;
     }
 
     public static AppBuilder SetupDesktopNotifications(this AppBuilder builder, out INotificationManager manager)
     {
-        // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
-        switch (Environment.OSVersion.Platform)
+        try
         {
-            case PlatformID.Win32NT:
+            // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
+            switch (Environment.OSVersion.Platform)
             {
-                var context = WindowsApplicationContext.FromCurrentProcess();
-                manager = new WindowsNotificationManager(context);
-                break;
+                case PlatformID.Win32NT:
+                {
+                    var context = WindowsApplicationContext.FromCurrentProcess();
+                    manager = new WindowsNotificationManager(context);
+                    break;
+                }
+                case PlatformID.Unix when OperatingSystem.IsLinux():
+                {
+                    var context = FreeDesktopApplicationContext.FromCurrentProcess();
+                    manager = new FreeDesktopNotificationManager(context);
+                    break;
+                }
+                default:
+                    // TODO: OSX once implemented/stable
+                    manager = null;
+                    return builder;
             }
-            case PlatformID.Unix:
-            {
-                var context = FreeDesktopApplicationContext.FromCurrentProcess();
-                manager = new FreeDesktopNotificationManager(context);
-                break;
-            }
-            default:
-                // TODO: OSX once implemented/stable
-                manager = null;
-                return builder;
-        }
 
-        if (!OperatingSystem.IsMacCatalyst() && !OperatingSystem.IsMacOS())
             manager?.Initialize().GetAwaiter().GetResult();
 
-        var notificationManager = manager;
-        builder.AfterSetup(b =>
-        {
-            Locator.CurrentMutable.Register(() => Shell);
-            if (b.Instance?.ApplicationLifetime is IControlledApplicationLifetime lifetime)
+            var notificationManager = manager;
+            builder.AfterSetup(b =>
             {
-                lifetime.Exit += (_, _) => { notificationManager?.Dispose(); };
-            }
-        });
+                if (b.Instance?.ApplicationLifetime is IControlledApplicationLifetime lifetime)
+                {
+                    lifetime.Exit += (_, _) => { notificationManager?.Dispose(); };
+                }
+            });
+        }
+        catch (Exception)
+        {
+            manager = null;
+        }
 
         return builder;
     }

@@ -1,21 +1,24 @@
 name: Release
 
 on:
+  push:
+    branches:
+      - master
+      - main
   workflow_dispatch:
     inputs:
       prerelease:
         description: "Mark GitHub release as prerelease"
         type: boolean
         default: true
-      tag:
-        description: "Optional custom release tag (defaults to v<version>)"
-        type: string
-        required: false
-        default: ""
       publish_nuget:
         description: "Publish Amethyst.Contract to NuGet.org via Trusted Publishing"
         type: boolean
-        default: true
+        default: false
+
+concurrency:
+  group: ame2-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -51,8 +54,7 @@ jobs:
             $rev = 1
           }
           $version = "2.0.$today.$rev"
-          $customTag = "${{ inputs.tag }}".Trim()
-          $tag = if ($customTag) { $customTag } else { "v$version" }
+          $tag = "ame2-latest"
           Write-Host "Computed release version: $version (tag: $tag)"
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "date=$today" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
@@ -616,9 +618,14 @@ jobs:
             if (Test-Path (Join-Path $pRoot $forbid)) { throw "Forbidden foreign file in Linux package: Plugins/$forbid" }
           }
 
+          if (-not (Test-Path (Join-Path $pubDir "NiTE2/Data/lbsdata.lbd"))) { throw "Missing shared NiTE2/Data/lbsdata.lbd in Linux package" }
+          if (Test-Path (Join-Path $pubDir "libvlc")) { throw "Forbidden Windows libvlc folder in Linux package" }
+          if (Test-Path (Join-Path $pRoot "plugin_Kinect360NiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Linux plugin_Kinect360NiTE" }
+          if (Test-Path (Join-Path $pRoot "plugin_KinectOneNiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Linux plugin_KinectOneNiTE" }
+
           New-Item -ItemType Directory -Force dist | Out-Null
           Push-Location $pubDir
-          7z a "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-LINUX.zip" *
+          7z a -mx=9 "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-LINUX.zip" *
           $zipCode = $LASTEXITCODE
           Pop-Location
           if ($zipCode -ne 0) { exit $zipCode }
@@ -676,9 +683,15 @@ jobs:
             if (Test-Path (Join-Path $pRoot $forbid)) { throw "Forbidden foreign file in Windows package: Plugins/$forbid" }
           }
 
+          if (-not (Test-Path (Join-Path $pubDir "NiTE2/Data/lbsdata.lbd"))) { throw "Missing shared NiTE2/Data/lbsdata.lbd in Windows package" }
+          if (-not (Test-Path (Join-Path $pubDir "libvlc/win-x64/plugins/video_output/libvmem_plugin.dll"))) { throw "Missing LibVLC video_output plugin in Windows package" }
+          if (Test-Path (Join-Path $pubDir "libvlc/win-x86")) { throw "Forbidden win-x86 libvlc folder in Windows package" }
+          if (Test-Path (Join-Path $pRoot "plugin_Kinect360NiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Windows plugin_Kinect360NiTE" }
+          if (Test-Path (Join-Path $pRoot "plugin_KinectOneNiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Windows plugin_KinectOneNiTE" }
+
           New-Item -ItemType Directory -Force dist | Out-Null
           Push-Location $pubDir
-          7z a "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-WINDOWS.zip" *
+          7z a -mx=9 "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-WINDOWS.zip" *
           $zipCode = $LASTEXITCODE
           Pop-Location
           if ($zipCode -ne 0) { exit $zipCode }
@@ -726,12 +739,43 @@ jobs:
             }
           }
 
+      - name: Remove previous ame2-latest release & tag
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ needs.compute-version.outputs.tag }}"
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept        = "application/vnd.github+json"
+          }
+
+          # Delete existing GitHub release for this tag (if any)
+          try {
+            $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" -Headers $headers
+            if ($rel -and $rel.id) {
+              Write-Host "Deleting previous release '$($rel.name)' (id $($rel.id)) for tag $tag..."
+              Invoke-RestMethod -Method Delete -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/$($rel.id)" -Headers $headers
+            }
+          } catch {
+            Write-Host "No existing release found for tag $tag (continuing)."
+          }
+
+          # Delete existing git tag ref so the new release points cleanly at the new commit
+          try {
+            Write-Host "Deleting previous git tag ref tags/$tag..."
+            Invoke-RestMethod -Method Delete -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/git/refs/tags/$tag" -Headers $headers
+          } catch {
+            Write-Host "No existing git tag ref found for $tag (continuing)."
+          }
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.compute-version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: "Amethyst ${{ needs.compute-version.outputs.version }}"
-          prerelease: ${{ inputs.prerelease }}
+          prerelease: ${{ github.event_name != 'workflow_dispatch' || inputs.prerelease }}
           generate_release_notes: true
           body: |
             # Testing Setup (Unpackaged)
@@ -746,14 +790,14 @@ jobs:
             nupkgs/Amethyst.Contract.*.nupkg
 
       - name: NuGet login (Trusted Publishing)
-        if: ${{ inputs.publish_nuget }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_nuget }}
         id: nuget-login
         uses: NuGet/login@v1
         with:
           user: KimihikoAkayasaki
 
       - name: Push Amethyst.Contract to NuGet.org
-        if: ${{ inputs.publish_nuget }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_nuget }}
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"

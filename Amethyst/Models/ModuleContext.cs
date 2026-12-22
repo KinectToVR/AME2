@@ -105,9 +105,18 @@ public class ModuleAssemblyLoadContext : AssemblyLoadContext
     private Assembly OnResolving(AssemblyLoadContext context, AssemblyName assemblyName)
     {
         // Keep host-loaded assemblies unified with the default ALC to avoid type-identity splits
-        if (Default.Assemblies.Any(a =>
-                string.Equals(a.GetName().Name, assemblyName.Name, StringComparison.OrdinalIgnoreCase)))
-            return null;
+        var loaded = Default.Assemblies.FirstOrDefault(a =>
+            string.Equals(a.GetName().Name, assemblyName.Name, StringComparison.OrdinalIgnoreCase));
+        if (loaded != null)
+            return loaded;
+
+        // Share common managed dependencies from the host app directory so plugins don't need duplicate copies
+        if (!string.IsNullOrEmpty(assemblyName.Name))
+        {
+            var hostAssemblyPath = Path.Combine(AppContext.BaseDirectory, $"{assemblyName.Name}.dll");
+            if (File.Exists(hostAssemblyPath))
+                return Default.LoadFromAssemblyPath(hostAssemblyPath);
+        }
 
         var assemblyPath = _resolver.ResolveAssemblyToPath(assemblyName);
         return assemblyPath != null ? LoadFromAssemblyPath(assemblyPath) : null;

@@ -80,9 +80,10 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <controls:SymbolIcon Symbol="Alert"
-                                                 VerticalAlignment="Center"
-                                                 Margin="0,0,10,0" />
+                            <ic:SymbolIcon Symbol="Info"
+                                           FontSize="16"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0" />
                             <TextBlock Grid.Column="1" MaxWidth="220"
                                        Text="{utils:Translate '/Installer/Views/SetupError/MissingDeps'}"
                                        VerticalAlignment="Center"

@@ -110,12 +110,17 @@ public class Kinect360 : ITrackingDevice
     {
         try
         {
-            var niteDataDir = Path.Combine(nativeDir, "NiTE2");
-            if (!Directory.Exists(niteDataDir)) return;
+            var localDataDir = Path.Combine(nativeDir, "NiTE2");
+            var sharedDataDir = Path.GetFullPath(Path.Combine(nativeDir, "..", "..", "NiTE2"));
+            var desiredDataDir = Directory.Exists(localDataDir) ? "DataDir=./NiTE2"
+                : Directory.Exists(sharedDataDir) ? "DataDir=../../NiTE2"
+                : null;
+            if (desiredDataDir is null) return;
 
             var iniPath = Path.Combine(nativeDir, "NiTE.ini");
-            if (!File.Exists(iniPath))
-                File.WriteAllText(iniPath, "[General]\nDataDir=./NiTE2\n\n[Log]\nVerbosity=3\nLogToConsole=0\nLogToFile=0\n");
+            var content = $"[General]\n{desiredDataDir}\n\n[Log]\nVerbosity=3\nLogToConsole=0\nLogToFile=0\n";
+            if (!File.Exists(iniPath) || File.ReadAllText(iniPath) != content)
+                File.WriteAllText(iniPath, content);
         }
         catch
         {

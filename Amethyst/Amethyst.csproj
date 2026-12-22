@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Resources\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+    <Content Include="Resources\**" Exclude="Resources\libvlc\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
              Link="%(RecursiveDir)\%(Filename)%(Extension)" Visible="False" />
   </ItemGroup>
   

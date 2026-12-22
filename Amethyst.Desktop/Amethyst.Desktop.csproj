@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net8.0</TargetFrameworks>
-<!--    <OutputType>WinExe</OutputType>-->
-    <OutputType>Exe</OutputType>
+    <OutputType Condition="'$(Configuration)' == 'Debug'">Exe</OutputType>
+    <OutputType Condition="'$(Configuration)' != 'Debug'">WinExe</OutputType>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\Amethyst\Assets\Visuals\ktvr.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);NU1507</NoWarn>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -24,6 +25,7 @@
     <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.2"/>
     <PackageReference Include="DesktopNotifications" Version="1.3.1"/>
     <PackageReference Include="DesktopNotifications.Avalonia" Version="1.3.1"/>
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21"/>
 
     <ProjectReference Include="..\Amethyst\Amethyst.csproj"/>
   </ItemGroup>
@@ -44,7 +46,8 @@
           AfterTargets="Build"
           Condition="'$(TargetFramework)' != '' And '$(SkipBundlePlugins)' != 'true' And '$(_IsPublishing)' != 'true'">
     <PropertyGroup>
-      <_PluginsDestRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(TargetDir)Plugins\'))))</_PluginsDestRoot>
+      <_OutRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(TargetDir)'))))</_OutRoot>
+      <_PluginsDestRoot>$(_OutRoot)Plugins\</_PluginsDestRoot>
       <_TargetOs>windows</_TargetOs>
       <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('linux'))">linux</_TargetOs>
       <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('osx'))">osx</_TargetOs>
@@ -63,13 +66,13 @@
              Targets="Restore"
              Condition="Exists('%(_BuildPluginProject.Identity)')"
              RemoveProperties="TargetFramework;RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
-             Properties="Configuration=$(Configuration);Platform=x64;TargetOs=$(_TargetOs);SkipBundlePlugins=true" />
+             Properties="Configuration=$(Configuration);Platform=x64;TargetOs=$(_TargetOs);SatelliteResourceLanguages=en;SkipBundlePlugins=true" />
 
     <MSBuild Projects="%(_BuildPluginProject.Identity)"
              Targets="Publish"
              Condition="Exists('%(_BuildPluginProject.Identity)')"
              RemoveProperties="RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
-             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;TargetOs=$(_TargetOs);SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_BuildPluginProject.PluginName)\;SkipBundlePlugins=true" />
+             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;TargetOs=$(_TargetOs);SatelliteResourceLanguages=en;SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_BuildPluginProject.PluginName)\;SkipBundlePlugins=true" />
 
     <ItemGroup Condition="'$(_TargetOs)' == 'windows'">
       <_Kinect360BuildFiles Include="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish\**\*"
@@ -87,13 +90,23 @@
           DestinationFiles="@(_KinectOneBuildFiles->'$(_PluginsDestRoot)plugin_KinectOne\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true"
           Condition="'@(_KinectOneBuildFiles)' != ''" />
+
+    <!-- Trim unused LibVLC arch/plugins on Build -->
+    <RemoveDir Directories="$(_OutRoot)libvlc" Condition="'$(_TargetOs)' != 'windows'" />
+    <RemoveDir Directories="$(_OutRoot)libvlc\win-x86;$(_OutRoot)libvlc\win-x64\include;$(_OutRoot)libvlc\win-x64\lua;$(_OutRoot)libvlc\win-x64\hrtfs;$(_OutRoot)libvlc\win-x64\locale;$(_OutRoot)libvlc\win-x64\plugins\gui;$(_OutRoot)libvlc\win-x64\plugins\visualization;$(_OutRoot)libvlc\win-x64\plugins\services_discovery;$(_OutRoot)libvlc\win-x64\plugins\mux;$(_OutRoot)libvlc\win-x64\plugins\stream_out;$(_OutRoot)libvlc\win-x64\plugins\access_output;$(_OutRoot)libvlc\win-x64\plugins\control;$(_OutRoot)libvlc\win-x64\plugins\meta_engine;$(_OutRoot)libvlc\win-x64\plugins\text_renderer;$(_OutRoot)libvlc\win-x64\plugins\spu;$(_OutRoot)libvlc\win-x64\plugins\audio_filter;$(_OutRoot)libvlc\win-x64\plugins\audio_mixer;$(_OutRoot)libvlc\win-x64\plugins\audio_output;$(_OutRoot)libvlc\win-x64\plugins\video_splitter;$(_OutRoot)libvlc\win-x64\plugins\logger"
+               Condition="'$(_TargetOs)' == 'windows'" />
+    <ItemGroup Condition="'$(_TargetOs)' == 'windows'">
+      <_BuildVlcJunk Include="$(_OutRoot)libvlc\win-x64\*.lib;$(_OutRoot)libvlc\win-x64\plugins\plugins.dat" />
+    </ItemGroup>
+    <Delete Files="@(_BuildVlcJunk)" Condition="'$(_TargetOs)' == 'windows'" ContinueOnError="true" />
   </Target>
 
   <Target Name="BundlePluginsOnPublish"
           AfterTargets="Publish"
           Condition="'$(TargetFramework)' != '' And '$(PublishDir)' != '' And '$(SkipBundlePlugins)' != 'true'">
     <PropertyGroup>
-      <_PluginsDestRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(PublishDir)Plugins\'))))</_PluginsDestRoot>
+      <_PubRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(PublishDir)'))))</_PubRoot>
+      <_PluginsDestRoot>$(_PubRoot)Plugins\</_PluginsDestRoot>
       <_TargetOs>windows</_TargetOs>
       <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('linux'))">linux</_TargetOs>
       <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('osx'))">osx</_TargetOs>
@@ -112,13 +125,13 @@
              Targets="Restore"
              Condition="Exists('%(_PublishPluginProject.Identity)')"
              RemoveProperties="TargetFramework;RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
-             Properties="Configuration=$(Configuration);Platform=x64;TargetOs=$(_TargetOs);SkipBundlePlugins=true" />
+             Properties="Configuration=$(Configuration);Platform=x64;TargetOs=$(_TargetOs);SatelliteResourceLanguages=en;SkipBundlePlugins=true" />
 
     <MSBuild Projects="%(_PublishPluginProject.Identity)"
              Targets="Publish"
              Condition="Exists('%(_PublishPluginProject.Identity)')"
              RemoveProperties="RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
-             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;TargetOs=$(_TargetOs);SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_PublishPluginProject.PluginName)\;SkipBundlePlugins=true" />
+             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;TargetOs=$(_TargetOs);SatelliteResourceLanguages=en;SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_PublishPluginProject.PluginName)\;SkipBundlePlugins=true" />
 
     <ItemGroup Condition="'$(_TargetOs)' == 'windows'">
       <_Kinect360PubFiles Include="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish\**\*"
@@ -136,5 +149,54 @@
           DestinationFiles="@(_KinectOnePubFiles->'$(_PluginsDestRoot)plugin_KinectOne\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true"
           Condition="'@(_KinectOnePubFiles)' != ''" />
+
+    <!-- 1. Trim LibVLC: drop completely on Linux; drop win-x86, dev/lua/locale & unused plugins on Windows -->
+    <RemoveDir Directories="$(_PubRoot)libvlc" Condition="'$(_TargetOs)' != 'windows'" />
+    <RemoveDir Directories="$(_PubRoot)libvlc\win-x86;$(_PubRoot)libvlc\win-x64\include;$(_PubRoot)libvlc\win-x64\lua;$(_PubRoot)libvlc\win-x64\hrtfs;$(_PubRoot)libvlc\win-x64\locale;$(_PubRoot)libvlc\win-x64\plugins\gui;$(_PubRoot)libvlc\win-x64\plugins\visualization;$(_PubRoot)libvlc\win-x64\plugins\services_discovery;$(_PubRoot)libvlc\win-x64\plugins\mux;$(_PubRoot)libvlc\win-x64\plugins\stream_out;$(_PubRoot)libvlc\win-x64\plugins\access_output;$(_PubRoot)libvlc\win-x64\plugins\control;$(_PubRoot)libvlc\win-x64\plugins\meta_engine;$(_PubRoot)libvlc\win-x64\plugins\text_renderer;$(_PubRoot)libvlc\win-x64\plugins\spu;$(_PubRoot)libvlc\win-x64\plugins\audio_filter;$(_PubRoot)libvlc\win-x64\plugins\audio_mixer;$(_PubRoot)libvlc\win-x64\plugins\audio_output;$(_PubRoot)libvlc\win-x64\plugins\video_splitter;$(_PubRoot)libvlc\win-x64\plugins\logger"
+               Condition="'$(_TargetOs)' == 'windows'" />
+    <ItemGroup Condition="'$(_TargetOs)' == 'windows'">
+      <_PubVlcJunk Include="$(_PubRoot)libvlc\win-x64\*.lib;$(_PubRoot)libvlc\win-x64\plugins\plugins.dat" />
+    </ItemGroup>
+    <Delete Files="@(_PubVlcJunk)" Condition="'$(_TargetOs)' == 'windows'" ContinueOnError="true" />
+
+    <!-- 2. Deduplicate shared NiTE2 model data once into <PublishDir>/NiTE2 (saves ~158 MB) -->
+    <ItemGroup>
+      <_SharedNiTeData Include="$(_PluginsDestRoot)plugin_Kinect360NiTE\NiTE2\**\*"
+                       Condition="Exists('$(_PluginsDestRoot)plugin_Kinect360NiTE\NiTE2')" />
+      <_SharedNiTeData Include="$(_PluginsDestRoot)plugin_KinectOneNiTE\NiTE2\**\*"
+                       Condition="'@(_SharedNiTeData)' == '' And Exists('$(_PluginsDestRoot)plugin_KinectOneNiTE\NiTE2')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SharedNiTeData)"
+          DestinationFiles="@(_SharedNiTeData->'$(_PubRoot)NiTE2\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'@(_SharedNiTeData)' != ''" />
+    <RemoveDir Directories="$(_PluginsDestRoot)plugin_Kinect360NiTE\NiTE2;$(_PluginsDestRoot)plugin_KinectOneNiTE\NiTE2"
+               Condition="'@(_SharedNiTeData)' != ''" />
+    <PropertyGroup>
+      <_SharedNiTeIni>[General]
+DataDir=../../NiTE2
+
+[Log]
+Verbosity=3
+LogToConsole=0
+LogToFile=0</_SharedNiTeIni>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_PluginsDestRoot)plugin_Kinect360NiTE\NiTE.ini" Lines="$(_SharedNiTeIni)" Overwrite="true"
+                      Condition="'@(_SharedNiTeData)' != '' And Exists('$(_PluginsDestRoot)plugin_Kinect360NiTE')" />
+    <WriteLinesToFile File="$(_PluginsDestRoot)plugin_KinectOneNiTE\NiTE.ini" Lines="$(_SharedNiTeIni)" Overwrite="true"
+                      Condition="'@(_SharedNiTeData)' != '' And Exists('$(_PluginsDestRoot)plugin_KinectOneNiTE')" />
+
+    <!-- 3. Deduplicate host-provided managed DLLs and redundant SkiaSharp/HarfBuzz/foreign-RID runtimes from Plugins/ -->
+    <ItemGroup>
+      <_PluginRootDlls Include="$(_PluginsDestRoot)*\*.dll" />
+      <_DuplicateHostDlls Include="@(_PluginRootDlls)" Condition="Exists('$(_PubRoot)%(Filename)%(Extension)')" />
+      <_RedundantPluginRuntimeFiles Include="$(_PluginsDestRoot)*\runtimes\**\libSkiaSharp.*;$(_PluginsDestRoot)*\runtimes\**\libHarfBuzzSharp.*" />
+      <_RedundantPluginRuntimeFiles Condition="'$(_TargetOs)' == 'windows'"
+                                    Include="$(_PluginsDestRoot)*\runtimes\osx*\**\*;$(_PluginsDestRoot)*\runtimes\linux*\**\*;$(_PluginsDestRoot)*\runtimes\unix\**\*;$(_PluginsDestRoot)*\runtimes\freebsd\**\*;$(_PluginsDestRoot)*\runtimes\illumos\**\*;$(_PluginsDestRoot)*\runtimes\ios\**\*;$(_PluginsDestRoot)*\runtimes\solaris\**\*;$(_PluginsDestRoot)*\runtimes\tvos\**\*;$(_PluginsDestRoot)*\runtimes\win-x86\**\*;$(_PluginsDestRoot)*\runtimes\win-arm64\**\*" />
+      <_RedundantPluginRuntimeFiles Condition="'$(_TargetOs)' == 'linux'"
+                                    Include="$(_PluginsDestRoot)*\runtimes\osx*\**\*;$(_PluginsDestRoot)*\runtimes\win*\**\*;$(_PluginsDestRoot)*\runtimes\freebsd\**\*;$(_PluginsDestRoot)*\runtimes\illumos\**\*;$(_PluginsDestRoot)*\runtimes\ios\**\*;$(_PluginsDestRoot)*\runtimes\solaris\**\*;$(_PluginsDestRoot)*\runtimes\tvos\**\*;$(_PluginsDestRoot)*\runtimes\linux-arm*\**\*;$(_PluginsDestRoot)*\runtimes\linux-musl*\**\*" />
+      <_ReleasePdbs Condition="'$(Configuration)' == 'Release'" Include="$(_PubRoot)**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_DuplicateHostDlls);@(_RedundantPluginRuntimeFiles);@(_ReleasePdbs)" ContinueOnError="true" />
   </Target>
 </Project>

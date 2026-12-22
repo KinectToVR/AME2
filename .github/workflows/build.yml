@@ -1,8 +1,7 @@
 name: Check-Build
 
 on:
-  push:
-  pull_request:
+  # Disabled as automatic CI for now (release.yml is the default CI workflow)
   workflow_dispatch:
 
 permissions:
@@ -595,9 +594,14 @@ jobs:
             if (Test-Path (Join-Path $pRoot $forbid)) { throw "Forbidden foreign file in Linux package: Plugins/$forbid" }
           }
 
+          if (-not (Test-Path (Join-Path $pubDir "NiTE2/Data/lbsdata.lbd"))) { throw "Missing shared NiTE2/Data/lbsdata.lbd in Linux package" }
+          if (Test-Path (Join-Path $pubDir "libvlc")) { throw "Forbidden Windows libvlc folder in Linux package" }
+          if (Test-Path (Join-Path $pRoot "plugin_Kinect360NiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Linux plugin_Kinect360NiTE" }
+          if (Test-Path (Join-Path $pRoot "plugin_KinectOneNiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Linux plugin_KinectOneNiTE" }
+
           New-Item -ItemType Directory -Force dist | Out-Null
           Push-Location $pubDir
-          7z a "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-LINUX.zip" *
+          7z a -mx=9 "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-LINUX.zip" *
           $zipCode = $LASTEXITCODE
           Pop-Location
           if ($zipCode -ne 0) { exit $zipCode }
@@ -655,9 +659,15 @@ jobs:
             if (Test-Path (Join-Path $pRoot $forbid)) { throw "Forbidden foreign file in Windows package: Plugins/$forbid" }
           }
 
+          if (-not (Test-Path (Join-Path $pubDir "NiTE2/Data/lbsdata.lbd"))) { throw "Missing shared NiTE2/Data/lbsdata.lbd in Windows package" }
+          if (-not (Test-Path (Join-Path $pubDir "libvlc/win-x64/plugins/video_output/libvmem_plugin.dll"))) { throw "Missing LibVLC video_output plugin in Windows package" }
+          if (Test-Path (Join-Path $pubDir "libvlc/win-x86")) { throw "Forbidden win-x86 libvlc folder in Windows package" }
+          if (Test-Path (Join-Path $pRoot "plugin_Kinect360NiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Windows plugin_Kinect360NiTE" }
+          if (Test-Path (Join-Path $pRoot "plugin_KinectOneNiTE/NiTE2")) { throw "Duplicate NiTE2 folder in Windows plugin_KinectOneNiTE" }
+
           New-Item -ItemType Directory -Force dist | Out-Null
           Push-Location $pubDir
-          7z a "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-WINDOWS.zip" *
+          7z a -mx=9 "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-WINDOWS.zip" *
           $zipCode = $LASTEXITCODE
           Pop-Location
           if ($zipCode -ne 0) { exit $zipCode }

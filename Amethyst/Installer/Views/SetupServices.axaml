@@ -85,10 +85,11 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <controls:SymbolIcon Symbol="Alert"
-                                                 Grid.Column="0"
-                                                 VerticalAlignment="Center"
-                                                 Margin="0,0,10,0" />
+                            <ic:SymbolIcon Symbol="Info"
+                                           FontSize="16"
+                                           Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0" />
 
                             <TextBlock Grid.Column="1"
                                        MaxWidth="220"

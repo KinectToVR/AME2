@@ -381,7 +381,6 @@ jobs:
         run: |
           $version = "${{ needs.compute-version.outputs.version }}"
           (Get-Content Amethyst/Classes/AppData.cs -Raw) -replace 'AZ_BUILD_NUMBER', $version | Set-Content Amethyst/Classes/AppData.cs
-          (Get-Content Amethyst/Amethyst.csproj -Raw) -replace '<Version>[^<]+</Version>', "<Version>$version</Version>" | Set-Content Amethyst/Amethyst.csproj
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
@@ -393,9 +392,13 @@ jobs:
       - name: Pack Amethyst.Contract NuGet package
         shell: pwsh
         run: |
+          $version = "${{ needs.compute-version.outputs.version }}"
+          dotnet build Amethyst.Contract/Amethyst.Contract.csproj `
+            -c Release /p:Platform=x64 /p:PackageVersion="$version" /p:InformationalVersion="$version" /p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet pack Amethyst.Contract/Amethyst.Contract.csproj `
-            -c Release /p:Platform=x64 /p:Version="${{ needs.compute-version.outputs.version }}" `
-            -o nupkgs
+            -c Release /p:Platform=x64 /p:PackageVersion="$version" /p:InformationalVersion="$version" --no-build -o nupkgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish & Pack - Linux
         shell: pwsh
@@ -403,7 +406,7 @@ jobs:
           $version = "${{ needs.compute-version.outputs.version }}"
           dotnet publish Amethyst.Desktop/Amethyst.Desktop.csproj `
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
-            /p:RuntimeIdentifier=linux-x64 /p:SelfContained=true /p:PublishDir=bin/Release/linux
+            /p:RuntimeIdentifier=linux-x64 /p:SelfContained=true /p:InformationalVersion="$version" /p:PublishDir=bin/Release/linux
 
           New-Item -ItemType Directory -Force dist | Out-Null
           Push-Location Amethyst.Desktop/bin/Release/linux
@@ -416,7 +419,7 @@ jobs:
           $version = "${{ needs.compute-version.outputs.version }}"
           dotnet publish Amethyst.Desktop/Amethyst.Desktop.csproj `
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
-            /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:PublishDir=bin/Release/windows
+            /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:InformationalVersion="$version" /p:PublishDir=bin/Release/windows
 
           New-Item -ItemType Directory -Force dist | Out-Null
           Push-Location Amethyst.Desktop/bin/Release/windows

@@ -756,7 +756,12 @@ jobs:
         if: ${{ inputs.publish_nuget }}
         shell: pwsh
         run: |
-          dotnet nuget push "nupkgs/Amethyst.Contract.*.nupkg" `
+          $ErrorActionPreference = "Stop"
+          $pkg = Get-ChildItem -Path nupkgs -Filter "Amethyst.Contract.*.nupkg" | Select-Object -First 1
+          if (-not $pkg) { throw "No Amethyst.Contract .nupkg found in nupkgs/" }
+          Write-Host "Pushing $($pkg.FullName)..."
+          dotnet nuget push "$($pkg.FullName)" `
             --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" `
             --source https://api.nuget.org/v3/index.json `
             --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

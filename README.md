@@ -72,31 +72,21 @@ Anyway, thanks for still being here... ❤
 
 ### Status:
 
-Functional namespaces:
+**Plan 1.1 (Port existing code to Avalonia) & 1.2 (Test and fix broken stuff):**
 
-    - Amethyst.Contract
+- **Core App (`Amethyst`, `Amethyst.Desktop`, `Amethyst.Contract`)**:
+  - Functional namespaces: `Amethyst.Contract`, `Amethyst.Classes`, `Amethyst.Models` / `ViewModels`, `Amethyst.Schedulers`, `Amethyst.Utils`, `Amethyst.Controls`, `Amethyst.Popups`, `Amethyst.Installer`, `Amethyst.Pages`, `MainWindow`.
+  - Cross-platform Avalonia 11 + FluentAvalonia UI with Mica / extended titlebar, cached page navigation, multi-resolution Windows app icon, in-memory `VlcBitmapPlayer` video playback (setup & calibration), native low-latency PCM app sounds (WinMM on Windows, `afplay` on macOS, LibVLC fallback on Linux), and DEBUG stub device/service plugins for hardware-free testing.
+  - Tracking math, calibration, replay/recordings, settings, flyouts, expander/plugin card layouts, and first-time setup flow ported and verified.
+- **Monorepo Plugins (`Plugins/`)**:
+  - All official plugins integrated in-repo against local `Amethyst.Contract` and auto-packed into `<OutDir>/Plugins`:
+    - Cross-platform: `plugin_OpenVR`, `plugin_Kinect360NiTE` (with `NiWrapper.Net` submodule & Linux `$ORIGIN` RPATH fixes), `plugin_OSC`, `plugin_PSMoveService` (with `PSMS` submodule), `plugin_owoTrackVR`.
+    - Windows-only SDK: `plugin_Kinect360`, `plugin_KinectOne`.
+- **CI / Release (`.github/workflows/`)**:
+  - `build.yml`: Full cross-platform CI producing Linux/Windows archives and `Amethyst.Contract` `.nupkg` as workflow artifacts (`2.0.yyyyMMdd.r` versioning).
+  - `release.yml`: Publishes GitHub Releases and pushes `Amethyst.Contract` to NuGet.org via Trusted Publishing.
 
-    - Amethyst.Classes
-    - Amethyst.MVVM
-    - Amethyst.Schedulers
-    - Amethyst.Utils
-    - Amethyst.Controls
-    - Amethyst.Popups*
-    - Amethyst.Installer**
-    - Amethyst.Pages*,***
+**Left:**
 
-    *File operations and drag and drop are not implemented yet
-    **GridView item selection handling is not implemented yet
-    ***Temporary compilation errors due to Windows Language APIs
-
-Left:
-
-    - Amethyst.Pages***
-    - MainWindow*****
-
-    - Styles (Classes)
-    - Animations
-    - Handlers
-
-    ***Please have a break every 15 to 20 minutes, stay hydrated, and watch out for your sanity
-    *****Refer to FACG's page handling; remove all sharp objects from your vicinity before proceeding
+- Plan 1.3+: New UI and logic (sections 2–6 above: unified joint management, mixed-mode tracking, custom calibration, joint-based offsets, improved guided setup).
+- Native packaging/installers for Linux (AppImage/Snap/Flatpak) and Windows.

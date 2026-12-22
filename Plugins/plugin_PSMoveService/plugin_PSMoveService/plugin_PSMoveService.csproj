@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>plugin_PSMoveService</RootNamespace>
+    <PublishTrimmed>false</PublishTrimmed>
+    <Platforms>x64</Platforms>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Amethyst.Contract\Amethyst.Contract.csproj" />
+    <ProjectReference Include="..\vendor\PSMS\PSMoveServiceExCAPI\PSMoveServiceExCAPI.vbproj" />
+    <PackageReference Include="Avalonia" Version="11.3.2" />
+    <PackageReference Include="RestSharp" Version="112.1.0" />
+    <PackageReference Include="System.ComponentModel.Composition" Version="9.0.6" />
+    <PackageReference Include="System.ComponentModel.Composition.Registration" Version="9.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**" Exclude="Assets\Strings\**">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Strings\**" Link="Strings\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Assets\Resources\Dependencies\" />
+  </ItemGroup>
+</Project>

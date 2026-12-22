@@ -33,4 +33,27 @@
     <Content Include="Assets\Runtime\*.rules" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
              Link="%(Filename)%(Extension)" Visible="False" />
   </ItemGroup>
+
+  <!-- Ensure OpenNI2, NiTE2, and built NiWrapper native libs are copied even on a clean upstream NiWrapper.Net submodule checkout -->
+  <PropertyGroup>
+    <_NiWrapperRoot>$(MSBuildThisFileDirectory)..\nite\NiWrapper.Net\</_NiWrapperRoot>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(_NiWrapperRoot)vendor\OpenNI\Redist')">
+    <Content Include="$(_NiWrapperRoot)vendor\OpenNI\Redist\**\*"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Link="%(RecursiveDir)%(Filename)%(Extension)" Visible="False" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(_NiWrapperRoot)vendor\NiTE\Redist')">
+    <Content Include="$(_NiWrapperRoot)vendor\NiTE\Redist\**\*"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Link="%(RecursiveDir)%(Filename)%(Extension)" Visible="False" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="$(_NiWrapperRoot)NiWrapper\build\*NiWrapper.dll;$(_NiWrapperRoot)NiWrapper\build\*NiWrapper.so;$(_NiWrapperRoot)NiWrapper\build\*NiWrapper.dylib;$(_NiWrapperRoot)NiWrapper\build\Release\*NiWrapper.dll"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Link="%(Filename)%(Extension)" Visible="False" />
+    <Content Include="$(_NiWrapperRoot)NiWrapper_NiTE\build\*NiWrapper_NiTE.dll;$(_NiWrapperRoot)NiWrapper_NiTE\build\*NiWrapper_NiTE.so;$(_NiWrapperRoot)NiWrapper_NiTE\build\*NiWrapper_NiTE.dylib;$(_NiWrapperRoot)NiWrapper_NiTE\build\Release\*NiWrapper_NiTE.dll"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Link="%(Filename)%(Extension)" Visible="False" />
+  </ItemGroup>
 </Project>

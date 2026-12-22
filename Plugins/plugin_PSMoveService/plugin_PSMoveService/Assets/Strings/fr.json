@@ -1,0 +1,89 @@
+{
+  "language": "fr",
+  "messages": [
+    {
+      "id": "/Plugins/PSMS/Statuses/Success",
+      "translation": "Succès!\nS_OK\nTout fonctionne!"
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NotConnected",
+      "translation": "Client connection error!\nE_PSMS_NOT_CONNECTED\nCheck if PSMoveService is running, working and accessible by clients."
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NotRunning",
+      "translation": "API connection error!\nE_PSMS_NOT_INITIALIZED\nCheck if PSMoveService is running, working and accessible by clients."
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NoJoints",
+      "translation": "Aucune manette trouvée!\nE_PSMS_NO_JOINTS\nVérifiez que les manettes sont connectées et que PSMoveService fonctionne."
+    },
+    {
+      "id": "/Plugins/PSMS/Settings/Contents/Dim",
+      "translation": "Si vous utilisez PSMS uniquement pour la rotation, vous pouvez réduire l'intensité des DELs sur les manettes pour économiser de la batterie."
+    },
+    {
+      "id": "/Plugins/PSMS/Settings/Labels/Dim",
+      "translation": "Réduire l'intensité des DELs:"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/Eye/Name",
+      "translation": "PSEye Drivers"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/PSMS/Name",
+      "translation": "PSMoveService"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/VDM/Name",
+      "translation": "Virtual Device Manager"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/Service",
+      "translation": "Downloading PSMove Service"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Extraction",
+      "translation": "PSMove Service extraction failed! Exception: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Installation",
+      "translation": "PSMove Service installation failed! Exception: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/VDM",
+      "translation": "Downloading PSMS-VDManager"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/VDM/Extraction",
+      "translation": "PSMS-VDM extraction failed! Exception: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/VDM/Installation",
+      "translation": "PSMS-VDM installation failed! Exception: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/Eye",
+      "translation": "Downloading PSEye Drivers"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Eye/Extraction",
+      "translation": "Archive extraction failed! Exception: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installing/Eye",
+      "translation": "Setting up PSEye Drivers"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installation/Eye/Success",
+      "translation": "PSEye Drivers installed successfully!"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installation/Eye/Fail",
+      "translation": "PSEye Drivers installation failed! Exit code: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Installation",
+      "translation": "PSEye Drivers installation failed! Exception: {0}"
+    }
+  ]
+}

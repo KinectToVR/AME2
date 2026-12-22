@@ -10,3 +10,6 @@
 [submodule "Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net"]
 	path = Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net
 	url = https://github.com/meruune/NiWrapper.Net
+[submodule "Plugins/plugin_PSMoveService/vendor/PSMS"]
+	path = Plugins/plugin_PSMoveService/vendor/PSMS
+	url = https://github.com/Timocop/PSMoveServiceEx-CAPI.NET

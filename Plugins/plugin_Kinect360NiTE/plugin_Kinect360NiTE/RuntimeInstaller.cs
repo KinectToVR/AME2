@@ -1,4 +1,10 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using Amethyst.Contract;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -12,17 +18,88 @@ internal class SetupData : ICoreSetupData
         get => new PathIcon
         {
             Data = Geometry.Parse(
-                "M45.26,18.3V15.93H69.51V1.1H0V16H24.25v2.37H0v5.25H69.51V18.3ZM9.36,13.19A4.63,4.63,0,0,1,4.65,8.45a4.61,4.61,0,0,1,4.6-4.67,4.71,4.71,0,1,1,.11,9.41Z")
+                "M55.75,3.68a2.27,2.27,0,0,0-2.42-2.4c-8.5.05-17,0-25.5,0H2.38c-.22,0-.44,0-.66,0A1.84,1.84,0,0,0,0,3.12c0,2.4,0,4.81,0,7.21a2.06,2.06,0,0,0,.44,1.12,1.9,1.9,0,0,0,1.66.67H23.76c1.48,0,1.46,0,1.47,1.46,0,.38-.09.54-.52.61-2.79.46-5.57,1-8.35,1.43-.35.06-.47.21-.45.56,0,.64,0,1.28,0,1.92,0,.88.35,1.22,1.25,1.23H38.45c.9,0,1.24-.34,1.25-1.23,0-.64,0-1.28,0-1.92,0-.35-.1-.5-.45-.56L31.68,14.3c-1.28-.22-1.26-.22-1.3-1.51,0-.53.12-.7.68-.69,7.46,0,14.92,0,22.37,0a2.07,2.07,0,0,0,2.3-2.3C55.73,7.77,55.67,5.72,55.75,3.68ZM18.77,9a2.3,2.3,0,1,1,2.3-2.27A2.31,2.31,0,0,1,18.77,9ZM29.66,9a2.3,2.3,0,1,1,2.28-2.3A2.32,2.32,0,0,1,29.66,9ZM37.4,9a2.26,2.26,0,0,1-2.32-2.3,2.25,2.25,0,0,1,2.27-2.29,2.32,2.32,0,0,1,2.34,2.31A2.29,2.29,0,0,1,37.4,9Z")
         };
     }
 
-    public string GroupName
-    {
-        get => "kinect";
-    }
+    public string GroupName => "kinect";
+    public Type PluginType => typeof(ITrackingDevice);
+}
 
-    public Type PluginType
+internal class UdevInstaller : IDependencyInstaller
+{
+    public IDependencyInstaller.ILocalizationHost Host { get; set; }
+
+    public List<IDependency> Dependencies => OperatingSystem.IsLinux()
+        ? [new Kinect360UdevRules { Host = Host }]
+        : [];
+
+    public List<IFix> Fixes => [];
+}
+
+internal class Kinect360UdevRules : IDependency
+{
+    private const string RulesFileName = "51-kinect.rules";
+    private const string TargetRulesPath = "/etc/udev/rules.d/" + RulesFileName;
+
+    public IDependencyInstaller.ILocalizationHost Host { get; set; }
+    public string Name => "Kinect 360 USB udev rules";
+    public bool IsMandatory => true;
+    public bool IsInstalled => !OperatingSystem.IsLinux() || File.Exists(TargetRulesPath);
+    public string InstallerEula => string.Empty;
+
+    public async Task<bool> Install(IProgress<InstallationProgress> progress, CancellationToken cancellationToken)
     {
-        get => typeof(ITrackingDevice);
+        if (!OperatingSystem.IsLinux()) return true;
+
+        var pluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory;
+        var sourcePath = Path.Combine(pluginDir, RulesFileName);
+        if (!File.Exists(sourcePath))
+            sourcePath = Path.Combine(pluginDir, "Assets", "Runtime", RulesFileName);
+
+        if (!File.Exists(sourcePath))
+        {
+            Host?.Log($"Missing udev rules file: {sourcePath}", LogSeverity.Error);
+            progress.Report(new InstallationProgress { IsIndeterminate = true, StageTitle = $"Missing {RulesFileName}" });
+            return false;
+        }
+
+        try
+        {
+            progress.Report(new InstallationProgress
+            {
+                IsIndeterminate = true,
+                StageTitle = $"Installing {RulesFileName}..."
+            });
+
+            var escapedSrc = sourcePath.Replace("'", "'\\''");
+            var script = $"install -m 644 '{escapedSrc}' '{TargetRulesPath}' && udevadm control --reload-rules && udevadm trigger --subsystem-match=usb --attr-match=idVendor=045e";
+
+            using var proc = Process.Start(new ProcessStartInfo
+            {
+                FileName = "pkexec",
+                ArgumentList = { "sh", "-c", script },
+                UseShellExecute = false,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            });
+
+            if (proc is null) return false;
+            await proc.WaitForExitAsync(cancellationToken);
+
+            if (proc.ExitCode != 0)
+            {
+                var err = await proc.StandardError.ReadToEndAsync(cancellationToken);
+                Host?.Log($"Failed to install {RulesFileName} (exit {proc.ExitCode}): {err}", LogSeverity.Error);
+                return false;
+            }
+
+            return File.Exists(TargetRulesPath);
+        }
+        catch (Exception ex)
+        {
+            Host?.Log(ex);
+            return false;
+        }
     }
 }

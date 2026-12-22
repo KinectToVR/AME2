@@ -23,8 +23,9 @@ namespace plugin_Kinect360NiTE;
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-NITEKINECTV1")]
 [ExportMetadata("Publisher", "K2VR Team")]
 [ExportMetadata("Version", "2.0.0.0")]
-[ExportMetadata("Website", "https://github.com/KinectToVR/plugin_Kinect360NiTE")]
+[ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyLink", "https://docs.k2vr.tech/{0}/360/setup/")]
+[ExportMetadata("DependencyInstaller", typeof(UdevInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
 public class Kinect360 : ITrackingDevice
 {
@@ -86,6 +87,25 @@ public class Kinect360 : ITrackingDevice
         return candidates.FirstOrDefault(dir => File.Exists(Path.Combine(dir, wrapperFile))) ?? pluginDir;
     }
 
+    private static void EnsureOpenNiIniConfigured(string nativeDir)
+    {
+        try
+        {
+            var driversDir = Path.Combine(nativeDir, "OpenNI2", "Drivers");
+            if (!Directory.Exists(driversDir)) return;
+
+            var iniPath = Path.Combine(nativeDir, "OpenNI.ini");
+            // OpenNI2 appends Drivers/Repository to m_pathToOpenNI (its own directory), so keep it relative.
+            const string content = "[Log]\nVerbosity=3\nLogToConsole=0\nLogToFile=0\n\n[Device]\n\n[Drivers]\nRepository=OpenNI2/Drivers\n";
+            if (!File.Exists(iniPath) || File.ReadAllText(iniPath) != content)
+                File.WriteAllText(iniPath, content);
+        }
+        catch
+        {
+            // Non-fatal: OpenNI2 falls back to OpenNI2/Drivers relative to its own library path
+        }
+    }
+
     private static void EnsureNiTeIniConfigured(string nativeDir)
     {
         try
@@ -94,29 +114,8 @@ public class Kinect360 : ITrackingDevice
             if (!Directory.Exists(niteDataDir)) return;
 
             var iniPath = Path.Combine(nativeDir, "NiTE.ini");
-            var desiredDataDir = $"DataDir={niteDataDir.Replace('\\', '/')}";
-            if (File.Exists(iniPath))
-            {
-                var lines = File.ReadAllLines(iniPath);
-                var updated = false;
-                for (var i = 0; i < lines.Length; i++)
-                {
-                    if (!lines[i].TrimStart().StartsWith("DataDir=", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (lines[i].Trim() != desiredDataDir)
-                    {
-                        lines[i] = desiredDataDir;
-                        updated = true;
-                    }
-                    break;
-                }
-
-                if (updated)
-                    File.WriteAllLines(iniPath, lines);
-            }
-            else
-            {
-                File.WriteAllText(iniPath, $"[General]\n{desiredDataDir}\n\n[Log]\nVerbosity=3\nLogToConsole=0\nLogToFile=0\n");
-            }
+            if (!File.Exists(iniPath))
+                File.WriteAllText(iniPath, "[General]\nDataDir=./NiTE2\n\n[Log]\nVerbosity=3\nLogToConsole=0\nLogToFile=0\n");
         }
         catch
         {
@@ -130,6 +129,7 @@ public class Kinect360 : ITrackingDevice
         {
             if (_nativeResolverConfigured) return;
             _nativeBaseDir = ResolveNativeDirectory();
+            EnsureOpenNiIniConfigured(_nativeBaseDir);
             EnsureNiTeIniConfigured(_nativeBaseDir);
 
             IntPtr ResolveNative(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
@@ -137,20 +137,27 @@ public class Kinect360 : ITrackingDevice
                 if (libraryName is not ("NiWrapper" or "NiWrapper_NiTE" or "OpenNI2" or "NiTE2"))
                     return IntPtr.Zero;
 
-                if (OperatingSystem.IsLinux())
-                {
-                    TryDlOpenGlobal(Path.Combine(_nativeBaseDir, "libOpenNI2.so"));
-                    if (libraryName is "NiWrapper_NiTE" or "NiTE2")
-                        TryDlOpenGlobal(Path.Combine(_nativeBaseDir, "libNiTE2.so"));
-                }
-
                 var fileName = OperatingSystem.IsWindows() ? $"{libraryName}.dll"
                     : OperatingSystem.IsMacOS() ? $"lib{libraryName}.dylib"
                     : $"lib{libraryName}.so";
 
                 var fullPath = Path.Combine(_nativeBaseDir, fileName);
-                if (File.Exists(fullPath) && NativeLibrary.TryLoad(fullPath, out var handle))
+                if (!File.Exists(fullPath))
+                    return IntPtr.Zero;
+
+                // Try local load first (works when DT_RPATH=$ORIGIN is set and avoids cross-plugin global symbol conflicts)
+                if (NativeLibrary.TryLoad(fullPath, out var handle))
                     return handle;
+
+                if (OperatingSystem.IsLinux())
+                {
+                    TryDlOpenGlobal(Path.Combine(_nativeBaseDir, "libOpenNI2.so"));
+                    if (libraryName is "NiWrapper_NiTE" or "NiTE2")
+                        TryDlOpenGlobal(Path.Combine(_nativeBaseDir, "libNiTE2.so"));
+
+                    if (NativeLibrary.TryLoad(fullPath, out handle))
+                        return handle;
+                }
 
                 return IntPtr.Zero;
             }
@@ -203,22 +210,22 @@ public class Kinect360 : ITrackingDevice
                     [
                         new KeyInputAction<bool>
                         {
-                            Name = "Left Pause", Description = "Left hand pause gesture", Guid = "PauseLeft_One", GetHost = () => HostStatic
+                            Name = "Left Pause", Description = "Left hand pause gesture", Guid = "PauseLeft_360NiTE", GetHost = () => HostStatic
                         },
                         new KeyInputAction<bool>
                         {
-                            Name = "Left Point", Description = "Left hand point gesture", Guid = "PointLeft_One", GetHost = () => HostStatic
+                            Name = "Left Point", Description = "Left hand point gesture", Guid = "PointLeft_360NiTE", GetHost = () => HostStatic
                         }
                     ],
                     TrackedJointType.JointHandRight =>
                     [
                         new KeyInputAction<bool>
                         {
-                            Name = "Right Pause", Description = "Right hand pause gesture", Guid = "PauseRight_One", GetHost = () => HostStatic
+                            Name = "Right Pause", Description = "Right hand pause gesture", Guid = "PauseRight_360NiTE", GetHost = () => HostStatic
                         },
                         new KeyInputAction<bool>
                         {
-                            Name = "Right Point", Description = "Right hand point gesture", Guid = "PointRight_One", GetHost = () => HostStatic
+                            Name = "Right Point", Description = "Right hand point gesture", Guid = "PointRight_360NiTE", GetHost = () => HostStatic
                         }
                     ],
                     _ => []
@@ -262,13 +269,14 @@ public class Kinect360 : ITrackingDevice
 
                     foreach (var action in TrackedJoints[i].SupportedInputActions)
                     {
-                        action.Name = Host!.RequestLocalizedString($"/InputActions/Names/{action.Guid.Replace("_One", "")}");
-                        action.Description = Host.RequestLocalizedString($"/InputActions/Descriptions/{action.Guid.Replace("_One", "")}");
+                        var shortKey = action.Guid.Replace("_360NiTE", "");
+                        action.Name = Host!.RequestLocalizedString($"/InputActions/Names/{shortKey}");
+                        action.Description = Host.RequestLocalizedString($"/InputActions/Descriptions/{shortKey}");
 
                         using var iconStream = File.OpenRead(Path.Join(
                             Directory.GetParent(Assembly.GetExecutingAssembly().Location)!.FullName,
                             "Assets", "Resources", "Icons", $"{(((dynamic)Host).IsDarkMode as bool? ?? false ? "D" : "W")}" +
-                                                            $"_{action.Guid.Replace("_One", "")}.png"));
+                                                            $"_{shortKey}.png"));
                         action.Image = new Image
                         {
                             Source = Bitmap.DecodeToHeight(iconStream, 500)
@@ -294,6 +302,7 @@ public class Kinect360 : ITrackingDevice
 
             try
             {
+                InitException = null;
                 ConfigureNativeLibraries();
 
                 lock (NativeInitLock)
@@ -348,8 +357,11 @@ public class Kinect360 : ITrackingDevice
 
         var newDevice = device.OpenDevice();
 
-        if (!newDevice.HasSensor(Device.SensorType.Color) ||
-            !newDevice.HasSensor(Device.SensorType.Depth)) return;
+        if (!newDevice.HasSensor(Device.SensorType.Depth))
+        {
+            newDevice.Dispose();
+            return;
+        }
 
         if (CurrentSensor is not null)
         {
@@ -358,10 +370,12 @@ public class Kinect360 : ITrackingDevice
                 IsInitialized = false;
                 CurrentSensor.Stop();
                 CurrentSensor.OnNewFrame -= CurrentSensorOnNewFrame;
+                CurrentSensor.Dispose();
+                CurrentSensor = null;
             }
             catch
             {
-                // ignred
+                // ignored
             }
         }
 
@@ -371,10 +385,26 @@ public class Kinect360 : ITrackingDevice
             {
                 IsInitialized = false;
                 DepthStream.Stop();
+                DepthStream.Dispose();
+                DepthStream = null;
             }
             catch
             {
-                // ignred
+                // ignored
+            }
+        }
+
+        if (BodyTracker is not null)
+        {
+            try
+            {
+                BodyTracker.OnNewData -= BodyTracker_OnNewData;
+                BodyTracker.Dispose();
+                BodyTracker = null;
+            }
+            catch
+            {
+                // ignored
             }
         }
 
@@ -384,22 +414,26 @@ public class Kinect360 : ITrackingDevice
             {
                 IsInitialized = false;
                 CurrentDevice.Dispose();
+                CurrentDevice = null;
             }
             catch
             {
-                // ignred
+                // ignored
             }
         }
 
         // If we're okay to go, set up
         CurrentDevice = newDevice;
 
-        // Color
-        CurrentSensor = CurrentDevice.CreateVideoStream(Device.SensorType.Color);
-        if (CurrentSensor?.Start() is OpenNI.Status.Ok)
-            CurrentSensor.OnNewFrame += CurrentSensorOnNewFrame;
-        else
-            Host.Log("Failed to start video stream.", LogSeverity.Error);
+        // Color (optional if driver only exposes depth)
+        if (CurrentDevice.HasSensor(Device.SensorType.Color))
+        {
+            CurrentSensor = CurrentDevice.CreateVideoStream(Device.SensorType.Color);
+            if (CurrentSensor?.Start() is OpenNI.Status.Ok)
+                CurrentSensor.OnNewFrame += CurrentSensorOnNewFrame;
+            else
+                Host.Log("Failed to start video stream.", LogSeverity.Warning);
+        }
 
         // Depth
         DepthStream = CurrentDevice.CreateVideoStream(Device.SensorType.Depth);
@@ -421,7 +455,8 @@ public class Kinect360 : ITrackingDevice
                         Environment.CurrentDirectory = _nativeBaseDir;
 
                     result = NiTE.Initialize();
-                    BodyTracker = UserTracker.Create(CurrentDevice);
+                    if (result is NiTE.Status.Ok)
+                        BodyTracker = UserTracker.Create(CurrentDevice);
                 }
                 finally
                 {
@@ -429,10 +464,16 @@ public class Kinect360 : ITrackingDevice
                 }
             }
 
-            BodyTracker.OnNewData += BodyTracker_OnNewData;
-
-            InitException = null;
-            IsInitialized = true;
+            if (result is NiTE.Status.Ok && BodyTracker is not null && BodyTracker.IsValid)
+            {
+                BodyTracker.OnNewData += BodyTracker_OnNewData;
+                InitException = null;
+                IsInitialized = true;
+            }
+            else
+            {
+                IsInitialized = false;
+            }
         }
         catch (Exception ex)
         {
@@ -538,6 +579,7 @@ public class Kinect360 : ITrackingDevice
         {
             Host.Log("Shutting down...");
             IsInitialized = false;
+            IsSkeletonTracked = false;
 
             OpenNI.OnDeviceConnected -= OnDeviceConnected;
             OpenNI.OnDeviceDisconnected -= OnDeviceDisconnected;
@@ -546,12 +588,29 @@ public class Kinect360 : ITrackingDevice
             {
                 CurrentSensor.Stop();
                 CurrentSensor.OnNewFrame -= CurrentSensorOnNewFrame;
+                CurrentSensor.Dispose();
+                CurrentSensor = null;
             }
 
-            DepthStream?.Stop();
+            if (DepthStream is not null)
+            {
+                DepthStream.Stop();
+                DepthStream.Dispose();
+                DepthStream = null;
+            }
 
             if (BodyTracker is not null)
+            {
                 BodyTracker.OnNewData -= BodyTracker_OnNewData;
+                BodyTracker.Dispose();
+                BodyTracker = null;
+            }
+
+            if (CurrentDevice is not null)
+            {
+                CurrentDevice.Dispose();
+                CurrentDevice = null;
+            }
 
             NiTE.Shutdown();
             OpenNI.Shutdown();
@@ -747,8 +806,8 @@ public class Kinect360 : ITrackingDevice
         if (!IsInitialized || BodyTracker is null || CurrentSensor is null || DepthStream is null ||
             !CurrentSensor.IsValid || !DepthStream.IsValid) return System.Drawing.Size.Empty;
 
-        // Convert from real-world to depth coordinates
-        if (BodyTracker.ConvertJointCoordinatesToDepth(arg.X, arg.Y, arg.Z, out var px, out var py)
+        // Convert from real-world (mm) to depth coordinates
+        if (BodyTracker.ConvertJointCoordinatesToDepth(arg.X * 1000.0f, arg.Y * 1000.0f, arg.Z * 1000.0f, out var px, out var py)
             is not NiTE.Status.Ok) return System.Drawing.Size.Empty;
 
         // Round X/Y to integers, clamp Z to ushort (mm)

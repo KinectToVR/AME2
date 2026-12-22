@@ -80,7 +80,7 @@ Anyway, thanks for still being here... ❤
   - Tracking math, calibration, replay/recordings, settings, flyouts, expander/plugin card layouts, and first-time setup flow ported and verified.
 - **Monorepo Plugins (`Plugins/`)**:
   - All official plugins integrated in-repo against local `Amethyst.Contract` and auto-packed into `<OutDir>/Plugins`:
-    - Cross-platform: `plugin_OpenVR`, `plugin_Kinect360NiTE` (with `NiWrapper.Net` submodule & Linux `$ORIGIN` RPATH fixes), `plugin_OSC`, `plugin_PSMoveService` (with `PSMS` submodule), `plugin_owoTrackVR`.
+    - Cross-platform: `plugin_OpenVR`, `plugin_Kinect360NiTE` & `plugin_KinectOneNiTE` (building OpenNI2 `kinect2` fork, `libfreenect`, `libfreenect2`, Windows Kinect SDK OpenNI2 drivers, and `NiWrapper.Net` from submodules with isolated `OpenNI2/Drivers/` and Linux `$ORIGIN` RPATH), `plugin_OSC`, `plugin_PSMoveService` (with `PSMS` submodule), `plugin_owoTrackVR`.
     - Windows-only SDK: `plugin_Kinect360`, `plugin_KinectOne`.
 - **CI / Release (`.github/workflows/`)**:
   - `build.yml`: Full cross-platform CI producing Linux/Windows archives and `Amethyst.Contract` `.nupkg` as workflow artifacts (`2.0.yyyyMMdd.r` versioning).
@@ -90,3 +90,19 @@ Anyway, thanks for still being here... ❤
 
 - Plan 1.3+: New UI and logic (sections 2–6 above: unified joint management, mixed-mode tracking, custom calibration, joint-based offsets, improved guided setup).
 - Native packaging/installers for Linux (AppImage/Snap/Flatpak) and Windows.
+
+### Kinect NiTE / OpenNI2 Setup (360 & One)
+
+Both `plugin_Kinect360NiTE` and `plugin_KinectOneNiTE` ship with isolated OpenNI2/NiTE2 runtimes and drivers (no `LD_LIBRARY_PATH` workaround needed).
+
+- **Windows**: Uses OpenNI2's built-in Kinect SDK drivers — install the official Microsoft **Kinect for Windows Runtime/SDK 1.8** (Xbox 360) or **2.0** (Xbox One). No `libfreenect` or Zadig setup is required.
+- **Linux**: Uses bundled `libfreenect` (Xbox 360) and `libfreenect2` (Xbox One) drivers (`libusb-1.0` and `libturbojpeg` system packages required).
+  - USB device permissions (`udev` rules) are installed automatically via Amethyst's dependency installer (`pkexec`) during setup, or can be installed manually once:
+    ```bash
+    # Xbox 360 Kinect
+    sudo install -m 644 Plugins/plugin_Kinect360NiTE/51-kinect.rules /etc/udev/rules.d/
+    # Xbox One Kinect (v2)
+    sudo install -m 644 Plugins/plugin_KinectOneNiTE/90-kinect2.rules /etc/udev/rules.d/
+    # Reload and apply immediately (no replug needed)
+    sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=045e
+    ```

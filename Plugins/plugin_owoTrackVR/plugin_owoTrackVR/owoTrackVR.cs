@@ -20,7 +20,7 @@ namespace plugin_OwoTrack;
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-DVCEOWOTRACK")]
 [ExportMetadata("Publisher", "K2VR Team")]
 [ExportMetadata("Version", "1.0.0.1")]
-[ExportMetadata("Website", "https://github.com/KinectToVR/plugin_owoTrackVR")]
+[ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyLink", "https://docs.k2vr.tech/{0}/owo/about/")]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
 public class OwoTrack : ITrackingDevice

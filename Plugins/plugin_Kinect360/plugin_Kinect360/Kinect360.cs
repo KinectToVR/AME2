@@ -24,7 +24,7 @@ namespace plugin_Kinect360;
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV1")]
 [ExportMetadata("Publisher", "K2VR Team")]
 [ExportMetadata("Version", "2.0.0.0")]
-[ExportMetadata("Website", "https://github.com/KinectToVR/plugin_Kinect360")]
+[ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyLink", "https://docs.k2vr.tech/{0}/360/setup/")]
 [ExportMetadata("DependencySource", "https://download.microsoft.com/download/E/C/5/EC50686B-82F4-4DBF-A922-980183B214E6/KinectRuntime-v1.8-Setup.exe")]
 [ExportMetadata("DependencyInstaller", typeof(SdkInstaller))]

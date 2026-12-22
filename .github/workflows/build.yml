@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
   compute-version:
@@ -153,7 +153,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y patchelf cmake build-essential
+          sudo apt-get install -y patchelf cmake build-essential pkg-config libudev-dev libusb-1.0-0-dev libturbojpeg0-dev
 
       - name: Set up Ninja (Windows)
         if: runner.os == 'Windows'
@@ -163,32 +163,93 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Build NiWrapper & NiWrapper_NiTE (Linux)
+      - name: Build OpenNI2, Freenect, Freenect2 & NiWrapper (Linux)
         if: runner.os == 'Linux'
         run: |
-          ROOT="Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net"
-          patchelf --set-soname libOpenNI2.so --force-rpath --set-rpath '$ORIGIN' "$ROOT/vendor/OpenNI/Redist/libOpenNI2.so"
-          patchelf --set-soname libNiTE2.so --force-rpath --set-rpath '$ORIGIN' "$ROOT/vendor/NiTE/Redist/libNiTE2.so"
+          set -euo pipefail
+          ONI_ROOT="$PWD/Plugins/vendor/OpenNI2"
+          FN1_ROOT="$PWD/Plugins/vendor/libfreenect"
+          FN2_ROOT="$PWD/Plugins/vendor/libfreenect2"
+          NIW_ROOT="$PWD/Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net"
 
-          cmake -S "$ROOT/NiWrapper" -B "$ROOT/NiWrapper/build" \
+          # 1. Build OpenNI2 (meruune/korejan kinect2 fork)
+          make -C "$ONI_ROOT/ThirdParty/PSCommon/XnLib/Source" ALLOW_WARNINGS=1 -j"$(nproc)"
+          make -C "$ONI_ROOT/Source/Core" ALLOW_WARNINGS=1 -j"$(nproc)"
+          mkdir -p "$ONI_ROOT/out"
+          cp "$ONI_ROOT/Bin/x64-Release/libOpenNI2.so" "$ONI_ROOT/out/libOpenNI2.so"
+          cp "$ONI_ROOT/Config/OpenNI.ini" "$ONI_ROOT/out/OpenNI.ini"
+          patchelf --set-soname libOpenNI2.so --force-rpath --set-rpath '$ORIGIN' "$ONI_ROOT/out/libOpenNI2.so"
+
+          # 2. Build Kinect 360 OpenNI2 driver (libfreenect)
+          cmake -S "$FN1_ROOT" -B "$FN1_ROOT/build" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_OPENNI2_DRIVER=ON \
+            -DBUILD_EXAMPLES=OFF -DBUILD_FAKENECT=OFF -DBUILD_C_SYNC=OFF -DBUILD_CPP=ON \
+            -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--disable-new-dtags -Wl,-rpath,\$ORIGIN:\$ORIGIN/../.."
+          cmake --build "$FN1_ROOT/build" --target FreenectDriver --parallel
+          mkdir -p "$FN1_ROOT/out"
+          cp -L "$FN1_ROOT/build/lib/OpenNI2-FreenectDriver/libFreenectDriver.so" "$FN1_ROOT/out/libFreenectDriver.so"
+          patchelf --force-rpath --set-rpath '$ORIGIN:$ORIGIN/../..' "$FN1_ROOT/out/libFreenectDriver.so"
+
+          # 3. Build Kinect One (v2) OpenNI2 driver (libfreenect2)
+          cmake -S "$FN2_ROOT" -B "$FN2_ROOT/build" \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON \
+            -DBUILD_OPENNI2_DRIVER=ON \
+            -DBUILD_EXAMPLES=OFF \
+            -DENABLE_CUDA=OFF -DENABLE_OPENCL=OFF -DENABLE_OPENGL=OFF -DENABLE_VAAPI=OFF -DENABLE_TEGRAJPEG=OFF \
+            -DOpenNI2_INCLUDE_DIRS="$ONI_ROOT/Include" \
+            -DOpenNI2_LIBRARY_DIRS="$ONI_ROOT/out" \
+            -DOpenNI2_LIBRARY="$ONI_ROOT/out/libOpenNI2.so" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--disable-new-dtags -Wl,-rpath,\$ORIGIN:\$ORIGIN/../.."
+          cmake --build "$FN2_ROOT/build" --target freenect2-openni2 --parallel
+          mkdir -p "$FN2_ROOT/out/Drivers" "$FN2_ROOT/out/lib"
+          cp -L "$FN2_ROOT/build/lib/libfreenect2-openni2.so" "$FN2_ROOT/out/Drivers/libfreenect2-openni2.so"
+          patchelf --force-rpath --set-rpath '$ORIGIN:$ORIGIN/../..' "$FN2_ROOT/out/Drivers/libfreenect2-openni2.so"
+          SONAME_FN2="$(patchelf --print-soname "$FN2_ROOT/build/lib/libfreenect2.so")"
+          cp -L "$FN2_ROOT/build/lib/libfreenect2.so" "$FN2_ROOT/out/lib/$SONAME_FN2"
+          patchelf --force-rpath --set-rpath '$ORIGIN' "$FN2_ROOT/out/lib/$SONAME_FN2"
+          if [ "$SONAME_FN2" != "libfreenect2.so" ]; then
+            cp -L "$FN2_ROOT/out/lib/$SONAME_FN2" "$FN2_ROOT/out/lib/libfreenect2.so"
+          fi
+
+          # 4. Build NiWrapper & NiWrapper_NiTE against freshly built libOpenNI2.so + patched libNiTE2.so
+          cp "$ONI_ROOT/out/libOpenNI2.so" "$NIW_ROOT/vendor/OpenNI/Redist/libOpenNI2.so"
+          patchelf --set-soname libNiTE2.so --force-rpath --set-rpath '$ORIGIN' "$NIW_ROOT/vendor/NiTE/Redist/libNiTE2.so"
+
+          cmake -S "$NIW_ROOT/NiWrapper" -B "$NIW_ROOT/NiWrapper/build" \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--disable-new-dtags -Wl,-rpath,\$ORIGIN"
-          cmake --build "$ROOT/NiWrapper/build" --parallel
+          cmake --build "$NIW_ROOT/NiWrapper/build" --parallel
 
-          cmake -S "$ROOT/NiWrapper_NiTE" -B "$ROOT/NiWrapper_NiTE/build" \
+          cmake -S "$NIW_ROOT/NiWrapper_NiTE" -B "$NIW_ROOT/NiWrapper_NiTE/build" \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--disable-new-dtags -Wl,-rpath,\$ORIGIN"
-          cmake --build "$ROOT/NiWrapper_NiTE/build" --parallel
+          cmake --build "$NIW_ROOT/NiWrapper_NiTE/build" --parallel
 
-          mkdir -p /tmp/nite_verify
-          cp "$ROOT/vendor/OpenNI/Redist/libOpenNI2.so" /tmp/nite_verify/
-          cp "$ROOT/vendor/NiTE/Redist/libNiTE2.so" /tmp/nite_verify/
-          cp "$ROOT/NiWrapper/build/libNiWrapper.so" /tmp/nite_verify/
-          cp "$ROOT/NiWrapper_NiTE/build/libNiWrapper_NiTE.so" /tmp/nite_verify/
+          # 5. Verify both isolated plugin layouts resolve all shared libraries with zero LD_LIBRARY_PATH
+          mkdir -p /tmp/verify_360/OpenNI2/Drivers /tmp/verify_one/OpenNI2/Drivers
+          cp "$ONI_ROOT/out/libOpenNI2.so" "$NIW_ROOT/vendor/NiTE/Redist/libNiTE2.so" \
+             "$NIW_ROOT/NiWrapper/build/libNiWrapper.so" "$NIW_ROOT/NiWrapper_NiTE/build/libNiWrapper_NiTE.so" /tmp/verify_360/
+          cp "$FN1_ROOT/out/libFreenectDriver.so" /tmp/verify_360/OpenNI2/Drivers/
+
+          cp "$ONI_ROOT/out/libOpenNI2.so" "$NIW_ROOT/vendor/NiTE/Redist/libNiTE2.so" \
+             "$NIW_ROOT/NiWrapper/build/libNiWrapper.so" "$NIW_ROOT/NiWrapper_NiTE/build/libNiWrapper_NiTE.so" \
+             "$FN2_ROOT/out/lib/"* /tmp/verify_one/
+          cp "$FN2_ROOT/out/Drivers/libfreenect2-openni2.so" /tmp/verify_one/OpenNI2/Drivers/
+
           cd /tmp
-          ! env -u LD_LIBRARY_PATH ldd /tmp/nite_verify/libNiWrapper.so | grep "not found"
-          ! env -u LD_LIBRARY_PATH ldd /tmp/nite_verify/libNiWrapper_NiTE.so | grep "not found"
-          ! env -u LD_LIBRARY_PATH ldd /tmp/nite_verify/libNiTE2.so | grep "not found"
+          for lib in \
+            /tmp/verify_360/libNiWrapper.so \
+            /tmp/verify_360/libNiWrapper_NiTE.so \
+            /tmp/verify_360/libNiTE2.so \
+            /tmp/verify_360/OpenNI2/Drivers/libFreenectDriver.so \
+            /tmp/verify_one/OpenNI2/Drivers/libfreenect2-openni2.so; do
+            echo "Checking $lib"
+            ! env -u LD_LIBRARY_PATH ldd "$lib" | grep "not found"
+          done
 
       - name: Build NiWrapper & NiWrapper_NiTE (Windows)
         if: runner.os == 'Windows'
@@ -234,8 +295,31 @@ jobs:
           path: |
             Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/NiWrapper/build/libNiWrapper.so
             Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/NiWrapper_NiTE/build/libNiWrapper_NiTE.so
-            Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/vendor/OpenNI/Redist/libOpenNI2.so
             Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net/vendor/NiTE/Redist/libNiTE2.so
+          if-no-files-found: error
+
+      - name: Upload Linux OpenNI2 artifact
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: openni2_linux
+          path: Plugins/vendor/OpenNI2/out/**
+          if-no-files-found: error
+
+      - name: Upload Linux Freenect driver artifact
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: freenect_driver_linux
+          path: Plugins/vendor/libfreenect/out/**
+          if-no-files-found: error
+
+      - name: Upload Linux Freenect2 driver artifact
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: freenect2_driver_linux
+          path: Plugins/vendor/libfreenect2/out/**
           if-no-files-found: error
 
       - name: Upload Windows NiWrapper artifacts
@@ -258,6 +342,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: true
           lfs: true
 
       - name: Set up .NET 8 & 10
@@ -305,6 +390,64 @@ jobs:
       - name: Publish plugin_KinectOne
         run: msbuild Plugins\plugin_KinectOne\plugin_KinectOne\plugin_KinectOne.csproj /restore /p:Platform=x64 /p:PlatformTarget=x64 /p:Configuration=Release /p:RuntimeIdentifier=win-x64 /t:Publish /p:PublishProfile=FolderProfile
 
+      - name: Build OpenNI2 & Kinect/Kinect2 SDK drivers (Windows)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $oniDir = (Resolve-Path "Plugins\vendor\OpenNI2").Path
+          $slnDir = "$oniDir\"
+          $propsPath = Join-Path $env:RUNNER_TEMP "openni2-no-werror.props"
+          $propsXml = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><ItemDefinitionGroup><ClCompile><TreatWarningAsError>false</TreatWarningAsError></ClCompile><Link><TreatLinkerWarningAsErrors>false</TreatLinkerWarningAsErrors></Link><Lib><TreatLibWarningAsErrors>false</TreatLibWarningAsErrors></Lib></ItemDefinitionGroup></Project>'
+          Set-Content -Path $propsPath -Value $propsXml -Encoding UTF8
+
+          # Auto-detect latest installed MSVC PlatformToolset (v145 / v143 / v142)
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = if (Test-Path $vswhere) { & $vswhere -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath } else { "" }
+          $toolset = "v143"
+          if ($vsPath) {
+            $tsDirs = Get-ChildItem -Path (Join-Path $vsPath "MSBuild\Microsoft\VC") -Recurse -Directory -Filter "PlatformToolsets" -ErrorAction SilentlyContinue |
+              ForEach-Object { Get-ChildItem -Path $_.FullName -Directory -Filter "v14*" -ErrorAction SilentlyContinue } |
+              Sort-Object Name -Descending
+            if ($tsDirs) { $toolset = $tsDirs[0].Name }
+          }
+          Write-Host "Using MSVC PlatformToolset: $toolset"
+
+          $commonArgs = @(
+            "/p:Configuration=Release",
+            "/p:Platform=x64",
+            "/p:PlatformToolset=$toolset",
+            "/p:CLRSupport=false",
+            "/p:WindowsTargetPlatformVersion=10.0",
+            "/p:SolutionDir=$slnDir",
+            "/p:ForceImportBeforeCppTargets=$propsPath",
+            "/m"
+          )
+
+          foreach ($proj in @(
+            "Plugins\vendor\OpenNI2\ThirdParty\PSCommon\XnLib\Source\XnLib.vcxproj",
+            "Plugins\vendor\OpenNI2\Source\Core\OpenNI.vcxproj",
+            "Plugins\vendor\OpenNI2\Source\Drivers\Kinect\Kinect.vcxproj",
+            "Plugins\vendor\OpenNI2\Source\Drivers\Kinect2\Kinect2.vcxproj"
+          )) {
+            Write-Host "Building $proj..."
+            & msbuild $proj @commonArgs
+            if ($LASTEXITCODE -ne 0) { throw "MSBuild failed for $proj (exit $LASTEXITCODE)" }
+          }
+
+          $outDir = Join-Path $oniDir "out"
+          New-Item -ItemType Directory -Force (Join-Path $outDir "Drivers") | Out-Null
+          Copy-Item (Join-Path $oniDir "Bin\x64-Release\OpenNI2.dll") $outDir -Force
+          Copy-Item (Join-Path $oniDir "Config\OpenNI.ini") $outDir -Force
+          Copy-Item (Join-Path $oniDir "Bin\x64-Release\OpenNI2\Drivers\Kinect.dll") (Join-Path $outDir "Drivers\") -Force
+          Copy-Item (Join-Path $oniDir "Bin\x64-Release\OpenNI2\Drivers\Kinect2.dll") (Join-Path $outDir "Drivers\") -Force
+
+      - name: Upload Windows OpenNI2 & Kinect/Kinect2 drivers artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openni2_windows
+          path: Plugins/vendor/OpenNI2/out/**
+          if-no-files-found: error
+
       - name: Upload plugin_Kinect360 artifact
         uses: actions/upload-artifact@v4
         with:
@@ -342,6 +485,25 @@ jobs:
           pattern: nite_native_*
           path: Plugins/plugin_Kinect360NiTE/nite/NiWrapper.Net
           merge-multiple: true
+
+      - name: Download OpenNI2 & Windows Kinect drivers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: openni2_*
+          path: Plugins/vendor/OpenNI2/out
+          merge-multiple: true
+
+      - name: Download Linux Freenect driver
+        uses: actions/download-artifact@v4
+        with:
+          name: freenect_driver_linux
+          path: Plugins/vendor/libfreenect/out
+
+      - name: Download Linux Freenect2 driver
+        uses: actions/download-artifact@v4
+        with:
+          name: freenect2_driver_linux
+          path: Plugins/vendor/libfreenect2/out
 
       - name: Download Windows Kinect360 plugin
         uses: actions/download-artifact@v4
@@ -382,28 +544,123 @@ jobs:
       - name: Publish & Pack - Linux
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           $version = "${{ needs.compute-version.outputs.version }}"
+          $pubDir = "Amethyst.Desktop/bin/Release/linux"
+          if (Test-Path $pubDir) { Remove-Item -Recurse -Force $pubDir }
+
           dotnet publish Amethyst.Desktop/Amethyst.Desktop.csproj `
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
             /p:RuntimeIdentifier=linux-x64 /p:SelfContained=true /p:InformationalVersion="$version" /p:PublishDir=bin/Release/linux
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Verify platform-appropriate plugin & native library layout for Linux
+          $pRoot = Join-Path $pubDir "Plugins"
+          foreach ($req in @(
+            "plugin_OpenVR/plugin_OpenVR.dll",
+            "plugin_OpenVR/libopenvr_api.so",
+            "plugin_OpenVR/Driver/Amethyst/bin/linux64/driver_Amethyst.so",
+            "plugin_Kinect360NiTE/plugin_Kinect360NiTE.dll",
+            "plugin_Kinect360NiTE/libOpenNI2.so",
+            "plugin_Kinect360NiTE/libNiTE2.so",
+            "plugin_Kinect360NiTE/libNiWrapper.so",
+            "plugin_Kinect360NiTE/libNiWrapper_NiTE.so",
+            "plugin_Kinect360NiTE/OpenNI2/Drivers/libFreenectDriver.so",
+            "plugin_Kinect360NiTE/51-kinect.rules",
+            "plugin_KinectOneNiTE/plugin_KinectOneNiTE.dll",
+            "plugin_KinectOneNiTE/libOpenNI2.so",
+            "plugin_KinectOneNiTE/libNiTE2.so",
+            "plugin_KinectOneNiTE/libNiWrapper.so",
+            "plugin_KinectOneNiTE/libNiWrapper_NiTE.so",
+            "plugin_KinectOneNiTE/libfreenect2.so",
+            "plugin_KinectOneNiTE/OpenNI2/Drivers/libfreenect2-openni2.so",
+            "plugin_KinectOneNiTE/90-kinect2.rules",
+            "plugin_OSC/plugin_OSC.dll",
+            "plugin_owoTrackVR/plugin_owoTrackVR.dll"
+          )) {
+            if (-not (Test-Path (Join-Path $pRoot $req))) { throw "Missing required Linux file: Plugins/$req" }
+          }
+          foreach ($forbid in @(
+            "plugin_Kinect360",
+            "plugin_KinectOne",
+            "plugin_PSMoveService",
+            "plugin_OpenVR/openvr_api.dll",
+            "plugin_OpenVR/Driver/00Amethyst",
+            "plugin_OpenVR/Driver/Amethyst/bin/win64",
+            "plugin_Kinect360NiTE/OpenNI2/Drivers/Kinect2.dll",
+            "plugin_Kinect360NiTE/OpenNI2/Drivers/libfreenect2-openni2.so",
+            "plugin_KinectOneNiTE/OpenNI2/Drivers/Kinect.dll",
+            "plugin_KinectOneNiTE/OpenNI2/Drivers/libFreenectDriver.so"
+          )) {
+            if (Test-Path (Join-Path $pRoot $forbid)) { throw "Forbidden foreign file in Linux package: Plugins/$forbid" }
+          }
 
           New-Item -ItemType Directory -Force dist | Out-Null
-          Push-Location Amethyst.Desktop/bin/Release/linux
+          Push-Location $pubDir
           7z a "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-LINUX.zip" *
+          $zipCode = $LASTEXITCODE
           Pop-Location
+          if ($zipCode -ne 0) { exit $zipCode }
 
       - name: Publish & Pack - Windows
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           $version = "${{ needs.compute-version.outputs.version }}"
+          $pubDir = "Amethyst.Desktop/bin/Release/windows"
+          if (Test-Path $pubDir) { Remove-Item -Recurse -Force $pubDir }
+
           dotnet publish Amethyst.Desktop/Amethyst.Desktop.csproj `
             /p:Configuration=Release /p:TargetFramework=net8.0 /p:PublishProfile=FolderProfile `
             /p:RuntimeIdentifier=win-x64 /p:SelfContained=true /p:InformationalVersion="$version" /p:PublishDir=bin/Release/windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Verify platform-appropriate plugin & native library layout for Windows
+          $pRoot = Join-Path $pubDir "Plugins"
+          foreach ($req in @(
+            "plugin_OpenVR/plugin_OpenVR.dll",
+            "plugin_OpenVR/openvr_api.dll",
+            "plugin_OpenVR/Driver/Amethyst/bin/win64/driver_Amethyst.dll",
+            "plugin_OpenVR/Driver/00Amethyst/bin/win64/driver_00Amethyst.dll",
+            "plugin_Kinect360/plugin_Kinect360.dll",
+            "plugin_KinectOne/plugin_KinectOne.dll",
+            "plugin_Kinect360NiTE/plugin_Kinect360NiTE.dll",
+            "plugin_Kinect360NiTE/OpenNI2.dll",
+            "plugin_Kinect360NiTE/NiTE2.dll",
+            "plugin_Kinect360NiTE/NiWrapper.dll",
+            "plugin_Kinect360NiTE/NiWrapper_NiTE.dll",
+            "plugin_Kinect360NiTE/OpenNI2/Drivers/Kinect.dll",
+            "plugin_KinectOneNiTE/plugin_KinectOneNiTE.dll",
+            "plugin_KinectOneNiTE/OpenNI2.dll",
+            "plugin_KinectOneNiTE/NiTE2.dll",
+            "plugin_KinectOneNiTE/NiWrapper.dll",
+            "plugin_KinectOneNiTE/NiWrapper_NiTE.dll",
+            "plugin_KinectOneNiTE/OpenNI2/Drivers/Kinect2.dll",
+            "plugin_PSMoveService/plugin_PSMoveService.dll",
+            "plugin_OSC/plugin_OSC.dll",
+            "plugin_owoTrackVR/plugin_owoTrackVR.dll"
+          )) {
+            if (-not (Test-Path (Join-Path $pRoot $req))) { throw "Missing required Windows file: Plugins/$req" }
+          }
+          foreach ($forbid in @(
+            "plugin_OpenVR/libopenvr_api.so",
+            "plugin_OpenVR/Driver/Amethyst/bin/linux64",
+            "plugin_Kinect360NiTE/OpenNI2/Drivers/Kinect2.dll",
+            "plugin_Kinect360NiTE/OpenNI2/Drivers/libfreenect2-openni2.so",
+            "plugin_Kinect360NiTE/51-kinect.rules",
+            "plugin_KinectOneNiTE/OpenNI2/Drivers/Kinect.dll",
+            "plugin_KinectOneNiTE/OpenNI2/Drivers/libFreenectDriver.so",
+            "plugin_KinectOneNiTE/90-kinect2.rules"
+          )) {
+            if (Test-Path (Join-Path $pRoot $forbid)) { throw "Forbidden foreign file in Windows package: Plugins/$forbid" }
+          }
 
           New-Item -ItemType Directory -Force dist | Out-Null
-          Push-Location Amethyst.Desktop/bin/Release/windows
+          Push-Location $pubDir
           7z a "$($env:GITHUB_WORKSPACE)\dist\AME2-$version-WINDOWS.zip" *
+          $zipCode = $LASTEXITCODE
           Pop-Location
+          if ($zipCode -ne 0) { exit $zipCode }
 
       - name: Upload Linux build artifact
         uses: actions/upload-artifact@v4
@@ -425,3 +682,25 @@ jobs:
           name: Amethyst.Contract-${{ needs.compute-version.outputs.version }}
           path: nupkgs/Amethyst.Contract.*.nupkg
           if-no-files-found: error
+
+      - name: Remove intermediate build artifacts
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept        = "application/vnd.github+json"
+          }
+          $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts?per_page=100"
+          $resp = Invoke-RestMethod -Uri $url -Headers $headers
+          foreach ($a in $resp.artifacts) {
+            if ($a.name -match '^(openvr_driver_|nite_native_|openni2_|freenect_driver_|freenect2_driver_|win_plugin_)') {
+              Write-Host "Deleting intermediate artifact: $($a.name) (id $($a.id))"
+              try {
+                Invoke-RestMethod -Method Delete -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$($a.id)" -Headers $headers
+              } catch {
+                Write-Warning "Failed to delete artifact $($a.name): $_"
+              }
+            }
+          }

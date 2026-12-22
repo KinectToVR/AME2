@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36119.2
@@ -35,6 +35,8 @@ EndProject
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "PSMoveServiceExCAPI", "Plugins\plugin_PSMoveService\vendor\PSMS\PSMoveServiceExCAPI\PSMoveServiceExCAPI.vbproj", "{EE5D5B10-9193-42D0-B56E-D58394392178}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "plugin_owoTrackVR", "Plugins\plugin_owoTrackVR\plugin_owoTrackVR\plugin_owoTrackVR.csproj", "{64C7CE50-3482-48DF-9636-9564C319A519}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "plugin_KinectOneNiTE", "Plugins\plugin_KinectOneNiTE\plugin_KinectOneNiTE\plugin_KinectOneNiTE.csproj", "{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -178,6 +180,18 @@ Global
 		{64C7CE50-3482-48DF-9636-9564C319A519}.Release|x64.Build.0 = Release|x64
 		{64C7CE50-3482-48DF-9636-9564C319A519}.Release|x86.ActiveCfg = Release|x64
 		{64C7CE50-3482-48DF-9636-9564C319A519}.Release|x86.Build.0 = Release|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Debug|Any CPU.Build.0 = Debug|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Debug|x64.ActiveCfg = Debug|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Debug|x64.Build.0 = Debug|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Debug|x86.ActiveCfg = Debug|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Debug|x86.Build.0 = Debug|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Release|Any CPU.ActiveCfg = Release|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Release|Any CPU.Build.0 = Release|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Release|x64.ActiveCfg = Release|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Release|x64.Build.0 = Release|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Release|x86.ActiveCfg = Release|x64
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021}.Release|x86.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -191,6 +205,7 @@ Global
 		{9310C507-AA31-4C9A-AACD-DBC4204EB4C8} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
 		{EE5D5B10-9193-42D0-B56E-D58394392178} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
 		{64C7CE50-3482-48DF-9636-9564C319A519} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
+		{8B2E7A14-9D3F-4E6B-A812-7C5D9E1A4021} = {B5E2E8D1-4D8E-497A-9F7A-5F3C1E8B4201}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {699FFEA5-B2B9-4581-B32D-70CE35BE692E}

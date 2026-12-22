@@ -30,7 +30,7 @@ namespace plugin_OpenVR;
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-SNDP-SENDPTOPENVR")]
 [ExportMetadata("Publisher", "K2VR Team")]
 [ExportMetadata("Version", "2.0.0.0")]
-[ExportMetadata("Website", "https://github.com/KinectToVR/plugin_OpenVR")]
+[ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyInstaller", typeof(DriverInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
 public class SteamVR : IServiceEndpoint

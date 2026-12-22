@@ -28,7 +28,7 @@ namespace plugin_PSMoveService;
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-DVCEPSMOVEEX")]
 [ExportMetadata("Publisher", "K2VR Team")]
 [ExportMetadata("Version", "1.0.0.1")]
-[ExportMetadata("Website", "https://github.com/KinectToVR/plugin_PSMoveService")]
+[ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyLink", "https://github.com/Timocop/PSMoveServiceEx/releases")]
 [ExportMetadata("DependencyInstaller", typeof(CoreInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]

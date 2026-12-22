@@ -28,13 +28,14 @@
     <ProjectReference Include="..\Amethyst\Amethyst.csproj"/>
   </ItemGroup>
 
-  <!-- Auto-pack built-in plugins into <OutDir>/Plugins and <PublishDir>/Plugins on Release / Publish -->
+  <!-- Auto-pack built-in plugins into <OutDir>/Plugins and <PublishDir>/Plugins per target platform -->
   <ItemGroup>
     <_CrossPlatformPluginProject Include="..\Plugins\plugin_OpenVR\plugin_OpenVR\plugin_OpenVR.csproj" PluginName="plugin_OpenVR" />
     <_CrossPlatformPluginProject Include="..\Plugins\plugin_Kinect360NiTE\plugin_Kinect360NiTE\plugin_Kinect360NiTE.csproj" PluginName="plugin_Kinect360NiTE" />
+    <_CrossPlatformPluginProject Include="..\Plugins\plugin_KinectOneNiTE\plugin_KinectOneNiTE\plugin_KinectOneNiTE.csproj" PluginName="plugin_KinectOneNiTE" />
     <_CrossPlatformPluginProject Include="..\Plugins\plugin_OSC\plugin_OSC\plugin_OSC.csproj" PluginName="plugin_OSC" />
-    <_CrossPlatformPluginProject Include="..\Plugins\plugin_PSMoveService\plugin_PSMoveService\plugin_PSMoveService.csproj" PluginName="plugin_PSMoveService" />
     <_CrossPlatformPluginProject Include="..\Plugins\plugin_owoTrackVR\plugin_owoTrackVR\plugin_owoTrackVR.csproj" PluginName="plugin_owoTrackVR" />
+    <_WindowsOnlyManagedPluginProject Include="..\Plugins\plugin_PSMoveService\plugin_PSMoveService\plugin_PSMoveService.csproj" PluginName="plugin_PSMoveService" />
     <_PrebuiltWindowsPlugin Include="plugin_Kinect360" SourceDir="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish" />
     <_PrebuiltWindowsPlugin Include="plugin_KinectOne" SourceDir="..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish" />
   </ItemGroup>
@@ -44,20 +45,33 @@
           Condition="'$(TargetFramework)' != '' And '$(SkipBundlePlugins)' != 'true' And '$(_IsPublishing)' != 'true'">
     <PropertyGroup>
       <_PluginsDestRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(TargetDir)Plugins\'))))</_PluginsDestRoot>
-      <_IsTargetingWindows>true</_IsTargetingWindows>
-      <_IsTargetingWindows Condition="$(RuntimeIdentifier.StartsWith('linux')) Or $(RuntimeIdentifier.StartsWith('osx'))">false</_IsTargetingWindows>
-      <_IsTargetingWindows Condition="'$(RuntimeIdentifier)' == '' And !$([MSBuild]::IsOSPlatform('Windows'))">false</_IsTargetingWindows>
+      <_TargetOs>windows</_TargetOs>
+      <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('linux'))">linux</_TargetOs>
+      <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('osx'))">osx</_TargetOs>
+      <_TargetOs Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux</_TargetOs>
+      <_TargetOs Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">osx</_TargetOs>
     </PropertyGroup>
 
-    <Message Importance="High" Text="Packing built-in plugins into $(_PluginsDestRoot)" />
+    <ItemGroup>
+      <_BuildPluginProject Include="@(_CrossPlatformPluginProject)" />
+      <_BuildPluginProject Include="@(_WindowsOnlyManagedPluginProject)" Condition="'$(_TargetOs)' == 'windows'" />
+    </ItemGroup>
 
-    <MSBuild Projects="%(_CrossPlatformPluginProject.Identity)"
+    <Message Importance="High" Text="Packing built-in plugins ($(_TargetOs)) into $(_PluginsDestRoot)" />
+
+    <MSBuild Projects="%(_BuildPluginProject.Identity)"
+             Targets="Restore"
+             Condition="Exists('%(_BuildPluginProject.Identity)')"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
+             Properties="Configuration=$(Configuration);Platform=x64;TargetOs=$(_TargetOs);SkipBundlePlugins=true" />
+
+    <MSBuild Projects="%(_BuildPluginProject.Identity)"
              Targets="Publish"
-             Condition="Exists('%(_CrossPlatformPluginProject.Identity)')"
+             Condition="Exists('%(_BuildPluginProject.Identity)')"
              RemoveProperties="RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
-             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_CrossPlatformPluginProject.PluginName)\;SkipBundlePlugins=true" />
+             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;TargetOs=$(_TargetOs);SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_BuildPluginProject.PluginName)\;SkipBundlePlugins=true" />
 
-    <ItemGroup Condition="'$(_IsTargetingWindows)' == 'true'">
+    <ItemGroup Condition="'$(_TargetOs)' == 'windows'">
       <_Kinect360BuildFiles Include="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish\**\*"
                             Condition="Exists('..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish')" />
       <_KinectOneBuildFiles Include="..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish\**\*"
@@ -80,20 +94,33 @@
           Condition="'$(TargetFramework)' != '' And '$(PublishDir)' != '' And '$(SkipBundlePlugins)' != 'true'">
     <PropertyGroup>
       <_PluginsDestRoot>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(PublishDir)Plugins\'))))</_PluginsDestRoot>
-      <_IsTargetingWindows>true</_IsTargetingWindows>
-      <_IsTargetingWindows Condition="$(RuntimeIdentifier.StartsWith('linux')) Or $(RuntimeIdentifier.StartsWith('osx'))">false</_IsTargetingWindows>
-      <_IsTargetingWindows Condition="'$(RuntimeIdentifier)' == '' And !$([MSBuild]::IsOSPlatform('Windows'))">false</_IsTargetingWindows>
+      <_TargetOs>windows</_TargetOs>
+      <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('linux'))">linux</_TargetOs>
+      <_TargetOs Condition="$(RuntimeIdentifier.StartsWith('osx'))">osx</_TargetOs>
+      <_TargetOs Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux</_TargetOs>
+      <_TargetOs Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">osx</_TargetOs>
     </PropertyGroup>
 
-    <Message Importance="High" Text="Packing built-in plugins into $(_PluginsDestRoot)" />
+    <ItemGroup>
+      <_PublishPluginProject Include="@(_CrossPlatformPluginProject)" />
+      <_PublishPluginProject Include="@(_WindowsOnlyManagedPluginProject)" Condition="'$(_TargetOs)' == 'windows'" />
+    </ItemGroup>
 
-    <MSBuild Projects="%(_CrossPlatformPluginProject.Identity)"
+    <Message Importance="High" Text="Packing built-in plugins ($(_TargetOs)) into $(_PluginsDestRoot)" />
+
+    <MSBuild Projects="%(_PublishPluginProject.Identity)"
+             Targets="Restore"
+             Condition="Exists('%(_PublishPluginProject.Identity)')"
+             RemoveProperties="TargetFramework;RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
+             Properties="Configuration=$(Configuration);Platform=x64;TargetOs=$(_TargetOs);SkipBundlePlugins=true" />
+
+    <MSBuild Projects="%(_PublishPluginProject.Identity)"
              Targets="Publish"
-             Condition="Exists('%(_CrossPlatformPluginProject.Identity)')"
+             Condition="Exists('%(_PublishPluginProject.Identity)')"
              RemoveProperties="RuntimeIdentifier;PublishProfile;_TargetId;OutDir"
-             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_CrossPlatformPluginProject.PluginName)\;SkipBundlePlugins=true" />
+             Properties="Configuration=$(Configuration);Platform=x64;TargetFramework=net8.0;TargetOs=$(_TargetOs);SelfContained=false;PublishSingleFile=false;PublishReadyToRun=false;PublishDir=$(_PluginsDestRoot)%(_PublishPluginProject.PluginName)\;SkipBundlePlugins=true" />
 
-    <ItemGroup Condition="'$(_IsTargetingWindows)' == 'true'">
+    <ItemGroup Condition="'$(_TargetOs)' == 'windows'">
       <_Kinect360PubFiles Include="..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish\**\*"
                           Condition="Exists('..\Plugins\plugin_Kinect360\plugin_Kinect360\bin\Release\Publish')" />
       <_KinectOnePubFiles Include="..\Plugins\plugin_KinectOne\plugin_KinectOne\bin\Release\Publish\**\*"

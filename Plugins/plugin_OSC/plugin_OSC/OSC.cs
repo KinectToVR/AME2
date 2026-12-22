@@ -55,7 +55,7 @@ public class OscPosition(Vector3 position = default, Quaternion orientation = de
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-SNDP-SENDPTVRCOSC")]
 [ExportMetadata("Publisher", "K2VR Team")]
 [ExportMetadata("Version", "1.0.0.1")]
-[ExportMetadata("Website", "https://github.com/KinectToVR/plugin_OSC")]
+[ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyLink", "https://docs.k2vr.tech/{0}/osc/")]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
 public class Osc : IServiceEndpoint

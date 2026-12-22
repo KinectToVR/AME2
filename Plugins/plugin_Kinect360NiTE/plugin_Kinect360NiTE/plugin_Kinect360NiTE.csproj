@@ -6,6 +6,10 @@
     <LangVersion>latest</LangVersion>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <_EffectiveTargetOs>$(TargetOs)</_EffectiveTargetOs>
+    <_EffectiveTargetOs Condition="'$(_EffectiveTargetOs)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">windows</_EffectiveTargetOs>
+    <_EffectiveTargetOs Condition="'$(_EffectiveTargetOs)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux</_EffectiveTargetOs>
+    <_EffectiveTargetOs Condition="'$(_EffectiveTargetOs)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">osx</_EffectiveTargetOs>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,33 +31,44 @@
     <Content Include="Strings\**">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Condition="'$(_EffectiveTargetOs)' == 'linux'"
+             Include="Assets\Runtime\51-kinect.rules" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Link="51-kinect.rules" Visible="False" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Content Include="Assets\Runtime\*.rules" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Link="%(Filename)%(Extension)" Visible="False" />
-  </ItemGroup>
-
-  <!-- Ensure OpenNI2, NiTE2, and built NiWrapper native libs are copied even on a clean upstream NiWrapper.Net submodule checkout -->
+  <!--
+    Raw OpenNI/NiTE vendor files (including OniFile, PS1080, PSLink, NiTE2 model data, etc.)
+    flow naturally from NiWrapper.Net & NiWrapper_NiTE.Net.
+    Overlay freshly built OpenNI2 + Kinect 360 drivers (Kinect.dll / libFreenectDriver.so)
+    after Build/Publish without causing NETSDK1152 duplicate publish path conflicts,
+    while keeping Kinect One (v2) drivers strictly isolated out of this plugin.
+  -->
   <PropertyGroup>
-    <_NiWrapperRoot>$(MSBuildThisFileDirectory)..\nite\NiWrapper.Net\</_NiWrapperRoot>
+    <_OpenNi2Out>$(MSBuildThisFileDirectory)..\..\vendor\OpenNI2\out\</_OpenNi2Out>
+    <_FreenectOut>$(MSBuildThisFileDirectory)..\..\vendor\libfreenect\out\</_FreenectOut>
   </PropertyGroup>
-  <ItemGroup Condition="Exists('$(_NiWrapperRoot)vendor\OpenNI\Redist')">
-    <Content Include="$(_NiWrapperRoot)vendor\OpenNI\Redist\**\*"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Link="%(RecursiveDir)%(Filename)%(Extension)" Visible="False" />
-  </ItemGroup>
-  <ItemGroup Condition="Exists('$(_NiWrapperRoot)vendor\NiTE\Redist')">
-    <Content Include="$(_NiWrapperRoot)vendor\NiTE\Redist\**\*"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Link="%(RecursiveDir)%(Filename)%(Extension)" Visible="False" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="$(_NiWrapperRoot)NiWrapper\build\*NiWrapper.dll;$(_NiWrapperRoot)NiWrapper\build\*NiWrapper.so;$(_NiWrapperRoot)NiWrapper\build\*NiWrapper.dylib;$(_NiWrapperRoot)NiWrapper\build\Release\*NiWrapper.dll"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Link="%(Filename)%(Extension)" Visible="False" />
-    <Content Include="$(_NiWrapperRoot)NiWrapper_NiTE\build\*NiWrapper_NiTE.dll;$(_NiWrapperRoot)NiWrapper_NiTE\build\*NiWrapper_NiTE.so;$(_NiWrapperRoot)NiWrapper_NiTE\build\*NiWrapper_NiTE.dylib;$(_NiWrapperRoot)NiWrapper_NiTE\build\Release\*NiWrapper_NiTE.dll"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Link="%(Filename)%(Extension)" Visible="False" />
-  </ItemGroup>
+
+  <Target Name="OverlayFreshOpenNiDrivers" AfterTargets="Build;Publish">
+    <ItemGroup>
+      <_FreshRootFiles Include="$(_OpenNi2Out)OpenNI2.dll" Condition="Exists('$(_OpenNi2Out)OpenNI2.dll')" />
+      <_FreshRootFiles Include="$(_OpenNi2Out)libOpenNI2.so" Condition="Exists('$(_OpenNi2Out)libOpenNI2.so')" />
+      <_FreshRootFiles Include="$(_OpenNi2Out)OpenNI.ini" Condition="Exists('$(_OpenNi2Out)OpenNI.ini')" />
+
+      <_FreshDriverFiles Include="$(_OpenNi2Out)Drivers\Kinect.dll" Condition="Exists('$(_OpenNi2Out)Drivers\Kinect.dll')" />
+      <_FreshDriverFiles Include="$(_FreenectOut)libFreenectDriver.so*" Condition="Exists('$(_FreenectOut)libFreenectDriver.so')" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_FreshRootFiles)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="false" Condition="'@(_FreshRootFiles)' != ''" />
+    <Copy SourceFiles="@(_FreshRootFiles)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" Condition="'$(PublishDir)' != '' And '@(_FreshRootFiles)' != ''" />
+
+    <Copy SourceFiles="@(_FreshDriverFiles)" DestinationFolder="$(TargetDir)OpenNI2\Drivers\" SkipUnchangedFiles="false" Condition="'@(_FreshDriverFiles)' != ''" />
+    <Copy SourceFiles="@(_FreshDriverFiles)" DestinationFolder="$(PublishDir)OpenNI2\Drivers\" SkipUnchangedFiles="false" Condition="'$(PublishDir)' != '' And '@(_FreshDriverFiles)' != ''" />
+
+    <!-- Keep Kinect One (v2) drivers isolated out of Kinect 360 plugin -->
+    <ItemGroup>
+      <_ForeignDrivers Include="$(TargetDir)OpenNI2\Drivers\Kinect2.dll;$(TargetDir)OpenNI2\Drivers\*freenect2*" />
+      <_ForeignDrivers Condition="'$(PublishDir)' != ''" Include="$(PublishDir)OpenNI2\Drivers\Kinect2.dll;$(PublishDir)OpenNI2\Drivers\*freenect2*" />
+    </ItemGroup>
+    <Delete Files="@(_ForeignDrivers)" ContinueOnError="true" />
+  </Target>
 </Project>

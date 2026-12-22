@@ -13,3 +13,13 @@
 [submodule "Plugins/plugin_PSMoveService/vendor/PSMS"]
 	path = Plugins/plugin_PSMoveService/vendor/PSMS
 	url = https://github.com/Timocop/PSMoveServiceEx-CAPI.NET
+[submodule "Plugins/vendor/OpenNI2"]
+	path = Plugins/vendor/OpenNI2
+	url = https://github.com/meruune/OpenNI2
+	branch = kinect2
+[submodule "Plugins/vendor/libfreenect"]
+	path = Plugins/vendor/libfreenect
+	url = https://github.com/OpenKinect/libfreenect
+[submodule "Plugins/vendor/libfreenect2"]
+	path = Plugins/vendor/libfreenect2
+	url = https://github.com/OpenKinect/libfreenect2

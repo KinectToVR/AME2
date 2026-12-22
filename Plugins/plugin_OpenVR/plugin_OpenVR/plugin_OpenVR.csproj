@@ -9,6 +9,10 @@
     <LangVersion>latest</LangVersion>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <WarningsAsErrors>CA1416</WarningsAsErrors>
+    <_EffectiveTargetOs>$(TargetOs)</_EffectiveTargetOs>
+    <_EffectiveTargetOs Condition="'$(_EffectiveTargetOs)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">windows</_EffectiveTargetOs>
+    <_EffectiveTargetOs Condition="'$(_EffectiveTargetOs)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux</_EffectiveTargetOs>
+    <_EffectiveTargetOs Condition="'$(_EffectiveTargetOs)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">osx</_EffectiveTargetOs>
   </PropertyGroup>
 
   <ItemGroup>
@@ -38,7 +42,7 @@
     </Compile>
   </ItemGroup>
 
-  <ItemGroup Condition="Exists('..\out\build\linux-x64-release\driver_Amethyst\Pack')">
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'linux' And Exists('..\out\build\linux-x64-release\driver_Amethyst\Pack')">
     <Content Include="..\out\build\linux-x64-release\driver_Amethyst\Pack\**"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest"
@@ -46,7 +50,7 @@
              Visible="False"/>
   </ItemGroup>
 
-  <ItemGroup Condition="Exists('..\out\build\x64-release\driver_Amethyst\Pack')">
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And Exists('..\out\build\x64-release\driver_Amethyst\Pack')">
     <Content Include="..\out\build\x64-release\driver_Amethyst\Pack\**"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest"
@@ -54,7 +58,7 @@
              Visible="False"/>
   </ItemGroup>
 
-  <ItemGroup Condition="Exists('..\out\build\x64-release-nohooks\driver_Amethyst\Pack')">
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And Exists('..\out\build\x64-release-nohooks\driver_Amethyst\Pack')">
     <Content Include="..\out\build\x64-release-nohooks\driver_Amethyst\Pack\**"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest"
@@ -62,8 +66,18 @@
              Visible="False"/>
   </ItemGroup>
 
-  <ItemGroup Condition="Exists('..\drivers')">
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And Exists('..\drivers')">
     <Content Include="..\drivers\**"
+             Exclude="..\drivers\**\linux64\**"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
+             Visible="False"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'linux' And Exists('..\drivers')">
+    <Content Include="..\drivers\**"
+             Exclude="..\drivers\**\win64\**;..\drivers\00Amethyst\**"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest"
              Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
@@ -72,12 +86,14 @@
 
   <ItemGroup>
     <!-- Windows x64 -->
-    <Content Include="..\vendor\openvr\bin\win64\openvr_api.dll" Link="openvr_api.dll" Visible="False">
+    <Content Condition="'$(_EffectiveTargetOs)' == 'windows'"
+             Include="..\vendor\openvr\bin\win64\openvr_api.dll" Link="openvr_api.dll" Visible="False">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
 
     <!-- Linux x64 -->
-    <Content Include="..\vendor\openvr\bin\linux64\libopenvr_api.so" Link="libopenvr_api.so" Visible="False">
+    <Content Condition="'$(_EffectiveTargetOs)' == 'linux'"
+             Include="..\vendor\openvr\bin\linux64\libopenvr_api.so" Link="libopenvr_api.so" Visible="False">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

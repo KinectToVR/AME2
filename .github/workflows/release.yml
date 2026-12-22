@@ -288,11 +288,14 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          dotnet tool install --global wix --version 5.0.2
+
+          Invoke-WebRequest "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" -OutFile wix314-binaries.zip
+          Expand-Archive -Path wix314-binaries.zip -DestinationPath wix314 -Force
 
           New-Item -ItemType Directory -Force KinectSDK-v1.8 | Out-Null
           Invoke-WebRequest "https://download.microsoft.com/download/E/1/D/E1DEC243-0389-4A23-87BF-F47DE869FC1A/KinectSDK-v1.8-Setup.exe" -OutFile KinectSDK-v1.8-Setup.exe
-          wix burn extract KinectSDK-v1.8-Setup.exe -out KinectSDK-v1.8
+          & .\wix314\dark.exe KinectSDK-v1.8-Setup.exe -x KinectSDK-v1.8
+          if ($LASTEXITCODE -ne 0) { throw "dark.exe failed for Kinect SDK 1.8 with code $LASTEXITCODE" }
           $msi18 = Get-ChildItem -Path KinectSDK-v1.8 -Recurse -Filter "KinectSDK-v1.8-x64.msi" | Select-Object -First 1
           if (-not $msi18) { throw "KinectSDK-v1.8-x64.msi not found after extraction" }
           $p18 = Start-Process msiexec -ArgumentList "/a `"$($msi18.FullName)`" /qn TARGETDIR=`"${{ github.workspace }}\KinectSDK-v1.8\SDK18`"" -Wait -PassThru -NoNewWindow
@@ -300,7 +303,8 @@ jobs:
 
           New-Item -ItemType Directory -Force KinectSDK-v2.0 | Out-Null
           Invoke-WebRequest "https://download.microsoft.com/download/F/2/D/F2D1012E-3BC6-49C5-B8B3-5ACFF58AF7B8/KinectSDK-v2.0_1409-Setup.exe" -OutFile KinectSDK-v2.0-Setup.exe
-          wix burn extract KinectSDK-v2.0-Setup.exe -out KinectSDK-v2.0
+          & .\wix314\dark.exe KinectSDK-v2.0-Setup.exe -x KinectSDK-v2.0
+          if ($LASTEXITCODE -ne 0) { throw "dark.exe failed for Kinect SDK 2.0 with code $LASTEXITCODE" }
           $msi20 = Get-ChildItem -Path KinectSDK-v2.0 -Recurse -Filter "KinectSDK-v2.0_1409-x64.msi" | Select-Object -First 1
           if (-not $msi20) { throw "KinectSDK-v2.0_1409-x64.msi not found after extraction" }
           $p20 = Start-Process msiexec -ArgumentList "/a `"$($msi20.FullName)`" /qn TARGETDIR=`"${{ github.workspace }}\KinectSDK-v2.0\SDK20`"" -Wait -PassThru -NoNewWindow

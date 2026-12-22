@@ -2,7 +2,6 @@
 #include <Windows.h>
 #include <Ole2.h>
 #include <Kinect.h>
-#include <atlbase.h>
 
 #include <algorithm>
 #include <iterator>
@@ -314,11 +313,12 @@ public:
         {
             if (kinectSensor)
             {
-                CComPtr<IIsAvailableChangedEventArgs> args;
-                if (kinectSensor->GetIsAvailableChangedEventData(h_statusChangedEvent, &args) == S_OK)
+                IIsAvailableChangedEventArgs* args = nullptr;
+                if (kinectSensor->GetIsAvailableChangedEventData(h_statusChangedEvent, &args) == S_OK && args)
                 {
                     BOOLEAN isAvailable = false;
                     args->get_IsAvailable(&isAvailable);
+                    args->Release();
 
 #ifdef _DEBUG
                     // Emulation support bypass

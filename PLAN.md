@@ -768,7 +768,26 @@ Tracking Handoff splits **device topology/metadata discovery** from **live pre-h
   - `Velocity`: `pose.vecVelocity = Lerp(pose.vecVelocity, v_drv_target, a)`
   - `Validity`: if `ov.ForceValid`, set `pose.poseIsValid = true; pose.deviceIsConnected = true; pose.result = vr::TrackingResult_Running_OK;`
 - Call `originalFunc(_this, unWhichDevice, pose, unPoseStructSize)`.
-- **Driver selection & Linux parity**: `Amethyst` (hookless) stays default. `00Amethyst` (prefixed `00` to load before `holographic`/`oculus`/`lighthouse`) is enabled only when HMD emulation or Tracking Handoff is active. Linux `USE_HOOKS=1` implements vtable hooking via `mprotect(page, pageSize, PROT_READ | PROT_WRITE)` -> swap slot -> `mprotect(..., PROT_READ)` (~35 lines in `Hooking.cpp`).
+- **Driver selection**: `Amethyst` (hookless) stays default. `00Amethyst` (prefixed `00` to load before `holographic`/`oculus`/`lighthouse`/`alvr`) is enabled only when HMD emulation or Tracking Handoff is active.
+
+### 3.5 Cross-Platform Hooking (`Hooking.h` / `InterfaceHookInjector.cpp`: Windows + Linux)
+
+`IVRDriverContext` (`openvr_driver.h:3101`) and `IVRServerDriverHost` (`openvr_driver.h:3794`) are pure-virtual COM-style interfaces with **no virtual destructors**. Consequently:
+- Vtable slot indices are identical under both MSVC ABI (Windows x64) and Itanium C++ ABI (Linux x86_64/arm64):
+  - `IVRDriverContext[0]` = `GetGenericInterface(const char*, EVRInitError*)`
+  - `IVRServerDriverHost_005[1]` / `IVRServerDriverHost_006[1]` = `TrackedDevicePoseUpdated(uint32_t, const DriverPose_t&, uint32_t)`
+- Calling conventions match free functions taking `this` as the first parameter (`rcx/rdx/r8/r9` on Win64; `rdi/rsi/rdx/rcx` on SysV x86_64; `x0/x1/x2/x3` on ARM64).
+- External OpenVR drivers are separate `.so`/`.dll` modules compiled against pure-virtual headers, so every call to `IVRDriverContext` and `IVRServerDriverHost` goes through the vtable (cannot be devirtualized).
+
+#### Backend Split (`#ifdef _WIN32` vs `#ifdef __linux__`)
+- **Windows (`_WIN32`)**: Keep MinHook (`MH_CreateHook` / `MH_EnableHook`) on `vtable[slot]` target functions (or switch to `VirtualProtect` vtable swap if preferred; MinHook already works and hooks inline even if multiple subclasses share an implementation).
+- **Linux (`__linux__`)**: Patch the **shared vtable slot directly in `vrserver`'s `.data.rel.ro`** (zero external disassembler/hook dependencies, works on both x86_64 and arm64):
+  1. **Patch the vtable table entry, NOT the object's `vptr`**: Each driver receives its own `CServerDriverContext*` object, so swapping `pDriverContext->vptr` would only hook `00Amethyst` itself. Patching `(*reinterpret_cast<void***>(object))[slot]` intercepts all drivers sharing `vrserver`'s vtable.
+  2. **Preserve original page flags**: Read the page containing `&vtable[slot]` from `/proc/self/maps` (typically `r--p` in `.data.rel.ro`), compute page-aligned range `[pageStart, pageLen)` covering `sizeof(void*)` even across a page boundary, call `mprotect(pageStart, pageLen, PROT_READ | PROT_WRITE)`.
+  3. **Atomic pointer swap**: Swap `vtable[slot]` using `__atomic_exchange_n(&vtable[slot], detour, __ATOMIC_ACQ_REL)` so concurrent driver threads never observe a torn function pointer, storing the returned original pointer in `originalFunc`, then restore original page protection via `mprotect(pageStart, pageLen, origProt)`.
+  4. **Proactive host hooking + per-vtable dedup**: During `InjectHooks(driver, pDriverContext)` (on both OSes), proactively call `pDriverContext->GetGenericInterface("IVRServerDriverHost_005", &err)` and `"IVRServerDriverHost_006"` and hook their `vtable[1]` immediately (catching built-in drivers loaded *before* `00Amethyst`), while keeping the `DetourGetGenericInterface` hook keyed by `(vtablePtr, slot)` (instead of a single global hook name) to catch any distinct host vtables returned to later drivers.
+  5. **Safe unload (`Cleanup`)**: Maintain an atomic `g_inFlightDetourCalls` counter incremented on detour entry and decremented on exit. In `DisableHooks()`, restore every patched `vtable[slot]` via `mprotect` + atomic store, then spin-wait briefly until `g_inFlightDetourCalls == 0` before `00Amethyst.so` can be `dlclose()`d.
+- **Build & CI**: Guard `#include <MinHook.h>` under `#ifdef _WIN32` in `Hooking.h` and add a Linux `USE_HOOKS=ON` build target (`driver_00Amethyst.so`) to `CMakeLists.txt`, `CMakePresets.json`, and `.github/workflows/release.yml` (note: native Linux SteamVR drivers like `lighthouse`, `alvr`, `vrlink`, and HMD emulation use `00Amethyst.so` identically; WMR itself on Linux runs via Monado rather than `driver_holographic`).
 
 ---
 

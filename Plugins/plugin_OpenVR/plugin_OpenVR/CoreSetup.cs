@@ -93,10 +93,7 @@ internal class VrDriver : IDependency
             try
             {
                 var openVrPaths = OpenVrPaths.TryRead();
-                return openVrPaths?.external_drivers?.Any(driver =>
-                    !string.IsNullOrEmpty(driver) &&
-                    driver.Contains("00Amethyst", StringComparison.OrdinalIgnoreCase) &&
-                    Directory.Exists(driver)) ?? false;
+                return openVrPaths?.external_drivers?.Any(VrHelper.IsValidUnifiedDriverDirectory) ?? false;
             }
             catch (Exception)
             {
@@ -195,16 +192,18 @@ internal class VrDriver : IDependency
 
         // Copy all driver files to Amethyst's local data folder
         var localAmethystDriverPath = Path.Join(PathsHandler.LocalFolderPath, "00Amethyst");
-        Directory.CreateDirectory(localAmethystDriverPath);
         var packagedDriverDir = new DirectoryInfo(Path.Join(Directory.GetParent(
             Assembly.GetExecutingAssembly().Location)!.FullName, "Driver", "00Amethyst"));
-        if (packagedDriverDir.Exists)
+        if (VrHelper.IsValidUnifiedDriverDirectory(packagedDriverDir.FullName))
+        {
+            Directory.CreateDirectory(localAmethystDriverPath);
             packagedDriverDir.CopyToFolder(localAmethystDriverPath);
+        }
 
         // If there's none (still), cry about it and abort
-        if (string.IsNullOrEmpty(localAmethystDriverPath) || !Directory.Exists(localAmethystDriverPath))
+        if (!VrHelper.IsValidUnifiedDriverDirectory(localAmethystDriverPath))
         {
-            Host?.Log($"Copied driver not present at expectant path of: {localAmethystDriverPath}");
+            Host?.Log($"Copied driver not present or incomplete at expected path: {localAmethystDriverPath} (packaged: {packagedDriverDir.FullName})");
             progress.Report(new InstallationProgress
             {
                 IsIndeterminate = true, StageTitle = Host?.RequestLocalizedString("/CrashHandler/ReRegister/DriverNotFound")!

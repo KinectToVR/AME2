@@ -49,6 +49,7 @@ namespace amethyst::driver::implementation
         std::atomic<uint64_t> dirtyMetaMask_{0ULL};
 
         std::array<CachedDeviceMeta, amethyst::shm::kMaxOpenVrDevices> deviceMeta_{};
+        std::array<std::atomic<int64_t>, amethyst::shm::kMaxOpenVrDevices> lastExternalPoseUs_{};
         std::array<amethyst::shm::ShmVirtualTrackerSlot, amethyst::shm::kMaxVirtualTrackers> lastVirtualSlots_{};
         std::array<uint64_t, amethyst::shm::kMaxControllerHands> lastInputEpoch_{0ULL, 0ULL};
 

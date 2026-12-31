@@ -572,6 +572,7 @@ jobs:
           foreach ($req in @(
             "plugin_OpenVR/plugin_OpenVR.dll",
             "plugin_OpenVR/libopenvr_api.so",
+            "plugin_OpenVR/Driver/00Amethyst/driver.vrdrivermanifest",
             "plugin_OpenVR/Driver/00Amethyst/bin/linux64/driver_00Amethyst.so",
             "plugin_Kinect360NiTE/plugin_Kinect360NiTE.dll",
             "plugin_Kinect360NiTE/libOpenNI2.so",
@@ -594,6 +595,7 @@ jobs:
             if (-not (Test-Path (Join-Path $pRoot $req))) { throw "Missing required Linux file: Plugins/$req" }
           }
           foreach ($forbid in @(
+            "plugin_Sample",
             "plugin_Kinect360",
             "plugin_KinectOne",
             "plugin_PSMoveService",
@@ -638,6 +640,7 @@ jobs:
           foreach ($req in @(
             "plugin_OpenVR/plugin_OpenVR.dll",
             "plugin_OpenVR/openvr_api.dll",
+            "plugin_OpenVR/Driver/00Amethyst/driver.vrdrivermanifest",
             "plugin_OpenVR/Driver/00Amethyst/bin/win64/driver_00Amethyst.dll",
             "plugin_Kinect360/plugin_Kinect360.dll",
             "plugin_KinectOne/plugin_KinectOne.dll",
@@ -660,6 +663,7 @@ jobs:
             if (-not (Test-Path (Join-Path $pRoot $req))) { throw "Missing required Windows file: Plugins/$req" }
           }
           foreach ($forbid in @(
+            "plugin_Sample",
             "plugin_OpenVR/libopenvr_api.so",
             "plugin_OpenVR/Driver/00Amethyst/bin/linux64",
             "plugin_OpenVR/Driver/Amethyst",

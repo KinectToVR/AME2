@@ -142,6 +142,7 @@ public sealed class ShmRpcClient : IDisposable
         slot.VelRawWorld[2] = command.VelocityRawWorld.Z;
 
         _transport.WritePoseOverride(command.RuntimeDeviceId, slot);
+        _transport.SetActiveOverrideMaskBit(command.RuntimeDeviceId, command.BlendAlpha > 0f);
     }
 
     public void UpdateControllerInputBoolean(TrackerType handRole, string actionGuid, bool value)

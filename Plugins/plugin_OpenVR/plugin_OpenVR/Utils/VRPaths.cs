@@ -57,10 +57,12 @@ internal class OpenVrPaths
         var shortPath = local00AmethystPath.ShortPath();
         bool changed = false;
 
-        // Remove any legacy Amethyst or duplicate 00Amethyst entries
+        // Remove any legacy Amethyst or duplicate 00Amethyst entries (including Windows 8.3 short paths like 00AMET~1)
         var toRemove = external_drivers.Where(d =>
             !string.IsNullOrEmpty(d) &&
-            d.Contains("Amethyst", StringComparison.OrdinalIgnoreCase) &&
+            (d.Contains("Amethyst", StringComparison.OrdinalIgnoreCase) ||
+             d.Contains("00AMET~", StringComparison.OrdinalIgnoreCase) ||
+             VrHelper.IsValidUnifiedDriverDirectory(d)) &&
             !string.Equals(d, local00AmethystPath, StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(d, shortPath, StringComparison.OrdinalIgnoreCase)).ToList();
 

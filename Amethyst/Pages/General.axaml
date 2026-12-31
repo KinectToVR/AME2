@@ -241,7 +241,7 @@
                                         <Separator Margin="4,0" />
 
                                         <CheckBox x:Name="FreezeOnlyLowerToggle" Classes="vr"
-                                                  HorizontalAlignment="Stretch"
+                                                  HorizontalAlignment="Stretch" Margin="0,6,0,-6"
                                                   Click="FreezeOnlyLowerToggle_Click">
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                                 <avalonia:SymbolIcon Symbol="Wrench" FontSize="16" Opacity="0.8" VerticalAlignment="Center" />

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace plugin_OpenVR.Utils;
 
@@ -29,4 +30,17 @@ public class VrHelper
     public static bool IsOpenVrElevated() => s_staticImpl.Value.IsOpenVrElevated();
 
     public static bool IsCurrentProcessElevated() => s_staticImpl.Value.IsCurrentProcessElevated();
+
+    public static bool IsValidUnifiedDriverDirectory(string? driverDir)
+    {
+        if (string.IsNullOrWhiteSpace(driverDir) || !Directory.Exists(driverDir))
+            return false;
+
+        var manifestPath = Path.Join(driverDir, "driver.vrdrivermanifest");
+        var binaryPath = OperatingSystem.IsWindows()
+            ? Path.Join(driverDir, "bin", "win64", "driver_00Amethyst.dll")
+            : Path.Join(driverDir, "bin", "linux64", "driver_00Amethyst.so");
+
+        return File.Exists(manifestPath) && File.Exists(binaryPath);
+    }
 }

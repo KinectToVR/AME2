@@ -210,12 +210,11 @@ public class SteamVR : IServiceEndpoint, IPoseInterceptSink
     public bool IsLegacyDriverInPaths => OpenVrPaths.TryRead()?.external_drivers.Any(x =>
         !string.IsNullOrEmpty(x) &&
         x.EndsWith("Amethyst", StringComparison.OrdinalIgnoreCase) &&
-        !x.EndsWith("00Amethyst", StringComparison.OrdinalIgnoreCase)) ?? false;
+        !x.EndsWith("00Amethyst", StringComparison.OrdinalIgnoreCase) &&
+        !VrHelper.IsValidUnifiedDriverDirectory(x)) ?? false;
 
-    public bool IsUnifiedDriverInPaths => OpenVrPaths.TryRead()?.external_drivers.Any(x =>
-        !string.IsNullOrEmpty(x) &&
-        x.Contains("00Amethyst", StringComparison.OrdinalIgnoreCase) &&
-        Directory.Exists(x)) ?? false;
+    public bool IsUnifiedDriverInPaths => OpenVrPaths.TryRead()?.external_drivers.Any(
+        VrHelper.IsValidUnifiedDriverDirectory) ?? false;
 
     public int ServiceStatus
     {
@@ -468,19 +467,21 @@ public class SteamVR : IServiceEndpoint, IPoseInterceptSink
             var local00AmethystPath = Path.Join(Host.PathHelper.LocalFolder.FullName, DriverFolderName);
             await Task.Run(() =>
             {
-                Directory.CreateDirectory(local00AmethystPath);
                 var pluginDir = Directory.GetParent(Assembly.GetExecutingAssembly().Location)?.FullName;
                 if (!string.IsNullOrEmpty(pluginDir))
                 {
                     var packagedDriverDir = new DirectoryInfo(Path.Join(pluginDir, "Driver", DriverFolderName));
-                    if (packagedDriverDir.Exists)
+                    if (VrHelper.IsValidUnifiedDriverDirectory(packagedDriverDir.FullName))
+                    {
+                        Directory.CreateDirectory(local00AmethystPath);
                         packagedDriverDir.CopyToFolder(local00AmethystPath);
+                    }
                 }
             }, ct).ConfigureAwait(false);
 
-            if (!Directory.Exists(local00AmethystPath))
+            if (!VrHelper.IsValidUnifiedDriverDirectory(local00AmethystPath))
             {
-                Host.Log($"00Amethyst driver directory not found at: {local00AmethystPath}", LogSeverity.Warning);
+                Host.Log($"00Amethyst driver directory not found or incomplete at: {local00AmethystPath}", LogSeverity.Warning);
                 return false;
             }
 

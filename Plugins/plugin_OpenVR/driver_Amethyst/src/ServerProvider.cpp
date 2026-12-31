@@ -139,17 +139,19 @@ namespace amethyst::driver::implementation
             }
             return true;
         }
+
+        thread_local bool g_inSyntheticPosePush = false;
     }
 
     vr::EVRInitError ServerProvider::Init(vr::IVRDriverContext* pDriverContext)
     {
         VR_INIT_SERVER_DRIVER_CONTEXT(pDriverContext);
 
-        logMessage("00Amethyst: initializing pure-SHM unified OpenVR driver...");
+        logMessage("Initializing the OpenVR driver...");
 
         if (!shm_.Open(reinterpret_cast<const void*>(&HmdDriverFactory)))
         {
-            logMessage("00Amethyst: failed to initialize shared memory transport!");
+            logMessage("Failed to initialize shared memory transport!");
             return vr::VRInitError_Driver_Failed;
         }
 
@@ -177,14 +179,14 @@ namespace amethyst::driver::implementation
 
         if (enableHooks)
         {
-            logMessage("00Amethyst: installing unified pure vtable hooks...");
+            logMessage("Installing vtable hooks...");
             hooksActive_ = hooking::InjectHooks(this, pDriverContext);
             if (!hooksActive_)
-                logMessage("00Amethyst: hooks did not attach; continuing in virtual-tracker-only mode.");
+                logMessage("Hooks did not attach; continuing in virtual-tracker-only mode.");
         }
         else
         {
-            logMessage("00Amethyst: hooks disabled by steamvr.vrsettings (driver_00Amethyst.enableHooks=false).");
+            logMessage("Hooks disabled by steamvr.vrsettings (driver_00Amethyst.enableHooks=false).");
             hooksActive_ = false;
         }
 
@@ -197,7 +199,7 @@ namespace amethyst::driver::implementation
 
     void ServerProvider::Cleanup()
     {
-        logMessage("00Amethyst: shutting down driver and restoring vtable hooks...");
+        logMessage("Shutting down driver and restoring vtable hooks...");
         hooking::DisableHooks();
         hooksActive_ = false;
         shm_.Close();
@@ -401,11 +403,78 @@ namespace amethyst::driver::implementation
                 }
             }
         }
+
+        // 5. Push synthetic poses for overridden devices whose underlying driver is silent
+        //    (e.g., SteamVR's built-in null HMD driver, which does not call TrackedDevicePoseUpdated each frame).
+        if (hostAlive)
+        {
+            const uint64_t ovMask = shm_.ReadActiveOverrideMask();
+            auto* host = ovMask != 0ULL ? vr::VRServerDriverHost() : nullptr;
+            if (host != nullptr)
+            {
+                const uint64_t ownedMask = amethystOwnedMask_.load(std::memory_order_acquire);
+                for (uint32_t devIdx = 0; devIdx < amethyst::shm::kMaxOpenVrDevices; ++devIdx)
+                {
+                    const uint64_t devBit = 1ULL << devIdx;
+                    if ((ovMask & devBit) == 0ULL || (ownedMask & devBit) != 0ULL)
+                        continue;
+
+                    // Active 90Hz+ drivers push poses every ~11 ms and are overridden inline in HandleDevicePoseUpdated.
+                    // Only synthesize if the underlying driver hasn't pushed a pose in > 25 ms.
+                    const int64_t lastExtUs = lastExternalPoseUs_[devIdx].load(std::memory_order_acquire);
+                    if (lastExtUs > 0 && (nowUs - lastExtUs) < 25000)
+                        continue;
+
+                    amethyst::shm::ShmPoseOverrideSlot ov{};
+                    if (!amethyst::shm::SeqlockRead(region->poseOverrides[devIdx], ov))
+                        continue;
+                    if ((ov.flags & amethyst::shm::kOvFlagEnabled) == 0u || ov.blendAlpha <= 0.0f)
+                        continue;
+
+                    vr::DriverPose_t synthPose{};
+                    synthPose.poseTimeOffset = 0.0;
+                    synthPose.qWorldFromDriverRotation = {1.0, 0.0, 0.0, 0.0};
+                    synthPose.qDriverFromHeadRotation = {1.0, 0.0, 0.0, 0.0};
+                    synthPose.qRotation = {1.0, 0.0, 0.0, 0.0};
+                    synthPose.deviceIsConnected = true;
+                    synthPose.poseIsValid = (ov.flags & amethyst::shm::kOvFlagForceValid) != 0u;
+                    synthPose.result = synthPose.poseIsValid
+                        ? vr::TrackingResult_Running_OK
+                        : vr::TrackingResult_Running_OutOfRange;
+
+                    if ((ov.channelMask & amethyst::shm::kOverridePosition) != 0u)
+                    {
+                        synthPose.vecPosition[0] = ov.posRawWorld[0];
+                        synthPose.vecPosition[1] = ov.posRawWorld[1];
+                        synthPose.vecPosition[2] = ov.posRawWorld[2];
+                    }
+
+                    if ((ov.channelMask & amethyst::shm::kOverrideOrientation) != 0u)
+                    {
+                        const Quatd q = NormalizeQuat({
+                            ov.rotRawWorld[0], ov.rotRawWorld[1], ov.rotRawWorld[2], ov.rotRawWorld[3]
+                        });
+                        synthPose.qRotation = {q.w, q.x, q.y, q.z};
+                    }
+
+                    if ((ov.channelMask & amethyst::shm::kOverrideVelocity) != 0u)
+                    {
+                        synthPose.vecVelocity[0] = ov.velRawWorld[0];
+                        synthPose.vecVelocity[1] = ov.velRawWorld[1];
+                        synthPose.vecVelocity[2] = ov.velRawWorld[2];
+                    }
+
+                    g_inSyntheticPosePush = true;
+                    host->TrackedDevicePoseUpdated(devIdx, synthPose, sizeof(synthPose));
+                    g_inSyntheticPosePush = false;
+                }
+            }
+        }
     }
 
     bool ServerProvider::HandleDevicePoseUpdated(uint32_t openVRID, vr::DriverPose_t& pose)
     {
-        if (openVRID >= amethyst::shm::kMaxOpenVrDevices || !shm_.IsMapped())
+        if (g_inSyntheticPosePush || openVRID >= amethyst::shm::kMaxOpenVrDevices || !shm_.IsMapped())
             return true;
 
         auto* region = shm_.Region();
@@ -425,6 +494,8 @@ namespace amethyst::driver::implementation
             amethyst::shm::SeqlockWrite(region->rawExternalDevices[openVRID], ownedSlot);
             return true;
         }
+
+        lastExternalPoseUs_[openVRID].store(nowUs, std::memory_order_release);
 
         // Trigger lazy metadata lookup on RunFrame() the first time we see this device index
         if ((seenDeviceMask_.fetch_or(devBit, std::memory_order_acq_rel) & devBit) == 0ULL)

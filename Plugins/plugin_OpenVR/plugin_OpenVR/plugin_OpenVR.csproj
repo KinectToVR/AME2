@@ -40,22 +40,7 @@
     </Compile>
   </ItemGroup>
 
-  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'linux' And Exists('..\out\build\linux-x64-release\driver_Amethyst\Pack')">
-    <Content Include="..\out\build\linux-x64-release\driver_Amethyst\Pack\**"
-             CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="PreserveNewest"
-             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
-             Visible="False"/>
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And Exists('..\out\build\x64-release\driver_Amethyst\Pack')">
-    <Content Include="..\out\build\x64-release\driver_Amethyst\Pack\**"
-             CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="PreserveNewest"
-             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
-             Visible="False"/>
-  </ItemGroup>
-
+  <!-- Packaged unified 00Amethyst driver (CI artifact takes precedence; local builds match Debug/Release with fallback) -->
   <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And Exists('..\drivers')">
     <Content Include="..\drivers\**"
              Exclude="..\drivers\**\linux64\**"
@@ -65,9 +50,57 @@
              Visible="False"/>
   </ItemGroup>
 
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And !Exists('..\drivers') And '$(Configuration)' == 'Debug' And Exists('..\out\build\x64-debug\driver_Amethyst\Pack')">
+    <Content Include="..\out\build\x64-debug\driver_Amethyst\Pack\**"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
+             Visible="False"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And !Exists('..\drivers') And !('$(Configuration)' == 'Debug' And Exists('..\out\build\x64-debug\driver_Amethyst\Pack')) And Exists('..\out\build\x64-release\driver_Amethyst\Pack')">
+    <Content Include="..\out\build\x64-release\driver_Amethyst\Pack\**"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
+             Visible="False"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'windows' And !Exists('..\drivers') And '$(Configuration)' != 'Debug' And !Exists('..\out\build\x64-release\driver_Amethyst\Pack') And Exists('..\out\build\x64-debug\driver_Amethyst\Pack')">
+    <Content Include="..\out\build\x64-debug\driver_Amethyst\Pack\**"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
+             Visible="False"/>
+  </ItemGroup>
+
   <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'linux' And Exists('..\drivers')">
     <Content Include="..\drivers\**"
              Exclude="..\drivers\**\win64\**"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
+             Visible="False"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'linux' And !Exists('..\drivers') And '$(Configuration)' == 'Debug' And Exists('..\out\build\linux-x64-debug\driver_Amethyst\Pack')">
+    <Content Include="..\out\build\linux-x64-debug\driver_Amethyst\Pack\**"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
+             Visible="False"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'linux' And !Exists('..\drivers') And !('$(Configuration)' == 'Debug' And Exists('..\out\build\linux-x64-debug\driver_Amethyst\Pack')) And Exists('..\out\build\linux-x64-release\driver_Amethyst\Pack')">
+    <Content Include="..\out\build\linux-x64-release\driver_Amethyst\Pack\**"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"
+             Visible="False"/>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_EffectiveTargetOs)' == 'linux' And !Exists('..\drivers') And '$(Configuration)' != 'Debug' And !Exists('..\out\build\linux-x64-release\driver_Amethyst\Pack') And Exists('..\out\build\linux-x64-debug\driver_Amethyst\Pack')">
+    <Content Include="..\out\build\linux-x64-debug\driver_Amethyst\Pack\**"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest"
              Link="Driver\%(RecursiveDir)\%(Filename)%(Extension)"

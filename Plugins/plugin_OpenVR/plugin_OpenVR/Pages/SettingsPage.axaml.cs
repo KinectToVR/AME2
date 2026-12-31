@@ -294,16 +294,18 @@ public sealed partial class SettingsPage : UserControl, INotifyPropertyChanged
 
         // Copy packaged unified 00Amethyst driver
         var local00AmethystPath = Path.Join(Host.PathHelper.LocalFolder.FullName, "00Amethyst");
-        Directory.CreateDirectory(local00AmethystPath);
         var packagedDriverDir = new DirectoryInfo(Path.Join(Directory.GetParent(
             Assembly.GetExecutingAssembly().Location)!.FullName, "Driver", "00Amethyst"));
-        if (packagedDriverDir.Exists)
+        if (VrHelper.IsValidUnifiedDriverDirectory(packagedDriverDir.FullName))
+        {
+            Directory.CreateDirectory(local00AmethystPath);
             packagedDriverDir.CopyToFolder(local00AmethystPath);
+        }
 
-        if (string.IsNullOrEmpty(local00AmethystPath) || !Directory.Exists(local00AmethystPath))
+        if (!VrHelper.IsValidUnifiedDriverDirectory(local00AmethystPath))
         {
             ReRegisterButtonBar.Opacity = 0.0;
-            Host?.Log($"Copied driver not present at expected path: {local00AmethystPath}");
+            Host?.Log($"Copied driver not present or incomplete at expected path: {local00AmethystPath} (packaged: {packagedDriverDir.FullName})");
             await ConfirmationFlyout.HandleButtonConfirmationFlyout(ReRegisterButton, Host,
                 Host?.RequestLocalizedString("/CrashHandler/ReRegister/DriverNotFound"), "", "");
             return;

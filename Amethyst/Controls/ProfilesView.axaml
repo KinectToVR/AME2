@@ -1,0 +1,287 @@
+<UserControl x:Class="Amethyst.Controls.ProfilesView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Amethyst.Controls"
+             xmlns:relay="using:Amethyst.Controls.Relay"
+             xmlns:vm="using:Amethyst.ViewModels"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             Width="940" MaxWidth="960" Height="600" MaxHeight="620"
+             x:DataType="vm:ProfilesViewModel"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <Style Selector="Border.activeBadge">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        </Style>
+        <Style Selector="Border.activeBadge TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <local:ManagerDialogShell
+        PrimaryWidth="275"
+        IsSecondaryOpen="False"
+        HasSelection="{Binding HasSelection}"
+        EmptyStateGlyph="&#xE77B;"
+        EmptyStateText="{utils:Translate '/Profiles/NoSelection'}">
+
+        <!-- Left Column: Stored profiles list + pinned Tracking Relay profile -->
+        <local:ManagerDialogShell.PrimaryListContent>
+            <Grid RowDefinitions="*,Auto">
+                <ScrollViewer Grid.Row="0"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              AllowAutoHide="True"
+                              Padding="10,0,10,0" Margin="0">
+                    <ListBox x:Name="ProfilesListBox" Classes="vr"
+                             Margin="0,14,0,6"
+                             Background="Transparent" BorderThickness="0"
+                             ItemsSource="{Binding StandardProfiles}"
+                             SelectionChanged="ProfilesListBox_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProfileCardViewModel">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="2,4">
+                                    <Ellipse Grid.Column="0" Width="8" Height="8"
+                                             VerticalAlignment="Center"
+                                             IsVisible="{Binding IsActive}"
+                                             Fill="{DynamicResource SystemFillColorSuccessBrush}" />
+                                    <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="2"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   FontSize="15" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding SidebarSubtitle}"
+                                                   FontSize="12" Opacity="0.65"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="1" Orientation="Vertical" Spacing="4" Margin="10,0,10,4">
+                    <ListBox x:Name="RelayProfileListBox" Classes="vr"
+                             Background="Transparent" BorderThickness="0"
+                             ItemsSource="{Binding RelaySenderProfiles}"
+                             SelectionChanged="RelayProfileListBox_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProfileCardViewModel">
+                                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" Margin="2,4">
+                                    <Ellipse Grid.Column="0" Width="8" Height="8"
+                                             VerticalAlignment="Center"
+                                             IsVisible="{Binding IsActive}"
+                                             Fill="{DynamicResource SystemFillColorSuccessBrush}" />
+                                    <ic:SymbolIcon Grid.Column="1" Symbol="Cast" FontSize="16"
+                                                   Opacity="0.8" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" Orientation="Vertical" Spacing="2"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   FontSize="15" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding SidebarSubtitle}"
+                                                   FontSize="12" Opacity="0.65"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Grid>
+        </local:ManagerDialogShell.PrimaryListContent>
+
+        <!-- Left Column Footer: New profile (guided setup) + Cancel -->
+        <local:ManagerDialogShell.PrimaryFooterContent>
+            <StackPanel Orientation="Vertical" Spacing="4">
+                <Separator Margin="2,2,2,4" />
+                <Button Classes="vr" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent" BorderThickness="0"
+                        Command="{Binding NewProfileCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:SymbolIcon Symbol="Add" FontSize="15" VerticalAlignment="Center" />
+                        <TextBlock VerticalAlignment="Center" FontSize="14"
+                                   Text="{utils:Translate '/Profiles/NewProfile'}" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="vr" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent" BorderThickness="0"
+                        Click="CancelButton_Click"
+                        Content="{utils:Translate '/GuidedSetup/Buttons/Cancel'}" />
+            </StackPanel>
+        </local:ManagerDialogShell.PrimaryFooterContent>
+
+        <!-- Right Pane Header: read-only title for Default, inline editable TextBox for custom profiles -->
+        <local:ManagerDialogShell.DetailHeaderContent>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalAlignment="Center"
+                  HorizontalAlignment="Left"
+                  IsVisible="{Binding HasSelection}">
+                <Panel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock FontWeight="SemiBold" FontSize="26"
+                               TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding SelectedProfile.IsReadOnlyTitle, FallbackValue=False}"
+                               Text="{Binding SelectedProfile.DisplayName, FallbackValue=''}" />
+
+                    <TextBox x:Name="ProfileNameTextBox"
+                             FontWeight="SemiBold" FontSize="22"
+                             Background="Transparent"
+                             BorderThickness="0,0,0,1"
+                             Padding="2,2,2,4"
+                             AcceptsReturn="False" TextWrapping="NoWrap"
+                             Watermark="{utils:Translate '/Profiles/RenameWatermark'}"
+                             IsVisible="{Binding SelectedProfile.IsEditable, FallbackValue=False}"
+                             Text="{Binding EditableProfileName, Mode=TwoWay}"
+                             LostFocus="ProfileNameTextBox_LostFocus"
+                             KeyDown="ProfileNameTextBox_KeyDown" />
+                </Panel>
+
+                <Border Grid.Column="1" Classes="activeBadge"
+                        IsVisible="{Binding SelectedProfile.IsActive, FallbackValue=False}">
+                    <TextBlock Text="{utils:Translate '/Profiles/Active'}" />
+                </Border>
+            </Grid>
+        </local:ManagerDialogShell.DetailHeaderContent>
+
+        <!-- Right Pane Header Action: Switch / Active accent button + Delete icon button -->
+        <local:ManagerDialogShell.DetailHeaderAction>
+            <StackPanel Orientation="Horizontal" Spacing="6"
+                        IsVisible="{Binding HasSelection}">
+                <Button Classes="accent vr" MinWidth="96"
+                        FontSize="15" FontWeight="SemiBold"
+                        IsEnabled="{Binding SelectedProfile.CanSwitch, FallbackValue=False}"
+                        Command="{Binding SwitchSelectedProfileCommand}"
+                        Content="{Binding SelectedProfile.ActionButtonText, FallbackValue=''}" />
+                <Button Classes="vrIcon" Width="46" MinHeight="46"
+                        IsVisible="{Binding SelectedProfile.CanDelete, FallbackValue=False}"
+                        Command="{Binding DeleteSelectedProfileCommand}"
+                        ToolTip.Tip="{utils:Translate '/Profiles/Delete'}">
+                    <ic:SymbolIcon Symbol="Delete" FontSize="18" />
+                </Button>
+            </StackPanel>
+        </local:ManagerDialogShell.DetailHeaderAction>
+
+        <!-- Right Pane Body: Profile summary cards + quick duplicate action -->
+        <local:ManagerDialogShell.DetailContent>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          AllowAutoHide="True"
+                          Padding="0,0,22,0" Margin="0,0,-22,0">
+                <StackPanel Orientation="Vertical" Spacing="14" Margin="0,4,0,22">
+
+                    <fa:InfoBar Severity="Error" IsOpen="True" IsClosable="False"
+                                IsVisible="{Binding HasError}"
+                                Message="{Binding ErrorText}" />
+
+                    <!-- Standard profile summary cards + quick duplicate action -->
+                    <StackPanel Orientation="Vertical" Spacing="14"
+                                IsVisible="{Binding IsSelectedStandard}">
+                        <!-- Profile counts summary grid -->
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                              ColumnSpacing="10" RowSpacing="10">
+                            <Border Grid.Row="0" Grid.Column="0" Classes="cardSingle" Padding="14,12">
+                                <StackPanel Orientation="Vertical" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:SymbolIcon Symbol="UsbPlug" FontSize="16" Opacity="0.75"
+                                                       VerticalAlignment="Center" />
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Opacity="0.65"
+                                                   VerticalAlignment="Center"
+                                                   Text="{utils:Translate '/Profiles/DevicesLabel'}" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="24" FontWeight="SemiBold"
+                                               Text="{Binding SelectedProfile.DeviceCount, FallbackValue=0}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="0" Grid.Column="1" Classes="cardSingle" Padding="14,12">
+                                <StackPanel Orientation="Vertical" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:SymbolIcon Symbol="Target" FontSize="16" Opacity="0.75"
+                                                       VerticalAlignment="Center" />
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Opacity="0.65"
+                                                   VerticalAlignment="Center"
+                                                   Text="{utils:Translate '/Profiles/TrackersLabel'}" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="24" FontWeight="SemiBold"
+                                               Text="{Binding SelectedProfile.TrackerCount, FallbackValue=0}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="1" Grid.Column="0" Classes="cardSingle" Padding="14,12">
+                                <StackPanel Orientation="Vertical" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:SymbolIcon Symbol="Layer" FontSize="16" Opacity="0.75"
+                                                       VerticalAlignment="Center" />
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Opacity="0.65"
+                                                   VerticalAlignment="Center"
+                                                   Text="{utils:Translate '/Profiles/FusionsLabel'}" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="24" FontWeight="SemiBold"
+                                               Text="{Binding SelectedProfile.FusionCount, FallbackValue=0}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="1" Grid.Column="1" Classes="cardSingle" Padding="14,12">
+                                <StackPanel Orientation="Vertical" Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:SymbolIcon Symbol="ArrowSwap" FontSize="16" Opacity="0.75"
+                                                       VerticalAlignment="Center" />
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Opacity="0.65"
+                                                   VerticalAlignment="Center"
+                                                   Text="{utils:Translate '/Profiles/HandoffRulesLabel'}" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="24" FontWeight="SemiBold"
+                                               Text="{Binding SelectedProfile.HandoffRuleCount, FallbackValue=0}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Explanation card -->
+                        <fa:InfoBar Severity="Informational" IsOpen="True" IsClosable="False"
+                                    Message="{utils:Translate '/Profiles/Summary/Description'}" />
+
+                        <!-- Quick snapshot action -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Grid.Column="0" Classes="vr" HorizontalAlignment="Stretch" CornerRadius="4"
+                                    Command="{Binding DuplicateCurrentAsNewProfileCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ic:SymbolIcon Symbol="Copy" FontSize="15" VerticalAlignment="Center" />
+                                    <TextBlock VerticalAlignment="Center" FontSize="14"
+                                               Text="{utils:Translate '/Profiles/DuplicateCurrent'}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Tracking Relay sender profile content -->
+                    <StackPanel Orientation="Vertical" Spacing="12"
+                                IsVisible="{Binding IsSelectedRelaySender}">
+                        <TextBlock FontSize="14" Opacity="0.85" TextWrapping="Wrap"
+                                   Text="{utils:Translate '/Relay/Profile/Description'}" />
+
+                        <Border Classes="cardSingle" Padding="14,12">
+                            <StackPanel Orientation="Vertical" Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ic:SymbolIcon Symbol="Info" FontSize="15" Opacity="0.75" VerticalAlignment="Center" />
+                                    <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Text="{utils:Translate '/Relay/Profile/SetupTitle'}" />
+                                </StackPanel>
+                                <TextBlock FontSize="13" Opacity="0.8" TextWrapping="Wrap" LineHeight="20"
+                                           Text="{utils:Translate '/Relay/Profile/SetupSteps'}" />
+                            </StackPanel>
+                        </Border>
+
+                        <relay:RelaySenderSettingsControl />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </local:ManagerDialogShell.DetailContent>
+    </local:ManagerDialogShell>
+</UserControl>

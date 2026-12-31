@@ -16,6 +16,7 @@ namespace Amethyst.Controls;
 public sealed partial class JointSettingsExpander : UserControl, INotifyPropertyChanged
 {
     private bool _blockPropertyToggleSignals;
+    private readonly List<AppTracker> _subscribedTrackers = [];
 
     public static readonly StyledProperty<TrackerType?> RoleProperty =
         AvaloniaProperty.Register<JointSettingsExpander, TrackerType?>(nameof(Role));
@@ -33,10 +34,10 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         set => SetValue(RoleProperty, value);
     }
 
-    private static ObservableCollection<AppTracker> TrackersVector
+    private static ObservableCollection<AppTracker> SettingsTrackers
     {
-        get => Design.IsDesignMode ? [new AppTracker()] : AppData.Settings.TrackersVector;
-        set => AppData.Settings.TrackersVector = value;
+        get => Design.IsDesignMode ? [new AppTracker()] : AppData.Settings.Trackers;
+        set => AppData.Settings.Trackers = value;
     }
 
     public List<AppTracker> Trackers
@@ -48,8 +49,12 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             // If they appear to be mixed, return only the supported ones (see the upper line)
             // And if that fails, return only the non-supported trackers (not to pair mixed)
 
-            var trackers = TrackersVector.Where(x => x.Role == Role || (
+            var trackers = SettingsTrackers.Where(x => x.Role == Role || (
                 AppData.Settings.UseTrackerPairs && x.Role == TypeUtils.PairedTrackerTypeDictionary[Role])).ToList();
+
+            // Never pair an active tracker with an inactive one (e.g. Right Elbow ON, Left Elbow OFF)
+            if (trackers.Count > 1 && !(trackers.All(x => x.IsActive) || trackers.All(x => !x.IsActive)))
+                trackers = trackers.Where(x => x.Role == Role).ToList();
 
             return trackers.All(x => x.IsSupported) || trackers.All(x => !x.IsSupported) ? trackers // All the same -> standard
                 : trackers.Any(x => x.Role == Role && x.IsSupported) ? trackers.Where(x => x.IsSupported).ToList()
@@ -57,15 +62,35 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         }
     }
 
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != RoleProperty) return;
+
+        // Role is assigned by the item template after this control and its
+        // initial bindings have already been created. Rebuild every dependent
+        // binding and move tracker listeners to the newly selected role.
+        ResubscribeListeners();
+        OnPropertyChanged(null, null);
+    }
+
     public string Header => Interfacing.LocalizedJsonString(
         $"/SharedStrings/Joints/{(TrackersCount > 1 ? "Pairs" : "Enum")}/" +
-        $"{(int)(Trackers.FirstOrDefault(x => x.Role == Role)?.Role ?? TrackerType.TrackerHanded)}");
+        $"{(int)(Trackers.FirstOrDefault(x => x.Role == Role)?.Role ?? Role)}");
 
     public bool IsActive => Trackers.All(x => x.IsActive);
 
     public bool IsSupported => Trackers.All(x => x.IsSupported);
 
+    /// <summary> Freeze the last active tracker's toggle ON so all trackers can never be turned off </summary>
+    public bool CanToggleTracker =>
+        IsSupported &&
+        (!IsActiveEnabled ||
+         SettingsTrackers.Where(x => Trackers.All(t => t.Role != x.Role)).Any(x => x.IsActive));
+
     public bool ShowBindingsSection => Trackers.Any(x => x.AvailableInputActions.Count > 0);
+
+    public bool IsPairedTracker => TrackersCount > 1;
 
     public bool IsActiveEnabled
     {
@@ -131,9 +156,11 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             var first = trackers[0];
             var reverseRole = TypeUtils.PairedTrackerTypeDictionaryReverse[first.Role];
             var matchingCount = 0;
-            foreach (var x in TrackersVector)
+            foreach (var x in SettingsTrackers)
             {
-                if (x.IsSupported == first.IsSupported && (x.Role == first.Role || x.Role == reverseRole))
+                if (x.IsSupported == first.IsSupported &&
+                    x.IsActive == first.IsActive &&
+                    (x.Role == first.Role || x.Role == reverseRole))
                     matchingCount++;
             }
 
@@ -156,23 +183,36 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
 
     private void ResubscribeListeners()
     {
-        // Unregister all reload events
+        // Unregister all reload events, including trackers selected before a
+        // Role change (Trackers already filters using the new Role here).
         AppData.Settings.PropertyChanged -= OnPropertyChanged;
-        TrackersVector.CollectionChanged -= OnPropertyChanged;
+        SettingsTrackers.CollectionChanged -= OnPropertyChanged;
         Shared.Events.RequestJointSettingsRefreshEvent -= OnPropertyChanged;
-        Trackers.ForEach(x => x.PropertyChanged -= OnPropertyChanged);
+        _subscribedTrackers.ForEach(x => x.PropertyChanged -= OnPropertyChanged);
 
         // Register for any pending changes
         AppData.Settings.PropertyChanged += OnPropertyChanged;
-        TrackersVector.CollectionChanged += OnPropertyChanged;
+        SettingsTrackers.CollectionChanged += OnPropertyChanged;
         Shared.Events.RequestJointSettingsRefreshEvent += OnPropertyChanged;
-        Trackers.ForEach(x => x.PropertyChanged += OnPropertyChanged);
+
+        _subscribedTrackers.Clear();
+        _subscribedTrackers.AddRange(Trackers);
+        _subscribedTrackers.ForEach(x => x.PropertyChanged += OnPropertyChanged);
     }
 
     public void OnPropertyChanged(object propName = null, object e = null)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(
-            propName is string ? propName.ToString() : null));
+        var wasBlocked = _blockPropertyToggleSignals;
+        _blockPropertyToggleSignals = true;
+        try
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(
+                propName is string ? propName.ToString() : null));
+        }
+        finally
+        {
+            _blockPropertyToggleSignals = wasBlocked;
+        }
     }
 
     private void TrackerCombo_OnDropDownOpened(object sender, EventArgs e)
@@ -187,12 +227,12 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
 
     private async void TrackerToggleSwitch_Toggled(object sender, RoutedEventArgs e)
     {
-        // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished ||
+        // Don't react to pre-init / re-hydration signals
+        if (!IsLoaded || !Shared.Settings.SettingsTabSetupFinished ||
             _blockPropertyToggleSignals) return;
 
         // Check if any trackers are enabled
-        if ((!(sender as ToggleSwitch)!.IsChecked ?? false) && !TrackersVector
+        if ((!(sender as ToggleSwitch)!.IsChecked ?? false) && !SettingsTrackers
                 .Where(x => Trackers.All(tracker => tracker.Role != x.Role)).Any(x => x.IsActive))
         {
             Logger.Warn("All supported trackers have been disabled, force-re-enabling!");
@@ -206,6 +246,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
             _blockPropertyToggleSignals = true;
             OnPropertyChanged(); // Refresh UI
             _blockPropertyToggleSignals = false;
+            return;
         }
         // This change was valid, proceed further
         else
@@ -238,16 +279,17 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
                 AppSounds.PlayAppSound((sender as ToggleSwitch)!.IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
         }
 
-        // Request a check for already-added trackers
+        // Request a check for already-added trackers and refresh sibling CanToggleTracker bindings
         Logger.Info("Requesting a check for already-added trackers...");
         Interfacing.AlreadyAddedTrackersScanRequested = true;
         AppData.Settings.SaveSettings();
+        Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(null, EventArgs.Empty);
     }
 
     private void TrackerExpander_Expanding(object o, CancelRoutedEventArgs cancelRoutedEventArgs)
     {
         // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
+        if (!IsLoaded || !Shared.Settings.SettingsTabSetupFinished) return;
 
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
@@ -256,7 +298,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
     private void TrackerExpander_Collapsed(object o, RoutedEventArgs routedEventArgs)
     {
         // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
+        if (!IsLoaded || !Shared.Settings.SettingsTabSetupFinished) return;
 
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
@@ -284,15 +326,15 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         if (sender is not ToggleMenuFlyoutItem { DataContext: InputActionEntry entry, Parent: ItemsRepeater parent } item ||
             parent.GetValue(AttachedObject.AttachedObjectProperty) is not AppTracker tracker) return;
 
-        if (!tracker.InputActions.ContainsKey(AppData.Settings.ServiceEndpointGuid))
-            tracker.InputActions[AppData.Settings.ServiceEndpointGuid] = [];
+        if (!tracker.InputActions.ContainsKey(AppData.Settings.ServiceEndpointPluginId))
+            tracker.InputActions[AppData.Settings.ServiceEndpointPluginId] = [];
 
         // Set up the binding placeholder now
         if (item.IsChecked)
-            tracker.InputActions[AppData.Settings.ServiceEndpointGuid][entry.Action] = null;
+            tracker.InputActions[AppData.Settings.ServiceEndpointPluginId][entry.Action] = null;
         else
-            tracker.InputActions[AppData.Settings.ServiceEndpointGuid].Remove(
-                tracker.InputActions[AppData.Settings.ServiceEndpointGuid]
+            tracker.InputActions[AppData.Settings.ServiceEndpointPluginId].Remove(
+                tracker.InputActions[AppData.Settings.ServiceEndpointPluginId]
                     .FirstOrDefault(x => x.Key.Guid == entry.Action.Guid).Key ?? entry.Action);
 
         // Refresh everything
@@ -325,13 +367,13 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         {
             case "HIDE":
                 // Remove the action from our bindings
-                tracker.InputActions[AppData.Settings.ServiceEndpointGuid].Remove(
-                    tracker.InputActions[AppData.Settings.ServiceEndpointGuid]
+                tracker.InputActions[AppData.Settings.ServiceEndpointPluginId].Remove(
+                    tracker.InputActions[AppData.Settings.ServiceEndpointPluginId]
                         .FirstOrDefault(x => x.Key.Guid == entry.Action.Guid).Key ?? entry.Action);
                 break;
             case "DISABLE":
                 // Set up the command as "null" so it's shown but disabled
-                tracker.InputActions[AppData.Settings.ServiceEndpointGuid][entry.Action] = null;
+                tracker.InputActions[AppData.Settings.ServiceEndpointPluginId][entry.Action] = null;
                 break;
             default:
                 return;
@@ -359,6 +401,33 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
     {
         if (sender is Control button)
             FlyoutBase.GetAttachedFlyout(button)?.ShowAt(TopLevel.GetTopLevel(this) as Control ?? this);
+    }
+
+    private void JointSourcePickerButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        OpenJointSourcePicker(sender, ViewModels.SourceChannel.Both);
+    }
+
+    private void JointPositionSourceButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        OpenJointSourcePicker(sender, ViewModels.SourceChannel.Position);
+    }
+
+    private void JointOrientationSourceButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        OpenJointSourcePicker(sender, ViewModels.SourceChannel.Orientation);
+    }
+
+    private static void OpenJointSourcePicker(object sender, ViewModels.SourceChannel channel)
+    {
+        if (sender is not Control { DataContext: AppTracker tracker } button) return;
+
+        var picker = new JointSourcePicker
+        {
+            DataContext = new ViewModels.JointSourcePickerViewModel(tracker, channel)
+        };
+        var dialog = new Views.LargeDialog { Child = picker };
+        dialog.Show(button);
     }
 
     private void ButtonFlyout_Opening(object sender, EventArgs e)
@@ -442,7 +511,7 @@ public sealed partial class JointSettingsExpander : UserControl, INotifyProperty
         if (tracker is null) return; // Not related to the updated selection
 
         // Set up the command binding
-        tracker.InputActions[AppData.Settings.ServiceEndpointGuid]
+        tracker.InputActions[AppData.Settings.ServiceEndpointPluginId]
             [entry.Action] = entry.TreeSelectedAction;
 
         // Refresh everything

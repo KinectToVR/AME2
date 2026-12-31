@@ -1,0 +1,297 @@
+{
+    "language": "zh",
+    "messages": [
+        {
+            "id": "DeviceName",
+            "translation": "示例设备"
+        },
+        {
+            "id": "DeviceStatusStopped",
+            "translation": "S_STOPPED\n已停止\n初始化设备以启动模拟骨骼。"
+        },
+        {
+            "id": "DeviceStatusLost",
+            "translation": "E_TRACKING_LOST\n追踪丢失\n追踪模拟已设置为“未追踪”。"
+        },
+        {
+            "id": "DeviceStatusReady",
+            "translation": "S_OK\n正在追踪\n25 个确定性关节可用；无需任何硬件。"
+        },
+        {
+            "id": "DeviceSettingsTitle",
+            "translation": "模拟全身追踪设备"
+        },
+        {
+            "id": "DeviceSettingsDescription",
+            "translation": "生成全部 25 个非手动关节，包含确定性运动、朝向、置信度、物理特性和单调时间戳。Amethyst 会使用此设备的校准变换应用翻转。"
+        },
+        {
+            "id": "MotionMode",
+            "translation": "运动模式"
+        },
+        {
+            "id": "MotionGuidedRoute",
+            "translation": "引导校准路线"
+        },
+        {
+            "id": "MotionIdle",
+            "translation": "待机微晃与呼吸"
+        },
+        {
+            "id": "MotionWalk",
+            "translation": "原地行走"
+        },
+        {
+            "id": "MotionStationary",
+            "translation": "静止"
+        },
+        {
+            "id": "GuidedRouteDescription",
+            "translation": "引导路线会在三个不共线的站点暂停，然后在它们之间移动。用于自动校准；若需固定姿势测试，请切换至“静止”。"
+        },
+        {
+            "id": "MotionSpeed",
+            "translation": "运动速度"
+        },
+        {
+            "id": "TrackingMode",
+            "translation": "追踪状态模拟"
+        },
+        {
+            "id": "TrackingTracked",
+            "translation": "完全追踪"
+        },
+        {
+            "id": "TrackingOcclusions",
+            "translation": "间歇性手脚遮挡"
+        },
+        {
+            "id": "TrackingNotTracked",
+            "translation": "追踪丢失"
+        },
+        {
+            "id": "CalibrationCaptureStatus",
+            "translation": "捕获稳定的头部和头显姿势"
+        },
+        {
+            "id": "CalibrationStationLeft",
+            "translation": "第一站点：保持静止，然后捕获。请使用三个不共线的位置。"
+        },
+        {
+            "id": "CalibrationStationForward",
+            "translation": "第二站点：保持静止，然后捕获。请使用三个不共线的位置。"
+        },
+        {
+            "id": "CalibrationStationRight",
+            "translation": "第三站点：保持静止，然后捕获。请使用三个不共线的位置。"
+        },
+        {
+            "id": "CalibrationNeedSamples",
+            "translation": "需要三个有效的头部/HMD 样本。"
+        },
+        {
+            "id": "CalibrationCollinear",
+            "translation": "这三个站点不能共线。"
+        },
+        {
+            "id": "CalibrationInvalid",
+            "translation": "还原的变换无效。"
+        },
+        {
+            "id": "CalibrationMismatch",
+            "translation": "样本无法描述单一稳定的刚体变换。请保持两个模拟同步并重试。"
+        },
+        {
+            "id": "ServiceStatusReady",
+            "translation": "S_OK\n已连接\n内存中的 HMD、控制器和追踪器存储已就绪。"
+        },
+        {
+            "id": "ServiceStatusStopped",
+            "translation": "S_STOPPED\n已停止\n初始化本地端点以接收追踪器数据。"
+        },
+        {
+            "id": "FreezeActionTitle",
+            "translation": "通过示例服务切换冻结"
+        },
+        {
+            "id": "FreezeActionContent",
+            "translation": "按下模拟的左手 Y 键。"
+        },
+        {
+            "id": "FlipActionTitle",
+            "translation": "通过示例服务切换翻转"
+        },
+        {
+            "id": "FlipActionContent",
+            "translation": "按下模拟的右手 B 键。"
+        },
+        {
+            "id": "ActionLeftX",
+            "translation": "左手 X：校准模式"
+        },
+        {
+            "id": "ActionLeftXDescription",
+            "translation": "在位置和旋转调整之间切换。"
+        },
+        {
+            "id": "ActionLeftY",
+            "translation": "左手 Y：冻结"
+        },
+        {
+            "id": "ActionLeftYDescription",
+            "translation": "切换追踪冻结状态。"
+        },
+        {
+            "id": "ActionRightA",
+            "translation": "右手 A：确认校准"
+        },
+        {
+            "id": "ActionRightADescription",
+            "translation": "确认并保存手动校准。"
+        },
+        {
+            "id": "ActionRightB",
+            "translation": "右手 B：翻转"
+        },
+        {
+            "id": "ActionRightBDescription",
+            "translation": "切换骨骼翻转状态。"
+        },
+        {
+            "id": "ServiceSettingsTitle",
+            "translation": "内存 VR 端点"
+        },
+        {
+            "id": "ServiceSettingsDescription",
+            "translation": "在本地存储 Amethyst 追踪器，并提供一个 HMD 及左右控制器。不使用套接字、VR 运行时或硬件。"
+        },
+        {
+            "id": "HeadsetEnabled",
+            "translation": "模拟头显"
+        },
+        {
+            "id": "ControllersEnabled",
+            "translation": "模拟控制器"
+        },
+        {
+            "id": "SynchronizeReference",
+            "translation": "跟随设备运动和校准路线"
+        },
+        {
+            "id": "AnimateControllers",
+            "translation": "驱动控制器姿势动画"
+        },
+        {
+            "id": "HeadsetYaw",
+            "translation": "头显偏航角（度）"
+        },
+        {
+            "id": "ControllerInputTitle",
+            "translation": "虚拟控制器输入"
+        },
+        {
+            "id": "ControllerInputDescription",
+            "translation": "使用这些控件测试按键绑定与校准：左手 X 切换模式，左手 Y 冻结，右手 A 确认，右手 B 翻转。扳机和握持开关仍可用于自定义输入绑定。"
+        },
+        {
+            "id": "CalibrationModeButton",
+            "translation": "左手 X：切换校准模式"
+        },
+        {
+            "id": "ConfirmCalibrationButton",
+            "translation": "右手 A：确认校准"
+        },
+        {
+            "id": "FreezeButton",
+            "translation": "左手 Y：切换冻结"
+        },
+        {
+            "id": "FlipButton",
+            "translation": "右手 B：切换翻转"
+        },
+        {
+            "id": "LeftTrigger",
+            "translation": "左扳机"
+        },
+        {
+            "id": "RightTrigger",
+            "translation": "右扳机"
+        },
+        {
+            "id": "LeftGrip",
+            "translation": "左握持键"
+        },
+        {
+            "id": "RightGrip",
+            "translation": "右握持键"
+        },
+        {
+            "id": "FineAdjustment",
+            "translation": "手动校准微调"
+        },
+        {
+            "id": "LeftStickX",
+            "translation": "左摇杆 X"
+        },
+        {
+            "id": "LeftStickY",
+            "translation": "左摇杆 Y"
+        },
+        {
+            "id": "RightStickY",
+            "translation": "右摇杆 Y"
+        },
+        {
+            "id": "CenterSticks",
+            "translation": "将两个摇杆回中"
+        },
+        {
+            "id": "RestartEndpoint",
+            "translation": "重启本地端点并清除已存储的追踪器"
+        },
+        {
+            "id": "SetupDeviceTitle",
+            "translation": "示例设备（模拟器）"
+        },
+        {
+            "id": "SetupDeviceBody",
+            "translation": "选择此项可在不连接任何真实追踪硬件的情况下测试 Amethyst。包含模拟的 Kinect SDK 安装预览。"
+        },
+        {
+            "id": "SetupDeviceJoints",
+            "translation": "模拟全身骨骼，支持动画行走、待机和校准路线。"
+        },
+        {
+            "id": "SetupDeviceMotion",
+            "translation": "允许添加多个模拟设备以测试混合、融合和配置文件。"
+        },
+        {
+            "id": "SetupDeviceFlip",
+            "translation": "在不修改系统的情况下预览 Kinect SDK 许可协议和安装进度。"
+        },
+        {
+            "id": "SetupServiceTitle",
+            "translation": "示例服务（模拟器）"
+        },
+        {
+            "id": "SetupServiceBody",
+            "translation": "选择此项可在不运行 SteamVR 或 VRChat 的情况下测试追踪器、校准和快捷键。包含模拟的 SteamVR 驱动注册预览。"
+        },
+        {
+            "id": "SetupServiceReferences",
+            "translation": "提供虚拟头显和左右控制器，用于测试校准与切换。"
+        },
+        {
+            "id": "SetupServiceStorage",
+            "translation": "将所有模拟追踪器保存在内存中，无需任何 VR 运行时。"
+        },
+        {
+            "id": "SetupServiceInput",
+            "translation": "在不修改 SteamVR 的情况下预览 SteamVR 驱动注册进度。"
+        },
+        {
+            "id": "SetupDebugOnly",
+            "translation": "Amethyst 仅在 Debug 构建中加载此示例。"
+        }
+    ]
+}

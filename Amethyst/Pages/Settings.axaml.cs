@@ -7,6 +7,7 @@ using Amethyst.Controls;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Models;
 using Amethyst.Utils;
+using Amethyst.ViewModels;
 using Amethyst.Views;
 using Avalonia;
 using Avalonia.Controls;
@@ -26,6 +27,13 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     private readonly List<string> _languageList = [];
     private bool _settingsPageLoadedOnce;
     private LargeDialog _replayManagerDialog = null;
+    private LargeDialog _handoffManagerDialog = null;
+    private LargeDialog _presetsDialog = null;
+    private HandoffManagerViewModel _handoffViewModel = null;
+    private IReadOnlyList<FlipDeviceRow> _flipDeviceRows = [];
+
+    /// <summary> Set before navigating to Settings to open the tracker configurator automatically </summary>
+    public static bool PendingOpenTrackerConfigurator { get; set; }
     private Control _cachedServiceSettingsRoot;
     private Control[] _cachedServiceSettingsPage = [];
     private List<object> _cachedTrackerConfigItems;
@@ -33,20 +41,17 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
     public Settings()
     {
+        // Suppress ToggleSwitch/Expander change events while initial XAML bindings hydrate
+        Shared.Settings.SettingsTabSetupFinished = false;
         InitializeComponent();
         DataContext = AppData.Settings;
+
+        _handoffViewModel = new HandoffManagerViewModel();
 
         Logger.Info($"Constructing page: '{GetType().FullName}'...");
 
         Shared.Settings.RestartButton = RestartButton;
-        Shared.Settings.FlipDropDownGrid = FlipDropDownGrid;
         Shared.Settings.PageMainScrollViewer = PageMainScrollViewer;
-        Shared.Settings.FlipToggle = FlipToggle;
-        Shared.Settings.FlipDropDown = FlipDropDown;
-        Shared.Settings.ExternalFlipCheckBox = ExternalFlipCheckBox;
-        Shared.Settings.ExternalFlipStatusLabel = ExtFlipStatusLabel;
-        Shared.Settings.ExternalFlipStatusStackPanel = ExtFlipStatusStackPanel;
-        Shared.Settings.FlipDropDownContainer = FlipDropDownContainer;
 
         SettingsPage.AutoStartTeachingTip = AutoStartTeachingTip;
         SettingsPage.ManageTrackersTeachingTip = ManageTrackersTeachingTip;
@@ -82,10 +87,10 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
     }
 
     // ReSharper disable once MemberCanBeMadeStatic.Global
-    public ObservableCollection<AppTracker> TrackersVector
+    public ObservableCollection<AppTracker> Trackers
     {
-        get => Design.IsDesignMode ? [new AppTracker()] : AppData.Settings.TrackersVector;
-        set => AppData.Settings.TrackersVector = value;
+        get => Design.IsDesignMode ? [new AppTracker()] : AppData.Settings.Trackers;
+        set => AppData.Settings.Trackers = value;
     }
 
     public List<AppTrackerEntry> ToggleableTrackerEntries
@@ -208,8 +213,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
     public string RestartServiceNoteL2
     {
-        get => Interfacing.LocalizedJsonString(
-            "/SettingsPage/Captions/TrackersRestart/Line2").Format(AppPlugins.CurrentServiceEndpoint.Name);
+        get => Interfacing.LocalizedJsonString("/SettingsPage/Captions/TrackersRestart/Line2");
     }
 
     public string AutoStartLabelText
@@ -230,15 +234,14 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             "/NUX/Tip7/Content").Format(AppPlugins.CurrentServiceEndpoint.Name);
     }
 
-    public string FlipDropDownHeader
-    {
-        get => Interfacing.LocalizedJsonString(
-            "/SettingsPage/Captions/SkeletonFlip").Format(AppPlugins.BaseTrackingDevice.Name);
-    }
-
     public bool ServiceNotRelay
     {
-        get => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
+        get => !Interfacing.IsRelaySenderMode;
+    }
+
+    public bool ServiceIsRelay
+    {
+        get => Interfacing.IsRelaySenderMode;
     }
 
     public string ManageTrackersText
@@ -263,13 +266,13 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
     private void ResubscribeListeners()
     {
-        AppData.Settings.TrackersVector.CollectionChanged += (_, _) =>
+        AppData.Settings.Trackers.CollectionChanged += (_, _) =>
         {
             // Trackers' collection has changed, 
             Dispatcher.UIThread.Post(async () =>
             {
                 // This 'ease in' transition will affect the added expander
-                AppData.Settings.TrackersVector.ToList().ForEach(tracker =>
+                AppData.Settings.Trackers.ToList().ForEach(tracker =>
                 {
                     tracker.OnPropertyChanged(); // Refresh the transition
                 });
@@ -278,7 +281,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
                 await Task.Delay(200);
 
                 // This 'move' transition will affect all tracker expanders
-                AppData.Settings.TrackersVector.ToList().ForEach(tracker =>
+                AppData.Settings.Trackers.ToList().ForEach(tracker =>
                 {
                     tracker.OnPropertyChanged(); // Refresh the transition
                 });
@@ -292,11 +295,26 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Logger.Info($"Re/Loading page: '{GetType().FullName}'...");
         Interfacing.CurrentAppState = "settings";
 
+        // Refresh the handoff manager's live devices & per-device flip table
+        if (!Design.IsDesignMode)
+        {
+            _handoffViewModel?.Refresh();
+            RebuildFlipDeviceRows();
+            OnPropertyChanged(nameof(IsHandoffSinkAvailable));
+            OnPropertyChanged(nameof(HandoffStatusSummary));
+        }
+
         // Execute the handler
         Page_LoadedHandler();
 
         // Mark as loaded
         _settingsPageLoadedOnce = true;
+
+        if (PendingOpenTrackerConfigurator)
+        {
+            PendingOpenTrackerConfigurator = false;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => OpenPresetsButton_Click(null, null));
+        }
     }
 
     private void Page_LoadedHandler()
@@ -343,12 +361,9 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
                 Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
 
             // Optionally show the foreign language grid
-            if (!File.Exists(Path.Join(Interfacing.ProgramLocation.DirectoryName, "Strings",
+            if (!File.Exists(Path.Join(Interfacing.StringsDirectory,
                     CultureInfo.CurrentUICulture.TwoLetterISOLanguageName + ".json")))
                 ForeignLangGrid.IsVisible = true;
-
-            // Enable/Disable Ext/Flip
-            AppPlugins.CheckFlipSupport();
         }
 
         // Notify of the setup's end
@@ -383,9 +398,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         foreach (var plugin in AppPlugins.ServiceEndpointsList.Values)
             Interfacing.Plugins.SetLocalizationResourcesRoot(plugin.LocalizationResourcesRoot.Directory, plugin.Guid);
 
-        // Reload everything we can
-        Shared.Devices.DevicesJointsValid = false;
-
         // Reload plugins' interfaces
         AppPlugins.TrackingDevicesList.ReloadAll();
         AppPlugins.ServiceEndpointsList.ReloadAll();
@@ -397,11 +409,8 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
         // Request manager reloads
         AppData.Settings.OnPropertyChanged();
-        AppData.Settings.TrackersVector.ToList()
+        AppData.Settings.Trackers.ToList()
             .ForEach(x => x.OnPropertyChanged());
-
-        // We're done with our changes now!
-        Shared.Devices.DevicesJointsValid = true;
     }
 
     private void OptionBox_DropDownOpened(object sender, EventArgs e)
@@ -515,62 +524,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         DevicesPage.DevicesListTeachingTip.IsOpen = true;
     }
 
-    private void FlipToggle_Toggled(object sender, RoutedEventArgs e)
-    {
-        // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
-
-        // Optionally show the binding teaching tip
-        if (!AppData.Settings.TeachingTipShownFlip && Interfacing.CurrentPageTag == "settings" &&
-            !string.IsNullOrEmpty(
-                AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.SkeletonFlipActionTitleString) &&
-            !string.IsNullOrEmpty(
-                AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.SkeletonFlipActionContentString))
-        {
-            ToggleFlipTeachingTip.Title =
-                AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.SkeletonFlipActionTitleString;
-            ToggleFlipTeachingTip.Subtitle =
-                AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.SkeletonFlipActionContentString;
-
-            ToggleFlipTeachingTip.TailVisibility = TeachingTipTailVisibility.Collapsed;
-
-            Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = true;
-            ToggleFlipTeachingTip.IsOpen = true;
-            AppData.Settings.TeachingTipShownFlip = true;
-
-            AppData.Settings.SaveSettings();
-        }
-
-        // Play a sound
-        AppSounds.PlayAppSound(((ToggleSwitch)sender).IsChecked ?? false ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
-    }
-
-    private void ToggleFlipTeachingTip_Closed(TeachingTip sender, TeachingTipClosedEventArgs args)
-    {
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-        Shared.Main.InterfaceBlockerGrid.IsHitTestVisible = false;
-    }
-
-    private void FlipDropDown_Expanding(object o, CancelRoutedEventArgs cancelRoutedEventArgs)
-    {
-        // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
-        AppPlugins.CheckFlipSupport();
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
-    }
-
-    private void FlipDropDown_Collapsed(object o, RoutedEventArgs routedEventArgs)
-    {
-        // Don't react to pre-init signals
-        if (!Shared.Settings.SettingsTabSetupFinished) return;
-
-        // Play a sound
-        AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-    }
-
     private void MenuFlyout_Opening(object sender, EventArgs e)
     {
         // Don't react to pre-init signals
@@ -588,18 +541,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
         // Play a sound
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
-    }
-
-    private void CalibrateExternalFlipMenuFlyoutItem_Click(object sender, RoutedEventArgs e)
-    {
-        // If the extflip is from Amethyst
-        AppData.Settings.ExternalFlipCalibrationMatrix =
-            AppData.Settings.TrackersVector[0].IsOrientationOverridden ?
-                AppData.Settings.TrackersVector[0].Orientation :
-                Interfacing.GetVrTrackerPoseCalibrated("waist").Orientation;
-
-        Logger.Info($"Captured orientation for external flip: {AppData.Settings.ExternalFlipCalibrationMatrix}");
-        AppData.Settings.SaveSettings();
     }
 
     private async void ManageTrackersTeachingTip_ActionButtonClick(TeachingTip sender, EventArgs args)
@@ -748,6 +689,29 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         MainPage.InitializerTeachingTip.IsOpen = true;
     }
 
+    private async void ReRunSetupButton_Click(object sender, RoutedEventArgs e)
+    {
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+
+        var dialog = new ContentDialog
+        {
+            Title = Translator.Get.String("/Profiles/ReRunConfirm/Title"),
+            Content = Translator.Get.String("/Profiles/ReRunConfirm/Body"),
+            PrimaryButtonText = Translator.Get.String("/Profiles/ReRunConfirm/Confirm"),
+            CloseButtonText = Translator.Get.String("/Profiles/ReRunConfirm/Cancel"),
+            DefaultButton = ContentDialogButton.Primary
+        };
+
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        // Re-run guided setup without wiping settings or calibrations
+        DefaultSettings.PendingSetupProfileName = null;
+        DefaultSettings.PendingSetupIsNewProfile = false;
+        DefaultSettings.SetupFinished = false;
+        PathsHandler.LocalSettings.SaveSettings();
+        await Interfacing.ExecuteAppRestart();
+    }
+
     private async void ResetButton_Click(object sender, RoutedEventArgs e)
     {
         Logger.Info("Reset has been invoked: turning trackers off...");
@@ -813,9 +777,9 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             var role = entry.TrackerRole;
 
             // Create a new tracker
-            if (AppData.Settings.TrackersVector.All(x => x.Role != role))
+            if (AppData.Settings.Trackers.All(x => x.Role != role))
             {
-                AppData.Settings.TrackersVector.Add(new AppTracker { Role = role, Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role] });
+                AppData.Settings.Trackers.Add(new AppTracker { Role = role, Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role] });
                 AppSounds.PlayAppSound(AppSounds.AppSoundType.ToggleOn);
             }
 
@@ -823,7 +787,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             else
             {
                 // Find the removed tracker
-                var removedTracker = AppData.Settings.TrackersVector
+                var removedTracker = AppData.Settings.Trackers
                     .FirstOrDefault(x => x.Role == role, null);
                 if (removedTracker is null) return; // False alarm?
 
@@ -841,7 +805,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
                 }
 
                 await Task.Delay(20);
-                AppData.Settings.TrackersVector.Remove(removedTracker);
+                AppData.Settings.Trackers.Remove(removedTracker);
 
                 // If the tracker was on and then removed
                 if (removedTracker.IsActive)
@@ -855,7 +819,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
             // Notify of the setup end
             Shared.Settings.SettingsTabSetupFinished = true;
-            AppPlugins.CheckFlipSupport();
 
             AppData.Settings.CheckSettings();
             AppData.Settings.SaveSettings();
@@ -937,9 +900,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Interfacing.AppTrackersInitialized = false;
         Interfacing.ServiceEndpointSetup(); // Refresh
 
-        // Reload everything we can
-        Shared.Devices.DevicesJointsValid = false;
-
         // Request page reloads
         _cachedTrackerConfigItems = null;
         Translator.Get.OnPropertyChanged();
@@ -947,11 +907,8 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
         // Request manager reloads
         AppData.Settings.OnPropertyChanged();
-        AppData.Settings.TrackersVector.ToList()
+        AppData.Settings.Trackers.ToList()
             .ForEach(x => x.OnPropertyChanged());
-
-        // We're done with our changes now!
-        Shared.Devices.DevicesJointsValid = true;
     }
 
     private async void ShutdownServiceButton_Click(object sender, RoutedEventArgs e)
@@ -988,9 +945,6 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         Interfacing.AppTrackersInitialized = false;
         Interfacing.ServiceEndpointSetup(); // Refresh
 
-        // Reload everything we can
-        Shared.Devices.DevicesJointsValid = false;
-
         // Request page reloads
         _cachedTrackerConfigItems = null;
         Translator.Get.OnPropertyChanged();
@@ -998,11 +952,8 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
 
         // Request manager reloads
         AppData.Settings.OnPropertyChanged();
-        AppData.Settings.TrackersVector.ToList()
+        AppData.Settings.Trackers.ToList()
             .ForEach(x => x.OnPropertyChanged());
-
-        // We're done with our changes now!
-        Shared.Devices.DevicesJointsValid = true;
     }
 
     private async void OpenDocsButton_Click(object sender, RoutedEventArgs e)
@@ -1014,7 +965,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         {
             // Launch passed service docs
             await Launcher.LaunchUriAsync(
-                AppPlugins.ServiceEndpointsList[AppData.Settings.ServiceEndpointGuid].ErrorDocsUri ??
+                AppPlugins.ServiceEndpointsList[AppData.Settings.ServiceEndpointPluginId].ErrorDocsUri ??
                 new Uri($"https://docs.k2vr.tech/{Interfacing.DocsLanguageCode}/app/help/"));
         }
         catch (Exception ex)
@@ -1105,7 +1056,7 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             }
 
             // Update the selected service in application settings
-            AppData.Settings.ServiceEndpointGuid = selectedService.Guid;
+            AppData.Settings.ServiceEndpointPluginId = selectedService.Guid;
 
             // Check and use service's provided [flip] action handlers
             if (AppPlugins.CurrentServiceEndpoint
@@ -1133,24 +1084,18 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
             // Reload everything we can
             lock (Interfacing.UpdateLock)
             {
-                // Block MVVM (partial)
-                Shared.Devices.DevicesJointsValid = false;
-
                 // Request page reloads
                 Translator.Get.OnPropertyChanged();
                 Shared.Events.RequestInterfaceReload();
 
                 // Request manager reloads
                 AppData.Settings.OnPropertyChanged();
-                AppData.Settings.TrackersVector.ToList()
+                AppData.Settings.Trackers.ToList()
                     .ForEach(x => x.OnPropertyChanged());
 
                 // Check and save settings
                 AppData.Settings.CheckSettings();
                 AppData.Settings.SaveSettings();
-
-                // We're done with our changes now!
-                Shared.Devices.DevicesJointsValid = true;
             }
         }
         catch (Exception ex)
@@ -1169,9 +1114,170 @@ public sealed partial class Settings : UserControl, INotifyPropertyChanged
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Hide);
     }
 
+    private void SwitchBackToVrProfileButton_Click(object sender, RoutedEventArgs e)
+    {
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+        TrackingProfileManager.SwitchProfile(TrackingProfileManager.DefaultProfileId);
+    }
+
     private void Button_OnClick(object sender, RoutedEventArgs e)
     {
         _replayManagerDialog ??= new LargeDialog() { Child = new ReplayManagerControl() };
-        _replayManagerDialog.Show();
+        _replayManagerDialog.Show(sender as Control);
     }
+
+    // ------------------------------------------------------------------
+    // Per-device Skeleton Flip table, Bulk Presets & Handoff launchers
+    // ------------------------------------------------------------------
+
+    public IReadOnlyList<FlipDeviceRow> FlipDeviceRows => _flipDeviceRows;
+
+    public bool HasFlipCapableDevices => ServiceNotRelay && _flipDeviceRows.Count > 0;
+
+    public string FlipDevicesSummary
+    {
+        get
+        {
+            var enabled = _flipDeviceRows.Count(r => r.IsFlipEnabled);
+            return $"{enabled} / {_flipDeviceRows.Count}";
+        }
+    }
+
+    public bool IsHandoffSinkAvailable => ServiceNotRelay && AppPlugins.CurrentServiceEndpoint?.PoseInterceptSink is not null;
+
+    public string HandoffStatusSummary
+    {
+        get
+        {
+            var sink = AppPlugins.CurrentServiceEndpoint?.PoseInterceptSink;
+            if (sink is null) return string.Empty;
+            if (!sink.IsInterceptAvailable) return Translator.Get.String("/HandoffManager/DriverGate/Title");
+            var activeCount = AppData.Settings.HandoffRules.Count(r => r.Enabled);
+            return activeCount == 0
+                ? Translator.Get.String("/HandoffManager/Rules/None")
+                : $"{activeCount} active";
+        }
+    }
+
+    private void RebuildFlipDeviceRows()
+    {
+        var configured = DeviceNaming.ConfiguredWrappers();
+        var names = DeviceNaming.BuildUniqueNames(configured);
+        var flipDevices = configured.Where(d => d.IsFlipSupported).ToList();
+
+        Avalonia.Media.IBrush oddBrush = Avalonia.Media.Brushes.Transparent;
+        if (this.TryFindResource("ControlAltFillColorTertiaryBrush", ActualThemeVariant, out var res) &&
+            res is Avalonia.Media.IBrush b)
+            oddBrush = b;
+
+        _flipDeviceRows = flipDevices.Select((device, index) => new FlipDeviceRow(
+            device,
+            DeviceNaming.DisplayNameOf(device, names),
+            index % 2 == 1 ? oddBrush : Avalonia.Media.Brushes.Transparent,
+            () => OnPropertyChanged(nameof(FlipDevicesSummary)))).ToList();
+
+        OnPropertyChanged(nameof(FlipDeviceRows));
+        OnPropertyChanged(nameof(HasFlipCapableDevices));
+        OnPropertyChanged(nameof(FlipDevicesSummary));
+    }
+
+    private void FlipDeviceLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: FlipDeviceRow row }) return;
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+
+        DevicesPageViewModel.Instance.RequestSelectDevice(row.Device.DeviceKey);
+        if (Shared.Main.MainNavigationView is not null)
+        {
+            Shared.Main.MainNavigationView.SelectedItem = Shared.Main.MainNavigationView.MenuItems[2];
+            Shared.Main.NavigateToPage("devices", new EntranceNavigationTransitionInfo());
+        }
+    }
+
+    private void OpenPresetsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var primary = DeviceNaming.ConfiguredWrappers().FirstOrDefault();
+        if (primary is null) return;
+
+        var presetVm = new SmartPresetConfiguratorViewModel(primary);
+        _presetsDialog = new LargeDialog { Child = new SmartPresetConfigurator { ViewModel = presetVm } };
+        presetVm.Applied += (_, _) =>
+        {
+            presetVm.Close();
+            _presetsDialog?.Hide();
+            OnPropertyChanged();
+        };
+        presetVm.FusionRequested += (_, req) =>
+        {
+            presetVm.Close();
+            _presetsDialog?.Hide();
+            var fusionVm = new FusionConfiguratorViewModel(req.Device, req.ConflictingDevices);
+            var fusionDialog = new LargeDialog { Child = new FusionConfigurator { ViewModel = fusionVm } };
+            fusionVm.Applied += (_, _) => fusionDialog.Hide();
+            fusionDialog.Show();
+        };
+        presetVm.ManageDevicesRequested += (_, _) =>
+        {
+            presetVm.Close();
+            _presetsDialog?.Hide();
+        };
+        _presetsDialog.Show(sender as Control);
+    }
+
+    private void OpenHandoffManagerButton_Click(object sender, RoutedEventArgs e)
+    {
+        _handoffViewModel ??= new HandoffManagerViewModel();
+        _handoffViewModel.Refresh();
+
+        if (_handoffManagerDialog is null)
+        {
+            _handoffManagerDialog = new LargeDialog
+            {
+                Child = new HandoffManagerView { ViewModel = _handoffViewModel }
+            };
+            _handoffManagerDialog.Closed += (_, _) =>
+            {
+                OnPropertyChanged(nameof(HandoffStatusSummary));
+                OnPropertyChanged(nameof(IsHandoffSinkAvailable));
+            };
+        }
+
+        _handoffManagerDialog.Show(sender as Control);
+    }
+}
+
+public sealed class FlipDeviceRow : INotifyPropertyChanged
+{
+    private readonly Action _onToggled;
+
+    public FlipDeviceRow(TrackingDevice device, string displayName,
+        Avalonia.Media.IBrush rowBackground, Action onToggled)
+    {
+        Device = device;
+        DisplayName = displayName;
+        RowBackground = rowBackground;
+        _onToggled = onToggled;
+    }
+
+    public TrackingDevice Device { get; }
+    public string DisplayName { get; }
+    public Avalonia.Media.IBrush RowBackground { get; }
+
+    public bool IsFlipEnabled
+    {
+        get => AppData.Settings.GetConfiguredDevice(Device.DeviceKey)?.FlipEnabled ?? false;
+        set
+        {
+            var record = AppData.Settings.GetConfiguredDevice(Device.DeviceKey);
+            if (record is null || record.FlipEnabled == value) return;
+
+            record.FlipEnabled = value;
+            AppData.Settings.SaveSettings();
+            AppSounds.PlayAppSound(value ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFlipEnabled)));
+            _onToggled?.Invoke();
+        }
+    }
+
+    public event PropertyChangedEventHandler PropertyChanged;
 }

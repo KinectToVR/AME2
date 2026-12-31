@@ -1,3 +1,4 @@
+
 using System.ComponentModel;
 using System.Numerics;
 using Amethyst.Contract;
@@ -21,9 +22,6 @@ public class AppTracker : INotifyPropertyChanged
 
     // Is this tracker enabled?
     private bool _isActive;
-    private bool _isOrientationOverridden;
-
-    private bool _isPositionOverridden;
     private bool _isTrackerExpanderOpen;
     private Vector3 _lastLerpPosition = new(0);
     private Quaternion _lastSlerpOrientation = new(0, 0, 0, 1);
@@ -41,15 +39,9 @@ public class AppTracker : INotifyPropertyChanged
     private JointRotationTrackingOption _orientationTrackingOption =
         JointRotationTrackingOption.DeviceInferredRotation;
 
-    // If the joint is overridden, overrides' ids (computed)
-    private uint _overrideJointId;
-
     // Position filter option
     private JointPositionTrackingOption _positionTrackingFilterOption =
         JointPositionTrackingOption.PositionTrackingFilterLerp;
-
-    // The assigned host joint if using manual joints
-    private uint _selectedTrackedJointId;
 
     private Quaternion _slerpOrientation = new(0, 0, 0, 1);
     private Quaternion _slerpSlowOrientation = new(0, 0, 0, 1);
@@ -78,59 +70,90 @@ public class AppTracker : INotifyPropertyChanged
     [JsonIgnore] public Vector3 PreviousPosition { get; set; } = new(0, 0, 0);
     [JsonIgnore] public Quaternion PreviousOrientation { get; set; } = new(1, 0, 0, 0);
 
+    // Monotonic microseconds, copied from the source joint's PoseTimestampUs
     [JsonIgnore] public long PoseTimestamp { get; set; } = 0;
     [JsonIgnore] public long PreviousPoseTimestamp { get; set; } = 0;
     [JsonIgnore] public TrackedJointState TrackingState { get; set; } = TrackedJointState.StateNotTracked;
 
-    // Is this joint overridden?
-    public bool IsPositionOverridden
+    [JsonIgnore] public bool NoPositionFilteringRequested { get; set; }
+
+    // Explicit joint sources; null channels fall back to the base
+    // device's role-mapped joint (the engine's own fallback binding)
+    private JointSourceRef _positionSource;
+    private JointSourceRef _orientationSource;
+    private RelativeAnchorConfig _anchor;
+    private JointFusionConfig _fusion;
+
+    public TrackerType Role { get; set; } = TrackerType.TrackerHanded;
+
+    /// <summary> When true, this instance is a detached staging copy (edits don't persist until committed) </summary>
+    [JsonIgnore] public bool IsDetached { get; set; }
+
+    /// <summary> Explicit position joint source; null = base role-mapped joint </summary>
+    public JointSourceRef PositionSource
     {
-        get => !string.IsNullOrEmpty(OverrideGuid) && AppPlugins.IsOverride(OverrideGuid) && _isPositionOverridden;
+        get => _positionSource;
         set
         {
-            _isPositionOverridden = value;
+            // Sources are replaced whole (the picker builds fresh refs)
+            if (_positionSource == value) return;
+
+            _positionSource = value;
+            OnPropertyChanged(); // All
+            if (IsDetached) return;
+            AppData.Settings.SaveSettings();
             Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
         }
     }
 
-    public bool IsOrientationOverridden
+    /// <summary> Explicit orientation joint source; null = base role-mapped joint </summary>
+    public JointSourceRef OrientationSource
     {
-        get => !string.IsNullOrEmpty(OverrideGuid) && AppPlugins.IsOverride(OverrideGuid) && _isOrientationOverridden;
-        set => _isOrientationOverridden = value;
-    }
-
-    [JsonIgnore] public bool NoPositionFilteringRequested { get; set; }
-
-    // Override device's GUID
-    public string OverrideGuid { get; set; } = string.Empty;
-
-    public TrackerType Role { get; set; } = TrackerType.TrackerHanded;
-
-    public uint SelectedTrackedJointId
-    {
-        get => _selectedTrackedJointId;
+        get => _orientationSource;
         set
         {
-            // Guard: don't do anything on no changes
-            if (_selectedTrackedJointId == value) return;
+            if (_orientationSource == value) return;
 
-            _selectedTrackedJointId = value;
-            if (!Shared.Devices.DevicesJointsValid) return;
-
+            _orientationSource = value;
             OnPropertyChanged(); // All
+            if (IsDetached) return;
+            AppData.Settings.SaveSettings();
+            Shared.Events.RequestJointSettingsRefreshEvent?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    ///     Optional relative anchor (e.g. waist to HMD). Null or
+    ///     <see cref="AnchorTargetKind.None" /> means no anchor.
+    /// </summary>
+    public RelativeAnchorConfig Anchor
+    {
+        get => _anchor;
+        set
+        {
+            if (_anchor == value) return;
+
+            _anchor = value;
+            OnPropertyChanged(); // All
+            if (IsDetached) return;
             AppData.Settings.SaveSettings();
         }
     }
 
-    public uint OverrideJointId
+    /// <summary>
+    ///     Optional multi-source fusion of this tracker's pose: host fusion
+    ///     models (PriorityFallback / WeightedBlend / Complementary) or a
+    ///     per-joint native handler. Null = the single-source binding built
+    ///     from PositionSource / OrientationSource.
+    /// </summary>
+    public JointFusionConfig Fusion
     {
-        get => _overrideJointId;
+        get => _fusion;
         set
         {
-            // Guard: don't do anything on no changes
-            if (_overrideJointId == value) return;
+            if (_fusion == value) return;
 
-            _overrideJointId = value;
+            _fusion = value;
             OnPropertyChanged(); // All
             AppData.Settings.SaveSettings();
         }
@@ -219,7 +242,7 @@ public class AppTracker : INotifyPropertyChanged
     // Note: use InputActionSource.IsValid to check whether the source exists
     [JsonIgnore]
     public Dictionary<InputActionEndpoint, InputActionSource> InputActionsMap =>
-        InputActions.TryGetValue(AppData.Settings.ServiceEndpointGuid, out var map) ? map : [];
+        InputActions.TryGetValue(AppData.Settings.ServiceEndpointPluginId, out var map) ? map : [];
 
     // Returns all input actions available from the currently selected service,
     // paired with their current selection state: true for used, false for hidden
@@ -270,19 +293,133 @@ public class AppTracker : INotifyPropertyChanged
     [JsonIgnore]
     public bool AppOrientationSupported =>
         Role is TrackerType.TrackerLeftFoot or TrackerType.TrackerRightFoot &&
-        AppPlugins.BaseTrackingDevice.IsAppOrientationSupported;
+        AppPlugins.PrimaryDevice.IsAppOrientationSupported;
 
     [JsonIgnore]
-    public string ManagingDeviceGuid =>
-        IsOverridden ? OverrideGuid : AppData.Settings.TrackingDeviceGuid;
+    public string ManagingDeviceGuid => PositionManagingDeviceGuid;
 
     [JsonIgnore]
-    public string PositionManagingDeviceGuid =>
-        IsPositionOverridden ? OverrideGuid : AppData.Settings.TrackingDeviceGuid;
+    public string PositionManagingDeviceGuid => SourceDeviceGuid(PositionSource);
 
     [JsonIgnore]
-    public string OrientationManagingDeviceGuid =>
-        IsOrientationOverridden ? OverrideGuid : AppData.Settings.TrackingDeviceGuid;
+    public string OrientationManagingDeviceGuid => SourceDeviceGuid(OrientationSource);
+
+    /// <summary> The joint role feeding this tracker's position channel </summary>
+    [JsonIgnore]
+    public TrackedJointType ManagingJointRole =>
+        PositionSource?.JointRole ??
+        TypeUtils.TrackerTypeJointDictionary.GetValueOrDefault(Role, TrackedJointType.JointManual);
+
+    // The GUID of the device a channel's source points at; unresolved
+    // sources (device not loaded) fall back to the primary device
+    private static string SourceDeviceGuid(JointSourceRef source) => source is null
+        ? AppPlugins.PrimaryDevice.Guid
+        : AppPlugins.GetDeviceByKeyOrGuid(source.DeviceKey)?.Guid ?? AppPlugins.PrimaryDevice.Guid;
+
+    // Is any channel explicitly sourced (vs. the automatic role-mapped binding)?
+    [JsonIgnore] public bool HasExplicitSources => PositionSource is not null || OrientationSource is not null;
+
+    // (Position, Orientation): which channels are explicitly sourced
+    [JsonIgnore]
+    public (bool Position, bool Orientation) ExplicitSourcePair =>
+        (PositionSource is not null, OrientationSource is not null);
+
+    // Resolve a source ref against the currently loaded devices: the
+    // wrapper (by DeviceKey, falling back to the plugin GUID) and the
+    // joint index (by role, or by position for manual joints).
+    public static bool TryResolveSource(
+        JointSourceRef source, out TrackingDevice wrapper, out int jointIndex)
+    {
+        wrapper = null;
+        jointIndex = -1;
+        if (source is null) return false;
+
+        wrapper = AppPlugins.GetDeviceByKeyOrGuid(source.DeviceKey);
+        if (wrapper is null) return false;
+
+        var joints = wrapper.TrackedJoints;
+        if (source.JointRole == TrackedJointType.JointManual &&
+            source.ManualJointIndex is { } manualIndex)
+        {
+            if (manualIndex < 0 || manualIndex >= joints.Count) return false;
+            jointIndex = manualIndex;
+        }
+        else
+        {
+            jointIndex = joints.FindIndex(joint => joint.Role == source.JointRole);
+            if (jointIndex < 0) return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    ///     Validate a saved source against the loaded devices: unresolvable
+    ///     refs are dropped (null), and refs whose device re-enumerated under
+    ///     a new serial are refreshed to the current one.
+    /// </summary>
+    public static JointSourceRef ValidateSource(JointSourceRef source)
+    {
+        if (source is null) return null;
+        if (!TryResolveSource(source, out var wrapper, out var jointIndex)) return null;
+
+        // Re-resolved: serial refreshed to the device's current one
+        var joint = wrapper.TrackedJoints[jointIndex];
+        if (wrapper.Serial == source.Serial && joint.Role == source.JointRole) return source;
+
+        Logger.Info($"Refreshing joint source {source.DeviceKey} -> {wrapper.DeviceKey} " +
+                    $"(device re-enumerated or joints changed)!");
+        return new JointSourceRef
+        {
+            PluginId = wrapper.Guid,
+            Serial = wrapper.Serial,
+            JointRole = joint.Role,
+            ManualJointIndex = joint.Role == TrackedJointType.JointManual ? jointIndex : null
+        };
+    }
+
+    [JsonIgnore] public bool IsAutomaticSource => !HasExplicitSources;
+
+    [JsonIgnore]
+    public string PositionSourceSummary => PositionSource is null
+        ? Interfacing.LocalizedJsonString("/SharedStrings/Source/Auto").Format(AppPlugins.PrimaryDevice.Name)
+        : $"{AppPlugins.GetDeviceByKeyOrGuid(PositionSource.DeviceKey)?.Name ?? "INVALID"} / {PositionSource.JointName}";
+
+    [JsonIgnore]
+    public string OrientationSourceSummary => OrientationSource is null
+        ? Interfacing.LocalizedJsonString("/SharedStrings/Source/Auto").Format(AppPlugins.PrimaryDevice.Name)
+        : $"{AppPlugins.GetDeviceByKeyOrGuid(OrientationSource.DeviceKey)?.Name ?? "INVALID"} / {OrientationSource.JointName}";
+
+    // Display summary for the source picker button, e.g.
+    // "Automatic (Kinect V2)" or "Pos: Kinect V2 / Ori: PSMP"
+    [JsonIgnore]
+    public string SourceSummary
+    {
+        get
+        {
+            static string FormatSource(JointSourceRef source) =>
+                $"{AppPlugins.GetDeviceByKeyOrGuid(source.DeviceKey)?.Name ?? "INVALID"} / {source.JointName}";
+
+            if (PositionSource is null && OrientationSource is null)
+                return Interfacing.LocalizedJsonString("/SharedStrings/Source/Auto")
+                    .Format(AppPlugins.PrimaryDevice.Name);
+
+            if (PositionSource is null)
+                return Interfacing.LocalizedJsonString("/SharedStrings/Source/OrientationOnly")
+                    .Format(FormatSource(OrientationSource));
+
+            if (OrientationSource is null)
+                return Interfacing.LocalizedJsonString("/SharedStrings/Source/PositionOnly")
+                    .Format(FormatSource(PositionSource));
+
+            if (PositionSource.DeviceKey == OrientationSource.DeviceKey &&
+                PositionSource.SameJointAs(OrientationSource))
+                return FormatSource(PositionSource);
+
+            return Interfacing.LocalizedJsonString("/SharedStrings/Source/Both")
+                .Format(FormatSource(PositionSource), FormatSource(OrientationSource));
+        }
+    }
 
     [JsonIgnore]
     public string ManagingDevicePlaceholder =>
@@ -297,218 +434,6 @@ public class AppTracker : INotifyPropertyChanged
         {
             _isTrackerExpanderOpen = value;
             OnPropertyChanged("IsTrackerExpanderOpen");
-        }
-    }
-
-    // The assigned host joint if using manual joints
-    [JsonIgnore]
-    public int SelectedBaseTrackedJointId
-    {
-        get => IsActive ? (int)_selectedTrackedJointId : -1;
-        set
-        {
-            // Don't parse any invalid changed
-            if (!Shared.Devices.DevicesJointsValid) return;
-            var newValue = value >= 0 ? (uint)value : 0;
-            
-            if (_selectedTrackedJointId == newValue) return;
-            _selectedTrackedJointId = newValue;
-
-            AppData.Settings.CheckSettings(); // Full
-            AppData.Settings.SaveSettings(); // Save it!
-            OnPropertyChanged(); // All
-        }
-    }
-
-    [JsonIgnore]
-    public int SelectedOverrideTrackedJointId
-    {
-        get => IsActive ? (int)_overrideJointId : -1;
-        set
-        {
-            if (!Shared.Devices.DevicesJointsValid) return;
-            var newValue = value >= 0 ? (uint)value : 0;
-
-            if (_overrideJointId == newValue) return;
-            _overrideJointId = newValue;
-
-            AppData.Settings.CheckSettings(); // Full
-            AppData.Settings.SaveSettings(); // Save it!
-            OnPropertyChanged(); // All
-        }
-    }
-
-    [JsonIgnore]
-    public int SelectedOverrideJointId
-    {
-        // '+ 1' and '- 1' cause '0' is 'No Override' in this case
-        // Note: use OverrideJointId for the "normal" (non-ui) one
-        get => IsActive ? (int)_overrideJointId + 1 : -1;
-        set
-        {
-            if (!Shared.Devices.DevicesJointsValid) return;
-            var newValue = value > 0 ? (uint)(value - 1) : 0;
-
-            if (_overrideJointId == newValue) return;
-            _overrideJointId = newValue;
-
-            AppData.Settings.CheckSettings(); // Full
-            AppData.Settings.SaveSettings(); // Save it!
-            OnPropertyChanged(); // All
-        }
-    }
-
-    [JsonIgnore]
-    public int SelectedOverrideJointIdForSelectedDevice
-    {
-        // '+ 1' and '- 1' cause '0' is 'No Override' in this case
-        // Note: use OverrideJointId for the "normal" (non-ui) one
-        // Note: -1 replaced with 0 cuz disabled joints are hidden
-        get => IsActive ?
-            IsManagedBy(AppData.Settings.SelectedTrackingDeviceGuid) ? (int)_overrideJointId + 1 : 0 // Not overridden by this device
-            :
-            0; // -1; // Disabled or not supported
-        set
-        {
-            // Don't parse any invalid changed
-            if (!Shared.Devices.DevicesJointsValid) return;
-
-            // Update the override joint and the managing device
-            var previousValue = SelectedOverrideJointIdForSelectedDevice;
-            _overrideJointId = value > 0 ? (uint)(value - 1) : 0;
-            OverrideGuid = AppData.Settings.SelectedTrackingDeviceGuid;
-
-            switch (value)
-            {
-                // Enable overrides if just selected
-                case > 0 when !IsOverridden:
-                    IsPositionOverridden = true;
-                    IsOrientationOverridden = true;
-                    break;
-
-                // Disable both overrides if deselected
-                case <= 0:
-                    IsPositionOverridden = false;
-                    IsOrientationOverridden = false;
-                    OverrideGuid = string.Empty; // Reset
-                    break;
-            }
-
-            lock (Interfacing.UpdateLock)
-            {
-                AppData.Settings.CheckSettings(blockEvents: true);
-                AppData.Settings.SaveSettings(); // Save it!
-            }
-
-            if (previousValue != SelectedOverrideJointIdForSelectedDevice)
-                OnPropertyChanged(); // Refresh all
-        }
-    }
-
-    // Is force-updated by the base device
-    [JsonIgnore]
-    public bool IsAutoManaged => AppPlugins.BaseTrackingDevice.TrackedJoints.Any(x =>
-        x.Role != TrackedJointType.JointManual && x.Role == TypeUtils.TrackerTypeJointDictionary[Role]);
-
-    // Is NOT force-updated by the base device
-    [JsonIgnore] public bool IsManuallyManaged => !IsAutoManaged;
-
-    // IsPositionOverridden || IsOrientationOverridden
-    [JsonIgnore] public bool IsOverridden => IsPositionOverridden || IsOrientationOverridden;
-
-    // IsPositionOverridden, IsOrientationOverridden
-    [JsonIgnore]
-    public (bool Position, bool Orientation) IsOverriddenPair
-        => (IsPositionOverridden, IsOrientationOverridden);
-
-    // Is this joint overridden by the selected device? (pos)
-    [JsonIgnore]
-    public bool IsPositionOverriddenBySelectedDevice
-    {
-        get => OverrideGuid == AppData.Settings.SelectedTrackingDeviceGuid && IsPositionOverridden && IsActive;
-        set
-        {
-            // Don't parse any invalid changed
-            if (!Shared.Devices.DevicesJointsValid) return;
-
-            // Update the actual override value
-            IsPositionOverridden = value;
-
-            // Update the managing and the override
-            if (value && OverrideGuid != AppData.Settings.SelectedTrackingDeviceGuid)
-            {
-                OverrideGuid = AppData.Settings.SelectedTrackingDeviceGuid;
-
-                IsOrientationOverridden = false; // Reset if set before
-                SelectedOverrideJointIdForSelectedDevice = 1; // Reset
-            }
-
-            // Reset everything if both overrides are set to false
-            if (!IsOverridden) OverrideGuid = string.Empty;
-            OnPropertyChanged(); // All
-        }
-    }
-
-    // Is this joint overridden by the selected device? (ori)
-    [JsonIgnore]
-    public bool IsOrientationOverriddenBySelectedDevice
-    {
-        get => OverrideGuid == AppData.Settings.SelectedTrackingDeviceGuid && IsOrientationOverridden && IsActive;
-        set
-        {
-            // Don't parse any invalid changed
-            if (!Shared.Devices.DevicesJointsValid) return;
-
-            // Update the actual override value
-            IsOrientationOverridden = value;
-
-            // Update the managing and the override
-            if (value && OverrideGuid != AppData.Settings.SelectedTrackingDeviceGuid)
-            {
-                OverrideGuid = AppData.Settings.SelectedTrackingDeviceGuid;
-
-                IsPositionOverridden = false; // Reset if set before
-                SelectedOverrideJointIdForSelectedDevice = 1; // Reset
-            }
-
-            // Reset everything if both overrides are set to false
-            if (!IsOverridden) OverrideGuid = string.Empty;
-            OnPropertyChanged(); // All
-        }
-    }
-
-    [JsonIgnore]
-    public bool IsOverriddenByOtherDevice =>
-        !string.IsNullOrEmpty(OverrideGuid) && AppPlugins.IsOverride(OverrideGuid) &&
-        OverrideGuid != AppData.Settings.SelectedTrackingDeviceGuid;
-
-    [JsonIgnore]
-    public string OverriddenByOtherDeviceString =>
-        Interfacing.LocalizedJsonString("/DevicesPage/ToolTips/Overrides/Overlapping").Format(
-            $"{AppPlugins.GetDevice(ManagingDeviceGuid).Device?.Name ?? "INVALID"} (GUID: {ManagingDeviceGuid})");
-
-    [JsonIgnore]
-    public List<string> BaseDeviceJointsList =>
-        AppPlugins.BaseTrackingDevice.TrackedJoints.Select(x => x.Name).ToList();
-
-    [JsonIgnore]
-    public List<string> SelectedDeviceJointsList
-    {
-        get
-        {
-            if (string.IsNullOrEmpty(AppData.Settings.SelectedTrackingDeviceGuid))
-                return
-                [
-                    Interfacing.LocalizedJsonString(
-                        "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText")
-                ];
-
-            var device = AppPlugins.GetDevice(AppData.Settings.SelectedTrackingDeviceGuid).Device;
-            var jointsList = device?.TrackedJoints.Select(x => x.Name).ToList() ?? [];
-
-            jointsList.Insert(0, Interfacing.LocalizedJsonString(
-                "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText"));
-            return jointsList;
         }
     }
 
@@ -617,20 +542,20 @@ public class AppTracker : INotifyPropertyChanged
     // Offset will be added after translation
     public Vector3 GetCalibratedVector(Vector3 positionVector)
     {
+        // Calibrations are stored per device key, resolved from the managing GUID
+        var positionCalibration = AppData.Settings.GetCalibration(PositionManagingDeviceGuid);
+        var orientationCalibration = AppData.Settings.GetCalibration(OrientationManagingDeviceGuid);
+
         // Construct the calibrated pose
         return Vector3.Transform(
                    // Input, position
-                   positionVector - AppData.Settings.DeviceCalibrationOrigins
-                       .GetValueOrDefault(PositionManagingDeviceGuid, Vector3.Zero),
+                   positionVector - (positionCalibration?.Origin ?? Vector3.Zero),
                    // Rotation
-                   AppData.Settings.DeviceCalibrationRotationMatrices
-                       .GetValueOrDefault(OrientationManagingDeviceGuid, Quaternion.Identity)) +
+                   orientationCalibration?.Rotation ?? Quaternion.Identity) +
                // Translation
-               AppData.Settings.DeviceCalibrationTranslationVectors
-                   .GetValueOrDefault(PositionManagingDeviceGuid, Vector3.Zero) +
+               (positionCalibration?.Translation ?? Vector3.Zero) +
                // Origin
-               AppData.Settings.DeviceCalibrationOrigins
-                   .GetValueOrDefault(PositionManagingDeviceGuid, Vector3.Zero) + PositionOffset;
+               (positionCalibration?.Origin ?? Vector3.Zero) + PositionOffset;
     }
 
     // Get tracker base
@@ -642,19 +567,19 @@ public class AppTracker : INotifyPropertyChanged
         JointPositionTrackingOption? posFilter = null,
         RotationTrackingFilterOption? oriFilter = null)
     {
+        // Calibrations are stored per device key, resolved from the managing GUID
+        var positionCalibration = AppData.Settings.GetCalibration(PositionManagingDeviceGuid);
+        var orientationCalibration = AppData.Settings.GetCalibration(OrientationManagingDeviceGuid);
+
         // Get the calibrated ori, checking if matrices are empty
         var fullOrientation = GetFullCalibratedOrientation(
-            AppData.Settings.DeviceCalibrationRotationMatrices
-                .GetValueOrDefault(OrientationManagingDeviceGuid, Quaternion.Identity), oriFilter);
+            orientationCalibration?.Rotation ?? Quaternion.Identity, oriFilter);
 
         // Get the calibrated pos, checking if matrices are empty
         var fullPosition = GetFullCalibratedPosition(
-            AppData.Settings.DeviceCalibrationRotationMatrices
-                .GetValueOrDefault(OrientationManagingDeviceGuid, Quaternion.Identity),
-            AppData.Settings.DeviceCalibrationTranslationVectors
-                .GetValueOrDefault(PositionManagingDeviceGuid, Vector3.Zero),
-            AppData.Settings.DeviceCalibrationOrigins
-                .GetValueOrDefault(PositionManagingDeviceGuid, Vector3.Zero), posFilter);
+            orientationCalibration?.Rotation ?? Quaternion.Identity,
+            positionCalibration?.Translation ?? Vector3.Zero,
+            positionCalibration?.Origin ?? Vector3.Zero, posFilter);
 
         // Construct the return type
         var trackerBase = new TrackerBase
@@ -729,19 +654,6 @@ public class AppTracker : INotifyPropertyChanged
             PropertyChangedEvent?.Invoke(this, new PropertyChangedEventArgs(propName));
         });
     }
-
-    // MVVM stuff
-    public double BoolToOpacity(bool v)
-    {
-        return v ? 1.0 : 0.0;
-    }
-
-    public bool IsManagedBy(string guid)
-    {
-        return guid == ManagingDeviceGuid;
-    }
-
-    public double IsOverriddenOpacity => BoolToOpacity(IsOverridden);
 
     // For bindings
     public float OrientationOffsetZ { get => OrientationOffset.Z; set => OrientationOffset.Z = value; }

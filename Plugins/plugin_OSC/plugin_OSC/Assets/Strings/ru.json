@@ -28,6 +28,38 @@
     {
       "id": "/Statuses/Unknown",
       "translation": "Connection error!\nE_NOT_STARTED\nPress the 'Refresh' button to start the server up."
+    },
+    {
+      "id": "/Settings/Labels/IPAddressInvalid",
+      "translation": "Недопустимый IP-адрес!"
+    },
+    {
+      "id": "/Settings/Labels/PortInvalid",
+      "translation": "Недопустимый порт OSC!"
+    },
+    {
+      "id": "/Setup/InfoDialog/Title",
+      "translation": "VRChat OSC (Автономный режим)"
+    },
+    {
+      "id": "/Setup/InfoDialog/Body",
+      "translation": "Выбирайте этот вариант, только если играете в VRChat напрямую на автономном шлеме (например, Oculus Quest). Передаёт трекеры по OSC через локальный Wi-Fi."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Calibration",
+      "translation": "Калибровка выполняется, встав в центр игровой зоны в Amethyst, а затем используя встроенную FBT-калибровку в VRChat."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/InputBindings",
+      "translation": "Быстрые комбинации контроллеров в VR (например, заморозка или переворот) недоступны без SteamVR."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Standable",
+      "translation": "Нельзя использовать одновременно с дополнениями SteamVR, такими как Standable."
+    },
+    {
+      "id": "/Setup/InfoDialog/Warning",
+      "translation": "Если вы играете в PCVR через SteamVR, лучше выберите SteamVR для более простой калибровки и более широкой поддержки игр."
     }
   ]
 }

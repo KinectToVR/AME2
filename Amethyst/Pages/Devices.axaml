@@ -5,493 +5,445 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:Amethyst.Controls"
+    xmlns:vm="using:Amethyst.ViewModels"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
-    xmlns:models="clr-namespace:Amethyst.Models"
-    Loaded="Page_Loaded" x:Name="Root"
+    xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+    Loaded="Page_Loaded" x:Name="Root" x:DataType="vm:DevicesPageViewModel"
     mc:Ignorable="d" Background="Transparent"
-    d:DesignHeight="800" d:DesignWidth="1000">
+    d:DesignHeight="800" d:DesignWidth="1400">
 
+    <UserControl.Styles>
+        <!-- Sidebar device rows: clean card look with subtle highlight when selected -->
+        <Style Selector="Border.deviceRow">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+        </Style>
+        <Style Selector="Border.deviceRow.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+        </Style>
+
+        <!-- Active bindings / fusions zebra table rows (distinct contrast over card base) -->
+        <Style Selector="Border.bindingRow">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.bindingRow.alt">
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+        </Style>
+
+        <!-- Disconnect button armed for removal (switches to X with critical tint) -->
+        <Style Selector="Button#DisconnectDeviceButton.removeArmed">
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- The page binds to the shared DevicesPageViewModel: state survives
+         page re-creation, and other components refresh it through
+         DevicesPageViewModel.NotifyExternalChange(). -->
     <Grid Background="Transparent">
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="450" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="15*" />
-                <ColumnDefinition Width="20" />
-            </Grid.ColumnDefinitions>
+        <Grid ColumnDefinitions="450, *, 15*, 20">
 
-            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Column="0">
+            <!-- Device sidebar: configured devices only, flat when trivial,
+                 grouped under provider expanders otherwise, plus 'Add device' -->
+            <Grid Grid.Column="0" RowDefinitions="Auto, *">
 
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="60" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+                <Grid ColumnDefinitions="*,Auto" Width="370" Margin="0,20,0,6" HorizontalAlignment="Center">
+                    <TextBlock x:Name="DevicesListTipTarget" Grid.Column="0"
+                               FontWeight="SemiBold" FontSize="25" VerticalAlignment="Center"
+                               Text="{utils:Translate '/DevicesPage/Titles/Devices'}" />
 
-                <TextBlock FontWeight="SemiBold" x:Name="DevicesListTipDummyContextDummy"
-                           Text="Devices" Opacity="0.0"
-                           FontSize="25" Margin="0,20,0,0" Grid.Row="0" />
-
-                <Grid Grid.Row="0" HorizontalAlignment="Stretch">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <Grid HorizontalAlignment="Stretch"
-                          Margin="40,20,0,0">
-                        <TextBlock FontWeight="SemiBold" FontSize="25"
-                                   Text="{utils:Translate '/DevicesPage/Titles/Devices'}">
-                        </TextBlock>
-                    </Grid>
-
-                    <Button Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                            VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                            Padding="8,5,10,7" Margin="0,0,45,6"
-                            Click="RelayDeviceButton_Click"
-                            IsVisible="{Binding #Root.RelayDeviceExists}">
-                        <Button.Content>
-                            <avalonia:SymbolIcon Symbol="PlugConnected" FontSize="20" Width="20" Height="20" />
-                        </Button.Content>
-                        <FlyoutBase.AttachedFlyout>
-                            <Flyout Placement="Center"
-                                    Opening="ButtonFlyout_Opening"
-                                    Closing="ButtonFlyout_Closing">
-
-                                <Flyout.FlyoutPresenterTheme>
-                                    <ControlTheme TargetType="FlyoutPresenter"
-                                                  BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                        <Setter Property="MaxHeight" Value="615" />
-                                        <Setter Property="MaxWidth" Value="720" />
-                                        <Setter Property="MinWidth" Value="720" />
-                                        <Setter Property="Padding" Value="12" />
-                                        <Setter Property="CornerRadius" Value="8" />
-                                        <Setter Property="Background"
-                                                Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                    </ControlTheme>
-                                </Flyout.FlyoutPresenterTheme>
-
-                                <ContentPresenter VerticalContentAlignment="Stretch" VerticalAlignment="Stretch"
-                                                  MaxWidth="690" MinWidth="690" MaxHeight="590"
-                                                  Content="{Binding #Root.RelayDeviceSettingsPage}" />
-                            </Flyout>
-                        </FlyoutBase.AttachedFlyout>
-                    </Button>
+                    <!-- Quick profiles: create / switch / re-run setup -->
+                    <Button x:Name="ProfilesButton" Grid.Column="1" CornerRadius="4"
+                            Height="36" MinWidth="105" FontWeight="SemiBold"
+                            VerticalAlignment="Center" HorizontalAlignment="Right"
+                            Click="ProfilesButton_Click"
+                            Content="{utils:Translate '/Profiles/Title'}" />
                 </Grid>
 
-                <ListBox x:Name="TrackingDeviceTreeView" CornerRadius="5"
-                         VerticalAlignment="Top" HorizontalAlignment="Left" Grid.Row="1"
-                         Width="370" FontSize="16" FontWeight="Bold" Margin="40,10,0,0"
-                         SelectionChanged="TrackingDeviceTreeView_OnSelectionChanged">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Orientation="Vertical" Spacing="6" Margin="0,10,0,20" Width="370">
 
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Vertical" Spacing="6" />
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
-                    
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="models:TrackingDevice">
-                            <Border Height="60" Margin="-15,0,-11,0" Padding="18,5,3,5" CornerRadius="4"
-                                    ToolTip.Tip="{Binding Guid}"
-                                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
-                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                    <Border Height="20" CornerRadius="3" Padding="5,0"
-                                            IsVisible="{Binding ServiceNotRelay}"
-                                            Opacity="{Binding IsBase, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                            BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                            Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                            VerticalAlignment="Top" HorizontalAlignment="Right">
-                                        <TextBlock
-                                            Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
-                                            FontWeight="Medium" Margin="0,-1,0,0"
-                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                    </Border>
+                        <!-- Flat device cards (original Amethyst Devices look, with plugin/variant subtitle;
+                             no nested provider Expander snakes) -->
+                        <ItemsControl x:Name="FlatSidebarList"
+                                      IsVisible="{Binding SelectedDevice, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      ItemsSource="{Binding FlatRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeviceSidebarRow">
+                                    <Button Click="DeviceRow_Click" HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch" Padding="0"
+                                            Background="Transparent" BorderThickness="0"
+                                            CornerRadius="4" Margin="0,0,0,6">
+                                        <Button.ContextFlyout>
+                                            <controls1:FAMenuFlyout>
+                                                <controls1:MenuFlyoutItem
+                                                    Text="{utils:Translate '/DevicesPage/Buttons/Reconnect'}"
+                                                    Tag="{Binding}"
+                                                    Click="DeviceRowReconnect_Click">
+                                                    <controls1:MenuFlyoutItem.IconSource>
+                                                        <ic:SymbolIconSource Symbol="ArrowClockwise" />
+                                                    </controls1:MenuFlyoutItem.IconSource>
+                                                </controls1:MenuFlyoutItem>
+                                                <controls1:MenuFlyoutItem
+                                                    Text="{utils:Translate '/DevicesPage/Buttons/Disconnect'}"
+                                                    Tag="{Binding}"
+                                                    Click="DeviceRowDisconnect_Click">
+                                                    <controls1:MenuFlyoutItem.IconSource>
+                                                        <ic:SymbolIconSource Symbol="PlugDisconnected" />
+                                                    </controls1:MenuFlyoutItem.IconSource>
+                                                </controls1:MenuFlyoutItem>
+                                                <controls1:MenuFlyoutSeparator />
+                                                <controls1:MenuFlyoutItem
+                                                    Text="{utils:Translate '/DevicesPage/Buttons/Remove'}"
+                                                    IsEnabled="{Binding CanRemove}"
+                                                    Tag="{Binding}"
+                                                    Click="DeviceRowRemove_Click">
+                                                    <controls1:MenuFlyoutItem.IconSource>
+                                                        <ic:SymbolIconSource Symbol="Dismiss" />
+                                                    </controls1:MenuFlyoutItem.IconSource>
+                                                </controls1:MenuFlyoutItem>
+                                            </controls1:FAMenuFlyout>
+                                        </Button.ContextFlyout>
+                                        <Border Classes="deviceRow" MinHeight="64" Padding="0,8,12,8"
+                                                CornerRadius="4"
+                                                Classes.selected="{Binding IsSelected}">
+                                            <Grid ColumnDefinitions="Auto, *, Auto" VerticalAlignment="Center">
+                                                <Border Grid.Column="0" Width="3" Height="22" CornerRadius="2"
+                                                        Margin="3,0,12,0" VerticalAlignment="Center"
+                                                        Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                                        Opacity="{Binding IsSelected, Converter={StaticResource BoolToOpacityConverter}}" />
 
-                                    <Border Height="20" CornerRadius="3" Padding="5,0"
-                                            IsVisible="{Binding ServiceNotRelay}"
-                                            Opacity="{Binding IsOverride, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                            BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                            Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                            VerticalAlignment="Top" HorizontalAlignment="Right">
-                                        <TextBlock
-                                            Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
-                                            FontWeight="Medium" Margin="0,-1,0,0"
-                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                    </Border>
+                                                <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="2"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="15"
+                                                               FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding OriginSubtitle}" FontSize="12"
+                                                               Opacity="0.6"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
 
-                                    <Border Height="20" CornerRadius="3" Padding="5,0"
-                                            IsVisible="{Binding ServiceNotRelay}"
-                                            Opacity="{Binding BoolToOpacityMultipleValue, FallbackValue=0.0}"
-                                            BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
-                                            Background="{DynamicResource SystemFillColorCriticalBrush}"
-                                            VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                        <TextBlock
-                                            Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
-                                            FontWeight="Medium" Margin="0,-1,0,0"
-                                            Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                    </Border>
+                                                <StackPanel Grid.Column="2" Orientation="Vertical" Spacing="4"
+                                                            VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                    <Border Height="20" CornerRadius="3" Padding="5,0"
+                                                            IsVisible="{Binding HasBadge}"
+                                                            BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
+                                                            Background="{DynamicResource SystemFillColorAttentionBrush}">
+                                                        <TextBlock Text="{Binding BadgeText}" FontWeight="Medium"
+                                                                   Margin="0,-1,0,0"
+                                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                                    </Border>
+                                                    <Border Height="20" CornerRadius="3" Padding="5,0"
+                                                            IsVisible="{Binding IsError}"
+                                                            BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
+                                                            Background="{DynamicResource SystemFillColorCriticalBrush}">
+                                                        <TextBlock Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
+                                                                   FontWeight="Medium" Margin="0,-1,0,0"
+                                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                                    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Left"
-                                          RowDefinitions="*, Auto, Auto, *" Margin="0,0,0,2">
-                                        <TextBlock Text="{Binding Name}" Grid.Row="1"
-                                                   FontSize="15" TextTrimming="CharacterEllipsis" />
+                        <!-- Add device + Fuse secondary buttons side by side -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                            <Button x:Name="AddDeviceCard" Grid.Column="0" Classes="vr"
+                                    Click="AddDeviceCard_Click"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    MinHeight="52" Padding="16,8" CornerRadius="4">
+                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <avalonia:SymbolIcon Symbol="UsbPlug" FontSize="18" />
+                                    <TextBlock Text="{utils:Translate '/DevicesPage/Buttons/AddDevice'}"
+                                               FontSize="15" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
 
-                                        <TextBlock Text="{Binding RelayText}" Grid.Row="2"
-                                                   IsVisible="{Binding IsFromRelay}"
-                                                   TextTrimming="CharacterEllipsis" Opacity="0.5"
-                                                   FontSize="12" FontWeight="SemiLight" />
-                                    </Grid>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-
+                            <Button x:Name="FuseButton" Grid.Column="1" Classes="vr"
+                                    Click="FuseButton_Click"
+                                    IsVisible="{Binding ShowFuseEntry}"
+                                    MinHeight="52" Padding="14,8" CornerRadius="4"
+                                    ToolTip.Tip="{utils:Translate '/DevicesPage/Buttons/CombineDevices'}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <avalonia:SymbolIcon Symbol="Merge" FontSize="18" />
+                                    <TextBlock Text="Fuse" FontSize="15" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
 
-            <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Column="2"
-                          x:Name="DevicesMainContentScrollViewer" 
-                          VerticalScrollBarVisibility="Visible" Padding="20,0" Margin="-20,0">
-                
-                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                      x:Name="DevicesMainContentGridOuter" Margin="0,0,0,15">
+            <!-- Detail pane -->
+            <Grid Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
-                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          x:Name="DevicesMainContentGridInner">
+                <!-- No configured devices yet -->
+                <StackPanel x:Name="EmptyStatePanel"
+                            IsVisible="{Binding SelectedDevice, Converter={x:Static ObjectConverters.IsNull}}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                    <avalonia:SymbolIcon Symbol="UsbPlug" FontSize="56" HorizontalAlignment="Center" />
+                    <TextBlock Text="{utils:Translate '/DevicesPage/Titles/NoDevices'}"
+                               FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="{utils:Translate '/DevicesPage/Captions/NoDevices'}"
+                               FontSize="14" Opacity="0.6" HorizontalAlignment="Center" />
+                </StackPanel>
 
-                        <!--<Grid.Transitions>
-                            <TransitionCollection>
-                                <EntranceThemeTransition IsStaggeringEnabled="True" />
-                            </TransitionCollection>
-                        </Grid.Transitions>-->
+                <!-- Selected device details -->
+                <ScrollViewer x:Name="DetailsPanel"
+                              IsVisible="{Binding SelectedDevice, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              VerticalScrollBarVisibility="Visible">
+                    <ScrollViewer.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut" />
+                        </Transitions>
+                    </ScrollViewer.Transitions>
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" Margin="40,20,40,10"
+                                Grid.IsSharedSizeScope="True">
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="0" />
-                            <!--Placeholder-->
-                            <RowDefinition Height="0" />
-                            <RowDefinition Height="60" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="SelectedDeviceNameLabel" FontWeight="SemiBold" FontSize="25"
+                                   Text="{Binding SelectedDisplayName}" TextTrimming="CharacterEllipsis" />
 
-                        <!--Selected Device Part-->
+                        <!-- Status + connection controls -->
+                        <Grid Margin="0,12,0,0" MinWidth="290">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="DeviceRightActions" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock FontWeight="SemiBold" VerticalAlignment="Center"
+                                           Text="{utils:Translate '/DevicesPage/Titles/DeviceStatus'}"
+                                           Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
+                                <TextBlock x:Name="TrackingDeviceStatusLabel" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Text="{Binding SelectedStatusText}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Grid.Row="2" Margin="40,20,0,0">
-                            <TextBlock FontWeight="SemiBold" Text="E_UNKNOWN" VerticalAlignment="Top"
-                                       x:Name="SelectedDeviceNameLabel" FontSize="25" Margin="0,4,0,0">
-                            </TextBlock>
+                            <Grid x:Name="ConnectionControlsPanel" Grid.Column="1"
+                                  ColumnDefinitions="*,1,42" MinWidth="173"
+                                  HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                <Button x:Name="ReconnectDeviceButton" Grid.Column="0" FontWeight="SemiBold"
+                                        HorizontalAlignment="Stretch"
+                                        CornerRadius="4,0,0,4" Height="38" MinWidth="130"
+                                        Click="ReconnectDeviceButton_Click"
+                                        IsEnabled="{Binding !IsBusyState}"
+                                        Content="{utils:Translate '/DevicesPage/Buttons/Reconnect'}" />
+                                <Button x:Name="DisconnectDeviceButton" Grid.Column="2" Classes="vrIcon"
+                                        CornerRadius="0,4,4,0" Height="38" Width="42" MinHeight="38" MinWidth="42"
+                                        IsEnabled="{Binding !IsBusyState}"
+                                        ToolTip.Tip="{utils:Translate '/DevicesPage/Buttons/Disconnect'}"
+                                        Click="DisconnectDeviceButton_Click">
+                                    <avalonia:SymbolIcon x:Name="DisconnectDeviceIcon" Symbol="PlugDisconnected" FontSize="18" />
+                                </Button>
+                            </Grid>
+                        </Grid>
+
+                        <!-- Hardware-level actions: variant switch, wizard -->
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                            <Button x:Name="VariantSwitchButton" Classes="vr" CornerRadius="4" FontWeight="SemiBold"
+                                    IsVisible="{Binding ShowVariantSwitch}"
+                                    Click="VariantSwitchButton_Click"
+                                    Content="{utils:Translate '/DevicesPage/Buttons/SwitchVariant'}" />
+
+                            <Button x:Name="WizardButton" Classes="vr" CornerRadius="4" FontWeight="SemiBold"
+                                    IsVisible="{Binding ShowWizardEntry}"
+                                    Command="{Binding RequestSetupWizardCommand}"
+                                    Content="{utils:Translate '/DevicesPage/Buttons/SetupWizard'}" />
                         </StackPanel>
 
-                        <StackPanel Orientation="Vertical" Margin="0,10,0,0" Grid.Row="3" HorizontalAlignment="Stretch">
+                        <!-- Error panel (Home-page card style, right buttons aligned to Reconnect + Disconnect width) -->
+                        <Grid x:Name="DeviceErrorGrid" Margin="0,12,0,0" MinWidth="290"
+                              IsVisible="{Binding ShowDeviceError}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="DeviceRightActions" />
+                            </Grid.ColumnDefinitions>
 
-                            <!--Status + Reconnect-->
+                            <Border x:Name="ErrorWhatGrid" Grid.Column="0"
+                                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
+                                    Padding="12,10" CornerRadius="4"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                <StackPanel Orientation="Vertical" Spacing="6" VerticalAlignment="Top">
+                                    <TextBlock x:Name="TrackingDeviceErrorLabel"
+                                               FontWeight="SemiBold" FontFamily="Consolas"
+                                               TextWrapping="Wrap"
+                                               Text="{Binding SelectedErrorTitle}"
+                                               Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
 
-                            <Grid Margin="40,5,0,0" HorizontalAlignment="Stretch" MinWidth="290">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="30" />
-                                </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ErrorWhatText"
+                                               FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Text="{Binding SelectedErrorBody}"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                </StackPanel>
+                            </Border>
 
-                                <Grid Grid.Column="0">
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                               FontWeight="SemiBold"
-                                               Text="{utils:Translate '/DevicesPage/Titles/DeviceStatus'}"
-                                               Margin="0,0,0,0"
-                                               Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                               FontWeight="SemiBold"
-                                               Text="Connection error!" Margin="55,0,0,0"
-                                               x:Name="TrackingDeviceStatusLabel" />
+                            <StackPanel x:Name="ErrorActionButtonsPanel" Grid.Column="2"
+                                        Orientation="Vertical" Spacing="6"
+                                        HorizontalAlignment="Stretch">
+                                <Button x:Name="ViewDocsButton" FontWeight="SemiBold" Classes="accent" CornerRadius="4"
+                                        Content="{utils:Translate '/DevicesPage/Buttons/ViewDocs'}"
+                                        Click="OpenDocsButton_Click" Height="55"
+                                        HorizontalAlignment="Stretch" VerticalAlignment="Top" />
 
-                                    <SplitButton VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                                 Margin="0,0,3,0" CornerRadius="4" Height="35" MinWidth="160"
-                                                 HorizontalAlignment="Right" VerticalAlignment="Top"
-                                                 Content="{utils:Translate '/DevicesPage/Buttons/Reconnect'}"
-                                                 x:Name="ReconnectDeviceButton" Click="ReconnectDeviceButton_Click">
+                                <Button x:Name="JoinDiscordButton" FontWeight="SemiBold" CornerRadius="4"
+                                        Content="{utils:Translate '/DevicesPage/Buttons/JoinDiscord'}"
+                                        Click="OpenDiscordButton_Click" Height="55"
+                                        HorizontalAlignment="Stretch" VerticalAlignment="Top" />
+                            </StackPanel>
+                        </Grid>
 
-                                        <SplitButton.Flyout>
-                                            <Flyout Placement="Bottom"
-                                                    Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
-                                                <Flyout.FlyoutPresenterTheme>
-                                                    <ControlTheme TargetType="FlyoutPresenter"
-                                                                  BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                                        <Setter Property="Padding" Value="12" />
-                                                        <Setter Property="CornerRadius" Value="8" />
-                                                        <Setter Property="Background"
-                                                                Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                                    </ControlTheme>
-                                                </Flyout.FlyoutPresenterTheme>
+                        <!-- Warning when the device is not reporting an error but exposes no usable joints -->
+                        <controls1:InfoBar x:Name="NoJointsWarningBar" Margin="0,12,0,0"
+                                           Severity="Warning"
+                                           IsOpen="{Binding ShowNoJointsWarning}"
+                                           IsVisible="{Binding ShowNoJointsWarning}"
+                                           IsClosable="False"
+                                           Message="{utils:Translate '/DevicesPage/Warnings/NoJoints'}" />
 
-                                                <StackPanel Orientation="Vertical" MinWidth="160">
-                                                    <Button CornerRadius="4" Height="35" HorizontalAlignment="Stretch"
-                                                            Content="{utils:Translate '/DevicesPage/Buttons/Disconnect'}"
-                                                            x:Name="DisconnectDeviceButton" FontWeight="SemiBold"
-                                                            Click="DisconnectDeviceButton_Click" />
-                                                </StackPanel>
-                                            </Flyout>
-                                        </SplitButton.Flyout>
-                                    </SplitButton>
-                                </Grid>
-                            </Grid>
-
-                            <!--Changer Part-->
-
-                            <Grid Margin="40,5,0,0" HorizontalAlignment="Stretch" MinWidth="290"
-                                  x:Name="TrackingDeviceChangePanel" IsVisible="False">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="30" />
-                                </Grid.ColumnDefinitions>
-
-                                <Grid Grid.Column="0" x:Name="SetAsGrid" IsVisible="{Binding #Root.ServiceNotRelay}">
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                               FontWeight="SemiBold"
-                                               Text="{utils:Translate '/DevicesPage/Titles/SetAsDevice'}"
-                                               Margin="0,0,0,0"
-                                               Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
-
-                                    <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                            Margin="0,0,3,0" CornerRadius="4"
-                                            Content="{utils:Translate '/DevicesPage/Buttons/SetAs/Header'}"
-
-                                            Height="35" MinWidth="160" x:Name="SetThisDeviceAsButton"
-                                            HorizontalAlignment="Right" VerticalAlignment="Top">
-
-                                        <Button.Flyout>
-                                            <Flyout Placement="Bottom"
-                                                    Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
-                                                <Flyout.FlyoutPresenterTheme>
-                                                    <ControlTheme TargetType="FlyoutPresenter"
-                                                                  BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                                        <Setter Property="Padding" Value="12" />
-                                                        <Setter Property="CornerRadius" Value="8" />
-                                                        <Setter Property="Background"
-                                                                Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                                    </ControlTheme>
-                                                </Flyout.FlyoutPresenterTheme>
-
-                                                <StackPanel Orientation="Vertical" MinWidth="160" Spacing="8">
-                                                    <Button FontWeight="SemiBold"
-                                                            HorizontalAlignment="Stretch"
-                                                            Classes="accent"
-                                                            CornerRadius="4" Height="35"
-                                                            Content="{utils:Translate '/DevicesPage/Buttons/SetAs/Base'}"
-
-                                                            x:Name="SetAsBaseButton" Click="SetAsBaseButton_Click" />
-                                                    <Button FontWeight="SemiBold"
-                                                            HorizontalAlignment="Stretch"
-                                                            CornerRadius="4" Height="35"
-                                                            Content="{utils:Translate '/DevicesPage/Buttons/SetAs/Override'}"
-
-                                                            x:Name="SetAsOverrideButton"
-                                                            Click="SetAsOverrideButton_Click" />
-                                                </StackPanel>
-                                            </Flyout>
-                                        </Button.Flyout>
-                                    </Button>
-
-                                    <FlyoutBase.AttachedFlyout>
-                                        <Flyout Opening="MenuFlyout_Opening"
-                                                Closing="MenuFlyout_Closing">
-                                            <Flyout.FlyoutPresenterTheme>
-                                                <ControlTheme TargetType="FlyoutPresenter"
-                                                              BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                                    <Setter Property="Padding" Value="12" />
-                                                    <Setter Property="CornerRadius" Value="8" />
-                                                    <Setter Property="Background"
-                                                            Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                                </ControlTheme>
-                                            </Flyout.FlyoutPresenterTheme>
-
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="*" />
-                                                    <RowDefinition Height="*" />
-                                                </Grid.RowDefinitions>
-
-                                                <Grid Grid.Row="1">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <Button FontSize="15"
-                                                            Click="DismissOverrideTipNoJointsButton_Click"
-                                                            Content="{utils:Translate '/DevicesPage/Buttons/NoJoints/Dismiss'}"
-                                                            VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                                            Margin="5,10,0,0" CornerRadius="4" Grid.Column="1"
-                                                            HorizontalAlignment="Stretch"
-                                                            VerticalAlignment="Stretch" />
-
-                                                </Grid>
-
-                                                <TextBlock FontSize="15" HorizontalAlignment="Stretch"
-                                                           VerticalAlignment="Stretch" Grid.Row="0"
-                                                           FontWeight="SemiBold"
-                                                           Text="{utils:Translate '/DevicesPage/Titles/DeviceHasNoJoints'}" />
-
-                                            </Grid>
-                                        </Flyout>
-                                    </FlyoutBase.AttachedFlyout>
-
-                                </Grid>
-
-                            </Grid>
-
-                            <!--Deselect Part-->
-
-                            <Grid Margin="40,5,0,0" HorizontalAlignment="Stretch" MinWidth="290"
-                                  x:Name="TrackingDeviceDeselectPanel"
-                                  IsVisible="{Binding ElementName=DeselectDeviceButton, Path=IsVisible, TargetNullValue=False}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="30" />
-                                </Grid.ColumnDefinitions>
-
-                                <Grid Grid.Column="0" IsVisible="{Binding #Root.ServiceNotRelay}">
-                                    <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                            Margin="0,0,3,0" CornerRadius="4"
-                                            VerticalAlignment="Top" HorizontalAlignment="Right"
-                                            Content="{utils:Translate '/DevicesPage/Buttons/Deselect'}"
-
-                                            Height="35" Width="160" x:Name="DeselectDeviceButton"
-                                            Click="DeselectDeviceButton_Click" />
-                                </Grid>
-
-                            </Grid>
-
-                            <!--Error Part-->
-
-                            <Grid Margin="40,5,0,0" HorizontalAlignment="Stretch" MinWidth="290"
-                                  x:Name="DeviceErrorGrid">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="30" />
-                                </Grid.ColumnDefinitions>
-
-                                <Grid HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="38" MinWidth="0" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
-                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
-
-                                            Padding="0,0,5,10" Grid.Column="0"
-                                            MinHeight="115" CornerRadius="4">
-
-                                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-
-                                            <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
-                                                       FontWeight="SemiBold" Text="[INVALID]" FontFamily="Consolas"
-                                                       x:Name="TrackingDeviceErrorLabel" Margin="10,7,0,0"
-                                                       Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
-
-                                            <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
-                                                       FontWeight="SemiBold" Text="[UNKNOWN]"
-                                                       x:Name="ErrorWhatText" Margin="10,30,5,0"
-                                                       Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                       TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-
-                                    <StackPanel Grid.Column="2" Orientation="Vertical">
-                                        <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                                Margin="0,0,3,5" CornerRadius="4" Classes="accent"
-                                                Content="{utils:Translate '/DevicesPage/Buttons/ViewDocs'}"
-                                                Click="OpenDocsButton_Click" Height="55" Width="160"
-                                                HorizontalAlignment="Right" VerticalAlignment="Top" />
-
-                                        <Button VerticalContentAlignment="Center" FontWeight="SemiBold"
-                                                Margin="0,0,3,0" CornerRadius="4"
-                                                Content="{utils:Translate '/DevicesPage/Buttons/JoinDiscord'}"
-                                                Height="55" Width="160" Click="OpenDiscordButton_Click"
-                                                HorizontalAlignment="Right" VerticalAlignment="Top" />
+                        <!-- Active bindings: hidden cleanly when empty -->
+                        <StackPanel Orientation="Vertical" Margin="0,24,20,0"
+                                    IsVisible="{Binding HasActiveBindings}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0" FontWeight="SemiBold" FontSize="18"
+                                           VerticalAlignment="Center"
+                                           Text="{utils:Translate '/DevicesPage/Titles/ActiveBindings'}" />
+                                <HyperlinkButton x:Name="PresetButton" Grid.Column="1" Padding="0"
+                                                 VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                                                 IsVisible="{Binding ShowPresetsEntry}"
+                                                 Click="PresetButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock Text="Configure" VerticalAlignment="Center" />
+                                        <avalonia:SymbolIcon Symbol="ChevronRight" FontSize="14" VerticalAlignment="Center" />
                                     </StackPanel>
-                                </Grid>
+                                </HyperlinkButton>
                             </Grid>
 
-                            <!--Custom device settings part-->
+                            <Border CornerRadius="4" Margin="0,10,0,0"
+                                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" ClipToBounds="True">
+                                <ItemsControl x:Name="BindingList"
+                                              ItemsSource="{Binding ActiveBindings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DeviceBindingRow">
+                                            <Border Classes="bindingRow" Classes.alt="{Binding IsAlternateRow}">
+                                                <Grid ColumnDefinitions="*, Auto">
+                                                    <Button Grid.Column="0" Background="Transparent" BorderThickness="0"
+                                                            CornerRadius="0"
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                            MinHeight="46" Padding="14,6"
+                                                            Click="JumpToTrackerButton_Click">
+                                                        <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                                                            <TextBlock Grid.Column="0" Text="{Binding TrackerName}" FontSize="15"
+                                                                       FontWeight="SemiBold" VerticalAlignment="Center"
+                                                                       TextTrimming="CharacterEllipsis" />
 
-                            <Grid Margin="40,16,0,0" HorizontalAlignment="Stretch" MinWidth="290"
-                                  x:Name="SelectedDeviceSettingsHostContainer">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="30" />
-                                </Grid.ColumnDefinitions>
+                                                            <Border Grid.Column="1" Height="20" CornerRadius="3" Padding="6,0"
+                                                                    IsVisible="{Binding IsExplicitBinding}"
+                                                                    VerticalAlignment="Center"
+                                                                    Background="{DynamicResource SystemFillColorAttentionBrush}">
+                                                                <TextBlock Text="{utils:Translate '/DevicesPage/Badges/Devices/Explicit'}"
+                                                                           FontSize="11" FontWeight="Medium"
+                                                                           Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                                            </Border>
 
-                                <StackPanel x:Name="SelectedDeviceSettingsRootLayoutPanel" Grid.Column="0"
-                                            Orientation="Vertical" HorizontalAlignment="Stretch" />
-                            </Grid>
+                                                            <avalonia:SymbolIcon Grid.Column="2" Symbol="ChevronRight"
+                                                                                 FontSize="16" Opacity="0.65"
+                                                                                 VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Button>
 
-                            <!--JointBasis Selector Part-->
-
-                            <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch"
-                                        IsVisible="{Binding #Root.CombinedVisibility1, Mode=OneWay}"
-                                        x:Name="DevicesJointsSelectorStackPanel">
-
-                                <TextBlock FontWeight="SemiBold" FontSize="25" Margin="40,20,0,0"
-                                           IsVisible="{Binding #Root.ServiceNotRelay}"
-                                           Text="{utils:Translate '/DevicesPage/Titles/Joints/Assign'}" />
-
-                                <StackPanel x:Name="JointsExpanderHostStackPanel" HorizontalAlignment="Stretch"
-                                            IsVisible="{Binding #Root.ServiceNotRelay}"
-                                            VerticalAlignment="Stretch" Orientation="Vertical" Margin="0,10,0,0">
-
-                                    <controls:JointSelectorExpander x:Name="WaistAndFeetTrackersExpander"
-                                                                    Header="{utils:Translate '/DevicesPage/Titles/Joints/WaistAndFeet'}"
-                                                                    Trackers="{Binding #Root.BasicTrackers}" />
-                                    <controls:JointSelectorExpander x:Name="KneesAndElbowsTrackersExpander"
-                                                                    Header="{utils:Translate '/DevicesPage/Titles/Joints/ElbowsAndKnees'}"
-                                                                    Trackers="{Binding #Root.StandardTrackers}" />
-                                    <controls:JointSelectorExpander x:Name="AdditionalTrackersExpander"
-                                                                    Header="{utils:Translate '/DevicesPage/Titles/Joints/Other'}"
-                                                                    Trackers="{Binding #Root.AdditionalTrackers}" />
-                                </StackPanel>
-
-                            </StackPanel>
-
-                            <!--Overrides Part-->
-
-                            <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch"
-                                        IsVisible="{Binding #Root.CombinedVisibility2, Mode=OneWay}"
-                                        x:Name="DevicesOverridesSelectorStackPanel">
-
-                                <TextBlock FontWeight="SemiBold" FontSize="25" Margin="40,20,0,0"
-                                           IsVisible="{Binding #Root.ServiceNotRelay}"
-                                           Text="{utils:Translate '/DevicesPage/Titles/Overrides/Header'}" />
-
-                                <StackPanel x:Name="OverridesExpanderHostStackPanel" HorizontalAlignment="Stretch"
-                                            IsVisible="{Binding #Root.ServiceNotRelay}"
-                                            VerticalAlignment="Stretch" Orientation="Vertical" Margin="0,10,0,0">
-
-                                    <controls:OverrideExpander x:Name="WaistAndFeetOverridesExpander"
-                                                               Header="{utils:Translate '/DevicesPage/Titles/Joints/WaistAndFeet'}"
-                                                               Trackers="{Binding #Root.BasicTrackers}" />
-                                    <controls:OverrideExpander x:Name="KneesAndElbowsOverridesExpander"
-                                                               Header="{utils:Translate '/DevicesPage/Titles/Joints/ElbowsAndKnees'}"
-                                                               Trackers="{Binding #Root.StandardTrackers}" />
-                                    <controls:OverrideExpander x:Name="AdditionalOverridesExpander"
-                                                               Header="{utils:Translate '/DevicesPage/Titles/Joints/Other'}"
-                                                               Trackers="{Binding #Root.AdditionalTrackers}" />
-                                </StackPanel>
-                            </StackPanel>
+                                                    <Button Grid.Column="1" Classes="vrIcon" CornerRadius="0"
+                                                            Background="Transparent" BorderThickness="0"
+                                                            IsVisible="{Binding CanUnbind}"
+                                                            ToolTip.Tip="{utils:Translate '/DevicesPage/Buttons/Unbind'}"
+                                                            Click="UnbindTrackerButton_Click">
+                                                        <avalonia:SymbolIcon Symbol="Dismiss" FontSize="14" Opacity="0.7" />
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
                         </StackPanel>
-                    </Grid>
-                </Grid>
-            </ScrollViewer>
+
+                        <!-- Active fusions: hidden cleanly when empty -->
+                        <StackPanel Orientation="Vertical" Margin="0,24,20,0"
+                                    IsVisible="{Binding HasActiveFusions}">
+                            <TextBlock FontWeight="SemiBold" FontSize="18"
+                                       Text="Active fusions" />
+
+                            <Border CornerRadius="4" Margin="0,10,0,0"
+                                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" ClipToBounds="True">
+                                <ItemsControl ItemsSource="{Binding ActiveFusions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DeviceFusionRow">
+                                            <Border Classes="bindingRow" Classes.alt="{Binding IsAlternateRow}">
+                                                <Grid ColumnDefinitions="*, Auto">
+                                                    <Button Grid.Column="0" Background="Transparent" BorderThickness="0"
+                                                            CornerRadius="0"
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                            MinHeight="50" Padding="14,6"
+                                                            Click="EditFusionButton_Click">
+                                                        <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                                                            <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="1" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding ModelName}" FontSize="15"
+                                                                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Text="{Binding PartnerSummary}" FontSize="12"
+                                                                           Opacity="0.65" TextTrimming="CharacterEllipsis"
+                                                                           IsVisible="{Binding PartnerSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                            </StackPanel>
+
+                                                            <TextBlock Grid.Column="1" Text="{Binding CoverageSummary}"
+                                                                       FontSize="13" Opacity="0.7" VerticalAlignment="Center" />
+
+                                                            <avalonia:SymbolIcon Grid.Column="2" Symbol="ChevronRight"
+                                                                                 FontSize="16" Opacity="0.65"
+                                                                                 VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Button>
+
+                                                    <Button Grid.Column="1" Classes="vrIcon" CornerRadius="0"
+                                                            Background="Transparent" BorderThickness="0"
+                                                            ToolTip.Tip="Remove fusion"
+                                                            Click="RemoveFusionButton_Click">
+                                                        <avalonia:SymbolIcon Symbol="Dismiss" FontSize="14" Opacity="0.7" />
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Device-provided settings -->
+                        <TextBlock FontWeight="SemiBold" FontSize="18" Margin="0,24,0,0"
+                                   IsVisible="{Binding ShowSelectedSettings}"
+                                   Text="{utils:Translate '/DevicesPage/Titles/DeviceSettings'}" />
+
+                        <ContentPresenter x:Name="DeviceSettingsHost" Margin="0,10,20,0"
+                                          IsVisible="{Binding ShowSelectedSettings}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
         </Grid>
 
+        <!-- First-launch tour tips -->
         <Grid>
             <controls1:TeachingTip x:Name="DevicesListTeachingTip"
-                                   Target="{Binding ElementName=DevicesListTipDummyContextDummy}"
+                                   Target="{Binding ElementName=DevicesListTipTarget}"
                                    Title="{utils:Translate '/NUX/Tip8/Title'}"
                                    Subtitle="{utils:Translate '/NUX/Tip8/Content'}"
                                    CloseButtonContent="{utils:Translate '/NUX/Next'}"
@@ -522,6 +474,13 @@
                                    IsLightDismissEnabled="False"
                                    ActionButtonClick="DeviceStatusTeachingTip_ActionButtonClick"
                                    CloseButtonClick="DeviceStatusTeachingTip_CloseButtonClick" />
+
+            <!-- Multi-device Automatic source callout anchored to the bottom of the primary device card -->
+            <controls1:TeachingTip x:Name="PrimaryDeviceTeachingTip"
+                                   Title="Automatic source"
+                                   Subtitle="Trackers set to Automatic pull their default joints from this device."
+                                   PreferredPlacement="Bottom"
+                                   IsLightDismissEnabled="True" />
         </Grid>
     </Grid>
 </UserControl>

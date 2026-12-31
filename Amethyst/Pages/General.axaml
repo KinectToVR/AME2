@@ -7,7 +7,10 @@
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
+    xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
     xmlns:general="clr-namespace:Amethyst.Views.General"
+    xmlns:amethyst="clr-namespace:Amethyst.Controls"
+    xmlns:design="clr-namespace:Amethyst.DesignTime"
     xmlns:viewModels="clr-namespace:Amethyst.ViewModels"
     xmlns:models="clr-namespace:Amethyst.Models"
 
@@ -57,22 +60,73 @@
                 <!--Tracking relay header-->
                 <TextBlock FontWeight="SemiBold" FontSize="25" Margin="40,20,0,0" Grid.Row="0"
                            IsVisible="{Binding ServiceIsRelay}"
-                           Text="{utils:Translate '/GeneralPage/Titles/Relay'}" />
+                           Text="{utils:Translate '/Relay/Sender/Title'}" />
 
-                <!--Forwarded devices list-->
+                <!--Relay Sender status card + forwarded local devices list-->
                 <Grid HorizontalAlignment="Stretch" Grid.Row="1" VerticalAlignment="Stretch"
+                      RowDefinitions="Auto,Auto,*"
+                      Margin="40,10,40,0"
                       IsVisible="{Binding ServiceIsRelay}">
 
-                    <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                  VerticalScrollBarVisibility="Visible">
-                        <controls:ItemsRepeater ItemsSource="{Binding SelectedDevices}">
+                    <!-- Compact Relay Sender status card -->
+                    <Border Grid.Row="0" Classes="cardSingle" Padding="14,12" Margin="0,0,0,12">
+                        <StackPanel Orientation="Vertical" Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Ellipse x:Name="RelayStatusDot"
+                                         Grid.Column="0" Width="10" Height="10"
+                                         VerticalAlignment="Center"
+                                         Fill="{DynamicResource SystemFillColorSuccessBrush}" />
+                                <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock x:Name="RelayStatusTitleText"
+                                               FontSize="14" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="RelayStatusMetricsText"
+                                               FontSize="12" FontFamily="Consolas" Opacity="0.7"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Classes="vrIcon" Width="36" Height="36"
+                                        Command="{Binding #Root.OpenRelaySettingsCommand}"
+                                        ToolTip.Tip="{utils:Translate '/Relay/Sender/Title'}">
+                                    <ic:SymbolIcon Symbol="Settings" FontSize="16" />
+                                </Button>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock x:Name="RelayPrimaryEndpointText"
+                                           Grid.Column="0"
+                                           FontFamily="Consolas" FontSize="13" FontWeight="SemiBold"
+                                           Opacity="0.85" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Button x:Name="CopyRelayEndpointButton"
+                                        Grid.Column="1" Classes="vr" MinHeight="32" Padding="10,4"
+                                        Click="CopyRelayEndpointButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:SymbolIcon x:Name="CopyRelayEndpointIcon" Symbol="Copy" FontSize="13" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="CopyRelayEndpointLabel" FontSize="12" VerticalAlignment="Center"
+                                                   Text="{utils:Translate '/Relay/Sender/Copy'}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Forwarded devices subheader -->
+                    <TextBlock Grid.Row="1"
+                               FontSize="14" FontWeight="SemiBold" Opacity="0.75"
+                               Margin="0,0,0,6"
+                               Text="{utils:Translate '/Relay/Sender/ForwardedDevices'}" />
+
+                    <!-- Forwarded local devices list -->
+                    <ScrollViewer Grid.Row="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                  VerticalScrollBarVisibility="Auto">
+                        <controls:ItemsRepeater ItemsSource="{Binding ForwardedDevices}">
                             <controls:ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="models:TrackingDevice">
                                     <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
                                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
                                             Padding="0,3,5,13"
-                                            Width="440" Margin="0,6,0,6" CornerRadius="4">
+                                            Margin="0,0,0,8" CornerRadius="4">
                                         <StackPanel Orientation="Vertical" Margin="10,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
@@ -159,7 +213,7 @@
                                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch" FontSize="16">
                         </ToggleButton>
 
-                        <Button FontWeight="SemiBold" VerticalAlignment="Stretch" Width="65" Height="65"
+                        <Button x:Name="MoreActionsButton" FontWeight="SemiBold" VerticalAlignment="Stretch" Width="65" Height="65"
                                 Click="Button_ClickSound"
                                 IsEnabled="{Binding ElementName=CalibrationButton,Path=IsEnabled, TargetNullValue=False}"
                                 Margin="10" CornerRadius="4" Grid.Column="2" HorizontalAlignment="Stretch">
@@ -169,24 +223,34 @@
                             </Viewbox>
 
                             <Button.Flyout>
-                                <controls:FAMenuFlyout>
-                                    <controls:MenuFlyoutItem x:Name="OffsetsButton" Click="OffsetsButton_Click"
-                                                             Tag="offsets"
-                                                             IsEnabled="{Binding ServiceStatusOk}"
-                                                             Text="{utils:Translate '/GeneralPage/Buttons/Offsets'}">
-                                        <controls:MenuFlyoutItem.IconSource>
-                                            <controls:SymbolIconSource Symbol="Ruler" />
-                                        </controls:MenuFlyoutItem.IconSource>
-                                    </controls:MenuFlyoutItem>
-                                    <controls:MenuFlyoutSeparator />
-                                    <controls:ToggleMenuFlyoutItem x:Name="FreezeOnlyLowerToggle"
-                                                                   Click="FreezeOnlyLowerToggle_Click" Tag="freeze"
-                                                                   Text="{utils:Translate '/GeneralPage/Captions/FreezeLowerOnly'}">
-                                        <controls:MenuFlyoutItem.IconSource>
-                                            <controls:SymbolIconSource Symbol="Repair" />
-                                        </controls:MenuFlyoutItem.IconSource>
-                                    </controls:ToggleMenuFlyoutItem>
-                                </controls:FAMenuFlyout>
+                                <Flyout Placement="BottomEdgeAlignedRight"
+                                        FlyoutPresenterTheme="{StaticResource AmethystFlyoutPresenterTheme}">
+                                    <StackPanel Orientation="Vertical" Spacing="6" MinWidth="240">
+                                        <Button x:Name="OffsetsButton" Classes="vr"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                Background="Transparent" BorderThickness="0"
+                                                Click="OffsetsButton_Click"
+                                                IsEnabled="{Binding ServiceStatusOk}">
+                                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                                <avalonia:SymbolIcon Symbol="Ruler" FontSize="17" VerticalAlignment="Center" />
+                                                <TextBlock FontSize="15" FontWeight="Medium" VerticalAlignment="Center"
+                                                           Text="{utils:Translate '/GeneralPage/Buttons/Offsets'}" />
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Separator Margin="4,0" />
+
+                                        <CheckBox x:Name="FreezeOnlyLowerToggle" Classes="vr"
+                                                  HorizontalAlignment="Stretch"
+                                                  Click="FreezeOnlyLowerToggle_Click">
+                                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <avalonia:SymbolIcon Symbol="Wrench" FontSize="16" Opacity="0.8" VerticalAlignment="Center" />
+                                                <TextBlock FontSize="15" FontWeight="Medium" VerticalAlignment="Center"
+                                                           Text="{utils:Translate '/GeneralPage/Captions/FreezeLowerOnly'}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </Flyout>
                             </Button.Flyout>
                         </Button>
 
@@ -332,52 +396,54 @@
 
                         <StackPanel Orientation="Vertical" Margin="0,5,0,0" VerticalAlignment="Bottom">
 
-                            <StackPanel Orientation="Horizontal" Margin="40,0,20,0">
-                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                           FontWeight="SemiBold"
-                                           Text="{Binding ServiceStatusLabel}"
-                                           Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
-                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                           FontWeight="SemiBold"
-                                           Margin="5,0,0,0" x:Name="ServerStatusLabel"
-                                           Text="{Binding ServiceStatusText[0]}" />
+                            <StackPanel Orientation="Vertical" IsVisible="{Binding ServiceNotRelay}">
+                                <StackPanel Orientation="Horizontal" Margin="40,0,20,0">
+                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding ServiceStatusLabel}"
+                                               Margin="0,0,0,0" Foreground="{DynamicResource SystemFillColorNeutralBrush}" />
+                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
+                                               FontWeight="SemiBold"
+                                               Margin="5,0,0,0" x:Name="ServerStatusLabel"
+                                               Text="{Binding ServiceStatusText[0]}" />
+                                </StackPanel>
+
+                                <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
+
+                                        Padding="0,0,5,10" Width="440"
+                                        Margin="0,5,0,0" CornerRadius="4"
+                                        IsVisible="{Binding ServiceStatusError}"
+                                        x:Name="ServerErrorWhatGrid">
+
+                                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                   FontWeight="SemiBold"
+                                                   Margin="10,7,0,0" FontFamily="Consolas"
+                                                   x:Name="ServerErrorLabel"
+                                                   Text="{Binding ServiceStatusText[1]}"
+                                                   IsVisible="{Binding ServiceStatusError}"
+                                                   Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
+
+                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                   FontWeight="SemiBold"
+                                                   IsVisible="{Binding ServiceStatusError}"
+                                                   x:Name="ServerErrorWhatText"
+                                                   Text="{Binding ServiceStatusText[2]}"
+                                                   Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                                   Margin="10,30,5,0" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+
+                                <Button Height="40" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                        x:Name="ServiceSettingsButton"
+                                        Command="{Binding #Root.ServiceSettingsButtonClickedCommand}"
+                                        IsVisible="{Binding ServiceStatusError}"
+                                        Content="{Binding ServiceSettingsText}"
+                                        Classes="accent"
+                                        FontWeight="SemiBold" Margin="40,10" FontSize="15" />
                             </StackPanel>
-
-                            <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="{StaticResource ControlExampleDisplayBorderThickness}"
-
-                                    Padding="0,0,5,10" Width="440"
-                                    Margin="0,5,0,0" CornerRadius="4"
-                                    IsVisible="{Binding ServiceStatusError}"
-                                    x:Name="ServerErrorWhatGrid">
-
-                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
-                                               FontWeight="SemiBold"
-                                               Margin="10,7,0,0" FontFamily="Consolas"
-                                               x:Name="ServerErrorLabel"
-                                               Text="{Binding ServiceStatusText[1]}"
-                                               IsVisible="{Binding ServiceStatusError}"
-                                               Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
-
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top"
-                                               FontWeight="SemiBold"
-                                               IsVisible="{Binding ServiceStatusError}"
-                                               x:Name="ServerErrorWhatText"
-                                               Text="{Binding ServiceStatusText[2]}"
-                                               Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                               Margin="10,30,5,0" TextWrapping="Wrap" />
-                                </Grid>
-                            </Border>
-
-                            <Button Height="40" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                    x:Name="ServiceSettingsButton"
-                                    Command="{Binding #Root.ServiceSettingsButtonClickedCommand}"
-                                    IsVisible="{Binding ServiceStatusError}"
-                                    Content="{Binding ServiceSettingsText}"
-                                    Classes="accent"
-                                    FontWeight="SemiBold" Margin="40,10" FontSize="15" />
 
                             <StackPanel Orientation="Horizontal" Margin="40,5,20,0">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -396,7 +462,10 @@
                 </ScrollViewer>
             </Grid>
 
-            <general:SkeletonView x:Name="SkeletonView" DataContext="{Binding #Root.DataContext}" Grid.Column="1" />
+            <!-- Skeleton preview -->
+            <Grid Grid.Column="1" x:Name="DiagnosticsPreviewHost">
+                <general:SkeletonView x:Name="SkeletonView" DataContext="{Binding #Root.DataContext}" />
+            </Grid>
         </Grid>
 
         <Grid>

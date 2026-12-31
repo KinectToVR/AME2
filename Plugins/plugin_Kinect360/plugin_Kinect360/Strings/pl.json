@@ -1,0 +1,317 @@
+{
+  "language": "pl",
+  "messages": [
+    {
+      "id": "/Plugins/Kinect360/Statuses/Success",
+      "translation": "Sukces!\nS_OK\nWszystko działa!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Statuses/Initializing",
+      "translation": "INICJALIZACJA\nS_NUI_INITIALIZING\nUrządzenie jest podłączone, ale wciąż się inicjalizuje."
+    },
+    {
+      "id": "/Plugins/Kinect360/Statuses/NotConnected",
+      "translation": "NIEPODŁĄCZONE\nE_NUI_NOTCONNECTED\nUrządzenie nie jest podłączone."
+    },
+    {
+      "id": "/Plugins/Kinect360/Statuses/NotGenuine",
+      "translation": "NIEORYGINALNE\nE_NUI_NOTGENUINE\nSDK zgłasza urządzenie Kinect jako nieprawidłowe."
+    },
+    {
+      "id": "/Plugins/Kinect360/Statuses/NotSupported",
+      "translation": "NIEOBSŁUGIWANE\nE_NUI_NOTSUPPORTED\nUrządzenie nie jest obsługiwane. (Kinect dla Xbox wymaga SDK)"
+    },
+    {
+      "id": "/Plugins/Kinect360/Statuses/InsufficientBandwidth",
+      "translation": "NIEWYSTARCZAJĄCA PRZEPUSTOWOŚĆ\nE_NUI_INSUFFICIENTBANDWIDTH\nUrządzenie jest podłączone do koncentratora USB o niewystarczającej przepustowości."
+    },
+    {
+      "id": "/Plugins/Kinect360/Statuses/NotPowered",
+      "translation": "BRAK ZASILANIA\nE_NUI_NOTPOWERED\nWystąpił problem z zasilaczem/kablami lub z rejestracją sterownika urządzenia Kinect w systemie Windows."
+    },
+    {
+      "id": "/Plugins/Kinect360/Statuses/NotReady",
+      "translation": "NIEGOTOWE\nE_NUI_NOTREADY\nWystąpił inny nieokreślony błąd."
+    },
+    {
+      "id": "/Plugins/Kinect360/Settings/Labels/Angle",
+      "translation": "Kąt nachylenia Kinect:"
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Downloading/WiX",
+      "translation": "Pobieranie WiX Toolset..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Exceptions/WiX/Extraction",
+      "translation": "Wypakowywanie WiX Toolset nie powiodło się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Exceptions/WiX/Installation",
+      "translation": "Instalacja WiX Toolset nie powiodła się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Downloading/Runtime",
+      "translation": "Pobieranie Kinect for Xbox 360 Runtime..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Exceptions/Runtime/Installation",
+      "translation": "Instalacja środowiska uruchomieniowego nie powiodła się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Downloading/Toolkit",
+      "translation": "Pobieranie Kinect for Xbox 360 Toolkit..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Exceptions/Toolkit/Installation",
+      "translation": "Instalacja pakietu Toolkit nie powiodła się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Unpacking",
+      "translation": "Wypakowywanie {0}..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Installing",
+      "translation": "Instalowanie {0}..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Exceptions/Other",
+      "translation": "Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Dark/Error/Timeout",
+      "translation": "Nie udało się uruchomić dark.exe w wyznaczonym czasie!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Stages/Dark/Error/Result",
+      "translation": "dark.exe zakończył działanie z kodem błędu: {0}"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/Runtime/Name",
+      "translation": "Kinect for Xbox 360 Runtime"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/Toolkit/Name",
+      "translation": "Kinect for Xbox 360 Toolkit"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotPowered/Name",
+      "translation": "Brak zasilania"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Name",
+      "translation": "Niegotowe"
+    },
+    {
+      "id": "/JointsEnum/JointHead",
+      "translation": "Głowa"
+    },
+    {
+      "id": "/JointsEnum/JointNeck",
+      "translation": "Szyja"
+    },
+    {
+      "id": "/JointsEnum/JointSpineShoulder",
+      "translation": "Kręgosłup (barki)"
+    },
+    {
+      "id": "/JointsEnum/JointShoulderLeft",
+      "translation": "Lewy bark"
+    },
+    {
+      "id": "/JointsEnum/JointElbowLeft",
+      "translation": "Lewy łokieć"
+    },
+    {
+      "id": "/JointsEnum/JointWristLeft",
+      "translation": "Lewy nadgarstek"
+    },
+    {
+      "id": "/JointsEnum/JointHandLeft",
+      "translation": "Lewa dłoń"
+    },
+    {
+      "id": "/JointsEnum/JointHandTipLeft",
+      "translation": "Czubek lewej dłoni"
+    },
+    {
+      "id": "/JointsEnum/JointThumbLeft",
+      "translation": "Lewy kciuk"
+    },
+    {
+      "id": "/JointsEnum/JointShoulderRight",
+      "translation": "Prawy bark"
+    },
+    {
+      "id": "/JointsEnum/JointElbowRight",
+      "translation": "Prawy łokieć"
+    },
+    {
+      "id": "/JointsEnum/JointWristRight",
+      "translation": "Prawy nadgarstek"
+    },
+    {
+      "id": "/JointsEnum/JointHandRight",
+      "translation": "Prawa dłoń"
+    },
+    {
+      "id": "/JointsEnum/JointHandTipRight",
+      "translation": "Czubek prawej dłoni"
+    },
+    {
+      "id": "/JointsEnum/JointThumbRight",
+      "translation": "Prawy kciuk"
+    },
+    {
+      "id": "/JointsEnum/JointSpineMiddle",
+      "translation": "Kręgosłup (środek)"
+    },
+    {
+      "id": "/JointsEnum/JointSpineWaist",
+      "translation": "Talia"
+    },
+    {
+      "id": "/JointsEnum/JointHipLeft",
+      "translation": "Lewe biodro"
+    },
+    {
+      "id": "/JointsEnum/JointKneeLeft",
+      "translation": "Lewe kolano"
+    },
+    {
+      "id": "/JointsEnum/JointFootLeft",
+      "translation": "Lewa stopa"
+    },
+    {
+      "id": "/JointsEnum/JointFootTipLeft",
+      "translation": "Czubek lewej stopy"
+    },
+    {
+      "id": "/JointsEnum/JointHipRight",
+      "translation": "Prawe biodro"
+    },
+    {
+      "id": "/JointsEnum/JointKneeRight",
+      "translation": "Prawe kolano"
+    },
+    {
+      "id": "/JointsEnum/JointFootRight",
+      "translation": "Prawa stopa"
+    },
+    {
+      "id": "/JointsEnum/JointFootTipRight",
+      "translation": "Czubek prawej stopy"
+    },
+    {
+      "id": "/JointsEnum/JointManual",
+      "translation": "Ręczny"
+    },
+    {
+      "id": "/InputActions/Names/PauseLeft",
+      "translation": "Lewa pauza"
+    },
+    {
+      "id": "/InputActions/Names/PointLeft",
+      "translation": "Lewe wskazanie"
+    },
+    {
+      "id": "/InputActions/Names/PauseRight",
+      "translation": "Prawa pauza"
+    },
+    {
+      "id": "/InputActions/Names/PointRight",
+      "translation": "Prawe wskazanie"
+    },
+    {
+      "id": "/InputActions/Descriptions/PauseLeft",
+      "translation": "Gest pauzy lewą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/PointLeft",
+      "translation": "Gest wskazania lewą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/PauseRight",
+      "translation": "Gest pauzy prawą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/PointRight",
+      "translation": "Gest wskazania prawą dłonią"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingMemoryIntegrity",
+      "translation": "Sprawdzanie, czy funkcja Integralność pamięci jest włączona..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/MemoryIntegrityEnabled",
+      "translation": "Wykryto włączoną funkcję Integralność pamięci! Wyłącz ją, uruchom ponownie system Windows i spróbuj ponownie."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingKinectMicrophone",
+      "translation": "Sprawdzanie, czy mikrofon Kinect jest włączony..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectV1MicrophoneFound",
+      "translation": "Znaleziono mikrofon Kinect dla Xbox 360!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectMicrophoneDisabled",
+      "translation": "Mikrofon Kinect jest wyłączony! Kinect for Windows SDK nie będzie działać prawidłowo. Włącz mikrofon..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallingDrivers",
+      "translation": "Instalowanie sterowników Kinect for Windows..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriver",
+      "translation": "Instalowanie sterownika Kinect for Windows Device..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriverSuccess",
+      "translation": "Pomyślnie zainstalowano sterownik Kinect for Windows Device!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriver",
+      "translation": "Instalowanie sterownika Kinect for Windows Audio Control..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriverSuccess",
+      "translation": "Pomyślnie zainstalowano sterownik Kinect for Windows Audio Control!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriver",
+      "translation": "Instalowanie sterownika Kinect for Windows Audio Array Control..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriverSuccess",
+      "translation": "Pomyślnie zainstalowano sterownik Kinect for Windows Audio Array Control!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriver",
+      "translation": "Instalowanie sterownika Kinect for Windows Camera..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriverSuccess",
+      "translation": "Pomyślnie zainstalowano sterownik Kinect for Windows Camera!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriver",
+      "translation": "Instalowanie sterownika Kinect for Windows Security Controller..."
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriverSuccess",
+      "translation": "Pomyślnie zainstalowano sterownik Kinect for Windows Security Controller!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriver",
+      "translation": "Przypisywanie sterownika \"(Generic USB Audio)\" do Kinect USB Audio!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriverSuccess",
+      "translation": "Pomyślnie przypisano sterownik \"(Generic USB Audio)\" do Kinect USB Audio!"
+    },
+    {
+      "id": "/Plugins/Kinect360/Fixes/NotReady/Prompt/MustDisableMemoryIntegrity",
+      "translation": "Wykryto funkcję Integralność pamięci!\n\nSterowniki Kinect for Windows nie obsługują funkcji Integralność pamięci. Wyłącz ją, aby móc korzystać z urządzenia Kinect."
+    }
+  ]
+}

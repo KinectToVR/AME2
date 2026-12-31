@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -43,6 +44,47 @@ internal class OpenVrPaths
     public void Write()
     {
         JsonFile.Write(Path, this);
+    }
+
+    /// <summary>
+    ///     Registers the unified 00Amethyst driver path and removes any legacy
+    ///     "Amethyst" or stale "00Amethyst" registrations to prevent duplicate
+    ///     virtual trackers and SHM contention.
+    /// </summary>
+    public bool RegisterUnified00Amethyst(string local00AmethystPath)
+    {
+        external_drivers ??= [];
+        var shortPath = local00AmethystPath.ShortPath();
+        bool changed = false;
+
+        // Remove any legacy Amethyst or duplicate 00Amethyst entries
+        var toRemove = external_drivers.Where(d =>
+            !string.IsNullOrEmpty(d) &&
+            d.Contains("Amethyst", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(d, local00AmethystPath, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(d, shortPath, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        foreach (var stale in toRemove)
+        {
+            external_drivers.Remove(stale);
+            changed = true;
+        }
+
+        // Ensure 00Amethyst is registered
+        bool alreadyRegistered = external_drivers.Any(d =>
+            string.Equals(d, local00AmethystPath, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(d, shortPath, StringComparison.OrdinalIgnoreCase));
+
+        if (!alreadyRegistered)
+        {
+            external_drivers.Add(shortPath);
+            changed = true;
+        }
+
+        if (changed)
+            Write();
+
+        return changed;
     }
 
     // Prevent Warning CS0649: Field '...' is never assigned to, and will always have its default value null:

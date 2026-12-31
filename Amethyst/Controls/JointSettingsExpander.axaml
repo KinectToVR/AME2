@@ -23,7 +23,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock FontWeight="SemiBold" Text="{Binding #Root.Header}"
+            <TextBlock x:Name="HeaderLabel" FontWeight="SemiBold" Text="{Binding #Root.Header}"
                        FontSize="14" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" />
 
             <TextBlock
@@ -34,7 +34,7 @@
                 Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" />
 
             <ToggleSwitch IsChecked="{Binding #Root.IsActiveEnabled, Mode=TwoWay}"
-                          IsEnabled="{Binding #Root.IsSupported}"
+                          IsEnabled="{Binding #Root.CanToggleTracker}"
                           IsCheckedChanged="TrackerToggleSwitch_Toggled"
                           Grid.Column="2" Margin="0" OnContent="" OffContent=""
                           VerticalAlignment="Center" HorizontalAlignment="Right" />
@@ -130,14 +130,88 @@
                         </ComboBox>
                     </Grid>
 
-                    <controls:ItemsRepeater ItemsSource="{Binding #Root.Trackers}"
-                                            IsVisible="{Binding #Root.ShowBindingsSection}">
+                    <controls:ItemsRepeater x:Name="TrackersRepeater" ItemsSource="{Binding #Root.Trackers}">
 
                         <controls:ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="classes:AppTracker">
 
                                 <StackPanel Orientation="Vertical">
                                     <Separator Margin="-12,8" />
+
+                                    <!-- Joint source assignment -->
+                                    <Grid ColumnDefinitions="2*,5*" Margin="0,4">
+                                        <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="2"
+                                                    HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                    Margin="0,0,20,0">
+                                            <TextBlock FontWeight="SemiBold"
+                                                       Text="{utils:Translate '/SettingsPage/Captions/JointSource'}" />
+                                            <TextBlock FontSize="12" Opacity="0.65"
+                                                       IsVisible="{Binding #Root.IsPairedTracker}"
+                                                       Text="{Binding TrackerName}" />
+                                        </StackPanel>
+
+                                        <!-- Automatic mode: single selector button -->
+                                        <Button Grid.Column="1" Height="65" MinWidth="350"
+                                                IsVisible="{Binding IsAutomaticSource}"
+                                                ToolTip.Tip="{Binding SourceSummary}"
+                                                HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                HorizontalContentAlignment="Stretch"
+                                                Click="JointSourcePickerButton_OnClick">
+                                            <Button.Content>
+                                                <Grid ColumnDefinitions="*,Auto"
+                                                      HorizontalAlignment="Stretch">
+                                                    <TextBlock Grid.Column="0" Text="{Binding SourceSummary}"
+                                                               FontSize="15" FontWeight="SemiBold"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <avalonia:SymbolIcon Grid.Column="1" Symbol="ChevronDown"
+                                                                         FontSize="12" Width="12" Height="12"
+                                                                         VerticalAlignment="Center" Margin="8,0,1,0" />
+                                                </Grid>
+                                            </Button.Content>
+                                        </Button>
+
+                                        <!-- Non-automatic mode: stacked Position (top) and Orientation (bottom) buttons -->
+                                        <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="6"
+                                                    MinWidth="350" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                    IsVisible="{Binding HasExplicitSources}">
+                                            <Button Classes="vr" HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    ToolTip.Tip="{Binding PositionSourceSummary}"
+                                                    Click="JointPositionSourceButton_OnClick">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                    <avalonia:SymbolIcon Grid.Column="0" Symbol="ArrowMove"
+                                                                         FontSize="16" Opacity="0.75"
+                                                                         VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding PositionSourceSummary}"
+                                                               FontSize="14" FontWeight="SemiBold"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <avalonia:SymbolIcon Grid.Column="2" Symbol="ChevronRight"
+                                                                         FontSize="12" Opacity="0.65"
+                                                                         VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+
+                                            <Button Classes="vr" HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    ToolTip.Tip="{Binding OrientationSourceSummary}"
+                                                    Click="JointOrientationSourceButton_OnClick">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                    <avalonia:SymbolIcon Grid.Column="0" Symbol="ArrowRotateClockwise"
+                                                                         FontSize="16" Opacity="0.75"
+                                                                         VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding OrientationSourceSummary}"
+                                                               FontSize="14" FontWeight="SemiBold"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <avalonia:SymbolIcon Grid.Column="2" Symbol="ChevronRight"
+                                                                         FontSize="12" Opacity="0.65"
+                                                                         VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
 
                                     <controls:ItemsRepeater ItemsSource="{Binding InputActionBindingEntries}">
                                         <controls:ItemsRepeater.ItemTemplate>
@@ -184,21 +258,9 @@
 
                                                         <FlyoutBase.AttachedFlyout>
                                                             <Flyout Placement="Center"
+                                                                    FlyoutPresenterTheme="{StaticResource AmethystPickerFlyoutPresenterTheme}"
                                                                     Opening="ButtonFlyout_Opening"
                                                                     Closing="ButtonFlyout_Closing">
-
-                                                                <Flyout.FlyoutPresenterTheme>
-                                                                    <ControlTheme TargetType="FlyoutPresenter"
-                                                                                  BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                                                        <Setter Property="MaxHeight" Value="500" />
-                                                                        <Setter Property="MaxWidth" Value="820" />
-                                                                        <Setter Property="MinWidth" Value="820" />
-                                                                        <Setter Property="Padding" Value="12" />
-                                                                        <Setter Property="CornerRadius" Value="8" />
-                                                                        <Setter Property="Background"
-                                                                            Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                                                    </ControlTheme>
-                                                                </Flyout.FlyoutPresenterTheme>
 
                                                                 <!--Outer grid-->
                                                                 <Grid VerticalAlignment="Stretch"
@@ -270,6 +332,7 @@
                                                                                 Grid.Row="0" Margin="0,-2,0,0">
                                                                                 <ToggleSplitButton.Flyout>
                                                                                     <Flyout
+                                                                                        FlyoutPresenterTheme="{StaticResource AmethystFlyoutPresenterTheme}"
                                                                                         Placement="BottomEdgeAlignedRight">
                                                                                         <Grid>
                                                                                             <StackPanel
@@ -377,6 +440,7 @@
                                     </controls:ItemsRepeater>
 
                                     <Button x:Name="ActionConfigButton" VerticalAlignment="Top"
+                                            IsVisible="{Binding #Root.ShowBindingsSection}"
                                             Margin="-5,3,0,0"
                                             Background="Transparent" BorderBrush="Transparent"
                                             Width="37" Height="40" Click="ActionConfigButton_OnClick">
@@ -384,7 +448,7 @@
                                             <avalonia:SymbolIcon Symbol="Add" FontSize="16" Width="16" Height="16" />
                                         </Button.Content>
                                         <Button.Flyout>
-                                            <Flyout>
+                                            <Flyout FlyoutPresenterTheme="{StaticResource AmethystFlyoutPresenterTheme}">
                                                 <StackPanel Orientation="Vertical">
                                                     <controls:ItemsRepeater ItemsSource="{Binding InputActionEntries}"
                                                                             local:AttachedObject.AttachedObject="{Binding}">

@@ -13,7 +13,7 @@
 
     <Grid x:Name="RootGrid" RowDefinitions="Auto,*">
         <Grid Name="TitleBarHost" ZIndex="1"
-              ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+              ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto"
               Background="Transparent"
               PointerPressed="TitleBarHost_OnPointerPressed">
             <Image Margin="15,4,12,4"
@@ -30,9 +30,23 @@
                        VerticalAlignment="Center"
                        Grid.Column="1" />
 
-            <Grid Grid.Column="2" Height="36" Background="Transparent" />
+            <TextBlock x:Name="ProfileBadgeLabel"
+                       Grid.Column="2"
+                       Text="{Binding ActiveProfileBadgeText}"
+                       IsVisible="{Binding ShowActiveProfileBadge}"
+                       IsHitTestVisible="False"
+                       TextWrapping="NoWrap"
+                       TextTrimming="CharacterEllipsis"
+                       MaxWidth="220"
+                       Margin="10,2,0,0"
+                       VerticalAlignment="Center"
+                       Opacity="{Binding ElementName=AppTitleLabel, Path=Opacity, TargetNullValue=1.0}"
+                       FontSize="10" FontWeight="SemiLight"
+                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+
+            <Grid Grid.Column="3" Height="36" Background="Transparent" />
             
-            <StackPanel Grid.Column="4" VerticalAlignment="Center" 
+            <StackPanel Grid.Column="5" VerticalAlignment="Center" 
                         IsVisible="{OnPlatform Windows='False', Default='True'}"
                         Orientation="Horizontal" Spacing="4" Margin="0,0,4,0">
                 <Button Height="34" Width="34" BorderThickness="0" Background="Transparent"

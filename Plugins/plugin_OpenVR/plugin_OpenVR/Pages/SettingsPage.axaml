@@ -16,19 +16,21 @@
                        Text="{utils:Translate '/Settings/Toggles/Standable/Comment'}"
                        VerticalAlignment="Center" Margin="0,0,0,-3" />
         </Grid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12" HorizontalAlignment="Stretch">
-            <Button Grid.Column="0" Height="40" FontWeight="SemiBold" FontSize="16"
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10" HorizontalAlignment="Stretch">
+            <Button Grid.Column="0" Height="40" FontWeight="SemiBold" FontSize="15"
+                    Padding="12,0"
                     Content="{utils:Translate '/InputActions/Buttons/View'}"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Click="ManagerButton_OnClick" />
-            <SplitButton Grid.Column="1" x:Name="ReRegisterButton" Height="40" HorizontalAlignment="Stretch"
-                         HorizontalContentAlignment="Stretch" Click="ReRegisterButton_OnClick">
-                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
-                    <TextBlock TextTrimming="CharacterEllipsis" FontSize="16" FontWeight="SemiBold"
+            <SplitButton Grid.Column="1" x:Name="ReRegisterButton" Height="40"
+                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                         Click="ReRegisterButton_OnClick">
+                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                    <TextBlock TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                Text="{utils:Translate '/SettingsPage/Buttons/ReRegister'}" />
                     <ProgressBar x:Name="ReRegisterButtonBar" IsIndeterminate="True" Opacity="0.0"
-                                 Margin="-11,0,-11,-9" HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
+                                 Margin="0,0,0,-8" HorizontalAlignment="Stretch" VerticalAlignment="Bottom">
                         <ProgressBar.Transitions>
                             <Transitions>
                                 <DoubleTransition Property="Opacity" Duration="0:0:0.3" Easing="CircularEaseInOut" />
@@ -37,16 +39,30 @@
                     </ProgressBar>
                 </Grid>
                 <SplitButton.Flyout>
-                    <Flyout Placement="Bottom">
-                        <Button x:Name="ReManifestButton" Height="40" HorizontalAlignment="Stretch"
-                                Click="ReManifestButton_OnClick">
-                            <TextBlock TextTrimming="CharacterEllipsis" FontSize="16" FontWeight="SemiBold"
-                                       Text="{utils:Translate '/SettingsPage/Buttons/ReManifest'}" />
-                            <Button.Resources>
-                                <!-- ReSharper disable once Xaml.RedundantResource -->
-                                <Flyout x:Key="ActionFailedFlyout" Placement="Bottom" />
-                            </Button.Resources>
-                        </Button>
+                    <Flyout Placement="Bottom" Opening="ReRegisterDropdownFlyout_OnOpening">
+                        <StackPanel Spacing="6">
+                            <Button x:Name="ReManifestButton" Height="40" HorizontalAlignment="Stretch"
+                                    Click="ReManifestButton_OnClick">
+                                <TextBlock TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold"
+                                           Text="{utils:Translate '/SettingsPage/Buttons/ReManifest'}" />
+                                <Button.Resources>
+                                    <!-- ReSharper disable once Xaml.RedundantResource -->
+                                    <Flyout x:Key="ActionFailedFlyout" Placement="Bottom" />
+                                </Button.Resources>
+                            </Button>
+                            <Button x:Name="EnableNullDriverButton" Height="40" HorizontalAlignment="Stretch"
+                                    IsVisible="False"
+                                    Click="EnableNullDriverButton_OnClick">
+                                <TextBlock TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold"
+                                           Text="{utils:Translate '/SettingsPage/Buttons/EnableNullDriver'}" />
+                            </Button>
+                            <Button x:Name="DisableNullDriverButton" Height="40" HorizontalAlignment="Stretch"
+                                    IsVisible="False"
+                                    Click="DisableNullDriverButton_OnClick">
+                                <TextBlock TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold"
+                                           Text="{utils:Translate '/SettingsPage/Buttons/DisableNullDriver'}" />
+                            </Button>
+                        </StackPanel>
                     </Flyout>
                 </SplitButton.Flyout>
             </SplitButton>

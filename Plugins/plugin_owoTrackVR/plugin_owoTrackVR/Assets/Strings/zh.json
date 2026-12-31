@@ -1,0 +1,81 @@
+{
+  "language": "zh",
+  "messages": [
+    {
+      "id": "/Plugins/OWO/Statuses/Success",
+      "translation": "成功！\nS_OK\n一切正常！"
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/ConnectionDead",
+      "translation": "连接错误！\nE_CONNECTION_DEAD\n请检查 owoTrackVR 应用是否正在运行、正常工作且已连接。"
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/NoData",
+      "translation": "连接错误！\nE_NO_DATA\n请检查 owoTrackVR 应用是否正在运行、正常工作且已连接。"
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/InitFailure",
+      "translation": "监听启动失败！\nE_INIT_FAILED\n数据服务器启动失败，请检查日志和端口号。"
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/NoPorts",
+      "translation": "端口设置失败！\nE_PORTS_TAKEN\n端口不可用！（请关闭其他与 owoTrack 相关的应用）"
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/NotStarted",
+      "translation": "连接错误！\nE_NOT_STARTED\n请点击“刷新”按钮以启动服务器监听器。"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/LocalIP/One",
+      "translation": "你的本地 IP："
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/LocalIP/Multiple",
+      "translation": "你的本地 IP：（其中之一）"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/Port",
+      "translation": "连接端口："
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/HipHeight",
+      "translation": "腰部高度："
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/NotStarted",
+      "translation": "请先启动服务器！"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/NotConnected",
+      "translation": "请连接你的手机！"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/Still",
+      "translation": "请保持这个姿势片刻..."
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/Failure",
+      "translation": "服务器启动失败！"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Instructions/Forward",
+      "translation": "将手机保持与你的 VR 头显\n相同的朝向，屏幕朝上..."
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Instructions/Down",
+      "translation": "现在将手机固定在腰部，\n自然站直并面向前方..."
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/Calibration/Forward",
+      "translation": "校准前方"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/Calibration/Down",
+      "translation": "校准下方"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/ApplyPort",
+      "translation": "应用并重新绑定"
+    }
+  ]
+}

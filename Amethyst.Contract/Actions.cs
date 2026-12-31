@@ -22,12 +22,12 @@ public interface IKeyInputAction : IComparable<IKeyInputAction>, IEquatable<IKey
     ///     Action image for binding UI to be shown in info
     ///     MUST BE OF TYPE Avalonia.Controls.Image (or Avalonia.Visual)
     /// </summary>
-    public object? Image { get; set; }
+    public object Image { get; set; }
 
     /// <summary>
     ///     Invoke the action (shortcut)
     /// </summary>
-    public Action<object?> Invoke => _ => { };
+    public Action<object> Invoke => _ => { };
 
     /// <summary>
     ///     Checks whether the action is used for anything
@@ -62,12 +62,12 @@ public class KeyInputAction<T> : IKeyInputAction
     ///     Action image for binding UI to be shown in info
     ///     MUST BE OF TYPE Avalonia.Controls.Image (or Avalonia.Visual)
     /// </summary>
-    public object? Image { get; set; }
+    public object Image { get; set; }
 
     /// <summary>
     ///     Implement comparator with other actions (by Guid)
     /// </summary>
-    public int CompareTo(IKeyInputAction? other)
+    public int CompareTo(IKeyInputAction other)
     {
         return string.Compare(Guid, other?.Guid, StringComparison.Ordinal);
     }
@@ -75,7 +75,7 @@ public class KeyInputAction<T> : IKeyInputAction
     /// <summary>
     ///     Implement comparator with other actions (by Guid)
     /// </summary>
-    public bool Equals(IKeyInputAction? other)
+    public bool Equals(IKeyInputAction other)
     {
         return Guid.Equals(other?.Guid);
     }
@@ -83,7 +83,7 @@ public class KeyInputAction<T> : IKeyInputAction
     /// <summary>
     ///     Implement comparator with other objects
     /// </summary>
-    public override bool Equals(object? obj)
+    public override bool Equals(object obj)
     {
         return Equals(obj as IKeyInputAction);
     }
@@ -100,12 +100,12 @@ public class KeyInputAction<T> : IKeyInputAction
     ///     Host import for Invoke() calls and stuff
     ///     Func so you can use it in static context 
     /// </summary>
-    public Func<IAmethystHost?> GetHost { get; set; } = () => null;
+    public Func<IAmethystHost> GetHost { get; set; } = () => null;
 
     /// <summary>
     ///     Invoke the action (shortcut)
     /// </summary>
-    public Action<T?> Invoke => data => GetHost()?.ReceiveKeyInput(this, data);
+    public Action<T> Invoke => data => GetHost()?.ReceiveKeyInput(this, data);
 
     /// <summary>
     ///     Checks whether the action is used for anything

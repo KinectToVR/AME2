@@ -1,8 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
 using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Numerics;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
 using Amethyst.Contract;
@@ -12,54 +17,205 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Timer = System.Timers.Timer;
 
 namespace plugin_OwoTrack;
 
-[Export(typeof(ITrackingDevice))]
+[Export(typeof(ITrackingDeviceProvider))]
 [ExportMetadata("Name", "owoTrackVR")]
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-DVCEOWOTRACK")]
 [ExportMetadata("Publisher", "K2VR Team")]
-[ExportMetadata("Version", "1.0.0.1")]
+[ExportMetadata("Version", "2.0.0.0")]
 [ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyLink", "https://docs.k2vr.tech/{0}/owo/about/")]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
-public class OwoTrack : ITrackingDevice
+public class OwoTrackProvider : ITrackingDeviceProvider
 {
-    // Update settings UI
-    private Handler.ConnectionStatus _statusBackup = Handler.ConnectionStatus.NotStarted;
+    public const int DefaultBasePort = 6969;
 
-    public OwoTrack()
-    {
-        // Set up a new server update timer
-        var timer = new Timer
-        {
-            Interval = 25, AutoReset = true, Enabled = true
-        };
-        timer.Elapsed += (_, _) =>
-        {
-            if (!PluginLoaded || !Handler.IsInitialized) return;
-            Handler.Update(); // Sanity check, refresh the sever
-        };
-        timer.Start(); // Start the timer
-    }
-
+    // The app host, imported from the app's composition container
     [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
 
-    private Handler Handler { get; } = new(null);
+    public DeviceDiscoveryMode DiscoveryMode => DeviceDiscoveryMode.StaticOrManual;
+    public ObservableCollection<ITrackingDevice> Devices { get; } = [];
+    public object ProviderSettingsRoot => null;
+    public bool SupportsMultipleDevices => true;
+
+    public Task OnLoad() => Task.CompletedTask;
+
+    public async Task<ITrackingDevice> CreateDeviceAsync(string savedSerial = null, CancellationToken ct = default)
+    {
+        if (!string.IsNullOrWhiteSpace(savedSerial))
+        {
+            var existing = Devices.FirstOrDefault(d =>
+                string.Equals(d.Serial, savedSerial, StringComparison.OrdinalIgnoreCase));
+            if (existing is not null)
+                return existing;
+        }
+
+        var (serial, defaultPort) = ResolveIdentity(savedSerial);
+        var persistedPort = Host?.PluginSettings.GetSetting($"{serial}.Port", defaultPort) ?? defaultPort;
+        if (persistedPort is < 1024 or > 65535)
+            persistedPort = defaultPort;
+
+        var device = new OwoTrack(Host, serial, persistedPort);
+        await device.OnLoad();
+        Devices.Add(device);
+        return device;
+    }
+
+    public async Task RemoveDeviceAsync(ITrackingDevice device, CancellationToken ct = default)
+    {
+        if (device is null) return;
+        await device.Shutdown();
+        if (device is OwoTrack owo)
+            owo.DisposeTimer();
+        Devices.Remove(device);
+    }
+
+    public async Task Shutdown()
+    {
+        foreach (var device in Devices.ToList())
+        {
+            await device.Shutdown();
+            if (device is OwoTrack owo)
+                owo.DisposeTimer();
+        }
+
+        Devices.Clear();
+        Discovery.Stop();
+    }
+
+    private (string Serial, int Port) ResolveIdentity(string savedSerial)
+    {
+        if (!string.IsNullOrWhiteSpace(savedSerial))
+        {
+            // Parse "owotrack-6970" style serials to recover the original port
+            const string prefix = "owotrack-";
+            if (savedSerial.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(savedSerial.AsSpan(prefix.Length), out var parsedPort) &&
+                parsedPort is >= 1024 and <= 65535)
+            {
+                return (savedSerial, parsedPort);
+            }
+
+            return (savedSerial, PickNextUnusedPort());
+        }
+
+        var nextPort = PickNextUnusedPort();
+        return ($"owotrack-{nextPort}", nextPort);
+    }
+
+    internal Func<int, bool> PortAvailabilityProbe { get; set; } = IsUdpPortAvailable;
+
+    internal static bool IsUdpPortAvailable(int port)
+    {
+        if (port is < 1024 or > 65535) return false;
+
+        try
+        {
+            var activeListeners = IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners();
+            if (activeListeners.Any(ep => ep.Port == port))
+                return false;
+        }
+        catch
+        {
+            // Fall through to direct bind probe if IPGlobalProperties is restricted
+        }
+
+        try
+        {
+            using var probe = new UdpClient(port);
+            return true;
+        }
+        catch (SocketException)
+        {
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    internal int PickNextUnusedPort()
+    {
+        var usedPorts = Devices
+            .OfType<OwoTrack>()
+            .Select(d => d.Port)
+            .ToHashSet();
+
+        var probe = PortAvailabilityProbe ?? IsUdpPortAvailable;
+        for (var candidate = DefaultBasePort; candidate <= 65535; candidate++)
+        {
+            if (!usedPorts.Contains(candidate) && probe(candidate))
+                return candidate;
+        }
+
+        // Fallback if all OS ports above DefaultBasePort appear busy
+        var fallback = DefaultBasePort;
+        while (usedPorts.Contains(fallback) && fallback < 65535)
+            fallback++;
+        return fallback;
+    }
+}
+
+public class OwoTrack : ITrackingDevice
+{
+    private readonly Timer _updateTimer;
+    private readonly OwoTrackCalibrationProvider _calibrationProvider;
+    private Handler.ConnectionStatus _statusBackup = Handler.ConnectionStatus.NotStarted;
+
+    public OwoTrack(IAmethystHost host = null, string serial = null, int port = OwoTrackProvider.DefaultBasePort)
+    {
+        Host = host;
+        Serial = string.IsNullOrWhiteSpace(serial) ? $"owotrack-{port}" : serial;
+        Handler = new Handler(host) { Port = port };
+        _calibrationProvider = new OwoTrackCalibrationProvider(this);
+
+        // Set up a server update timer for UDP polling
+        _updateTimer = new Timer
+        {
+            Interval = 25,
+            AutoReset = true,
+            Enabled = true
+        };
+        _updateTimer.Elapsed += (_, _) =>
+        {
+            if (!PluginLoaded || !Handler.IsInitialized) return;
+            Handler.Update();
+        };
+        _updateTimer.Start();
+    }
+
+    internal IAmethystHost Host { get; set; }
+    internal Handler Handler { get; }
+
+    public int Port => Handler.Port;
+
+    // Device identity: stable per-instance serial and display name
+    public string Serial { get; }
+    public string HardwareSerial => null;
+    public string DisplayName => $"owoTrackVR ({Port})";
+
+    // IMU devices recommend the waist-only preset (HMD YawOnly anchor)
+    public TrackerPresetId DefaultRecommendedPreset => TrackerPresetId.WaistOnly;
+
+    // This device is a full FBT source, not a diagnostic tap
+    public bool IsReadOnlySource => false;
+
+    // Custom Forward / Down orientation calibration sequence
+    public ICalibrationProvider CalibrationProvider => _calibrationProvider;
+
     private bool CalibrationPending { get; set; }
 
-    private Vector3 GlobalOffset { get; } = Vector3.Zero;
-    private Vector3 DeviceOffset { get; } = new(0f, -0.045f, 0.09f);
-
-    private uint TrackerHeightOffset { get; set; } = 75;
-    private Vector3 TrackerOffset => new(0f, TrackerHeightOffset / -100f, 0f);
-    private Quaternion GlobalRotation { get; set; } = Quaternion.Identity;
-    private Quaternion LocalRotation { get; set; } = Quaternion.Identity;
+    internal Quaternion GlobalRotation { get; set; } = Quaternion.Identity;
+    internal Quaternion LocalRotation { get; set; } = Quaternion.Identity;
 
     private bool PluginLoaded { get; set; }
     private UserControl InterfaceRoot { get; set; }
 
-    public bool IsSkeletonTracked => true;
+    public bool IsSkeletonTracked => Handler.IsInitialized && Handler.Status == Handler.ConnectionStatus.Ok;
     public bool IsPositionFilterBlockingEnabled => false;
     public bool IsPhysicsOverrideEnabled => false;
     public bool IsSelfUpdateEnabled => false;
@@ -73,7 +229,10 @@ public class OwoTrack : ITrackingDevice
         new()
         {
             Name = nameof(TrackedJointType.JointSpineWaist),
-            Role = TrackedJointType.JointSpineWaist
+            Role = TrackedJointType.JointSpineWaist,
+            PositionConfidence = 0.0f,
+            OrientationConfidence = 0.0f,
+            TrackingState = TrackedJointState.StateNotTracked
         }
     ];
 
@@ -103,93 +262,126 @@ public class OwoTrack : ITrackingDevice
         }
         : $"Undefined: {DeviceStatus}\nE_UNDEFINED\nSomething weird has happened, though we can't tell what.";
 
-    public Task OnLoad()
+    private string GlobalRotationKey => $"{Serial}.GlobalRotation";
+    private string LocalRotationKey => $"{Serial}.LocalRotation";
+    private string PortKey => $"{Serial}.Port";
+
+    internal void PersistCalibration(Quaternion globalRotation, Quaternion localRotation)
     {
-        // Try to load calibration values from settings
-        TrackerHeightOffset = Host.PluginSettings.GetSetting("TrackerHeightOffset", 75U);
-        GlobalRotation = Host.PluginSettings.GetSetting("GlobalRotation", Quaternion.Identity);
-        LocalRotation = Host.PluginSettings.GetSetting("LocalRotation", Quaternion.Identity);
+        if (globalRotation == Quaternion.Zero) globalRotation = Quaternion.Identity;
+        if (localRotation == Quaternion.Zero) localRotation = Quaternion.Identity;
 
-        // Try to fix the recovered height offset value
-        if (TrackerHeightOffset is < 60 or > 90) TrackerHeightOffset = 75;
-        TrackerHeightOffset = Math.Clamp(TrackerHeightOffset, 60, 90);
+        GlobalRotation = Quaternion.Normalize(globalRotation);
+        LocalRotation = Quaternion.Normalize(localRotation);
 
-        // Try to fix recovered quaternion values
-        if (GlobalRotation == Quaternion.Zero) GlobalRotation = Quaternion.Identity;
-        if (LocalRotation == Quaternion.Zero) LocalRotation = Quaternion.Identity;
-
-        // Re-register native action handlers
-        Handler.StatusChanged -= StatusChangedEventHandler;
-        Handler.StatusChanged += StatusChangedEventHandler;
-
-        // Copy the ret values to the handler
         Handler.GlobalRotation = GlobalRotation;
         Handler.LocalRotation = LocalRotation;
 
-        // Tell the handler to initialize
+        Host?.PluginSettings.SetSetting(GlobalRotationKey, GlobalRotation);
+        Host?.PluginSettings.SetSetting(LocalRotationKey, LocalRotation);
+    }
+
+    internal void DisposeTimer()
+    {
+        _updateTimer.Stop();
+        _updateTimer.Dispose();
+    }
+
+    public Task OnLoad()
+    {
+        // Load per-serial calibration values from settings
+        var savedPort = Host?.PluginSettings.GetSetting(PortKey, Handler.Port) ?? Handler.Port;
+        if (savedPort is >= 1024 and <= 65535)
+            Handler.Port = savedPort;
+
+        GlobalRotation = Host?.PluginSettings.GetSetting(GlobalRotationKey, Quaternion.Identity) ?? Quaternion.Identity;
+        LocalRotation = Host?.PluginSettings.GetSetting(LocalRotationKey, Quaternion.Identity) ?? Quaternion.Identity;
+
+        // Guard against zero quaternions from corrupted settings
+        if (GlobalRotation == Quaternion.Zero) GlobalRotation = Quaternion.Identity;
+        if (LocalRotation == Quaternion.Zero) LocalRotation = Quaternion.Identity;
+
+        // Re-register status handler
+        Handler.StatusChanged -= StatusChangedEventHandler;
+        Handler.StatusChanged += StatusChangedEventHandler;
+
+        // Copy calibration values to the handler
+        Handler.GlobalRotation = GlobalRotation;
+        Handler.LocalRotation = LocalRotation;
+
+        // Resolve local network addresses
         if (!PluginLoaded) Handler.OnLoad();
 
         // Settings UI setup
         IpTextBlock = new TextBlock
         {
-            Text = Handler.Addresses.Count > 1 // Format as list if found multiple IPs!
-                ? $"[ {string.Join(", ", Handler.Addresses)} ]" // Or show a placeholder
+            Text = Handler.Addresses.Count > 1
+                ? $"[ {string.Join(", ", Handler.Addresses)} ]"
                 : Handler.Addresses.ElementAtOrDefault(0) ?? "127.0.0.1",
-            Margin = new Thickness(5, 3, 3, 3)
+            Margin = new Thickness(5, 3, 3, 3),
+            VerticalAlignment = VerticalAlignment.Top,
+            TextWrapping = TextWrapping.Wrap
         };
         IpLabelTextBlock = new TextBlock
         {
-            Text = Host.RequestLocalizedString(Handler.Addresses.Count > 1
+            Text = Host?.RequestLocalizedString(Handler.Addresses.Count > 1
                 ? "/Plugins/OWO/Settings/Labels/LocalIP/Multiple"
-                : "/Plugins/OWO/Settings/Labels/LocalIP/One"),
-            Margin = new Thickness(3), Opacity = 0.5
+                : "/Plugins/OWO/Settings/Labels/LocalIP/One") ?? "Local IP:",
+            Margin = new Thickness(3),
+            Opacity = 0.5,
+            VerticalAlignment = VerticalAlignment.Top
         };
 
-        PortTextBlock = new TextBlock
-        {
-            Text = Handler.Port.ToString(), // Don't allow any changes
-            Margin = new Thickness(5, 3, 3, 3)
-        };
         PortLabelTextBlock = new TextBlock
         {
-            Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Labels/Port"),
-            Margin = new Thickness(3), Opacity = 0.5
+            Text = Host?.RequestLocalizedString("/Plugins/OWO/Settings/Labels/Port") ?? "Port:",
+            Margin = new Thickness(3),
+            Opacity = 0.5,
+            VerticalAlignment = VerticalAlignment.Center
         };
-
-        HipHeightLabelTextBlock = new TextBlock
+        PortNumberBox = new NumericUpDown
         {
-            Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Labels/HipHeight"),
-            Margin = new Thickness(3), Opacity = 0.5,
+            Value = Handler.Port,
+            Minimum = 1024,
+            Maximum = 65535,
+            Increment = 1,
+            FormatString = "0",
+            Margin = new Thickness(5, 0, 5, 0),
+            MinWidth = 110
+        };
+        ApplyPortButton = new Button
+        {
+            Content = Host?.RequestLocalizedString("/Plugins/OWO/Settings/Buttons/ApplyPort") is { Length: > 0 } lbl &&
+                      lbl != "/Plugins/OWO/Settings/Buttons/ApplyPort"
+                ? lbl
+                : "Apply and rebind",
+            Margin = new Thickness(3, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
 
         MessageTextBlock = new TextBlock
         {
-            Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Notices/NotStarted"),
-            Margin = new Thickness(3), Opacity = 0.5
+            Text = Host?.RequestLocalizedString("/Plugins/OWO/Settings/Notices/NotStarted") ?? "Not started",
+            Margin = new Thickness(3),
+            Opacity = 0.5
         };
         CalibrationTextBlock = new TextBlock { IsVisible = false };
 
         CalibrateForwardButton = new Button
         {
             FontWeight = FontWeight.SemiBold,
-            Content = Host.RequestLocalizedString("/Plugins/OWO/Settings/Buttons/Calibration/Forward"),
-            Margin = new Thickness(3), IsEnabled = false, IsVisible = false
+            Content = Host?.RequestLocalizedString("/Plugins/OWO/Settings/Buttons/Calibration/Forward") ?? "Calibrate Forward",
+            Margin = new Thickness(3),
+            IsEnabled = false,
+            IsVisible = false
         };
         CalibrateDownButton = new Button
         {
             FontWeight = FontWeight.SemiBold,
-            Content = Host.RequestLocalizedString("/Plugins/OWO/Settings/Buttons/Calibration/Down"),
-            Margin = new Thickness(3), IsEnabled = false, IsVisible = false
-        };
-
-        HipHeightNumberBox = new NumericUpDown
-        {
-            Value = TrackerHeightOffset,
-            Minimum = 60,
-            Maximum = 90,
-            Increment = 1,
-            Margin = new Thickness(5, 0, 0, 0)
+            Content = Host?.RequestLocalizedString("/Plugins/OWO/Settings/Buttons/Calibration/Down") ?? "Calibrate Down",
+            Margin = new Thickness(3),
+            IsEnabled = false,
+            IsVisible = false
         };
 
         InterfaceRoot = new UserControl
@@ -199,22 +391,17 @@ public class OwoTrack : ITrackingDevice
                 Orientation = Orientation.Vertical,
                 Children =
                 {
-                    new StackPanel
+                    new Grid
                     {
-                        Orientation = Orientation.Horizontal,
+                        ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star)],
+                        VerticalAlignment = VerticalAlignment.Top,
                         Children = { IpLabelTextBlock, IpTextBlock }
                     },
                     new StackPanel
                     {
                         Orientation = Orientation.Horizontal,
-                        Children = { PortLabelTextBlock, PortTextBlock },
-                        Margin = new Thickness(0, 0, 0, 10)
-                    },
-                    new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Children = { HipHeightLabelTextBlock, HipHeightNumberBox },
-                        Margin = new Thickness(0, 0, 0, 15)
+                        Children = { PortLabelTextBlock, PortNumberBox, ApplyPortButton },
+                        Margin = new Thickness(0, 4, 0, 12)
                     },
                     MessageTextBlock,
                     new StackPanel
@@ -228,30 +415,46 @@ public class OwoTrack : ITrackingDevice
             }
         };
 
-        // Setup signals
-        HipHeightNumberBox.ValueChanged += (sender, _) =>
-        {
-            if (sender is not NumericUpDown box) return;
-            var val = (double)(box.Value ?? 75);
-            if (double.IsNaN(val)) val = 75;
-            if (val is < 60 or > 90)
-            {
-                val = Math.Clamp(val, 60, 90);
-                box.Value = (decimal)val;
-            }
+        Grid.SetColumn(IpTextBlock, 1);
 
-            TrackerHeightOffset = (uint)val; // Also save!
-            Host.PluginSettings.SetSetting("TrackerHeightOffset", TrackerHeightOffset);
-            Host.PlayAppSound(SoundType.Invoke);
-        };
-
+        ApplyPortButton.Click += ApplyPortButton_Click;
         CalibrateForwardButton.Click += CalibrateForwardButton_Click;
         CalibrateDownButton.Click += CalibrateDownButton_Click;
 
-        // Mark the plugin as loaded
         PluginLoaded = true;
         UpdateSettingsInterface(true);
         return Task.CompletedTask;
+    }
+
+    private async void ApplyPortButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (PortNumberBox is null) return;
+            var requestedPort = (int)Math.Clamp(PortNumberBox.Value ?? Handler.Port, 1024m, 65535m);
+            PortNumberBox.Value = requestedPort;
+
+            if (requestedPort == Handler.Port && Handler.IsInitialized)
+                return;
+
+            var wasInitialized = Handler.IsInitialized;
+            if (wasInitialized)
+                await Shutdown();
+
+            Handler.Port = requestedPort;
+            Host?.PluginSettings.SetSetting(PortKey, requestedPort);
+            Host?.PlayAppSound(SoundType.Invoke);
+
+            if (wasInitialized)
+                await Initialize();
+
+            Host?.RefreshStatusInterface();
+            UpdateSettingsInterface(true);
+        }
+        catch (Exception ex)
+        {
+            Host?.Log(ex);
+        }
     }
 
     public Task Initialize()
@@ -259,33 +462,32 @@ public class OwoTrack : ITrackingDevice
         switch (Handler.Initialize())
         {
             case Handler.ConnectionStatus.NotStarted:
-                Host.Log(
-                    $"Couldn't initialize the owoTrackVR device handler! Status: {Handler.Status}",
+                Host?.Log(
+                    $"Couldn't initialize the owoTrackVR ({Port}) device handler! Status: {Handler.Status}",
                     LogSeverity.Warning);
                 break;
             case Handler.ConnectionStatus.Ok:
-                Host.Log(
-                    $"Successfully initialized the owoTrackVR device handler! Status: {Handler.Status}");
+                Host?.Log(
+                    $"Successfully initialized the owoTrackVR ({Port}) device handler! Status: {Handler.Status}");
                 break;
             case Handler.ConnectionStatus.ConnectionDead:
-                Host.Log($"Couldn't initialize the owoTrackVR device handler! Status: {Handler.Status}",
+                Host?.Log($"Couldn't initialize the owoTrackVR ({Port}) device handler! Status: {Handler.Status}",
                     LogSeverity.Warning);
                 break;
             case Handler.ConnectionStatus.NoData:
-                Host.Log($"Couldn't initialize the owoTrackVR device handler! Status: {Handler.Status}",
+                Host?.Log($"Couldn't initialize the owoTrackVR ({Port}) device handler! Status: {Handler.Status}",
                     LogSeverity.Warning);
                 break;
             case Handler.ConnectionStatus.InitFailed:
-                Host.Log($"Couldn't initialize the owoTrackVR device handler! Status: {Handler.Status}",
+                Host?.Log($"Couldn't initialize the owoTrackVR ({Port}) device handler! Status: {Handler.Status}",
                     LogSeverity.Error);
                 break;
             case Handler.ConnectionStatus.PortsTaken:
-                Host.Log($"Couldn't initialize the owoTrackVR device handler! Status: {Handler.Status}",
+                Host?.Log($"Couldn't initialize the owoTrackVR ({Port}) device handler! Status: {Handler.Status}",
                     LogSeverity.Fatal);
                 break;
         }
 
-        // Refresh the settings interface
         UpdateSettingsInterface(true);
         return Task.CompletedTask;
     }
@@ -293,75 +495,76 @@ public class OwoTrack : ITrackingDevice
     public Task Shutdown()
     {
         Handler.Shutdown();
-        Host.Log($"Tried to shutdown the owoTrackVR device handler with status: {Handler.Status}");
+        TrackedJoints[0].TrackingState = TrackedJointState.StateNotTracked;
+        TrackedJoints[0].PositionConfidence = 0.0f;
+        TrackedJoints[0].OrientationConfidence = 0.0f;
+        Host?.Log($"Shut down owoTrackVR ({Port}) device handler with status: {Handler.Status}");
+        UpdateSettingsInterface(true);
         return Task.CompletedTask;
     }
 
     public void Update()
     {
-        // That's all if the server is failing!
+        var joint = TrackedJoints[0];
         if (!PluginLoaded || !Handler.IsInitialized ||
-            Handler.Status is not Handler.ConnectionStatus.Ok) return;
+            Handler.Status is not Handler.ConnectionStatus.Ok)
+        {
+            joint.TrackingState = TrackedJointState.StateNotTracked;
+            joint.PositionConfidence = 0.0f;
+            joint.OrientationConfidence = 0.0f;
+            return;
+        }
 
-        // Get the computed pose
-        var pose = Handler.CalculatePose(
-            (
-                Host.HmdPose.Position,
-                Host.HmdPose.Orientation,
-                (float)Host.HmdOrientationYaw
-            ),
-            GlobalOffset,
-            DeviceOffset,
-            TrackerOffset
-        );
+        // Emit pure orientation around local origin (Position = Vector3.Zero);
+        // Amethyst's RelativeAnchorConfig positions this waist tracker.
+        var orientation = Handler.CalculateOrientation(
+            Handler.CalibratingForward ? Host?.HmdPose.Orientation : null,
+            Handler.CalibratingDown ? (float)(Host?.HmdOrientationYaw ?? 0.0) : null);
 
-        // Update our tracker's pose
-        TrackedJoints[0].Position = pose.Position;
-        TrackedJoints[0].Orientation = pose.Orientation;
+        joint.TrackingState = TrackedJointState.StateTracked;
+        joint.Position = Vector3.Zero;
+        joint.Orientation = orientation;
+        joint.PositionConfidence = 0.0f;
+        joint.OrientationConfidence = 1.0f;
     }
 
     public void SignalJoint(int jointId)
     {
-        // Send a buzz signal
         Handler.Signal();
     }
 
-    // "Full Calibration"
+    // "Forward Calibration"
     private async void CalibrateForwardButton_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (!Handler.IsInitialized || CalibrationPending) return; // Sanity check
+            if (!Handler.IsInitialized || CalibrationPending) return;
 
-            // Block next clicks
             CalibrateForwardButton.IsEnabled = false;
             CalibrateDownButton.IsEnabled = false;
             CalibrationPending = true;
 
-            // Setup calibration UI
             CalibrationTextBlock.IsVisible = true;
             CalibrationTextBlock.Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Instructions/Forward");
             Host.PlayAppSound(SoundType.CalibrationStart);
 
-            // Wait as bit
             await Task.Delay(7000);
             if (!Handler.IsInitialized)
             {
                 Handler.CalibratingForward = false;
                 CalibrationTextBlock.IsVisible = false;
+                CalibrationPending = false;
                 Host.PlayAppSound(SoundType.CalibrationAborted);
-                return; // Sanity check, abort
+                return;
             }
 
-            // Begin calibration
             Handler.CalibratingForward = true;
             CalibrationTextBlock.Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Notices/Still");
             Host.PlayAppSound(SoundType.CalibrationPointCaptured);
 
-            await Task.Delay(4000); // Wait as bit
+            await Task.Delay(4000);
             Host.PlayAppSound(SoundType.CalibrationComplete);
 
-            // End calibration
             Handler.CalibratingForward = false;
             CalibrationTextBlock.IsVisible = false;
 
@@ -369,18 +572,13 @@ public class OwoTrack : ITrackingDevice
             CalibrateDownButton.IsEnabled = true;
             CalibrationPending = false;
 
-            // Copy and save settings
-            GlobalRotation = Handler.GlobalRotation;
-            LocalRotation = Handler.LocalRotation;
-
-            Host.PluginSettings.SetSetting("GlobalRotation", GlobalRotation);
-            Host.PluginSettings.SetSetting("LocalRotation", LocalRotation);
-
-            // Update the UI
+            PersistCalibration(Handler.GlobalRotation, Handler.LocalRotation);
             UpdateSettingsInterface();
         }
         catch (Exception ex)
         {
+            CalibrationPending = false;
+            Handler.CalibratingForward = false;
             Host?.Log(ex);
         }
     }
@@ -390,37 +588,33 @@ public class OwoTrack : ITrackingDevice
     {
         try
         {
-            if (!Handler.IsInitialized || CalibrationPending) return; // Sanity check
+            if (!Handler.IsInitialized || CalibrationPending) return;
 
-            // Block next clicks
             CalibrateForwardButton.IsEnabled = false;
             CalibrateDownButton.IsEnabled = false;
             CalibrationPending = true;
 
-            // Setup calibration UI
             CalibrationTextBlock.IsVisible = true;
             CalibrationTextBlock.Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Instructions/Down");
             Host.PlayAppSound(SoundType.CalibrationStart);
 
-            // Wait as bit
             await Task.Delay(7000);
             if (!Handler.IsInitialized)
             {
                 Handler.CalibratingDown = false;
                 CalibrationTextBlock.IsVisible = false;
+                CalibrationPending = false;
                 Host.PlayAppSound(SoundType.CalibrationAborted);
-                return; // Sanity check, abort
+                return;
             }
 
-            // Begin calibration
             Handler.CalibratingDown = true;
             CalibrationTextBlock.Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Notices/Still");
             Host.PlayAppSound(SoundType.CalibrationPointCaptured);
 
-            await Task.Delay(4000); // Wait as bit
+            await Task.Delay(4000);
             Host.PlayAppSound(SoundType.CalibrationComplete);
 
-            // End calibration
             Handler.CalibratingDown = false;
             CalibrationTextBlock.IsVisible = false;
 
@@ -428,31 +622,22 @@ public class OwoTrack : ITrackingDevice
             CalibrateDownButton.IsEnabled = true;
             CalibrationPending = false;
 
-            // Copy and save settings
-            GlobalRotation = Handler.GlobalRotation;
-            LocalRotation = Handler.LocalRotation;
-
-            Host.PluginSettings.SetSetting("GlobalRotation", GlobalRotation);
-            Host.PluginSettings.SetSetting("LocalRotation", LocalRotation);
-
-            // Update the UI
+            PersistCalibration(Handler.GlobalRotation, Handler.LocalRotation);
             UpdateSettingsInterface();
         }
         catch (Exception ex)
         {
+            CalibrationPending = false;
+            Handler.CalibratingDown = false;
             Host?.Log(ex);
         }
     }
 
     private void UpdateSettingsInterface(bool force = false)
     {
-        if (!PluginLoaded || !Handler.IsInitialized ||
-            Handler.CalibratingForward || Handler.CalibratingDown) return;
-
-        // Nothing's changed, no need to update
+        if (!PluginLoaded || Handler.CalibratingForward || Handler.CalibratingDown) return;
         if (!force && Handler.Status == _statusBackup) return;
 
-        // Cache the status
         _statusBackup = Handler.Status;
 
         void ApplyUi()
@@ -473,7 +658,10 @@ public class OwoTrack : ITrackingDevice
             else
             {
                 MessageTextBlock.IsVisible = true;
-                MessageTextBlock.Text = Host.RequestLocalizedString("/Plugins/OWO/Settings/Notices/NotConnected");
+                MessageTextBlock.Text = Host?.RequestLocalizedString(
+                    Handler.IsInitialized
+                        ? "/Plugins/OWO/Settings/Notices/NotConnected"
+                        : "/Plugins/OWO/Settings/Notices/NotStarted") ?? "Not started";
 
                 CalibrateForwardButton.IsVisible = false;
                 CalibrateDownButton.IsVisible = false;
@@ -494,10 +682,7 @@ public class OwoTrack : ITrackingDevice
 
     private void StatusChangedEventHandler(object sender, string message)
     {
-        // Log what happened
-        Host?.Log($"Status interface requested by {sender} with message {message}");
-
-        // Request an interface refresh
+        Host?.Log($"Status interface requested by {sender} ({Serial}) with message {message}");
         Host?.RefreshStatusInterface();
     }
 
@@ -505,18 +690,115 @@ public class OwoTrack : ITrackingDevice
 
     private TextBlock IpTextBlock { get; set; }
     private TextBlock IpLabelTextBlock { get; set; }
-    private TextBlock PortTextBlock { get; set; }
     private TextBlock PortLabelTextBlock { get; set; }
-    private TextBlock HipHeightLabelTextBlock { get; set; }
+    private NumericUpDown PortNumberBox { get; set; }
+    private Button ApplyPortButton { get; set; }
     private TextBlock MessageTextBlock { get; set; }
     private TextBlock CalibrationTextBlock { get; set; }
 
     private Button CalibrateForwardButton { get; set; }
     private Button CalibrateDownButton { get; set; }
 
-    private NumericUpDown HipHeightNumberBox { get; set; }
-
     #endregion
+}
+
+internal sealed class OwoTrackCalibrationProvider(OwoTrack device) : ICalibrationProvider
+{
+    private const string StepForward = "forward";
+    private const string StepDown = "down";
+
+    private Quaternion? _pendingGlobalRotation;
+    private Quaternion? _pendingLocalRotation;
+
+    public IReadOnlyList<CalibrationStepDescriptor> GetSteps(CalibrationContext context)
+    {
+        var forwardTitle = device.Host?.RequestLocalizedString("/Plugins/OWO/Settings/Buttons/Calibration/Forward");
+        if (string.IsNullOrWhiteSpace(forwardTitle) || forwardTitle == "/Plugins/OWO/Settings/Buttons/Calibration/Forward")
+            forwardTitle = "Calibrate Forward";
+
+        var forwardInstruction = device.Host?.RequestLocalizedString("/Plugins/OWO/Settings/Instructions/Forward");
+        if (string.IsNullOrWhiteSpace(forwardInstruction) || forwardInstruction == "/Plugins/OWO/Settings/Instructions/Forward")
+            forwardInstruction = "Hold your phone in the same direction as your VR headset orientation, screen facing up.";
+
+        var downTitle = device.Host?.RequestLocalizedString("/Plugins/OWO/Settings/Buttons/Calibration/Down");
+        if (string.IsNullOrWhiteSpace(downTitle) || downTitle == "/Plugins/OWO/Settings/Buttons/Calibration/Down")
+            downTitle = "Calibrate Down";
+
+        var downInstruction = device.Host?.RequestLocalizedString("/Plugins/OWO/Settings/Instructions/Down");
+        if (string.IsNullOrWhiteSpace(downInstruction) || downInstruction == "/Plugins/OWO/Settings/Instructions/Down")
+            downInstruction = "Attach your phone to your waist and stand straight in your natural forward position.";
+
+        return
+        [
+            new CalibrationStepDescriptor(
+                StepId: StepForward,
+                StatusText: forwardTitle,
+                InstructionText: forwardInstruction,
+                CaptureTarget: CalibrationCaptureTarget.OrientationOnly,
+                CaptureMode: CalibrationCaptureMode.Timed,
+                AllowUserModeOverride: true,
+                TimedDurationSeconds: 5.0),
+            new CalibrationStepDescriptor(
+                StepId: StepDown,
+                StatusText: downTitle,
+                InstructionText: downInstruction,
+                CaptureTarget: CalibrationCaptureTarget.OrientationOnly,
+                CaptureMode: CalibrationCaptureMode.Timed,
+                AllowUserModeOverride: true,
+                TimedDurationSeconds: 5.0)
+        ];
+    }
+
+    public Task<bool> OnStepCapturedAsync(CalibrationSample sample, CancellationToken ct = default)
+    {
+        if (!device.IsInitialized || device.Handler.Status != Handler.ConnectionStatus.Ok)
+            return Task.FromResult(false);
+
+        var rawOrientation = device.Handler.RawRemoteOrientation;
+        var hmdOrientation = sample.HmdPose?.Orientation ?? Quaternion.Identity;
+
+        switch (sample.StepId)
+        {
+            case StepForward:
+                _pendingGlobalRotation = Handler.ComputeForwardCalibration(rawOrientation, hmdOrientation);
+                return Task.FromResult(true);
+
+            case StepDown:
+            {
+                var globalRot = _pendingGlobalRotation ?? device.GlobalRotation;
+                var hmdYaw = sample.HmdPose.HasValue
+                    ? new Basis(hmdOrientation).Quaternion.GetYaw(new Vector3(0, 0, -1))
+                    : 0f;
+                _pendingLocalRotation = Handler.ComputeDownCalibration(globalRot * rawOrientation, hmdYaw);
+                return Task.FromResult(true);
+            }
+
+            default:
+                return Task.FromResult(false);
+        }
+    }
+
+    public Task<CalibrationResult> FinalizeAsync(CancellationToken ct = default)
+    {
+        if (!_pendingGlobalRotation.HasValue && !_pendingLocalRotation.HasValue)
+            return Task.FromResult(new CalibrationResult(false, ErrorMessage: "No calibration steps were captured."));
+
+        device.PersistCalibration(
+            _pendingGlobalRotation ?? device.GlobalRotation,
+            _pendingLocalRotation ?? device.LocalRotation);
+
+        _pendingGlobalRotation = null;
+        _pendingLocalRotation = null;
+
+        return Task.FromResult(new CalibrationResult(true));
+    }
+
+    public Task CancelAsync()
+    {
+        _pendingGlobalRotation = null;
+        _pendingLocalRotation = null;
+        return Task.CompletedTask;
+    }
 }
 
 internal class SetupData : ICoreSetupData
@@ -529,4 +811,17 @@ internal class SetupData : ICoreSetupData
 
     public string GroupName => string.Empty;
     public Type PluginType => typeof(ITrackingDevice);
+    public IDeviceVariantMetadata Variant => new OwoTrackVariantMetadata();
+}
+
+internal sealed class OwoTrackVariantMetadata : IDeviceVariantMetadata
+{
+    public string DeviceFamilyId => "k2vr.owotrack";
+    public string DeviceFamilyName => "owoTrackVR";
+    public string VariantId => "udp";
+    public string VariantName => "owoTrackVR Phone IMU";
+    public string VariantSummary => "Use your phone (or multiple phones) as wireless waist or limb rotation trackers over Wi-Fi. Great on its own for hip rotation or paired with a Kinect.";
+    public IReadOnlyList<string> VariantTags => ["Windows", "Linux", "Multi-Device", "IMU"];
+    public int VariantPriority => 100;
+    public string ExclusiveHardwareFamily => null;
 }

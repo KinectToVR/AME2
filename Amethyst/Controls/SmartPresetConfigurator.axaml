@@ -1,0 +1,150 @@
+<UserControl x:Class="Amethyst.Controls.SmartPresetConfigurator"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Amethyst.ViewModels"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
+             xmlns:controls="using:Amethyst.Controls"
+             Width="940" MaxWidth="960" Height="600" MaxHeight="620"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <controls:ManagerDialogShell
+            PrimaryWidth="285"
+            IsSecondaryOpen="False"
+            DetailTitle="{Binding #Root.ViewModel.SelectedPresetTitle}"
+            DetailSubtitle="{Binding #Root.ViewModel.SelectedPresetDescription}"
+            HasSelection="True"
+            IsEnabled="{Binding !#Root.ViewModel.IsConflictPromptOpen}">
+
+            <controls:ManagerDialogShell.PrimaryListContent>
+                <ScrollViewer x:Name="PresetScroller" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              AllowAutoHide="True"
+                              Padding="10,0,10,0" Margin="0">
+                    <ListBox x:Name="PresetList" Classes="vr"
+                             Margin="0,14,0,0"
+                             Background="Transparent" BorderThickness="0"
+                             ItemsSource="{Binding #Root.ViewModel.Presets}"
+                             SelectedItem="{Binding #Root.ViewModel.SelectedPreset, Mode=TwoWay}"
+                             SelectionChanged="PresetList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PresetPackageItem">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                                    <TextBlock Grid.Column="0" FontWeight="SemiBold" FontSize="15"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Name}" />
+                                    <Border Grid.Column="1" Classes.badge="True"
+                                            IsVisible="{Binding IsRecommended}">
+                                        <TextBlock FontSize="11" FontWeight="Medium"
+                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                                                   Text="{utils:Translate '/PresetConfigurator/Badge/Recommended'}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+            </controls:ManagerDialogShell.PrimaryListContent>
+
+            <controls:ManagerDialogShell.PrimaryFooterContent>
+                <StackPanel Orientation="Vertical" Spacing="4">
+                    <Separator Margin="2,2,2,4" />
+                    <Button Classes="vr" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0"
+                            Click="ManageDevicesButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ic:SymbolIcon Symbol="UsbPlug" FontSize="15" VerticalAlignment="Center" />
+                            <TextBlock VerticalAlignment="Center" FontSize="14"
+                                       Text="{utils:Translate '/DevicesPage/Buttons/AddDevice'}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </controls:ManagerDialogShell.PrimaryFooterContent>
+
+            <controls:ManagerDialogShell.DetailHeaderAction>
+                <Button Classes="accent vr" CornerRadius="4" MinWidth="120"
+                        FontWeight="SemiBold"
+                        Command="{Binding #Root.ViewModel.ApplyCommand}"
+                        IsEnabled="{Binding #Root.ViewModel.CanApply}"
+                        Content="{Binding #Root.ViewModel.ApplyButtonText}" />
+            </controls:ManagerDialogShell.DetailHeaderAction>
+
+            <controls:ManagerDialogShell.DetailContent>
+                <controls:BodySilhouetteControl MaxWidth="360" MaxHeight="520"
+                                                Margin="0,0,0,18"
+                                                ViewModel="{Binding #Root.ViewModel}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center" />
+            </controls:ManagerDialogShell.DetailContent>
+        </controls:ManagerDialogShell>
+
+        <!-- Conflict resolution overlay -->
+        <Grid IsVisible="{Binding #Root.ViewModel.IsConflictPromptOpen}"
+              Background="{DynamicResource SmokeFillColorDefaultBrush}">
+            <Border Classes="cardSingle" MaxWidth="560" MinWidth="420" Padding="20"
+                    Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel Orientation="Vertical" Spacing="12">
+
+                    <TextBlock FontWeight="SemiBold" FontSize="20"
+                               Text="{utils:Translate '/PresetConfigurator/Conflicts/Title'}" />
+
+                    <TextBlock FontSize="14" Opacity="0.8" TextWrapping="Wrap"
+                               Text="{utils:Translate '/PresetConfigurator/Conflicts/Caption'}" />
+
+                    <ItemsControl ItemsSource="{Binding #Root.ViewModel.Conflicts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PresetConflict">
+                                <Border Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1" CornerRadius="4"
+                                        Padding="12,8" Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ic:SymbolIcon Symbol="Warning" FontSize="16"
+                                                       VerticalAlignment="Center" />
+                                        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding TrackerName}" />
+                                        <TextBlock VerticalAlignment="Center" Opacity="0.7" FontSize="14"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding DeviceName}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <Button Classes="vr" CornerRadius="4" MinWidth="120" FontWeight="SemiBold"
+                                Command="{Binding #Root.ViewModel.KeepExistingCommand}"
+                                Content="{utils:Translate '/PresetConfigurator/Buttons/KeepExisting'}" />
+
+                        <Button Classes="vr" CornerRadius="4" MinWidth="120" FontWeight="SemiBold"
+                                Command="{Binding #Root.ViewModel.ReplaceAssignmentsCommand}"
+                                Content="{utils:Translate '/PresetConfigurator/Buttons/Replace'}" />
+
+                        <Button Classes="accent vr" CornerRadius="4" MinWidth="120"
+                                FontWeight="SemiBold"
+                                Command="{Binding #Root.ViewModel.FuseDevicesCommand}"
+                                Content="{utils:Translate '/PresetConfigurator/Buttons/Fuse'}" />
+                    </StackPanel>
+
+                    <HyperlinkButton HorizontalAlignment="Right"
+                                     Command="{Binding #Root.ViewModel.CancelConflictPromptCommand}"
+                                     Content="{utils:Translate '/DevicesPage/Buttons/Cancel'}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

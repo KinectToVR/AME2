@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Amethyst.Classes;
 using Amethyst.Contract;
+using Amethyst.Models;
 using Amethyst.Schedulers;
 using Amethyst.Utils;
 using Avalonia.Controls;
@@ -21,7 +22,7 @@ public partial class MainViewModel : ObservableObject
         foreach (var notice in Notices.Values)
             notice.PropertyChanged += (_, _) => Refresh();
 
-        foreach (var tracker in AppData.Settings.TrackersVector)
+        foreach (var tracker in AppData.Settings.Trackers)
             tracker.PropertyChanged += (_, _) => Refresh();
 
         Interfacing.ReplayManager.PropertyChanged += (_, _) => Refresh();
@@ -39,6 +40,29 @@ public partial class MainViewModel : ObservableObject
 
     public NoticeViewModel Notice => Notices.Values.FirstOrDefault(n => n.Show);
     public bool ShowNotice => Notice is not null;
+
+    public string ActiveProfileBadgeText
+    {
+        get
+        {
+            var active = AppData.Settings.ActiveProfile;
+            if (active is null ||
+                string.Equals(active.Id, TrackingProfileManager.DefaultProfileId, StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+
+            if (active.IsRelaySender)
+            {
+                var localized = Translator.Get.String("/Relay/Title");
+                return string.IsNullOrWhiteSpace(localized) || localized == "/Relay/Title"
+                    ? "TRACKING RELAY"
+                    : localized.Trim().ToUpperInvariant();
+            }
+
+            return (active.DisplayName ?? string.Empty).Trim().ToUpperInvariant();
+        }
+    }
+
+    public bool ShowActiveProfileBadge => !string.IsNullOrEmpty(ActiveProfileBadgeText);
 
     #endregion
 
@@ -206,7 +230,7 @@ public partial class MainViewModel : ObservableObject
                 Severity = InfoBarSeverity.Informational,
                 TitleKey = "/Main/InfoBars/Emulation/Title",
                 MessageKey = "/Main/InfoBars/Emulation/Message",
-                GetShow = () => AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
+                GetShow = () => AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
                                 AppPlugins.CurrentServiceEndpoint?.HeadsetPoseInternal?.Orientation is not null
             }
         },
@@ -245,7 +269,7 @@ public partial class MainViewModel : ObservableObject
                     Shared.Main.NavigateToPage("settings",
                         new EntranceNavigationTransitionInfo());
                 },
-                GetShow = () => AppPlugins.CurrentServiceEndpoint.Guid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY"
+                GetShow = () => Interfacing.IsRelaySenderMode
             }
         },
         {

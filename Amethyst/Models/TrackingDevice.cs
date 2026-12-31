@@ -1,10 +1,10 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Drawing;
 using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Utils;
+using Amethyst.ViewModels;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Media.Animation;
@@ -23,31 +23,7 @@ public partial class TrackingDevice : INotifyPropertyChanged
         Location = path;
         Version = version;
         Device = device;
-
-        // Setup optional camera streams
-        var cameraImageProperty = device.GetType().GetProperty("GetCameraImage");
-        var cameraMapperProperty = device.GetType().GetProperty("MapCoordinateDelegate");
-        var cameraEnabledProperty = device.GetType().GetProperty("GetIsCameraEnabled");
-        var cameraEnabledSetter = device.GetType().GetProperty("SetIsCameraEnabled");
-
-        if (!(cameraImageProperty?.CanRead ?? false) ||
-            !(cameraEnabledProperty?.CanRead ?? false) ||
-            !(cameraEnabledSetter?.CanRead ?? false) ||
-            !(cameraMapperProperty?.CanRead ?? false)) return;
-
-        // Cache all getters & setters for quicker access later on
-        GetCameraImage = cameraImageProperty.GetValue(device) as Func<SKBitmap>;
-        GetIsCameraEnabled = cameraEnabledProperty.GetValue(device) as Func<bool>;
-        SetIsCameraEnabled = cameraEnabledSetter.GetValue(device) as Action<bool>;
-        MapCoordinateDelegate = cameraMapperProperty.GetValue(device) as Func<Vector3, Size>;
-        IsCameraSupported = true; // Mark as OK
     }
-
-    // Extensions: is this device set as base?
-    public bool IsBase => AppPlugins.IsBase(Guid);
-
-    // Extensions: is this device set as an override?
-    public bool IsOverride => AppPlugins.IsOverride(Guid);
 
     // Get GUID
     [DefaultValue("INVALID")] public string Guid { get; }
@@ -66,6 +42,39 @@ public partial class TrackingDevice : INotifyPropertyChanged
 
     // Underlying device handler
     public ITrackingDevice Device { get; }
+
+    // Identity: stable per-instance serial, and the DeviceKey
+    // ("PluginGuid::Serial") used for host lookups and settings records.
+    // Legacy devices default their serial to "INVALID": fall back to the guid.
+    public string Serial => Device.Serial is null or "INVALID" ? Guid : Device.Serial;
+
+    // Optional physical (USB/sensor) serial of this device instance
+    public string HardwareSerial => Device.HardwareSerial ?? Serial;
+
+    // The lookup key of this device instance
+    public string DeviceKey => $"{Guid}::{Serial}";
+
+    // The identity record of this device instance, enriched with variant metadata when present
+    public DeviceIdentity Identity
+    {
+        get
+        {
+            var variant = AppPlugins.DeviceSetupDataList.TryGetValue(Guid, out var setupData)
+                ? setupData?.Variant
+                : null;
+            return new DeviceIdentity(Guid, Serial, Device.HardwareSerial,
+                variant?.DeviceFamilyId, variant?.VariantId);
+        }
+    }
+
+    // Mutable or default display name of this device, e.g. "Xbox 360 Kinect #2"
+    public string DisplayName => Device.DisplayName is null or "INVALID" ? Name : Device.DisplayName;
+
+    // Recommended tracking preset of this device, for the preset configurator
+    public TrackerPresetId DefaultRecommendedPreset => Device.DefaultRecommendedPreset;
+
+    // Diagnostic/tap sources cannot be calibrated as standalone FBT sensors
+    public bool IsReadOnlySource => Device.IsReadOnlySource;
 
     // Joints' list / you need to (should) update at every update() call
     // Each must have its own role or _Manual to force user's manual set
@@ -128,42 +137,33 @@ public partial class TrackingDevice : INotifyPropertyChanged
     // Is the status NOT okay, quick check?
     public bool StatusError => Device.DeviceStatus != 0;
 
-    // Is the device used as anything, quick check?
-    public bool IsUsed => IsBase || IsOverride;
+    // Is this specific device instance configured?
+    public bool IsUsed => AppData.Settings.ConfiguredDevices.Any(record =>
+        string.Equals(record.DeviceKey, DeviceKey, StringComparison.OrdinalIgnoreCase));
 
     // Hot reload handler
     public FileSystemWatcher AssetsWatcher { get; set; }
 
-    public string[] DeviceStatusSplit
-    {
-        get
-        {
-            // Split status and message by \n
-            var message = StringUtils.SplitStatusString(DeviceStatusString);
-            return message is null || message.Length < 3 ? ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"] : message;
-        }
-    }
+    public string[] DeviceStatusSplit => StringUtils.SplitStatusStringOrDefault(DeviceStatusString);
 
     public string DeviceJointsCount => $"Forwarded joints: {TrackedJoints.Count}";
     public string DeviceSettingsText => LocalizedJsonString("/GeneralPage/Buttons/DeviceSettings").Format(Name);
-    public bool ServiceNotRelay => AppPlugins.CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY";
+    public bool ServiceNotRelay => !Interfacing.IsRelaySenderMode;
     public bool IsFromRelay => Guid.StartsWith("TRACKINGRELAY:");
     public string RelayText => $"From {HostMachineName}";
     public string HostMachineName { get; set; } = "Amethyst Tracking Relay";
 
-    private Func<SKBitmap> GetCameraImage { get; }
-    private Func<bool> GetIsCameraEnabled { get; }
-    private Action<bool> SetIsCameraEnabled { get; }
-    private Func<Vector3, Size> MapCoordinateDelegate { get; }
-
-    public SKBitmap CameraImage => GetCameraImage?.Invoke();
+    // The camera preview reflection contract no longer exists: the Kinect
+    // plugins' camera image delegates are gone. The vestigial preview UI
+    // hides itself via IsCameraSupported, which is always false now.
+    public SKBitmap CameraImage => null;
 
     public bool IsCameraSupported { get; init; }
 
     public bool IsCameraEnabled
     {
-        get => GetIsCameraEnabled?.Invoke() ?? false;
-        set => SetIsCameraEnabled?.Invoke(value);
+        get => false;
+        set { }
     }
 
     // Property changed event
@@ -285,14 +285,10 @@ public partial class TrackingDevice : INotifyPropertyChanged
                 LocalizationResourcesRoot.Directory, Guid);
 
             // Reload everything we can
-            Shared.Devices.DevicesJointsValid = false;
             await Device.OnLoad(); // Reload settings
 
             // Force refresh all the valid pages
             Shared.Events.RequestInterfaceReload(false);
-
-            // We're done with our changes now!
-            Shared.Devices.DevicesJointsValid = true;
         });
     }
 
@@ -301,7 +297,10 @@ public partial class TrackingDevice : INotifyPropertyChanged
     {
         // Go to the devices page to view device settings
 
-        // Navigate to the settings page
+        // No window to navigate in (tests, headless): nothing to do
+        if (Shared.Main.MainNavigationView is null) return;
+
+        // Navigate to the devices page
         Shared.Main.MainNavigationView.SelectedItem =
             Shared.Main.MainNavigationView.MenuItems[2];
 
@@ -310,33 +309,19 @@ public partial class TrackingDevice : INotifyPropertyChanged
 
         await Task.Delay(500);
 
-        // Should already be init-ed after 500ms, but check anyway
-        if (Shared.Devices.DevicesTreeView is null) return;
-        var devicesListIndex = AppPlugins.TrackingDevicesList.Keys.ToList().IndexOf(Guid);
-        var devicesListNode = Shared.Devices.DevicesTreeView.Items[devicesListIndex];
-
-        var skipAnimation = Shared.Devices.DevicesTreeView.SelectedItem == devicesListNode;
-        Shared.Devices.DevicesTreeView.SelectedItem = devicesListNode;
-
-        AppData.Settings.PreviousSelectedTrackingDeviceGuid = Guid;
-        AppData.Settings.SelectedTrackingDeviceGuid = Guid;
-
-        await Shared.Devices.ReloadSelectedDevice(skipAnimation);
-        Shared.Events.ReloadDevicesPageEvent?.Set(); // Full reload
+        // Select this device; the page renders its settings from the
+        // shared view model state
+        DevicesPageViewModel.Instance.RequestSelectDevice(Guid);
     }
 
     public (double Left, double Top) MapCoordinate(Vector3 position)
     {
-        var result = MapCoordinateDelegate?.Invoke(position) ?? Size.Empty;
-        //return (Left: result.Width / 1000.0f, Top: result.Height / 1000.0f);
-        return (Left: result.Width, Top: result.Height);
+        return (Left: -1.0, Top: -1.0); // no camera coordinate mapping anymore
     }
 
     public bool MapCoordinate(Vector3 position, out (double Left, double Top) value)
     {
-        var result = MapCoordinateDelegate?.Invoke(position) ?? Size.Empty;
-        //return (Left: result.Width / 1000.0f, Top: result.Height / 1000.0f);
-        value = (Left: result.Width, Top: result.Height);
+        value = (Left: -1.0, Top: -1.0); // no camera coordinate mapping anymore
         return value.IsValid();
     }
 }

@@ -1,0 +1,83 @@
+<UserControl x:Class="Amethyst.Controls.Relay.RelayConnectionSetupControl"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="using:Amethyst.Services.Relay"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             x:Name="Root">
+
+    <StackPanel Orientation="Vertical" Spacing="12">
+
+        <StackPanel Orientation="Vertical" Spacing="6">
+            <TextBlock FontSize="14" FontWeight="SemiBold"
+                       Text="{utils:Translate '/Relay/Receiver/EndpointLabel'}" />
+
+            <Grid ColumnDefinitions="*,1,46">
+                <AutoCompleteBox x:Name="EndpointAutoCompleteBox"
+                                 Grid.Column="0"
+                                 FontSize="14"
+                                 MinHeight="40"
+                                 Height="40"
+                                 CornerRadius="4,0,0,4"
+                                 MinimumPrefixLength="0"
+                                 FilterMode="Custom"
+                                 Watermark="{utils:Translate '/Relay/Receiver/EndpointWatermark'}"
+                                 SelectionChanged="EndpointAutoCompleteBox_SelectionChanged"
+                                 KeyDown="EndpointAutoCompleteBox_KeyDown">
+                    <AutoCompleteBox.ItemTemplate>
+                        <DataTemplate x:DataType="svc:DiscoveredRelayHost">
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,4">
+                                <ic:SymbolIcon Symbol="Cast" FontSize="15" Opacity="0.75" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding SuggestionLabel}"
+                                           FontSize="14"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </AutoCompleteBox.ItemTemplate>
+                </AutoCompleteBox>
+
+                <Button x:Name="ConnectButton"
+                        Grid.Column="2"
+                        Classes="accent"
+                        Width="46" Height="40"
+                        MinWidth="46" MinHeight="40"
+                        Padding="0"
+                        CornerRadius="0,4,4,0"
+                        Click="ConnectButton_Click"
+                        ToolTip.Tip="{utils:Translate '/Relay/Receiver/Connect'}">
+                    <ic:SymbolIcon Symbol="PlugConnected" FontSize="18" />
+                </Button>
+            </Grid>
+        </StackPanel>
+
+        <!-- Connecting indicator -->
+        <StackPanel x:Name="ConnectingPanel"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    IsVisible="False">
+            <fa:ProgressRing IsIndeterminate="True" Width="20" Height="20" VerticalAlignment="Center" />
+            <TextBlock FontSize="13" Opacity="0.8" VerticalAlignment="Center"
+                       Text="{utils:Translate '/Relay/Receiver/Connecting'}" />
+        </StackPanel>
+
+        <!-- Error InfoBar -->
+        <fa:InfoBar x:Name="ErrorInfoBar"
+                    Severity="Error"
+                    IsOpen="True"
+                    IsClosable="False"
+                    IsVisible="False" />
+
+        <!-- Fallback action when host is unreachable -->
+        <Button x:Name="AddAnywayButton"
+                Classes="vr"
+                HorizontalAlignment="Left"
+                MinWidth="120"
+                FontSize="14" FontWeight="SemiBold"
+                IsVisible="False"
+                Click="AddAnywayButton_Click"
+                Content="{utils:Translate '/Relay/Receiver/AddAnyway'}" />
+
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,82 @@
+<UserControl x:Class="Amethyst.Controls.SetupWizardView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Amethyst.ViewModels"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             Width="940" MaxWidth="960" Height="600" MaxHeight="620"
+             x:DataType="vm:SetupWizardViewModel"
+             x:Name="Root">
+
+    <Grid x:Name="WizardRoot" RowDefinitions="Auto,Auto,*,Auto,Auto"
+          Margin="22,18,22,16" IsEnabled="{Binding !IsBusy}">
+
+        <!-- Header: title, step index, close -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
+            <TextBlock FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center"
+                       Text="{Binding Title}" />
+
+            <TextBlock Grid.Column="1" Opacity="0.7" Margin="12,0,12,0"
+                       VerticalAlignment="Center"
+                       Text="{Binding StepIndexLabel}" />
+
+            <Button Grid.Column="2" Classes="vr" VerticalAlignment="Center"
+                    Command="{Binding CloseCommand}"
+                    Content="{utils:Translate '/SetupWizard/Buttons/Close'}" />
+        </Grid>
+
+        <!-- The current step's title -->
+        <TextBlock Grid.Row="1" FontSize="15" Opacity="0.8" Margin="0,8,0,12"
+                   Text="{Binding CurrentStepTitle}" />
+
+        <!-- The current step's content -->
+        <Border Grid.Row="2" Classes="cardSingle" CornerRadius="8" Padding="12">
+            <ContentControl Content="{Binding CurrentStepContent}" />
+        </Border>
+
+        <!-- Live output pane -->
+        <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="0,12,0,0"
+              MinHeight="90" MaxHeight="170">
+            <TextBlock Grid.Row="0" FontWeight="SemiBold" Opacity="0.7" Margin="2,0,0,4"
+                       Text="{utils:Translate '/SetupWizard/LogTitle'}" />
+
+            <Border Grid.Row="1" Classes="cardSingle" CornerRadius="6" Padding="8">
+                <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding LogLines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock FontFamily="Cascadia Mono,Consolas" FontSize="12"
+                                           Opacity="0.85" TextWrapping="Wrap"
+                                           Margin="2,1" Text="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Progress + navigation -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" Margin="0,14,0,0"
+              RowDefinitions="Auto,Auto">
+            <ProgressBar Grid.Row="0" Grid.ColumnSpan="3" Height="4" Margin="0,0,0,10"
+                         Minimum="0" Maximum="1" IsVisible="{Binding HasProgress}"
+                         IsIndeterminate="{Binding IsProgressIndeterminate}"
+                         Value="{Binding ProgressFraction, TargetNullValue=0}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Opacity="0.8" VerticalAlignment="Center"
+                       Text="{Binding StatusText}" />
+
+            <Button Grid.Row="1" Grid.Column="1" Classes="vr" CornerRadius="4" MinWidth="110"
+                    FontWeight="SemiBold" Margin="0,0,8,0" IsVisible="{Binding CanGoBack}"
+                    Command="{Binding BackCommand}"
+                    Content="{utils:Translate '/SetupWizard/Buttons/Back'}" />
+
+            <Button Grid.Row="1" Grid.Column="2" Classes="accent vr" CornerRadius="4"
+                    MinWidth="130" FontWeight="SemiBold"
+                    Command="{Binding NextCommand}"
+                    IsEnabled="{Binding CanGoNext}"
+                    Content="{Binding NextButtonText}" />
+        </Grid>
+    </Grid>
+</UserControl>

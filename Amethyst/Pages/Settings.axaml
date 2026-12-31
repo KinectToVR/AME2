@@ -6,8 +6,10 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:classes="using:Amethyst.Classes"
+    xmlns:pages="using:Amethyst.Pages"
     xmlns:utils="clr-namespace:Amethyst.Utils"
     xmlns:controls="using:Amethyst.Controls"
+    xmlns:relay="using:Amethyst.Controls.Relay"
     xmlns:controls1="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:ic="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
     xmlns:models="clr-namespace:Amethyst.Models"
@@ -162,153 +164,81 @@
                               MinWidth="0" MinHeight="0" />
                 </Grid>
 
-                <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical"
-                            x:Name="FlipDropDownContainer" Margin="0,20,0,10">
-
-                    <TextBlock FontWeight="SemiBold" FontSize="25"
+                <!-- Per-device Skeleton Flip table (alternating Fluent rows, click device to open in Devices) -->
+                <StackPanel HorizontalAlignment="Stretch" Orientation="Vertical"
+                            Margin="0,20,0,6"
+                            IsVisible="{Binding #Root.HasFlipCapableDevices}">
+                    <TextBlock FontWeight="SemiBold" FontSize="25" Margin="0,0,0,8"
                                Text="{utils:Translate '/SettingsPage/Titles/SkeletonFlip'}" />
 
-                    <Grid x:Name="FlipDropDownGrid">
-                        <Grid Height="48" Margin="16,10,52,0" VerticalAlignment="Top" ZIndex="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                    <Grid>
+                        <Expander Classes="vr" HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Stretch" Padding="0">
+                            <Expander.Header>
+                                <TextBlock FontWeight="SemiBold" FontSize="15" Margin="0,4"
+                                           VerticalAlignment="Center"
+                                           Text="{utils:Translate '/SettingsPage/Titles/SkeletonFlip'}" />
+                            </Expander.Header>
 
-                            <TextBlock FontWeight="SemiBold" FontSize="14"
-                                       Text="{Binding #Root.FlipDropDownHeader}"
-                                       TextTrimming="CharacterEllipsis"
-                                       Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" />
-
-                            <!--This is needed only for the teachingtip-->
-                            <Grid Grid.Column="1" Margin="0"
-                                  Width="40" Height="22" x:Name="FlipToggleDummyGrid"
-                                  VerticalAlignment="Center" IsHitTestVisible="False"
-                                  HorizontalAlignment="Right" />
-
-                            <ToggleSwitch IsChecked="{Binding IsFlipEnabled, Mode=TwoWay}"
-                                          IsCheckedChanged="FlipToggle_Toggled"
-                                          x:Name="FlipToggle"
-                                          Grid.Column="1" Margin="8,0,0,0"
-                                          OnContent="" OffContent=""
-                                          VerticalAlignment="Center"
-                                          HorizontalAlignment="Right">
-                            </ToggleSwitch>
-                        </Grid>
-
-                        <Expander Margin="0,10,0,0" IsExpanded="False" x:Name="FlipDropDown"
-                                  Expanding="FlipDropDown_Expanding"
-                                  Collapsed="FlipDropDown_Collapsed"
-                                  ExpandDirection="Down" HorizontalAlignment="Stretch"
-                                  HorizontalContentAlignment="Stretch" IsEnabled="False">
-
-                            <Expander.Content>
-                                <StackPanel Orientation="Vertical">
-                                    <Grid Margin="0,-5,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="9*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                   FontWeight="Medium"
-                                                   Text="{utils:Translate '/SettingsPage/Titles/ExtFlip'}"
-                                                   x:Name="ExternalFlipCheckBoxLabel" Margin="30,0,0,10"
-                                                   Grid.Column="0" />
-                                        <CheckBox Grid.Column="0" x:Name="ExternalFlipCheckBox"
-                                                  IsCheckedChanged="CheckBox_ToggledSound"
-                                                  IsChecked="{Binding IsExternalFlipEnabled, Mode=TwoWay}"
-                                                  HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                  MinWidth="0" MinHeight="0" Margin="0,0,0,7" />
-
-                                        <Button Width="35" Height="35" Margin="0,5,0,0"
-                                                x:Name="ExtFlipAppBarButton" Grid.Column="1"
-                                                IsEnabled="{Binding ElementName=ExternalFlipCheckBox, Path=IsChecked,TargetNullValue=False}">
-                                            <Button.Content>
-                                                <controls1:SymbolIcon Symbol="Setting" />
-                                            </Button.Content>
-                                            <Button.Flyout>
-                                                <controls1:FAMenuFlyout Opening="MenuFlyout_Opening"
-                                                                        Closing="MenuFlyout_Closing">
-                                                    <controls1:MenuFlyoutItem
-                                                        Text="{utils:Translate '/SettingsPage/Captions/FaceTheKinect'}"
-                                                        FontWeight="Medium" IsHitTestVisible="False" />
-                                                    <controls1:MenuFlyoutItem
-                                                        Text="{utils:Translate '/SettingsPage/Captions/CalibrateExtFlip'}"
-                                                        Tag="Calibrate"
-                                                        Click="CalibrateExternalFlipMenuFlyoutItem_Click" />
-                                                </controls1:FAMenuFlyout>
-                                            </Button.Flyout>
-                                        </Button>
-                                    </Grid>
-
-                                    <StackPanel Orientation="Horizontal" Margin="30,0,0,5"
-                                                x:Name="ExtFlipStatusStackPanel">
-                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                   FontWeight="SemiBold"
-                                                   Text="{utils:Translate '/GeneralPage/Captions/Device/Status'}"
-                                                   Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                                   Opacity="{Binding ElementName=ExternalFlipCheckBoxLabel, 
-									                    Path=Opacity,TargetNullValue=1.0}" />
-
-                                        <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                   FontWeight="SemiBold"
-                                                   x:Name="ExtFlipStatusLabel" Text="[NOT_DEFINED]" Margin="5,0,0,0"
-                                                   Opacity="{Binding ElementName=ExternalFlipCheckBoxLabel, 
-									                    Path=Opacity,TargetNullValue=1.0}" />
-                                    </StackPanel>
-
-                                    <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
-                                               FontWeight="SemiBold"
-                                               Text="{utils:Translate '/SettingsPage/Captions/ExtFlip'}"
-                                               Margin="30,0,0,7"
-                                               Foreground="{DynamicResource SystemFillColorNeutralBrush}"
-                                               Opacity="{Binding ElementName=ExternalFlipCheckBoxLabel, Path=Opacity,TargetNullValue=1.0}">
-                                    </TextBlock>
-
-                                </StackPanel>
-                            </Expander.Content>
+                            <ItemsControl ItemsSource="{Binding #Root.FlipDeviceRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="pages:FlipDeviceRow">
+                                        <Border MinHeight="50" Padding="14,6"
+                                                Background="{Binding RowBackground}">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                <HyperlinkButton Grid.Column="0" Padding="0"
+                                                                 HorizontalAlignment="Left"
+                                                                 VerticalAlignment="Center"
+                                                                 FontSize="15" FontWeight="SemiBold"
+                                                                 Click="FlipDeviceLink_Click"
+                                                                 Content="{Binding DisplayName}" />
+                                                <ToggleSwitch Grid.Column="1" Classes="vr"
+                                                              OnContent="" OffContent=""
+                                                              IsChecked="{Binding IsFlipEnabled, Mode=TwoWay}"
+                                                              VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </Expander>
 
+                        <!-- Counter pinned cleanly to the right next to the expander chevron (same pattern as JointSettingsExpander) -->
+                        <TextBlock FontSize="14" Opacity="0.7"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top"
+                                   Margin="0,14,48,0" ZIndex="1" IsHitTestVisible="False"
+                                   Text="{Binding #Root.FlipDevicesSummary}" />
                     </Grid>
 
+                    <TextBlock FontSize="14" Opacity="0.7" TextWrapping="Wrap" Margin="2,8,0,0"
+                               Text="Automatically mirrors left and right trackers when you turn away from a front-facing sensor." />
                 </StackPanel>
 
                 <Grid IsVisible="{Binding #Root.ServiceNotRelay}">
-                    <Grid Margin="0,20,0,0" Grid.Row="0"
+                    <Grid Margin="0,20,0,0" Grid.Row="0" RowDefinitions="Auto,Auto"
                           x:Name="JointExpanderStackHeader">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                            <TextBlock FontWeight="SemiBold" FontSize="25" Grid.Column="0"
+                                       VerticalAlignment="Center"
+                                       Text="{utils:Translate '/SettingsPage/Titles/TrackerConfig/Header'}" />
 
-                        <TextBlock FontWeight="SemiBold" FontSize="25" Grid.Column="0"
-                                   Text="{utils:Translate '/SettingsPage/Titles/TrackerConfig/Header'}" />
+                            <Button Grid.Column="1" Classes="accent vr" CornerRadius="4"
+                                    FontWeight="SemiBold"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Click="OpenPresetsButton_Click"
+                                    Content="Configure trackers" />
+                        </Grid>
 
-                        <HyperlinkButton FontWeight="SemiBold" FontSize="16" Grid.Column="1"
-                                         HorizontalAlignment="Right"
+                        <HyperlinkButton Grid.Row="1" FontWeight="SemiBold" FontSize="14" Padding="0,4,0,2"
+                                         HorizontalAlignment="Left" VerticalAlignment="Center"
                                          Content="{utils:Translate '/SettingsPage/Titles/TrackerConfig/Learn'}"
                                          x:Name="LearnAboutFiltersButton" Click="LearnAboutFiltersButton_Click">
 
                             <FlyoutBase.AttachedFlyout>
                                 <Flyout Placement="Center"
+                                        FlyoutPresenterTheme="{StaticResource AmethystLargeFlyoutPresenterTheme}"
                                         Closed="LearnAboutFiltersFlyout_Closed"
                                         Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
-
-                                    <Flyout.FlyoutPresenterTheme>
-                                        <ControlTheme TargetType="FlyoutPresenter"
-                                                      BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                            <Setter Property="MaxHeight" Value="615" />
-                                            <Setter Property="MaxWidth" Value="720" />
-                                            <Setter Property="MinWidth" Value="720" />
-                                            <Setter Property="Padding" Value="16" />
-                                            <Setter Property="CornerRadius" Value="8" />
-                                            <Setter Property="Background"
-                                                    Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                            <Setter Property="Foreground"
-                                                    Value="{DynamicResource TextFillColorPrimaryBrush}" />
-                                        </ControlTheme>
-                                    </Flyout.FlyoutPresenterTheme>
 
                                     <ScrollViewer>
                                         <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch"
@@ -447,7 +377,7 @@
                         </TransitionCollection>
                     </StackPanel.Transitions>-->
 
-                    <ItemsControl ItemsSource="{Binding #Root.TrackersVector}">
+                    <ItemsControl ItemsSource="{Binding #Root.Trackers}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="classes:AppTracker">
                                 <controls:JointSettingsExpander Role="{Binding Role}" />
@@ -520,8 +450,25 @@
                     </Grid>
                 </Grid>
 
+                <!-- Built-in Tracking Relay (Sender mode) section -->
                 <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                            Orientation="Vertical" Margin="0,20,0,10">
+                            Orientation="Vertical" Spacing="12" Margin="0,24,0,10"
+                            IsVisible="{Binding #Root.ServiceIsRelay}">
+                    <TextBlock FontWeight="SemiBold" FontSize="25"
+                               Text="{utils:Translate '/Relay/Sender/Title'}" />
+
+                    <relay:RelaySenderSettingsControl />
+
+                    <Button Classes="accent vr"
+                            HorizontalAlignment="Left"
+                            FontSize="15" FontWeight="SemiBold"
+                            Click="SwitchBackToVrProfileButton_Click"
+                            Content="{utils:Translate '/Relay/Sender/SwitchBack'}" />
+                </StackPanel>
+
+                <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Orientation="Vertical" Margin="0,20,0,10"
+                            IsVisible="{Binding #Root.ServiceNotRelay}">
 
                     <TextBlock FontWeight="SemiBold" FontSize="25"
                                Text="{utils:Translate '/SettingsPage/Titles/Services'}" />
@@ -578,17 +525,8 @@
 
                                     <SplitButton.Flyout>
                                         <Flyout Placement="Bottom"
+                                                FlyoutPresenterTheme="{StaticResource AmethystFlyoutPresenterTheme}"
                                                 Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
-                                            <Flyout.FlyoutPresenterTheme>
-                                                <ControlTheme TargetType="FlyoutPresenter"
-                                                              BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                                    <Setter Property="Padding" Value="12" />
-                                                    <Setter Property="CornerRadius" Value="8" />
-                                                    <Setter Property="Background"
-                                                            Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                                                </ControlTheme>
-                                            </Flyout.FlyoutPresenterTheme>
-
                                             <StackPanel Orientation="Vertical">
                                                 <Button CornerRadius="4" Height="35" HorizontalAlignment="Stretch"
                                                         Content="{utils:Translate '/DevicesPage/Buttons/Disconnect'}"
@@ -649,8 +587,29 @@
                     <Border x:Name="SettingsStackPanel" Classes="cardBottom"
                             Padding="17,12,12,12"
                             IsVisible="{Binding #Root.ServiceSupportsSettings}">
-                        <ItemsControl ItemsSource="{Binding #Root.ServiceSettingsPage}" />
+                        <ItemsControl HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding #Root.ServiceSettingsPage}" />
                     </Border>
+
+                    <!-- Tracking Handoff launcher: full clickable card with chevron -->
+                    <Button Margin="0,12,0,0" Padding="16,12" CornerRadius="4"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            IsVisible="{Binding #Root.IsHandoffSinkAvailable}"
+                            Click="OpenHandoffManagerButton_Click">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock FontWeight="SemiBold" FontSize="16"
+                                           Text="{utils:Translate '/HandoffManager/Title'}" />
+                                <TextBlock FontSize="13" Opacity="0.7"
+                                           Text="{Binding #Root.HandoffStatusSummary}" />
+                            </StackPanel>
+                            <ic:SymbolIcon Grid.Column="1" Symbol="ChevronRight" FontSize="14"
+                                           Opacity="0.65" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
                 </StackPanel>
 
                 <TextBlock
@@ -682,6 +641,12 @@
                         <Button Height="40" HorizontalAlignment="Stretch"
                                 Padding="20,0" Margin="0,0,35,10"
                                 FontSize="16" FontWeight="SemiBold"
+                                Content="{utils:Translate '/Profiles/ReRunSetup'}"
+                                Click="ReRunSetupButton_Click" />
+
+                        <Button Height="40" HorizontalAlignment="Stretch"
+                                Padding="20,0" Margin="0,0,35,10"
+                                FontSize="16" FontWeight="SemiBold"
                                 Content="{utils:Translate '/SettingsPage/Buttons/Reset'}"
                                 Click="ResetButton_Click" />
 
@@ -696,17 +661,8 @@
                 <!--Flyout for manifest and reregister errors-->
                 <FlyoutBase.AttachedFlyout>
                     <Flyout Placement="RightEdgeAlignedBottom"
+                            FlyoutPresenterTheme="{StaticResource AmethystFlyoutPresenterTheme}"
                             Opening="MenuFlyout_Opening" Closing="MenuFlyout_Closing">
-                        <Flyout.FlyoutPresenterTheme>
-                            <ControlTheme TargetType="FlyoutPresenter"
-                                          BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
-                                <Setter Property="Padding" Value="12" />
-                                <Setter Property="CornerRadius" Value="8" />
-                                <Setter Property="Background"
-                                        Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
-                            </ControlTheme>
-                        </Flyout.FlyoutPresenterTheme>
-
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -744,18 +700,6 @@
         </ScrollViewer>
 
         <Grid Grid.Column="3">
-            <controls1:TeachingTip x:Name="ToggleFlipTeachingTip"
-                                   Closed="ToggleFlipTeachingTip_Closed"
-                                   Target="{Binding ElementName=FlipToggleDummyGrid}"
-                                   PreferredPlacement="Bottom"
-                                   IsLightDismissEnabled="True"
-                                   Title="[CONTENT NOT SET]"
-                                   Subtitle="[CONTENT NOT SET]">
-                <controls1:TeachingTip.IconSource>
-                    <controls1:FontIconSource Glyph="&#xE946;" />
-                </controls1:TeachingTip.IconSource>
-            </controls1:TeachingTip>
-
             <controls1:TeachingTip x:Name="ManageTrackersTeachingTip"
                                    Target="{Binding ElementName=JointExpanderStackHeader}"
                                    Title="{utils:Translate '/NUX/Tip5/Title'}"

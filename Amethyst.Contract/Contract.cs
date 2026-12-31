@@ -18,6 +18,8 @@ namespace Amethyst.Contract;
 ///     [ExportMetadata("DependencyLink", "https://contoso.com")]    // Optional
 ///     [ExportMetadata("DependencySource", "https://contoso.com")]  // Optional
 ///     [ExportMetadata("DependencyInstaller", typeof(Installer))]   // Optional
+///     [ExportMetadata("SetupWizardProvider", typeof(Wizard))]      // Optional
+///     [ExportMetadata("CoreSetupData", typeof(SetupData))]         // Optional
 /// </example>
 public interface IPluginMetadata
 {
@@ -31,7 +33,94 @@ public interface IPluginMetadata
 
     [DefaultValue(null)] string DependencyLink { get; }
     [DefaultValue(null)] string DependencySource { get; }
-    [DefaultValue(null)] string DependencyInstaller { get; }
+
+    [DefaultValue(null)] Type DependencyInstaller { get; }      // Implements IDependencyInstaller
+    [DefaultValue(null)] Type SetupWizardProvider { get; }      // Implements ISetupWizardProvider (optional)
+    [DefaultValue(null)] Type CoreSetupData { get; }             // Implements ICoreSetupData (optional)
+}
+
+/// <summary>
+///     Variant metadata of a device plugin, exported alongside the device
+///     provider. MUST live in lightweight types that do not trigger native
+///     SDK loads (Kinect10.dll, Kinect20.dll, OpenNI2.dll), so setup and
+///     variant pickers can be shown before any dependency is installed.
+/// </summary>
+public interface IDeviceVariantMetadata
+{
+    /// <summary>
+    ///     Device family identifier, shared by all variants of one physical
+    ///     device, e.g. "k2vr.kinect360", "k2vr.kinectone"
+    /// </summary>
+    string DeviceFamilyId { get; }
+
+    /// <summary> Localized device family name, e.g. "Xbox 360 Kinect" </summary>
+    string DeviceFamilyName { get; }
+
+    /// <summary> Variant identifier within the family, e.g. "sdk", "nite", "mod120hz" </summary>
+    string VariantId { get; }
+
+    /// <summary> Localized variant name, e.g. "Microsoft Kinect SDK 1.8" </summary>
+    string VariantName { get; }
+
+    /// <summary> Localized variant summary string key or text </summary>
+    string VariantSummary { get; }
+
+    /// <summary> Variant tags, e.g. ["Windows", "Official SDK"] </summary>
+    IReadOnlyList<string> VariantTags { get; }
+
+    /// <summary> Highest priority is the default variant per OS </summary>
+    int VariantPriority { get; }
+
+    /// <summary>
+    ///     Contention group, e.g. "usb.kinect360": initializing a device of
+    ///     the same family but a different variant is blocked by the host
+    /// </summary>
+    string ExclusiveHardwareFamily { get; }
+}
+
+/// <summary>
+///     Setup info dialog data, shown by the host when this plugin (or
+///     service) is selected. All members are localized string keys or text.
+/// </summary>
+/// <param name="TitleKey"> Localized dialog title key </param>
+/// <param name="BodyKey"> Localized dialog body key </param>
+/// <param name="BulletKeys"> Localized bullet list item keys </param>
+/// <param name="WarningKey"> Optional localized warning key </param>
+/// <param name="RequireExplicitConfirm">
+///     Show an explicit Cancel / Ok gate (used by service endpoints)
+/// </param>
+public record SetupInfoDialogData(
+    string TitleKey,
+    string BodyKey,
+    IReadOnlyList<string> BulletKeys,
+    string WarningKey = null,
+    bool RequireExplicitConfirm = false);
+
+/// <summary>
+///     Built-in tracker preset packages offered by the Smart Preset Configurator
+/// </summary>
+public enum TrackerPresetId
+{
+    /// <summary> Waist, LeftFoot, RightFoot </summary>
+    ThreePoint,
+
+    /// <summary> 3-Point + Knees </summary>
+    FivePoint,
+
+    /// <summary> 5-Point + Elbows </summary>
+    SevenPoint,
+
+    /// <summary> Waist, Chest, Elbows </summary>
+    UpperBody,
+
+    /// <summary> Every tracker role supported by the endpoint </summary>
+    AllSupported,
+
+    /// <summary> Waist only, with an HMD YawOnly ReplacePosition anchor </summary>
+    WaistOnly,
+
+    /// <summary> No package: the user manages joints manually </summary>
+    Custom
 }
 
 /// <summary>
@@ -155,6 +244,164 @@ public interface ITrackingDevice
     ///     Signal the joint eg psm_id0 that it's been selected
     /// </summary>
     void SignalJoint(int jointId);
+
+    /// <summary>
+    ///     Stable serial of this device instance. Defaults to PluginId for
+    ///     single-device plugins; e.g. a USB serial, "kinect-0", or a Relay
+    ///     node ID for multi-instance devices. Part of DeviceIdentity.
+    /// </summary>
+    string Serial => "INVALID";
+
+    /// <summary>
+    ///     Optional physical (USB/sensor) serial, used for USB contention
+    ///     detection and calibration inheritance matching
+    /// </summary>
+    string HardwareSerial => null;
+
+    /// <summary>
+    ///     Mutable or default display name of this device, e.g. "Xbox 360 Kinect #2".
+    ///     Defaults to "INVALID": the host then falls back to the plugin name.
+    /// </summary>
+    string DisplayName => "INVALID";
+
+    /// <summary>
+    ///     Recommended tracking preset for this device: SevenPoint by
+    ///     default, WaistOnly for IMUs, Custom otherwise
+    /// </summary>
+    TrackerPresetId DefaultRecommendedPreset => TrackerPresetId.FivePoint;
+
+    /// <summary>
+    ///     Mark as true for diagnostic/tap sources (e.g. RawDevicesTap)
+    ///     that cannot be calibrated as standalone FBT sensors
+    /// </summary>
+    bool IsReadOnlySource => false;
+
+    /// <summary>
+    ///     Optional native fusion capability exposed by this device
+    /// </summary>
+    IFusionHandler FusionHandler => null;
+
+    /// <summary>
+    ///     Optional custom calibration steps provider
+    /// </summary>
+    ICalibrationProvider CalibrationProvider => null;
+}
+
+// Device discovery mode,
+// see ITrackingDeviceProvider
+public enum DeviceDiscoveryMode
+{
+    /// <summary>
+    ///     The host persists (PluginId, Serial) pairs and calls
+    ///     CreateDeviceAsync(savedSerial) on startup
+    /// </summary>
+    StaticOrManual,
+
+    /// <summary>
+    ///     The provider manages its Devices collection itself
+    ///     (e.g. Tracking Relay, hot-plug USB hubs, OpenVR RawDevicesTap)
+    /// </summary>
+    DynamicHub
+}
+
+/// <summary>
+///     Stable identity of a configured device instance. DeviceKey
+///     ("PluginId::Serial") is the host-side lookup key used for
+///     calibrations, joint bindings, and settings records.
+/// </summary>
+public record DeviceIdentity(
+    string PluginId,
+    string Serial,
+    string HardwareSerial,
+    string DeviceFamilyId,
+    string VariantId)
+{
+    /// <summary> Stable lookup key of this device instance </summary>
+    public string DeviceKey => $"{PluginId}::{Serial}";
+}
+
+/// <summary>
+///     Tracking plugin export. Every tracking plugin exports this
+///     interface via MEF ([Export(typeof(ITrackingDeviceProvider))]).
+///     Single-device plugins inherit from SingleDeviceProvider&lt;TDevice&gt;.
+/// </summary>
+public interface ITrackingDeviceProvider
+{
+    /// <summary> How devices of this provider are discovered </summary>
+    DeviceDiscoveryMode DiscoveryMode { get; }
+
+    /// <summary>
+    ///     Devices currently exposed by this provider.
+    ///     The host marshals CollectionChanged to the UI thread.
+    /// </summary>
+    ObservableCollection<ITrackingDevice> Devices { get; }
+
+    /// <summary> Optional provider-level settings UI root / MUST BE OF TYPE Avalonia.Controls.Control </summary>
+    object ProviderSettingsRoot { get; }
+
+    /// <summary> Whether this provider can manage more than one device at once </summary>
+    bool SupportsMultipleDevices { get; }
+
+    /// <summary>
+    ///     This is called after the app loads the plugin
+    /// </summary>
+    Task OnLoad();
+
+    /// <summary>
+    ///     Create (or return the already existing) device for a saved serial.
+    ///     Called for StaticOrManual providers on startup, and whenever the
+    ///     user adds a device. Returns null if the device is unavailable.
+    /// </summary>
+    Task<ITrackingDevice> CreateDeviceAsync(string savedSerial = null, CancellationToken ct = default);
+
+    /// <summary>
+    ///     Remove a previously created device.
+    ///     Only meaningful for providers that support multiple devices.
+    /// </summary>
+    Task RemoveDeviceAsync(ITrackingDevice device, CancellationToken ct = default);
+
+    /// <summary>
+    ///     This is called when the provider is closed / unloaded
+    /// </summary>
+    Task Shutdown();
+}
+
+/// <summary>
+///     Base class for plugins exposing exactly one device instance.
+///     The instance is created on OnLoad and returned from
+///     CreateDeviceAsync for every configured serial.
+/// </summary>
+public abstract class SingleDeviceProvider<TDevice> : ITrackingDeviceProvider
+    where TDevice : class, ITrackingDevice
+{
+    /// <summary> The single device instance owned by this provider </summary>
+    protected TDevice Instance { get; private set; }
+
+    public DeviceDiscoveryMode DiscoveryMode => DeviceDiscoveryMode.StaticOrManual;
+
+    public ObservableCollection<ITrackingDevice> Devices { get; } = [];
+
+    public virtual object ProviderSettingsRoot => null;
+
+    public virtual bool SupportsMultipleDevices => false;
+
+    /// <summary> Create the device instance owned by this provider </summary>
+    protected abstract TDevice CreateInstance();
+
+    public virtual async Task OnLoad()
+    {
+        Instance = CreateInstance();
+        await Instance.OnLoad();
+        Devices.Add(Instance);
+    }
+
+    public Task<ITrackingDevice> CreateDeviceAsync(string savedSerial = null, CancellationToken ct = default)
+        => Task.FromResult<ITrackingDevice>(Instance);
+
+    public Task RemoveDeviceAsync(ITrackingDevice device, CancellationToken ct = default)
+        => Task.CompletedTask;
+
+    public virtual Task Shutdown() => Instance?.Shutdown() ?? Task.CompletedTask;
 }
 
 /// <summary>
@@ -329,8 +576,40 @@ public interface IServiceEndpoint
     /// <summary>
     ///     Process a key input event sent by a device, that was assigned and found
     /// </summary>
-    Task ProcessKeyInput(IKeyInputAction action, object? data,
+    Task ProcessKeyInput(IKeyInputAction action, object data,
         TrackerType? receiver, CancellationToken? token = null);
+}
+
+/// <summary>
+///     Data of the plugin info bar shown in the main window.
+///     Passing null to IAmethystHost.SetPluginInfoBar dismisses it.
+/// </summary>
+public record InfoBarData(
+    string Title,
+    string Message = null,
+    PluginInfoBarSeverity Severity = PluginInfoBarSeverity.Informational,
+    string ButtonLabel = null,
+    Action ButtonClick = null,
+    bool Closable = true);
+
+/// <summary>
+///     Severity of the plugin info bar, see InfoBarData.
+///     (Named distinctly from FluentAvalonia's InfoBarSeverity to avoid
+///     collisions in plugin sources importing both namespaces.)
+/// </summary>
+public enum PluginInfoBarSeverity
+{
+    /// <summary> Neutral, informational message </summary>
+    Informational,
+
+    /// <summary> Success confirmation </summary>
+    Success,
+
+    /// <summary> Warning, non-fatal </summary>
+    Warning,
+
+    /// <summary> Error, needs user attention </summary>
+    Error
 }
 
 /// <summary>
@@ -393,29 +672,41 @@ public interface IAmethystHost
     IPathHelper PathHelper { get; }
 
     /// <summary>
-    ///     Get the hook joint pose (typically Head, fallback to .First())
-    ///     of the currently selected base tracking device (no overrides!)
+    ///     Get the current pose of the joint with the selected role, provided
+    ///     by the device identified with [deviceKey] ("PluginId::Serial").
+    ///     Returns null if the device or joint is unknown or unavailable.
     ///     Mark [calibrated] as [true] to get the calibrated joint pose
-    ///     Note: [AppJointPoses] will always be returned raw and w/o tweaks/offsets
-    ///     /     if need the final ones, please consider writing an IServiceEndpoint
+    ///     Note: poses are always returned raw and w/o tweaks/offsets
+    ///     /     if you need the final ones, please consider writing an IServiceEndpoint
     /// </summary>
-    (Vector3 Position, Quaternion Orientation) GetHookJointPose(bool calibrated = false);
+    (Vector3 Position, Quaternion Orientation)? GetJointPose(string deviceKey, TrackedJointType jointType, bool calibrated = false);
 
     /// <summary>
-    ///     Get the pose of the relative transform origin joint
-    ///     (typically Waist, fallback to .First(), then default)
-    ///     of the currently selected base device (no overrides!)
-    ///     Mark [calibrated] as [true] to get the calibrated pose
-    ///     Note: [AppJointPoses] will always be returned raw and w/o tweaks/offsets
-    ///     /     if need the final ones, please consider writing an IServiceEndpoint
+    ///     Get the current calibration transform of the device
+    ///     identified with [deviceKey] ("PluginId::Serial")
     /// </summary>
-    (Vector3 Position, Quaternion Orientation) GetTransformJointPose(bool calibrated = false);
+    bool TryGetDeviceCalibration(string deviceKey, out DeviceCalibrationTransform transform);
 
     /// <summary>
-    ///     Check if the base tracking device provides a joint with the selected role
-    ///     Note: this only applies to the tracking device set as base, not overrides
+    ///     Show or update the plugin info bar in the main window.
+    ///     Passing null dismisses it; if there's no bar, passing data shows it.
+    ///     Replaces the old reflection hack used for the relay info bar
     /// </summary>
-    bool IsTrackedJointValid(TrackedJointType jointType);
+    void SetPluginInfoBar(InfoBarData data);
+
+    /// <summary>
+    ///     Run the requested commands with elevated (administrator) privileges.
+    ///     The user is asked for confirmation before anything is executed;
+    ///     see Elevation.cs for the request/result records
+    /// </summary>
+    Task<ElevatedCommandResult> RunElevatedAsync(ElevatedCommandRequest request,
+        IProgress<string> logOutput = null, CancellationToken ct = default);
+
+    /// <summary>
+    ///     Get all devices currently added/loaded into Amethyst,
+    ///     with their identities, for plugin inspection if needed
+    /// </summary>
+    IReadOnlyList<(DeviceIdentity Identity, ITrackingDevice Device)> GetActiveDevices();
 
     /// <summary>
     ///     Check if a tracker with the specified role is enabled and active
@@ -487,7 +778,7 @@ public interface IAmethystHost
     /// <param name="data">
     ///     Data to be sent, involved with the action
     /// </param>
-    void ReceiveKeyInput(IKeyInputAction action, object? data);
+    void ReceiveKeyInput(IKeyInputAction action, object data);
 
     /// <summary>
     ///     Check whether a KeyInputAction is used for anything
@@ -526,7 +817,7 @@ public interface IDependencyInstaller
     ///     upon the initialization of your implemented class!
     ///     You may use it ONLY after it's done constructing
     /// </summary>
-    ILocalizationHost? Host { get; set; }
+    ILocalizationHost Host { get; set; }
 
     /// <summary>
     ///     Use this interface to invoke AME localization methods
@@ -573,6 +864,14 @@ public interface IDependencyInstaller
         ///     Warning: The default root is "[plugin_folder_path]/resources/Strings"!
         /// </summary>
         bool SetLocalizationResourcesRoot(string path);
+
+        /// <summary>
+        ///     Run the requested commands with elevated (administrator) privileges.
+        ///     The user is asked for confirmation before anything is executed;
+        ///     see Elevation.cs for the request/result records
+        /// </summary>
+        Task<ElevatedCommandResult> RunElevatedAsync(ElevatedCommandRequest request,
+            IProgress<string> logOutput = null, CancellationToken ct = default);
     }
 }
 
@@ -610,4 +909,16 @@ public interface ICoreSetupData
     ///     point of scanning the core setup data from plugins
     /// </summary>
     Type PluginType { get; }
+
+    /// <summary>
+    ///     Variant metadata of this plugin, if it exposes a device variant.
+    ///     Defaults to null for plugins that do not expose a device variant.
+    /// </summary>
+    IDeviceVariantMetadata Variant => null;
+
+    /// <summary>
+    ///     Optional info dialog shown when this plugin is selected during
+    ///     setup. Defaults to null (no dialog).
+    /// </summary>
+    SetupInfoDialogData InfoDialog => null;
 }

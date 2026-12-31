@@ -75,8 +75,7 @@
     },
     {
       "id": "/ServerStatuses/OpenVRError",
-      "translation": "ERRORE OPENVR INIT (Code {0})\nE_OVRINIT_ERROR\nControllare se SteamVR è eseguito e che il tuo visore VR sia connesso correttamente ad esso, poi clicca 'Ricarica' per riprovare. Inoltre si può riavviare SteamVR e controllare i suoi log.",
-      "translatorComment": "[Refresh] as in the refresh button, /DevicesPage/Buttons/Reconnect @Amethyst, make sure it's the same string!"
+      "translation": "ERRORE OPENVR INIT (Code {0})\nE_OVRINIT_ERROR\nControllare se SteamVR è eseguito e che il tuo visore VR sia connesso correttamente ad esso, poi clicca 'Ricarica' per riprovare. Inoltre si può riavviare SteamVR e controllare i suoi log."
     },
     {
       "id": "/ServerStatuses/OpenVRElevatedError",
@@ -105,6 +104,14 @@
     {
       "id": "/ServerStatuses/ServerFailure",
       "translation": "ERRORE SERVER FATALE (Code {0})\nE_FATAL_SERVER_FAILURE\nRiavviare, controllare i log e considerare se scriverci su Discord."
+    },
+    {
+      "id": "/ServerStatuses/NeedsEmulation",
+      "translation": "DRIVER NON REGISTRATO (Codice {0})\nE_DRIVER_UNREGISTERED\nIl driver SteamVR di Amethyst non è registrato (oppure è ancora attivo un driver precedente). Registra nuovamente il driver e riavvia SteamVR."
+    },
+    {
+      "id": "/ServerStatuses/EmulationEnabled",
+      "translation": "FUNZIONALITÀ DRIVER LIMITATE (Codice {0})\nW_HOOKS_INACTIVE\nI tracker full-body continuano a funzionare normalmente, ma la sostituzione di visore/controller e Tracking Handoff non sono attualmente disponibili."
     },
     {
       "id": "/CrashHandler/ReRegister/DriverNotFound",
@@ -228,19 +235,51 @@
     },
     {
       "id": "/ServerStatuses/-110/Title",
-      "translation": "Il driver OpenVR registrato non supporta l'emulaizone."
+      "translation": "Il driver SteamVR non è registrato"
     },
     {
       "id": "/ServerStatuses/-111/Title",
-      "translation": "Il driver OpenVR registrato ha l'emulazione dispositivo e input abilitate."
+      "translation": "Sostituzione visore e controller non disponibile"
     },
     {
       "id": "/ServerStatuses/-110/Content",
-      "translation": "Ri-registra l'entry del driver dalle impostazioni del servizio di SteamVR su Amethyst"
+      "translation": "Registra il driver SteamVR di Amethyst e riavvia SteamVR per abilitare i tracker full-body, l'emulazione e Tracking Handoff."
     },
     {
       "id": "/ServerStatuses/-111/Content",
-      "translation": "Ri-registra l'entry del driver dalle impostazioni del servizio di SteamVR su Amethyst"
+      "translation": "I tracker virtuali full-body continuano a funzionare normalmente, ma la sostituzione di visore/controller e Tracking Handoff sono attualmente inattivi."
+    },
+    {
+      "id": "/SettingsPage/Buttons/EnableNullDriver",
+      "translation": "Attiva driver Null (senza visore)"
+    },
+    {
+      "id": "/SettingsPage/Buttons/DisableNullDriver",
+      "translation": "Disattiva driver Null"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/Content",
+      "translation": "Il driver 'null' integrato di SteamVR crea un display virtuale così che SteamVR, i tracker FBT e l'emulazione possano funzionare senza un visore fisico.\n\nVerrà effettuato il backup dei tuoi valori attuali di steamvr.vrsettings e verranno impostati:\n• driver_null.enable = true\n• steamvr.activateMultipleDrivers = true\n• steamvr.forcedDriver = \"null\"\n\nRicorda di disattivare il driver Null prima di utilizzare un vero visore VR."
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/PrimaryButton",
+      "translation": "Attiva driver Null"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/SecondaryButton",
+      "translation": "Annulla"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/Content",
+      "translation": "Ripristinare i valori salvati di steamvr.vrsettings e disattivare il driver Null di SteamVR?"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/PrimaryButton",
+      "translation": "Disattiva e riavvia SteamVR"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/SecondaryButton",
+      "translation": "Annulla"
     },
     {
       "id": "/Settings/Toggles/Standable",

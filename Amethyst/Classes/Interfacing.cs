@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using System.Web;
+using Amethyst.Contract;
+using Amethyst.Models;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -41,13 +43,13 @@ public static class Interfacing
         UpdateFound = false,
         UpdatingNow = false;
 
-    // Position helpers for devices -> GUID, Pose
-    public static readonly SortedDictionary<string, (Vector3 Position, Quaternion Orientation)>
-        DeviceHookJointPosition = new(); // This one applies to both
-
-    public static readonly SortedDictionary<string, (Vector3 Position, Quaternion Orientation)>
-        // For automatic calibration
-        DeviceRelativeTransformOrigin = new(); // This one applies to both
+    // Position helpers for devices -> DeviceKey ("PluginId::Serial"), JointRole, Pose.
+    // Filled by the update loop (Main.UpdateTrackingDevices) each frame for every
+    // used (base + override) device, and read by IAmethystHost.GetJointPose.
+    // Plugins may query this from their own Update() call, which runs inside
+    // the update loop's lock: reading this snapshot is lock-free by design.
+    public static readonly SortedDictionary<string, SortedDictionary<TrackedJointType, (Vector3 Position, Quaternion Orientation)>>
+        DeviceJointPoses = new();
 
     // Current page string
     public static string CurrentPageTag = "general";
@@ -91,13 +93,13 @@ public static class Interfacing
     // Amethyst language resource trees
     private static LocalisationFileJson _localResources = new(), _englishResources = new();
 
-    // Flip defines for the base device - iteration persistent
-    public static bool BaseFlip = false; // Assume non flipped
-
-    // Flip defines for the override device - iteration persistent
-    public static bool OverrideFlip = false; // Assume non flipped
+    // Flip state of the primary device, mirrored from the engine's
+    // flip decision - iteration persistent
+    public static bool PrimaryFlip = false; // Assume non flipped
 
     public static bool IsServiceEndpointPresent => ServiceEndpointStatusCode == 0;
+
+    public static bool IsRelaySenderMode => AppData.Settings.IsRelaySenderMode;
 
     public static AppSettingsReadEventHandler AppSettingsRead { get; set; } = (_, _) => { };
 
@@ -155,21 +157,6 @@ public static class Interfacing
             await Task.Delay(1000); // Wait for the crash handler to be activated
         }).Wait();
 
-        try
-        {
-            if (AppPlugins.ServiceEndpointsList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var relay))
-            {
-                Logger.Info("Telling connected tracking clients to shut down... (Amethyst Tracking Relay)");
-                var requestShutdownProperty = relay.Service.GetType().GetProperty("RequestShutdown");
-                if (requestShutdownProperty is not null && requestShutdownProperty.CanRead)
-                    ((Action<string, bool, CancellationToken>)requestShutdownProperty.GetValue(relay.Service))?.Invoke(message, true, default);
-            }
-        }
-        catch (Exception e)
-        {
-            Logger.Warn(e);
-        }
-
         Environment.Exit(0); // Exit
     }
 
@@ -223,27 +210,23 @@ public static class Interfacing
         IsExitingNow = true;
         Logger.Info("AppWindow.Closing handler called, starting the shutdown routine...");
 
+        // Hide the main window immediately if it is still visible
+        try
+        {
+            if (Shared.Main.Window is { IsVisible: true } win)
+                Dispatcher.UIThread.Post(win.Hide);
+        }
+        catch (Exception)
+        {
+            // ignored
+        }
+
         // Mark trackers as inactive
         AppTrackersInitialized = false;
 
         // Wait a moment & exit
         Logger.Info($"Shutdown actions completed, disconnecting devices and exiting in {sleepMillis}ms...");
         await Task.Delay(sleepMillis); // Sleep a bit for a proper server disconnect
-
-        try
-        {
-            if (AppPlugins.ServiceEndpointsList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var relay))
-            {
-                Logger.Info("Telling connected tracking clients to shut down... (Amethyst Tracking Relay)");
-                var requestShutdownProperty = relay.Service.GetType().GetProperty("RequestShutdown");
-                if (requestShutdownProperty is not null && requestShutdownProperty.CanRead)
-                    ((Action<string, bool, CancellationToken>)requestShutdownProperty.GetValue(relay.Service))?.Invoke("Server shutting down", false, default);
-            }
-        }
-        catch (Exception e)
-        {
-            Logger.Warn(e);
-        }
 
         try
         {
@@ -272,6 +255,17 @@ public static class Interfacing
 
         try
         {
+            // Stop the tracking runtime and wait for its loop thread to
+            // exit before tearing the devices it may still be polling down
+            await AppTrackingRuntime.App.StopAsync(TimeSpan.FromSeconds(3));
+        }
+        catch (Exception)
+        {
+            // ignored
+        }
+
+        try
+        {
             // Disconnect all loaded devices
             await AppPlugins.TrackingDevicesList.Values
                 .ToList().ForEachAsync(async device => await device.Shutdown());
@@ -297,12 +291,12 @@ public static class Interfacing
             List<bool> spawned = [];
 
             // Try 3 times (cause why not)
-            if (AppData.Settings.TrackersVector.Count(x => x.IsActive) > 0)
+            if (AppData.Settings.Trackers.Count(x => x.IsActive) > 0)
                 for (var i = 0; i < 3; i++)
                 {
                     // Update tracker statuses in the server
                     spawned.AddRange((await AppPlugins.CurrentServiceEndpoint.SetTrackerStates(
-                            AppData.Settings.TrackersVector.Where(x => x.IsActive).Select(x => x.GetTrackerBase())))
+                            AppData.Settings.Trackers.Where(x => x.IsActive).Select(x => x.GetTrackerBase())))
                         ?.Select(x => x.Success) ?? [false]); // Check if the request was actually okay
                     await Task.Delay(15);
                 }
@@ -376,6 +370,9 @@ public static class Interfacing
 
     public static async void ServiceEndpointSetup()
     {
+        // Keep the active endpoint's RawDevicesTap DynamicHub synchronized
+        AppPlugins.SyncEndpointRawDevicesTap();
+
         // Refresh the server driver status
         if (!ServiceEndpointFailure)
         {
@@ -453,7 +450,7 @@ public static class Interfacing
         if (_cachedStringsFolder is not null && Directory.Exists(_cachedStringsFolder))
             return _cachedStringsFolder;
 
-        var stringsFolder = Path.Join(AppDirectoryName, "Strings");
+        var stringsFolder = StringsDirectory;
         if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
             try
             {
@@ -530,9 +527,7 @@ public static class Interfacing
         {
             Logger.Info($"Searching for language resources with key \"{languageKey}\"...");
 
-            var resourcePath = Path.Join(
-                AppDirectoryName, "Strings", languageKey + ".json");
-
+            var resourcePath = Path.Join(StringsDirectory, languageKey + ".json");
             if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
                 try
                 {
@@ -560,9 +555,7 @@ public static class Interfacing
                 Logger.Warn("Could not load language resources at " +
                             $"\"{resourcePath}\", falling back to 'en' (en.json)!");
 
-                resourcePath = Path.Join(
-                    ProgramLocation.DirectoryName,
-                    "Strings", "en.json");
+                resourcePath = Path.Join(StringsDirectory, "en.json");
             }
 
             // If failed again, just give up
@@ -590,6 +583,10 @@ public static class Interfacing
         }
     }
 
+    public static string ProjectDirectory => Assembly.GetExecutingAssembly()
+        .GetCustomAttributes<AssemblyMetadataAttribute>()
+        .FirstOrDefault(a => a.Key == "ProjectDirectory")?.Value;
+
     public static string AppDirectoryName
     {
         get
@@ -598,10 +595,7 @@ public static class Interfacing
             {
                 var location = Directory.GetParent(Assembly.GetExecutingAssembly().Location)!.FullName;
                 if (!Debugger.IsAttached && !Design.IsDesignMode) return location;
-
-                var results = Directory.GetParent(location)!.Parent!.Parent!;
-                var result = results.FullName.Replace("Amethyst.Desktop", "Amethyst");
-                return Directory.Exists(result) ? result : location;
+                return Directory.Exists(ProjectDirectory) ? ProjectDirectory : location;
             }
             catch (Exception)
             {
@@ -610,7 +604,9 @@ public static class Interfacing
         }
     }
 
-// Get a list of all available languages <code: name>
+    public static string StringsDirectory => Path.Join(AppDirectoryName, "Strings");
+
+    // Get a list of all available languages <code: name>
     public static Dictionary<string, string> GetAvailableResourceLanguages(Action<string> entryProcessor = null)
     {
         var stringsFolder = ResolveStringsFolder();
@@ -638,9 +634,7 @@ public static class Interfacing
         {
             Logger.Info("Searching for shared (English) language resources...");
 
-            var resourcePath = Path.Join(
-                AppDirectoryName, "Strings", "en.json");
-
+            var resourcePath = Path.Join(StringsDirectory, "en.json");
             if (!Design.IsDesignMode && File.Exists(GetAppDataFilePath("Localization.json")))
                 try
                 {

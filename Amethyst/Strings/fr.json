@@ -262,6 +262,10 @@
       "translation": "Forcer l'aperçu"
     },
     {
+      "id": "/GeneralPage/Captions/Preview/FusedOutput",
+      "translation": "Amethyst (sortie)"
+    },
+    {
       "id": "/GeneralPage/Captions/Preview/NoDashboard",
       "translation": "Le tableau de bord est fermé"
     },
@@ -392,6 +396,10 @@
     {
       "id": "/SettingsPage/Captions/Filters/Position",
       "translation": "Filtres de position:"
+    },
+    {
+      "id": "/SettingsPage/Captions/JointSource",
+      "translation": "Source d'articulation :"
     },
     {
       "id": "/SettingsPage/Captions/SkeletonFlip",
@@ -646,6 +654,26 @@
       "translation": "À propos de la configuration des trackers"
     },
     {
+      "id": "/DevicesPage/Buttons/AddDevice",
+      "translation": "Ajouter un appareil"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Cancel",
+      "translation": "Annuler"
+    },
+    {
+      "id": "/DevicesPage/Buttons/CombineDevices",
+      "translation": "Combiner / fusionner des appareils"
+    },
+    {
+      "id": "/DevicesPage/Buttons/ConfigurePresets",
+      "translation": "Configurer les préréglages"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Confirm",
+      "translation": "Confirmer"
+    },
+    {
       "id": "/DevicesPage/Buttons/Deselect/ToolTip",
       "translation": "Désélectionner cet appareil va\nretirer son rôle de substitut."
     },
@@ -656,6 +684,34 @@
     {
       "id": "/DevicesPage/Buttons/Disconnect",
       "translation": "Déconnecter"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove",
+      "translation": "Supprimer l'appareil"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove/ToolTip",
+      "translation": "Cliquez à nouveau pour supprimer cet appareil"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Title",
+      "translation": "Supprimer {0} ?"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Body",
+      "translation": "La suppression de cet appareil l'éteindra et le déconnectera. Tous les trackers, fusions ou règles de relais qui l'utilisent repasseront en mode Automatique."
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Confirm",
+      "translation": "Supprimer"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Cancel",
+      "translation": "Annuler"
+    },
+    {
+      "id": "/DevicesPage/Warnings/NoJoints",
+      "translation": "Cet appareil n'expose actuellement aucune articulation suivie. Les trackers en mode Automatique ne recevront aucune pose tant qu'il ne signalera pas d'articulations ou qu'un autre appareil ne sera pas ajouté."
     },
     {
       "id": "/DevicesPage/Buttons/JoinDiscord",
@@ -694,8 +750,32 @@
       "translation": "Définir comme substitut."
     },
     {
+      "id": "/DevicesPage/Buttons/SetupWizard",
+      "translation": "Assistant de configuration / firmware"
+    },
+    {
+      "id": "/DevicesPage/Buttons/SwitchVariant",
+      "translation": "Changer de variante"
+    },
+    {
+      "id": "/DevicesPage/Buttons/TrackerSettings",
+      "translation": "Paramètres du tracker"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Unbind",
+      "translation": "Dissocier"
+    },
+    {
       "id": "/DevicesPage/Buttons/ViewDocs",
       "translation": "Voir les docs"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoBindings",
+      "translation": "Aucun tracker n'utilise encore cet appareil"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoDevices",
+      "translation": "Ajoutez un appareil pour commencer le suivi"
     },
     {
       "id": "/DevicesPage/Placeholders/Joints/Disabled/PlaceholderText",
@@ -704,6 +784,14 @@
     {
       "id": "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText",
       "translation": "Aucun substitut"
+    },
+    {
+      "id": "/DevicesPage/Titles/ActiveBindings",
+      "translation": "Associations actives"
+    },
+    {
+      "id": "/DevicesPage/Titles/AddDevice",
+      "translation": "Ajouter un appareil"
     },
     {
       "id": "/DevicesPage/Titles/Check/Orientation",
@@ -758,6 +846,10 @@
       "translation": "Trackers pour les pieds et la taille"
     },
     {
+      "id": "/DevicesPage/Titles/NoDevices",
+      "translation": "Aucun appareil configuré"
+    },
+    {
       "id": "/DevicesPage/Titles/NoOverrides",
       "translation": "Aucun substitut"
     },
@@ -786,12 +878,16 @@
       "translation": "Définir en tant qu'appareil de tracking:"
     },
     {
-      "id": "/DevicesPage/Badges/Devices/Base",
-      "translation": "Base"
+      "id": "/DevicesPage/Titles/SwitchVariant",
+      "translation": "Changer de variante"
     },
     {
-      "id": "/DevicesPage/Badges/Devices/Override",
-      "translation": "Override"
+      "id": "/DevicesPage/Badges/Devices/Disabled",
+      "translation": "Désactivé"
+    },
+    {
+      "id": "/DevicesPage/Badges/Devices/Explicit",
+      "translation": "Explicite"
     },
     {
       "id": "/DevicesPage/Badges/Devices/Error",
@@ -886,6 +982,14 @@
       "translation": "This plugin doesn't seem to be valid for some reason...."
     },
     {
+      "id": "/DevicesPage/Devices/Manager/Labels/Contract",
+      "translation": "Ce plugin utilise une version de contrat trop ancienne, veuillez demander à son développeur de le mettre à jour..."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Messages/MissingLibrary",
+      "translation": "L'analyse des dépendances de {0} a montré qu'il n'a pas pu être chargé en raison d'une ou plusieurs dépendances manquantes : {1}."
+    },
+    {
       "id": "/DevicesPage/Devices/Manager/Buttons/Update",
       "translation": "Update and relaunch"
     },
@@ -952,6 +1056,10 @@
     {
       "id": "/InfoPage/Credits/Translators/Title",
       "translation": "Traducteurs:"
+    },
+    {
+      "id": "/InfoPage/Credits/Special/Title",
+      "translation": "Remerciements particuliers :"
     },
     {
       "id": "/InfoPage/Telemetry/Header",
@@ -1110,18 +1218,6 @@
       "translation": "Pied gauche"
     },
     {
-      "id": "/SharedStrings/Joints/Enum/10",
-      "translation": "Poitrine"
-    },
-    {
-      "id": "/SharedStrings/Joints/Enum/11",
-      "translation": "Caméra"
-    },
-    {
-      "id": "/SharedStrings/Joints/Enum/12",
-      "translation": "Clavier"
-    },
-    {
       "id": "/SharedStrings/Joints/Enum/2",
       "translation": "Pied droit"
     },
@@ -1154,6 +1250,30 @@
       "translation": "Taille"
     },
     {
+      "id": "/SharedStrings/Joints/Enum/10",
+      "translation": "Poitrine"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/11",
+      "translation": "Caméra"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/12",
+      "translation": "Clavier"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/13",
+      "translation": "Tête"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/14",
+      "translation": "Main gauche"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/15",
+      "translation": "Main droite"
+    },
+    {
       "id": "/SharedStrings/Joints/Pairs/1",
       "translation": "Feet Trackers"
     },
@@ -1176,6 +1296,22 @@
     {
       "id": "/SharedStrings/Joints/NotSupported/Tooltip",
       "translation": "Trackers with this role aren't supported by {0}"
+    },
+    {
+      "id": "/SharedStrings/Source/Auto",
+      "translation": "Automatique ({0})"
+    },
+    {
+      "id": "/SharedStrings/Source/PositionOnly",
+      "translation": "{0} (position)"
+    },
+    {
+      "id": "/SharedStrings/Source/OrientationOnly",
+      "translation": "{0} (orientation)"
+    },
+    {
+      "id": "/SharedStrings/Source/Both",
+      "translation": "{0} (position), {1} (orientation)"
     },
     {
       "id": "/SharedStrings/Toasts/AutoSpawnFailed",
@@ -1482,6 +1618,10 @@
       "translation": "Installing {0}..."
     },
     {
+      "id": "/SharedStrings/Plugins/Fix/Contents/FixingPlaceholder",
+      "translation": "Application du correctif pour {0}..."
+    },
+    {
       "id": "/SharedStrings/Plugins/Dep/Contents/ProgressPlaceholder",
       "translation": "{0}%"
     },
@@ -1496,6 +1636,10 @@
     {
       "id": "/SharedStrings/Plugins/Dep/Contents/Success",
       "translation": "{0} installed successfully! Restart Amethyst to load this plugin."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/SuccessReload",
+      "translation": "{0} installé avec succès ! Redémarrez Amethyst pour recharger ce plugin."
     },
     {
       "id": "/SharedStrings/Plugins/Dep/Contents/Failure",
@@ -1850,6 +1994,14 @@
       "translation": "Amethyst took a while to make and get it to where it's at now.\nSo, you better go have fun.\n\n14 of 14"
     },
     {
+      "id": "/NUX/CaptureTip/Title",
+      "translation": "Marre d'attendre ?"
+    },
+    {
+      "id": "/NUX/CaptureTip/Content",
+      "translation": "Amethyst peut désormais capturer automatiquement les positions lorsque vous restez immobile et passer à l'étape suivante tout seul. Essayez donc !"
+    },
+    {
       "id": "/Installer/Views/SetupError/Continue",
       "translation": "Continue with limited setup"
     },
@@ -1984,6 +2136,1158 @@
     {
       "id": "/Installer/Splashes/Ending/ActionMessage",
       "translation": "Start Amethyst"
+    },
+    {
+      "id": "/GeneralPage/Titles/Relay",
+      "translation": "Relais de suivi"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "Cliquez sur les appareils et articulations pris en charge pour développer leurs listes d'actions,\net sélectionnez une action pour voir sa description, la tester ou l'utiliser."
+    },
+    {
+      "id": "/InputActions/Picker/NoImage",
+      "translation": "L'action sélectionnée ne fournit aucune image ni autre paramètre personnalisé.\nAssurez-vous de bien comprendre sa description et comment l'utiliser."
+    },
+    {
+      "id": "/InputActions/Picker/Use",
+      "translation": "Utiliser"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelectionHeader",
+      "translation": "Aucune sélection"
+    },
+    {
+      "id": "/InputActions/Picker/Testing/NoData",
+      "translation": "Aucune donnée"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Hidden",
+      "translation": "Masqué"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Disabled",
+      "translation": "Désactivé"
+    },
+    {
+      "id": "/JointSourcePicker/TrackerTitle",
+      "translation": "Tracker {0}"
+    },
+    {
+      "id": "/JointSourcePicker/NoSelection",
+      "translation": "Sélectionnez un appareil et une articulation pour prévisualiser sa pose,\net utilisez-la pour remplacer la source automatique du tracker."
+    },
+    {
+      "id": "/JointSourcePicker/Devices",
+      "translation": "Appareils"
+    },
+    {
+      "id": "/JointSourcePicker/Joints",
+      "translation": "Articulations"
+    },
+    {
+      "id": "/JointSourcePicker/NoDevices",
+      "translation": "Aucun appareil n'est encore configuré.\nAjoutez-en d'abord un sur la page Appareils."
+    },
+    {
+      "id": "/JointSourcePicker/StateTracked",
+      "translation": "Suivi"
+    },
+    {
+      "id": "/JointSourcePicker/StateNotTracked",
+      "translation": "Non suivi"
+    },
+    {
+      "id": "/JointSourcePicker/Clear",
+      "translation": "Effacer"
+    },
+    {
+      "id": "/JointSourcePicker/Channel",
+      "translation": "Assigner à :"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Both",
+      "translation": "Position et orientation"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Position",
+      "translation": "Position uniquement"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Orientation",
+      "translation": "Orientation uniquement"
+    },
+    {
+      "id": "/JointSourcePicker/LivePosition",
+      "translation": "Position"
+    },
+    {
+      "id": "/JointSourcePicker/LiveOrientation",
+      "translation": "Orientation"
+    },
+    {
+      "id": "/JointSourcePicker/TrackingState",
+      "translation": "État du suivi"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor",
+      "translation": "Ancre relative :"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/None",
+      "translation": "Aucune"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Hmd",
+      "translation": "HMD"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/LeftController",
+      "translation": "Contrôleur gauche"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/RightController",
+      "translation": "Contrôleur droit"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/TrackerRole",
+      "translation": "Autre tracker"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/DeviceJoint",
+      "translation": "Articulation de l'appareil"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Position",
+      "translation": "Position de l'ancre"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Yaw",
+      "translation": "Lacet de l'ancre"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Full",
+      "translation": "Transformation complète de l'ancre"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Replace",
+      "translation": "Remplacer la position du tracker"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Relative",
+      "translation": "Conserver le décalage par rapport à l'ancre"
+    },
+    {
+      "id": "/PresetConfigurator/Title",
+      "translation": "Configurer les préréglages"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Presets",
+      "translation": "Packs de préréglages"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Silhouette",
+      "translation": "Aperçu corporel"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Legend",
+      "translation": "Les nœuds blancs sont activés et alimentés ; les nœuds cerclés de couleur d'accentuation sont couverts par le pack sélectionné. Cliquez sur n'importe quel nœud pris en charge pour changer sa source d'articulation."
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Automatic",
+      "translation": "Alimenté automatiquement par {0}"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/AssignedTo",
+      "translation": "Assigné à {0}"
+    },
+    {
+      "id": "/PresetConfigurator/Badge/Recommended",
+      "translation": "Recommandé"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Apply",
+      "translation": "Appliquer le préréglage"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/KeepExisting",
+      "translation": "Conserver l'existant"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Replace",
+      "translation": "Remplacer"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Fuse",
+      "translation": "Fusionner..."
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Title",
+      "translation": "Certaines articulations sont déjà assignées"
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Caption",
+      "translation": "Le préréglage sélectionné couvre des articulations actuellement alimentées par un autre appareil :"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Name",
+      "translation": "3 points"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Description",
+      "translation": "Taille et deux pieds : la disposition corps complet de base"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Name",
+      "translation": "5 points"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Description",
+      "translation": "3 points plus les deux genoux"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Name",
+      "translation": "7 points"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Description",
+      "translation": "5 points plus les deux coudes"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Name",
+      "translation": "Haut du corps"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Description",
+      "translation": "Taille, torse et deux coudes"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Name",
+      "translation": "Tous les pris en charge"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Description",
+      "translation": "Chaque articulation que cet appareil peut alimenter ({0} trackers)"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Name",
+      "translation": "Taille uniquement"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Description",
+      "translation": "Un seul tracker de taille, ancré au lacet du HMD"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Name",
+      "translation": "Personnalisé"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Description",
+      "translation": "Assignez les articulations manuellement sur l'aperçu corporel ; la disposition actuelle reste inchangée"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Title",
+      "translation": "Émulation de casque active"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Message",
+      "translation": "Utilisez le calibrage pour configurer la correction de transformation de pose si nécessaire"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Title",
+      "translation": "{0} est en cours de lecture"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Message",
+      "translation": "Amethyst utilise les données de suivi d'un enregistrement"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Stop",
+      "translation": "Arrêter"
+    },
+    {
+      "id": "/Recordings/Picker/Options/New",
+      "translation": "Nouvel enregistrement"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewRecording",
+      "translation": "Nouvelle lecture de suivi"
+    },
+    {
+      "id": "/Recordings/Buttons/Play",
+      "translation": "Lire"
+    },
+    {
+      "id": "/Recordings/Buttons/Export",
+      "translation": "Exporter"
+    },
+    {
+      "id": "/Recordings/Buttons/Remove",
+      "translation": "Supprimer"
+    },
+    {
+      "id": "/Recordings/Buttons/Record",
+      "translation": "Enregistrer"
+    },
+    {
+      "id": "/Recordings/Picker/NoSelection",
+      "translation": "Cliquez sur l'un des enregistrements sauvegardés pour le prévisualiser.\nVous pourrez l'ajuster, le lire ou le supprimer définitivement."
+    },
+    {
+      "id": "/Recordings/Title/NoSelection",
+      "translation": "Aucune sélection"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReplayManager",
+      "translation": "Gérer les enregistrements de suivi"
+    },
+    {
+      "id": "/Recordings/Buttons/SettingUp",
+      "translation": "Configuration..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Subs/RotationOnly",
+      "translation": "Rotation uniquement"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Top",
+      "translation": "Le calibrage fonctionne en mode rotation uniquement car Amethyst ne reçoit aucune donnée de position du casque."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Bottom",
+      "translation": "S'il s'agit d'une erreur, veuillez vérifier votre configuration et réessayer."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/Stand",
+      "translation": "Veuillez rester immobile !"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Kinect",
+      "translation": "Regardez vers la Kinect !"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Other",
+      "translation": "Faites face à la direction\nde votre espace de jeu !"
+    },
+    {
+      "id": "/PluginManager/Install",
+      "translation": "Installer "
+    },
+    {
+      "id": "/PluginManager/Fix",
+      "translation": "Réparer "
+    },
+    {
+      "id": "/DeviceConfigurator/Empty",
+      "translation": "Sélectionnez un appareil pour commencer"
+    },
+    {
+      "id": "/DeviceConfigurator/ChangeSelection",
+      "translation": "Changer de sélection"
+    },
+    {
+      "id": "/DeviceConfigurator/Requirements",
+      "translation": "Prérequis"
+    },
+    {
+      "id": "/DeviceConfigurator/Instructions",
+      "translation": "Instructions de configuration"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported",
+      "translation": "Cet appareil n'est pas disponible dans cette version"
+    },
+    {
+      "id": "/DeviceConfigurator/Dependency",
+      "translation": "Nécessite un logiciel supplémentaire pour fonctionner"
+    },
+    {
+      "id": "/DeviceConfigurator/ShowAlternativeVariants",
+      "translation": "Afficher les variantes alternatives (NiTE / personnalisé)"
+    },
+    {
+      "id": "/FusionConfigurator/Title",
+      "translation": "Fusionner des appareils avec {0}"
+    },
+    {
+      "id": "/FusionConfigurator/Badge/Recommended",
+      "translation": "Recommandé"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Sources",
+      "translation": "Appareils sources"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Scope",
+      "translation": "Couverture"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Trackers",
+      "translation": "Trackers"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/DeviceFullSkeleton",
+      "translation": "Squelette complet : le gestionnaire de fusion gère chaque articulation de manière autonome."
+    },
+    {
+      "id": "/FusionConfigurator/Scope/AllSharedTrackers",
+      "translation": "Tous les trackers partagés"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/SpecificJoints",
+      "translation": "Trackers spécifiques"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/Native/Description",
+      "translation": "Fusionner les sources directement dans {0}"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Name",
+      "translation": "Basculement prioritaire"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Description",
+      "translation": "Utiliser l'appareil source uniquement lorsque le principal perd le suivi"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Name",
+      "translation": "Mélange pondéré"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Description",
+      "translation": "Mélanger les sources par poids pour obtenir une pose unique et stable"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Name",
+      "translation": "Complémentaire"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Description",
+      "translation": "Compléter les articulations manquantes depuis un autre appareil, par tracker"
+    },
+    {
+      "id": "/FusionConfigurator/Buttons/Apply",
+      "translation": "Appliquer"
+    },
+    {
+      "id": "/HandoffManager/Title",
+      "translation": "Relais de suivi"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Title",
+      "translation": "Le pilote avec hook n'est pas actif"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Caption",
+      "translation": "Le transfert du suivi vers les contrôleurs nécessite le pilote SteamVR 00Amethyst. Le pilote Amethyst sans hook est actuellement utilisé à la place."
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Button",
+      "translation": "Activer le pilote avec hook (00Amethyst) et redémarrer SteamVR"
+    },
+    {
+      "id": "/HandoffManager/Titles/Devices",
+      "translation": "Appareils"
+    },
+    {
+      "id": "/HandoffManager/Titles/Rules",
+      "translation": "Règles de relais"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBind",
+      "translation": "Relais WMR / contrôleurs"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBindHint",
+      "translation": "Associez les deux contrôleurs au suivi de vos mains en un clic. Vous pouvez affiner chaque règle ci-dessous."
+    },
+    {
+      "id": "/HandoffManager/Devices/NoneDiscovered",
+      "translation": "Aucun appareil accrochable détecté pour le moment"
+    },
+    {
+      "id": "/HandoffManager/States/ActiveHandoff",
+      "translation": "Relais actif"
+    },
+    {
+      "id": "/HandoffManager/States/Recovering",
+      "translation": "Récupération"
+    },
+    {
+      "id": "/HandoffManager/Rules/None",
+      "translation": "Aucune règle de relais pour le moment"
+    },
+    {
+      "id": "/HandoffManager/Rules/Channels",
+      "translation": "Canaux remplacés"
+    },
+    {
+      "id": "/HandoffManager/Rules/NoAuxiliarySource",
+      "translation": "Aucune source auxiliaire"
+    },
+    {
+      "id": "/HandoffManager/Rules/AuxiliarySourceFormat",
+      "translation": "Utilise {0} / {1}"
+    },
+    {
+      "id": "/HandoffManager/Channels/Position",
+      "translation": "Position"
+    },
+    {
+      "id": "/HandoffManager/Channels/Orientation",
+      "translation": "Orientation"
+    },
+    {
+      "id": "/HandoffManager/Channels/Velocity",
+      "translation": "Vitesse"
+    },
+    {
+      "id": "/HandoffManager/Channels/Validity",
+      "translation": "Validité"
+    },
+    {
+      "id": "/HandoffManager/Timing/Title",
+      "translation": "Temporisation et lissage"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeIn",
+      "translation": "Fondu entrant (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeOut",
+      "translation": "Fondu sortant (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/RecoveryHold",
+      "translation": "Maintien de récupération (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/OpticalLossGrace",
+      "translation": "Délai de grâce perte optique (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/HandOffsetEmaTau",
+      "translation": "Lissage du décalage de main (s)"
+    },
+    {
+      "id": "/GuidedSetup/Title",
+      "translation": "Configurer Amethyst"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Back",
+      "translation": "Retour"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Next",
+      "translation": "Suivant"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Finish",
+      "translation": "Terminer"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Cancel",
+      "translation": "Annuler"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Profile",
+      "translation": "Profil"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Device",
+      "translation": "Appareils de suivi"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Service",
+      "translation": "Service de suivi"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Review",
+      "translation": "Résumé"
+    },
+    {
+      "id": "/GuidedSetup/StepProgressSubtitle",
+      "translation": "Étape {0} sur {1} · {2}"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Title",
+      "translation": "Nommez votre profil"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Subtitle",
+      "translation": "Donnez un nom de profil à cette configuration afin de pouvoir basculer facilement entre différentes configurations de suivi par la suite."
+    },
+    {
+      "id": "/GuidedSetup/Profile/InfoBar",
+      "translation": "Les profils conservent des appareils de suivi et des trackers actifs séparés tout en partageant vos calibrages enregistrés."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationEmpty",
+      "translation": "Saisissez un nom de profil pour continuer."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationDuplicate",
+      "translation": "Un profil portant ce nom existe déjà."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationInvalidChars",
+      "translation": "Le nom du profil contient des caractères non valides."
+    },
+    {
+      "id": "/GuidedSetup/Device/Title",
+      "translation": "Appareils de suivi"
+    },
+    {
+      "id": "/GuidedSetup/Device/Subtitle",
+      "translation": "Ajoutez un ou plusieurs appareils de suivi pour ce profil. Vous pouvez combiner plusieurs appareils."
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptyTitle",
+      "translation": "Aucun appareil de suivi ajouté pour le moment"
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptySubtitle",
+      "translation": "Ajoutez au moins un appareil de suivi pour continuer.\nVous pouvez ajouter d'autres appareils à tout moment."
+    },
+    {
+      "id": "/GuidedSetup/Device/AddDevice",
+      "translation": "Ajouter un appareil"
+    },
+    {
+      "id": "/GuidedSetup/Device/AddAnotherDevice",
+      "translation": "Ajouter un autre appareil"
+    },
+    {
+      "id": "/GuidedSetup/Device/ModalTitle",
+      "translation": "Ajouter un appareil"
+    },
+    {
+      "id": "/GuidedSetup/Device/Remove",
+      "translation": "Supprimer"
+    },
+    {
+      "id": "/GuidedSetup/Device/Retry",
+      "translation": "Réessayer"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusReady",
+      "translation": "Prêt"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesInstalled",
+      "translation": "Dépendances installées"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesRequired",
+      "translation": "Dépendances requises"
+    },
+    {
+      "id": "/GuidedSetup/Device/Installing",
+      "translation": "Installation de {0}..."
+    },
+    {
+      "id": "/GuidedSetup/Device/InstallFailed",
+      "translation": "L'installation de {0} a échoué. Vous pouvez réessayer ou choisir un autre appareil."
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaTitle",
+      "translation": "Contrat de licence utilisateur final"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaAccept",
+      "translation": "J'accepte"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaDecline",
+      "translation": "Refuser"
+    },
+    {
+      "id": "/GuidedSetup/Service/Title",
+      "translation": "Choisissez votre service de suivi"
+    },
+    {
+      "id": "/GuidedSetup/Service/Subtitle",
+      "translation": "Sélectionnez où Amethyst doit envoyer vos données de suivi."
+    },
+    {
+      "id": "/GuidedSetup/Service/Selected",
+      "translation": "Sélectionné"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogOk",
+      "translation": "OK"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogCancel",
+      "translation": "Annuler"
+    },
+    {
+      "id": "/GuidedSetup/Review/Title",
+      "translation": "Vérifiez votre configuration"
+    },
+    {
+      "id": "/GuidedSetup/Review/Summary",
+      "translation": "Vérifiez vos choix avant de terminer : Amethyst redémarrera pour les charger."
+    },
+    {
+      "id": "/GuidedSetup/Review/DeviceLabel",
+      "translation": "Appareil de suivi"
+    },
+    {
+      "id": "/GuidedSetup/Review/DevicesLabel",
+      "translation": "Appareils de suivi"
+    },
+    {
+      "id": "/GuidedSetup/Review/ServiceLabel",
+      "translation": "Service de suivi"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileLabel",
+      "translation": "Profil"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileHint",
+      "translation": "Gérez vos profils à tout moment depuis la page Appareils."
+    },
+    {
+      "id": "/GuidedSetup/ProfileLabel",
+      "translation": "Nom du profil"
+    },
+    {
+      "id": "/GuidedSetup/ProfileWatermark",
+      "translation": "Saisissez le nom du profil"
+    },
+    {
+      "id": "/GuidedSetup/ProfileSubtitle",
+      "translation": "Configuration du profil : {0}"
+    },
+    {
+      "id": "/GuidedSetup/Review/FinishHint",
+      "translation": "Terminer enregistre votre choix d'appareil et de service. Vos autres paramètres, calibrages et profils restent intacts."
+    },
+    {
+      "id": "/SetupWizard/Title",
+      "translation": "Assistant de configuration"
+    },
+    {
+      "id": "/SetupWizard/StepLabel",
+      "translation": "Étape {0} sur {1}"
+    },
+    {
+      "id": "/SetupWizard/LogTitle",
+      "translation": "Sortie"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Back",
+      "translation": "Retour"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Next",
+      "translation": "Suivant"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Finish",
+      "translation": "Terminer"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Close",
+      "translation": "Fermer"
+    },
+    {
+      "id": "/SetupWizard/FinishedToast",
+      "translation": "L'assistant de configuration s'est terminé avec succès."
+    },
+    {
+      "id": "/Profiles/Title",
+      "translation": "Profils"
+    },
+    {
+      "id": "/Profiles/Summary/Description",
+      "translation": "Les profils mémorisent quels appareils, trackers, fusions et règles de relais sont activés. Changer de profil ne supprime jamais vos calibrages enregistrés."
+    },
+    {
+      "id": "/Profiles/Active",
+      "translation": "Actif"
+    },
+    {
+      "id": "/Profiles/Default",
+      "translation": "Par défaut"
+    },
+    {
+      "id": "/Profiles/Summary",
+      "translation": "{0} appareils · {1} trackers · {2} fusions · {3} règles de relais"
+    },
+    {
+      "id": "/Profiles/Switch",
+      "translation": "Basculer"
+    },
+    {
+      "id": "/Profiles/Delete",
+      "translation": "Supprimer"
+    },
+    {
+      "id": "/Profiles/NewNameWatermark",
+      "translation": "Nouveau nom de profil"
+    },
+    {
+      "id": "/Profiles/Create",
+      "translation": "Créer à partir de la configuration actuelle"
+    },
+    {
+      "id": "/Profiles/NameEmpty",
+      "translation": "Saisissez d'abord un nom pour le nouveau profil."
+    },
+    {
+      "id": "/Profiles/NameDuplicate",
+      "translation": "Un profil portant ce nom existe déjà."
+    },
+    {
+      "id": "/Profiles/NameInvalidChars",
+      "translation": "Le nom du profil contient des caractères non valides."
+    },
+    {
+      "id": "/Profiles/ReRunSetup",
+      "translation": "Relancer la configuration initiale"
+    },
+    {
+      "id": "/Profiles/ReRunHint",
+      "translation": "Rouvre la configuration guidée sans supprimer vos paramètres."
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Title",
+      "translation": "Relancer la configuration initiale ?"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Body",
+      "translation": "Amethyst redémarrera sur la configuration guidée. Vos paramètres, calibrages et profils restent intacts."
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Confirm",
+      "translation": "Redémarrer et configurer"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Cancel",
+      "translation": "Annuler"
+    },
+    {
+      "id": "/Profiles/SwitchedToast",
+      "translation": "Le profil sélectionné est maintenant actif."
+    },
+    {
+      "id": "/Profiles/NewProfile",
+      "translation": "Nouveau profil"
+    },
+    {
+      "id": "/Profiles/DuplicateCurrent",
+      "translation": "Dupliquer la configuration actuelle en nouveau profil"
+    },
+    {
+      "id": "/Profiles/NoSelection",
+      "translation": "Sélectionnez un profil à gauche pour le consulter ou y basculer."
+    },
+    {
+      "id": "/Profiles/RenameWatermark",
+      "translation": "Nom du profil"
+    },
+    {
+      "id": "/Profiles/DevicesLabel",
+      "translation": "Appareils"
+    },
+    {
+      "id": "/Profiles/TrackersLabel",
+      "translation": "Trackers"
+    },
+    {
+      "id": "/Profiles/FusionsLabel",
+      "translation": "Fusions"
+    },
+    {
+      "id": "/Profiles/HandoffRulesLabel",
+      "translation": "Règles de relais"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Title",
+      "translation": "Créer un nouveau profil ?"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Body",
+      "translation": "Amethyst ouvrira la configuration guidée pour configurer votre nouveau profil. Vos profils et calibrages existants restent intacts."
+    },
+    {
+      "id": "/Diagnostics/Title",
+      "translation": "Diagnostics"
+    },
+    {
+      "id": "/Diagnostics/Refresh",
+      "translation": "Actualiser maintenant"
+    },
+    {
+      "id": "/Diagnostics/NoData",
+      "translation": "Aucune image pour le moment — activez le suivi pour voir les diagnostics du pipeline en direct."
+    },
+    {
+      "id": "/Diagnostics/Age",
+      "translation": "Âge de l'échantillon :"
+    },
+    {
+      "id": "/Diagnostics/Fps",
+      "translation": "Pipeline :"
+    },
+    {
+      "id": "/Diagnostics/Flipped",
+      "translation": "Inversé"
+    },
+    {
+      "id": "/Diagnostics/Titles/Devices",
+      "translation": "Appareils"
+    },
+    {
+      "id": "/Diagnostics/Titles/Trackers",
+      "translation": "Trackers"
+    },
+    {
+      "id": "/Diagnostics/Titles/Handoffs",
+      "translation": "Remplacements de relais"
+    },
+    {
+      "id": "/Diagnostics/Devices/None",
+      "translation": "Aucun appareil ne transmet de données."
+    },
+    {
+      "id": "/Diagnostics/Devices/Preview",
+      "translation": "Aperçu dans le squelette"
+    },
+    {
+      "id": "/Diagnostics/Trackers/None",
+      "translation": "Aucun tracker n'est configuré."
+    },
+    {
+      "id": "/Diagnostics/Handoffs/None",
+      "translation": "Aucun remplacement de relais n'est actif."
+    },
+    {
+      "id": "/Diagnostics/StateTracked",
+      "translation": "Suivi"
+    },
+    {
+      "id": "/Diagnostics/StateInferred",
+      "translation": "Inféré"
+    },
+    {
+      "id": "/Diagnostics/StateNotTracked",
+      "translation": "Non suivi"
+    },
+    {
+      "id": "/Diagnostics/StateNative",
+      "translation": "Natif"
+    },
+    {
+      "id": "/Diagnostics/StateActiveHandoff",
+      "translation": "Relais actif"
+    },
+    {
+      "id": "/Diagnostics/StateRecovering",
+      "translation": "Récupération"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Plugin",
+      "translation": "Routine propre à l'appareil"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin",
+      "translation": "Exécuter la séquence de calibrage fournie par le plugin de cet appareil"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Headers/Plugin",
+      "translation": "Calibrage propre à l'appareil"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Start",
+      "translation": "Appuyez sur Démarrer pour lancer la routine de calibrage propre à l'appareil"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Step",
+      "translation": "Étape {0} sur {1}"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Rejected",
+      "translation": "L'appareil a rejeté cet échantillon, nouvelle capture..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Failed",
+      "translation": "Échec du calibrage : {0}"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Calibration/Capture",
+      "translation": "Capturer"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/StandingHeight",
+      "translation": "Taille debout"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight",
+      "translation": "Tenez-vous droit face à votre capteur. Centre votre espace de jeu et place le sol à Y = 0 en utilisant votre taille debout."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Osc",
+      "translation": "Tenez-vous droit face à votre capteur. Votre taille debout définit le niveau du sol. Ensuite, lancez le calibrage FBT en jeu dans VRChat."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Stand",
+      "translation": "Restez immobile face à votre capteur"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/AlreadyConfigured",
+      "translation": "Une seule instance de cet appareil peut être configurée, et elle l'est déjà. Supprimez l'instance existante pour en ajouter une nouvelle."
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/NotDiscovered",
+      "translation": "Aucun appareil de ce type n'a été détecté. Connectez-en ou activez-en un, puis rouvrez ceci."
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/Dependencies",
+      "translation": "Cet appareil nécessite un logiciel supplémentaire qui n'est pas installé et qui ne peut pas l'être dans cette configuration. Relancez Amethyst avec les droits d'administrateur pour l'installer."
+    },
+    {
+      "id": "/GuidedSetup/DefaultProfileLabel",
+      "translation": "Profil par défaut"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/Link",
+      "translation": "Utiliser ce PC comme émetteur Tracking Relay"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/NeedDevice",
+      "translation": "Ajoutez au moins un périphérique de suivi local avant de passer en mode émetteur Tracking Relay."
+    },
+    {
+      "id": "/Relay/Title",
+      "translation": "Tracking Relay"
+    },
+    {
+      "id": "/Relay/Profile/SidebarSubtitle",
+      "translation": "Envoyer les périphériques locaux via LAN"
+    },
+    {
+      "id": "/Relay/Profile/Description",
+      "translation": "Partagez les périphériques de suivi connectés à ce PC avec une autre instance d'Amethyst sur votre réseau local. SteamVR n'est pas requis sur le PC émetteur."
+    },
+    {
+      "id": "/Relay/Profile/SetupTitle",
+      "translation": "Comment connecter le PC récepteur"
+    },
+    {
+      "id": "/Relay/Profile/SetupSteps",
+      "translation": "1. Passez ce PC sur le profil Tracking Relay.\n2. Sur votre PC VR principal, ouvrez Périphériques -> Ajouter un périphérique -> Tracking Relay.\n3. Choisissez ce PC dans les suggestions d'IP ou saisissez son IP:port."
+    },
+    {
+      "id": "/Relay/Sender/Title",
+      "translation": "Tracking Relay (Émetteur)"
+    },
+    {
+      "id": "/Relay/Sender/DisplayName",
+      "translation": "Nom d'affichage de l'hôte"
+    },
+    {
+      "id": "/Relay/Sender/Port",
+      "translation": "Port (TCP/UDP)"
+    },
+    {
+      "id": "/Relay/Sender/BoundPortFallback",
+      "translation": "Le port {0} est déjà utilisé. Écoute sur le port {1} à la place."
+    },
+    {
+      "id": "/Relay/Sender/ListeningOn",
+      "translation": "Écoute sur 0.0.0.0:{0}"
+    },
+    {
+      "id": "/Relay/Sender/LocalAddresses",
+      "translation": "Adresses réseau locales"
+    },
+    {
+      "id": "/Relay/Sender/Copy",
+      "translation": "Copier"
+    },
+    {
+      "id": "/Relay/Sender/Copied",
+      "translation": "Copié"
+    },
+    {
+      "id": "/Relay/Sender/Discoverable",
+      "translation": "Découvrable sur le réseau local"
+    },
+    {
+      "id": "/Relay/Sender/ForceTcp",
+      "translation": "Forcer le transport TCP"
+    },
+    {
+      "id": "/Relay/Sender/ClientsTitle",
+      "translation": "Récepteurs connectés"
+    },
+    {
+      "id": "/Relay/Sender/NoClients",
+      "translation": "En attente de connexion d'un récepteur..."
+    },
+    {
+      "id": "/Relay/Sender/Kick",
+      "translation": "Déconnecter"
+    },
+    {
+      "id": "/Relay/Sender/SwitchBack",
+      "translation": "Revenir au profil par défaut"
+    },
+    {
+      "id": "/Relay/Sender/ForwardedDevices",
+      "translation": "Périphériques transférés"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointLabel",
+      "translation": "Adresse de l'émetteur (IP ou IP:port)"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointWatermark",
+      "translation": "ex. 192.168.1.42 ou 192.168.1.42:41769"
+    },
+    {
+      "id": "/Relay/Receiver/Connect",
+      "translation": "Connecter et ajouter"
+    },
+    {
+      "id": "/Relay/Receiver/AddAnyway",
+      "translation": "Ajouter quand même"
+    },
+    {
+      "id": "/Relay/Receiver/Connecting",
+      "translation": "Connexion à l'émetteur..."
+    },
+    {
+      "id": "/Relay/Receiver/InvalidAddress",
+      "translation": "Saisissez une adresse IP ou un nom d'hôte valide (avec :port en option)."
+    },
+    {
+      "id": "/Relay/Receiver/ConnectionSettings",
+      "translation": "Connexion Relay"
+    },
+    {
+      "id": "/Relay/Receiver/ApplyReconnect",
+      "translation": "Appliquer et reconnecter"
+    },
+    {
+      "id": "/Relay/Receiver/RemoveHost",
+      "translation": "Supprimer l'hôte Relay"
+    },
+    {
+      "id": "/Relay/Receiver/StatusConnected",
+      "translation": "Connecté"
+    },
+    {
+      "id": "/Relay/Receiver/StatusDisconnected",
+      "translation": "Déconnecté"
+    },
+    {
+      "id": "/Relay/Receiver/HostDevices",
+      "translation": "Périphériques sur cet hôte"
     }
   ]
 }

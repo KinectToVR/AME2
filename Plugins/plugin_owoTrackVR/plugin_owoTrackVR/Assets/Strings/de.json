@@ -72,6 +72,10 @@
     {
       "id": "/Plugins/OWO/Settings/Buttons/Calibration/Down",
       "translation": "Rückwärts kalibrieren"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/ApplyPort",
+      "translation": "Anwenden und neu binden"
     }
   ]
 }

@@ -60,20 +60,5 @@ public static class StorageExtensions
     }
 }
 
-public class InfoBarData
-{
-    public string Title { get; set; }
-    public string Content { get; set; }
-    public string Button { get; set; }
-    public Action Click { get; set; }
-    public bool Closable { get; set; }
-    public bool IsOpen { get; set; }
-
-    public (string Title, string Content, string Button, Action Click, bool Closable)? AsPackedData =>
-        IsOpen ? (Title, Content, Button, Click, Closable) : null;
-
-    public void ClickAction(object sender, object args)
-    {
-        Click();
-    }
-}
+// Replaced by the first-class Amethyst.Contract.InfoBarData record,
+// passed directly to IAmethystHost.SetPluginInfoBar.

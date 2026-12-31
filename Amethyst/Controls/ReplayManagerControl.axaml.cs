@@ -325,7 +325,7 @@ public sealed partial class ReplayManagerControl : Grid, INotifyPropertyChanged
                     var neutralBrush = ResolveThemeBrush("TextFillColorPrimaryBrush");
                     var accentBrush = ResolveThemeBrush("SystemFillColorAttentionBrush");
                     var stability = moveController.Update(AppData.Settings
-                        .TrackersVector.Aggregate(Vector3.Zero, (acc, x) => acc + x.Position));
+                        .Trackers.Aggregate(Vector3.Zero, (acc, x) => acc + x.Position));
 
                     try
                     {

@@ -31,7 +31,8 @@ public sealed partial class LoadAttemptedPluginsView : UserControl
 
     private void Expander_Expanding(object o, CancelRoutedEventArgs cancelRoutedEventArgs)
     {
-        if (!((o as Expander)?.IsLoaded ?? false)) return;
+        if (o is not Expander { IsLoaded: true } exp) return;
+        if (!exp.IsPointerOver && !exp.IsKeyboardFocusWithin) return;
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
     }
 

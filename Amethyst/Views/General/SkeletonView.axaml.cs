@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Amethyst.Classes;
+using Amethyst.Models;
 using Amethyst.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -21,10 +22,36 @@ public partial class SkeletonView : UserControl
     private bool _allowCameraPreviewHandling;
     private DispatcherTimer _drawTimer;
 
+    // Per-frame gate: camera image mapping is only valid while the preview
+    // shows the camera-owning base device's skeleton
+    private bool _cameraMappingAllowed;
+
     private GeneralViewModel Context => DataContext as GeneralViewModel;
 
     private List<Line> BoneLines { get; } = new(24);
     private List<Ellipse> JointPoints { get; } = new(60);
+
+    /// <summary>
+    ///     Bones of the fused-output skeleton: adjacent tracker roles
+    ///     connected so the output resembles a full-body skeleton once
+    ///     the trackers are enabled. A bone is only drawn when both of
+    ///     its roles have a pose this frame.
+    /// </summary>
+    private static readonly (TrackerType From, TrackerType To)[] FusedBones =
+    {
+        (TrackerType.TrackerChest, TrackerType.TrackerHead),
+        (TrackerType.TrackerWaist, TrackerType.TrackerChest),
+        (TrackerType.TrackerChest, TrackerType.TrackerLeftShoulder),
+        (TrackerType.TrackerChest, TrackerType.TrackerRightShoulder),
+        (TrackerType.TrackerLeftShoulder, TrackerType.TrackerLeftElbow),
+        (TrackerType.TrackerRightShoulder, TrackerType.TrackerRightElbow),
+        (TrackerType.TrackerLeftElbow, TrackerType.TrackerLeftHand),
+        (TrackerType.TrackerRightElbow, TrackerType.TrackerRightHand),
+        (TrackerType.TrackerWaist, TrackerType.TrackerLeftKnee),
+        (TrackerType.TrackerWaist, TrackerType.TrackerRightKnee),
+        (TrackerType.TrackerLeftKnee, TrackerType.TrackerLeftFoot),
+        (TrackerType.TrackerRightKnee, TrackerType.TrackerRightFoot)
+    };
 
     public SkeletonView()
     {
@@ -38,7 +65,7 @@ public partial class SkeletonView : UserControl
         {
             _allowCameraPreviewHandling = false;
             _drawTimer?.Stop();
-            AppPlugins.BaseTrackingDevice.IsCameraEnabled = false;
+            AppPlugins.CameraDevice.IsCameraEnabled = false;
         };
     }
 
@@ -72,9 +99,9 @@ public partial class SkeletonView : UserControl
         const double normalDistance = 3;
 
         double normalEllipseStrokeSize = 2, normalEllipseSize = 8;
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
+        if (AppPlugins.CameraDevice.CameraImage is not null)
         {
-            var actualHeight = Math.Max(AppPlugins.BaseTrackingDevice.CameraImage?.Height ?? 0.0, 480.0);
+            var actualHeight = Math.Max(AppPlugins.CameraDevice.CameraImage?.Height ?? 0.0, 480.0);
 
             normalEllipseStrokeSize *= actualHeight / 480.0;
             normalEllipseSize *= actualHeight / 480.0;
@@ -119,9 +146,10 @@ public partial class SkeletonView : UserControl
             sScaleH = matHeight / matHeightDefault;
 
         // Move the ellipse to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+        if (_cameraMappingAllowed &&
+            AppPlugins.CameraDevice.CameraImage is not null &&
             AppData.Settings.CameraPreviewEnabled &&
-            AppPlugins.BaseTrackingDevice.MapCoordinate(joint.Position, out var mapped))
+            AppPlugins.CameraDevice.MapCoordinate(joint.Position, out var mapped))
             ellipse.Margin = new Thickness(
                 mapped.Left - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
                 mapped.Top - (normalEllipseSize + normalEllipseStrokeSize) / 2.0,
@@ -165,8 +193,8 @@ public partial class SkeletonView : UserControl
         const double normalDistance = 3;
 
         double normalLineStrokeSize = 4;
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null)
-            normalLineStrokeSize *= Math.Max(AppPlugins.BaseTrackingDevice.CameraImage?.Height ?? 0.0, 480.0) / 480.0;
+        if (AppPlugins.CameraDevice.CameraImage is not null)
+            normalLineStrokeSize *= Math.Max(AppPlugins.CameraDevice.CameraImage?.Height ?? 0.0, 480.0) / 480.0;
 
         // Compose perspective constants, make it 70%
         var fromMultiply = .7 * (normalDistance /
@@ -186,10 +214,11 @@ public partial class SkeletonView : UserControl
             sScaleH = matHeight / matHeightDefault;
 
         // Move the line to the appropriate point
-        if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+        if (_cameraMappingAllowed &&
+            AppPlugins.CameraDevice.CameraImage is not null &&
             AppData.Settings.CameraPreviewEnabled &&
-            AppPlugins.BaseTrackingDevice.MapCoordinate(fromJoint.Position, out var fromMapped) &&
-            AppPlugins.BaseTrackingDevice.MapCoordinate(toJoint.Position, out var toMapped))
+            AppPlugins.CameraDevice.MapCoordinate(fromJoint.Position, out var fromMapped) &&
+            AppPlugins.CameraDevice.MapCoordinate(toJoint.Position, out var toMapped))
         {
             line.StartPoint = (fromMapped.Left, fromMapped.Top).AsPoint();
             line.EndPoint = (toMapped.Left, toMapped.Top).AsPoint();
@@ -209,6 +238,36 @@ public partial class SkeletonView : UserControl
 
         line.IsVisible = true;
         return true; // All good
+    }
+
+    /// <summary>
+    ///     Look up a VR controller pose from the service endpoint, the same
+    ///     way the tracking engine resolves controller anchors. Returns null
+    ///     when the endpoint doesn't expose the pose.
+    /// </summary>
+    private static TrackedJoint TryGetControllerJoint(TrackerType handRole)
+    {
+        var serial = TypeUtils.TrackerTypeSerialDictionary.GetValueOrDefault(handRole, "");
+        if (string.IsNullOrEmpty(serial)) return null;
+
+        try
+        {
+            var pose = AppPlugins.CurrentServiceEndpoint.GetTrackerPose(serial, false);
+            if (pose is null) return null;
+
+            return new TrackedJoint
+            {
+                Name = pose.Serial,
+                Role = TypeUtils.TrackerTypeJointDictionary[handRole],
+                Position = pose.Position,
+                Orientation = pose.Orientation,
+                TrackingState = pose.TrackingState
+            };
+        }
+        catch (Exception)
+        {
+            return null; // The endpoint may not support pose lookups at all
+        }
     }
 
     private void SkBone(Line line, Ellipse point,
@@ -257,7 +316,7 @@ public partial class SkeletonView : UserControl
         {
             if (Interfacing.IsExitingNow || !_allowCameraPreviewHandling || !IsLoaded) return;
 
-            if (AppPlugins.BaseTrackingDevice.CameraImage is not null &&
+            if (AppPlugins.CameraDevice.CameraImage is not null &&
                 AppData.Settings.CameraPreviewEnabled)
             {
                 CanvasView.InvalidateSurface();
@@ -265,12 +324,43 @@ public partial class SkeletonView : UserControl
             }
 
             var windowActive = Interfacing.IsCurrentWindowActive();
+            var previewWrapper = GeneralViewModel.GetPreviewDevice();
+            var isFusedPreview = GeneralViewModel.IsFusedOutputPreview;
 
-            if (AppPlugins.BaseTrackingDevice.CameraImage is null ||
-                !AppData.Settings.CameraPreviewEnabled)
+            // Update subtle bottom-left refresh rate readout for the currently previewed device/output
+            var snapshot = AppTrackingRuntime.App.Engine.CurrentSnapshot;
+            if (snapshot is not null)
+            {
+                var hz = isFusedPreview
+                    ? (snapshot.DeltaTimeSeconds > 0 ? 1.0 / snapshot.DeltaTimeSeconds : 0.0)
+                    : snapshot.Devices.FirstOrDefault(d => d.DeviceKey == previewWrapper.DeviceKey)?.EstimatedFps ?? 0.0;
+                PreviewRefreshRateLabel.Text = hz > 0.5 ? $"{hz:0} Hz" : string.Empty;
+            }
+            else
+            {
+                PreviewRefreshRateLabel.Text = string.Empty;
+            }
+
+            // Keep the selector in sync when the preview source was changed
+            // from elsewhere (e.g. the diagnostics drawer's per-device button).
+            // Compare by key: the selector entries are rebuilt records, so
+            // reference equality would reassign on every tick.
+            if (DataContext is GeneralViewModel selectorViewModel &&
+                (PreviewDeviceSelector.SelectedItem as SkeletonPreviewDevice)?.Key
+                != GeneralViewModel.GetEffectivePreviewDeviceKey())
+                PreviewDeviceSelector.SelectedItem = selectorViewModel.SelectedPreviewDevice;
+
+            // The camera image (and its coordinate mapping) belongs to the
+            // camera-capable device: it's only shown while previewing that
+            // device's skeleton
+            var cameraAllowed = !isFusedPreview && previewWrapper == AppPlugins.CameraDevice &&
+                                AppPlugins.CameraDevice.CameraImage is not null &&
+                                AppData.Settings.CameraPreviewEnabled;
+
+            if (!cameraAllowed)
             {
                 // If no image, keep the Canvas at its default size
-                if (AppPlugins.BaseTrackingDevice.Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV2")
+                if (previewWrapper.Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV2")
                 {
                     SkeletonDrawingCanvas.Width = 1920;
                     SkeletonDrawingCanvas.Height = 1080;
@@ -296,13 +386,13 @@ public partial class SkeletonView : UserControl
                 // Show/hide the camera preview if it's the only thing active
                 if (AppPlugins.CurrentServiceEndpoint.IsAmethystVisible && windowActive)
                 {
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) =
+                    (CanvasGrid.Opacity, AppPlugins.CameraDevice.IsCameraEnabled) =
                         (AppData.Settings.CameraPreviewEnabled ? 1 : 0, AppData.Settings.CameraPreviewEnabled);
-                    AppPlugins.BaseTrackingDevice.IsCameraEnabled = AppData.Settings.CameraPreviewEnabled;
+                    AppPlugins.CameraDevice.IsCameraEnabled = AppData.Settings.CameraPreviewEnabled;
                 }
                 else
                 {
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
+                    (CanvasGrid.Opacity, AppPlugins.CameraDevice.IsCameraEnabled) = (0, false);
                 }
 
                 return; // Nothing more to do anyway
@@ -318,7 +408,7 @@ public partial class SkeletonView : UserControl
                     (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
                     (NoSkeletonNotice.Opacity, OutOfFocusNotice.Opacity) = (0, 0);
                     (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity) = (1, 0);
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
+                    (CanvasGrid.Opacity, AppPlugins.CameraDevice.IsCameraEnabled) = (0, false);
                     return; // Nothing more to do anyway
                 }
 
@@ -329,13 +419,18 @@ public partial class SkeletonView : UserControl
                     (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
                     (NoSkeletonNotice.Opacity, OutOfFocusNotice.Opacity) = (0, 1);
                     (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity) = (0, 0);
-                    (CanvasGrid.Opacity, AppPlugins.BaseTrackingDevice.IsCameraEnabled) = (0, false);
+                    (CanvasGrid.Opacity, AppPlugins.CameraDevice.IsCameraEnabled) = (0, false);
                     return; // Nothing more to do anyway
                 }
             }
 
-            // Finally handle everything
-            AppPlugins.BaseTrackingDevice.IsCameraEnabled = AppData.Settings.CameraPreviewEnabled;
+            // Finally handle everything. The preview draws either one
+            // device's raw skeleton, or the fused output (the trackers'
+            // engine-side poses). Camera mapping is only valid for the
+            // camera device's skeleton; the camera image itself stays on.
+            _cameraMappingAllowed = !isFusedPreview && previewWrapper == AppPlugins.CameraDevice;
+
+            AppPlugins.CameraDevice.IsCameraEnabled = AppData.Settings.CameraPreviewEnabled;
 
             // Else hide the notices
             (DashboardClosedNotice.Opacity, PreviewDisabledNotice.Opacity,
@@ -343,7 +438,7 @@ public partial class SkeletonView : UserControl
             CanvasGrid.Opacity = AppData.Settings.CameraPreviewEnabled ? 1 : 0;
 
             // Detect mismatch
-            if (AppPlugins.BaseTrackingDevice.CameraImage is { } bmp)
+            if (AppPlugins.CameraDevice.CameraImage is { } bmp)
                 if ((int)CanvasView.Width != bmp.Width ||
                     (int)CanvasView.Height != bmp.Height)
                 {
@@ -351,20 +446,118 @@ public partial class SkeletonView : UserControl
                     CanvasView.Height = bmp.Height;
                 }
 
-            var trackingDevice = AppPlugins.BaseTrackingDevice;
-            var joints = trackingDevice.TrackedJoints
-                .Where(x => AppData.Settings.TrackingDeviceGuid is not
+            // Amethyst (output): always draw every active tracker's output pose
+            // (live engine pose when initialized, or direct source joint preview before connecting).
+            if (isFusedPreview)
+            {
+                // Clear visibilities
+                BoneLines.ForEach(x => x.IsVisible = false);
+                JointPoints.ForEach(x => x.IsVisible = false);
+
+                // This frame's output joints, by tracker role
+                var outputJoints = new Dictionary<TrackerType, TrackedJoint>();
+                var fusedJointIndex = 0;
+                foreach (var tracker in AppData.Settings.Trackers.Where(x => x.IsActive))
+                {
+                    TrackedJoint outputJoint = null;
+                    if (Interfacing.AppTrackersInitialized)
+                    {
+                        outputJoint = tracker.GetTrackedJoint();
+                    }
+                    else
+                    {
+                        var src = tracker.PositionSource ?? tracker.OrientationSource;
+                        var srcDevice = src is not null
+                            ? AppPlugins.GetDeviceByKeyOrGuid(src.DeviceKey)
+                            : AppPlugins.PrimaryDevice;
+                        if (srcDevice is { TrackedJoints.Count: > 0 })
+                        {
+                            var targetRole = src?.JointRole ??
+                                             TypeUtils.TrackerTypeJointDictionary.GetValueOrDefault(
+                                                 tracker.Role, TrackedJointType.JointManual);
+                            outputJoint = src?.ManualJointIndex is { } idx && idx >= 0 && idx < srcDevice.TrackedJoints.Count
+                                ? srcDevice.TrackedJoints[idx]
+                                : srcDevice.TrackedJoints.FirstOrDefault(j => j.Role == targetRole);
+                        }
+                    }
+
+                    if (outputJoint is null) continue;
+                    outputJoints[tracker.Role] = outputJoint;
+
+                    if (JointPoints.Count <= fusedJointIndex) break;
+                    SkPoint(JointPoints[fusedJointIndex++], outputJoint,
+                        tracker.ExplicitSourcePair);
+                }
+
+                if (outputJoints.Count == 0)
+                {
+                    (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
+                    NoSkeletonNotice.Opacity = 1.0;
+                    return;
+                }
+
+                // Show the UI
+                (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (1, 1);
+                NoSkeletonNotice.Opacity = 0;
+
+                // Extra, non-tracker joints: the HMD when known, and the
+                // controllers when known and not already covered by an
+                // active hand tracker of the same side
+                var extraJoints = new List<TrackedJoint>();
+
+                if (!outputJoints.ContainsKey(TrackerType.TrackerHead) &&
+                    AppPlugins.CurrentServiceEndpoint.HeadsetPose is { } hmdPose)
+                {
+                    var hmdJoint = new TrackedJoint
+                    {
+                        Name = "HMD",
+                        Role = TrackedJointType.JointHead,
+                        Position = hmdPose.Position,
+                        Orientation = hmdPose.Orientation,
+                        TrackingState = TrackedJointState.StateTracked
+                    };
+                    outputJoints[TrackerType.TrackerHead] = hmdJoint;
+                    extraJoints.Add(hmdJoint);
+                }
+
+                foreach (var handRole in new[]
+                             { TrackerType.TrackerLeftHand, TrackerType.TrackerRightHand })
+                {
+                    if (outputJoints.ContainsKey(handRole)) continue; // Tracker covers it
+
+                    var controllerJoint = TryGetControllerJoint(handRole);
+                    if (controllerJoint is null) continue;
+
+                    outputJoints[handRole] = controllerJoint;
+                    extraJoints.Add(controllerJoint);
+                }
+
+                // Draw the HMD / controller points
+                foreach (var extraJoint in extraJoints)
+                {
+                    if (JointPoints.Count <= fusedJointIndex) break; // Too much, oof!
+                    SkPoint(JointPoints[fusedJointIndex++], extraJoint, (false, false));
+                }
+
+                // Connect the output into a skeleton: each bone is drawn
+                // only when both of its roles have a pose this frame
+                var fusedBoneIndex = 0;
+                foreach (var (fromRole, toRole) in FusedBones)
+                {
+                    if (BoneLines.Count <= fusedBoneIndex) break; // Too much, oof!
+                    outputJoints.TryGetValue(fromRole, out var fromJoint);
+                    outputJoints.TryGetValue(toRole, out var toJoint);
+                    SkLine(BoneLines[fusedBoneIndex++], fromJoint, toJoint);
+                }
+                return; // Nothing more to do anyway
+            }
+
+            var joints = previewWrapper.TrackedJoints
+                .Where(x => previewWrapper.Guid is not
                                 "K2VRTEAM-AME2-APII-DVCE-CARAMLAMTHST" ||
                             x.TrackingState is not TrackedJointState.StateNotTracked).ToList();
 
-            //if (AppData.Settings.TrackingDeviceGuid is "K2VRTEAM-AME2-APII-DVCE-CARAMLAMTHST" &&
-            //    joints.Any(x => x.Role is TrackedJointType.JointSpineShoulder))
-            //{
-            //    var waistPose = joints.First(x => x.Role is TrackedJointType.JointSpineShoulder).Position;
-            //    joints.ForEach(x => x.Position = (x.Position - waistPose) with { Z = 3.0f });
-            //}
-
-            if (!trackingDevice.IsSkeletonTracked)
+            if (!previewWrapper.IsSkeletonTracked)
             {
                 // Hide the UI, only show that viewing is disabled
                 (SkeletonDrawingCanvas.Opacity, TrackingStateLabelsPanel.Opacity) = (0, 0);
@@ -451,40 +644,41 @@ public partial class SkeletonView : UserControl
             SkBone(BoneLines[23], JointPoints[23], ref joints,
                 TrackedJointType.JointFootRight, TrackedJointType.JointFootTipRight);
 
+            // Tracker-managed joints, marked by their explicit sources
             // Waist
             SkPoint(JointPoints[24], joints.FirstOrDefault(x =>
                     x.Role == TrackedJointType.JointSpineWaist, null),
-                AppData.Settings.TrackersVector[0].IsOverriddenPair);
+                AppData.Settings.Trackers[0].ExplicitSourcePair);
 
             // Left Foot
             SkPoint(JointPoints[25], joints.FirstOrDefault(x =>
                     x.Role == TrackedJointType.JointFootLeft, null),
-                AppData.Settings.TrackersVector[1].IsOverriddenPair);
+                AppData.Settings.Trackers[1].ExplicitSourcePair);
 
             // Right Foot
             SkPoint(JointPoints[26], joints.FirstOrDefault(x =>
                     x.Role == TrackedJointType.JointFootRight, null),
-                AppData.Settings.TrackersVector[2].IsOverriddenPair);
+                AppData.Settings.Trackers[2].ExplicitSourcePair);
 
             // Left Elbow
             SkPoint(JointPoints[27], joints.FirstOrDefault(x =>
                     x.Role == TrackedJointType.JointElbowLeft, null),
-                AppData.Settings.TrackersVector[3].IsOverriddenPair);
+                AppData.Settings.Trackers[3].ExplicitSourcePair);
 
             // Right Elbow
             SkPoint(JointPoints[28], joints.FirstOrDefault(x =>
                     x.Role == TrackedJointType.JointElbowRight, null),
-                AppData.Settings.TrackersVector[4].IsOverriddenPair);
+                AppData.Settings.Trackers[4].ExplicitSourcePair);
 
             // Left Knee
             SkPoint(JointPoints[29], joints.FirstOrDefault(x =>
                     x.Role == TrackedJointType.JointKneeLeft, null),
-                AppData.Settings.TrackersVector[5].IsOverriddenPair);
+                AppData.Settings.Trackers[5].ExplicitSourcePair);
 
             // Right Knee
             SkPoint(JointPoints[30], joints.FirstOrDefault(x =>
                     x.Role == TrackedJointType.JointKneeRight, null),
-                AppData.Settings.TrackersVector[6].IsOverriddenPair);
+                AppData.Settings.Trackers[6].ExplicitSourcePair);
 
             // The rest
             var jointPointIndex = 31;
@@ -504,7 +698,7 @@ public partial class SkeletonView : UserControl
         // Don't even care if we're not set up yet
         if (!Shared.General.GeneralTabSetupFinished) return;
 
-        AppPlugins.BaseTrackingDevice.IsCameraEnabled = CameraToggleButton.IsChecked ?? false;
+        AppPlugins.CameraDevice.IsCameraEnabled = CameraToggleButton.IsChecked ?? false;
         AppData.Settings.CameraPreviewEnabled = CameraToggleButton.IsChecked ?? false;
         AppData.Settings.SaveSettings();
 
@@ -519,15 +713,15 @@ public partial class SkeletonView : UserControl
         var canvas = e.Surface.Canvas;
         canvas.Clear(SKColors.Black);
 
-        if (AppPlugins.BaseTrackingDevice.CameraImage is null ||
-            AppPlugins.BaseTrackingDevice.CameraImage.Width == 0 ||
-            AppPlugins.BaseTrackingDevice.CameraImage.Height == 0 ||
+        if (AppPlugins.CameraDevice.CameraImage is null ||
+            AppPlugins.CameraDevice.CameraImage.Width == 0 ||
+            AppPlugins.CameraDevice.CameraImage.Height == 0 ||
             !AppData.Settings.CameraPreviewEnabled)
             return;
 
         try
         {
-            canvas.DrawBitmap(AppPlugins.BaseTrackingDevice.CameraImage, 0, 0, new SKPaint());
+            canvas.DrawBitmap(AppPlugins.CameraDevice.CameraImage, 0, 0, new SKPaint());
         }
         catch (Exception)
         {

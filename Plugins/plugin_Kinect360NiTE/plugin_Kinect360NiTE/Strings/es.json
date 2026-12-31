@@ -1,57 +1,217 @@
 {
-  "language": "es",
-  "messages": [
-    {
-      "id": "/Plugins/KinectOne/Statuses/Success",
-      "translation": "¡Listo!\nS_OK\n¡Todo correcto!"
-    },
-    {
-      "id": "/Plugins/KinectOne/Statuses/NotAvailable",
-      "translation": "¡Sensor no disponible!\nE_NOTAVAILABLE\nComprueba que el Kinect One está conectado a un USB 3.0 de tu PC y a la fuente de alimentación."
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Downloading/WiX",
-      "translation": "Downloading WiX Toolset..."
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Extraction",
-      "translation": "Toolset extraction failed! Exception: {0}"
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Installation",
-      "translation": "Toolset installation failed! Exception: {0}"
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Downloading/Runtime",
-      "translation": "Downloading Kinect for Xbox One Runtime..."
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Exceptions/Runtime/Installation",
-      "translation": "Runtime installation failed! Exception: {0}"
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Unpacking",
-      "translation": "Unpacking {0}..."
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Installing",
-      "translation": "Installing {0}..."
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Exceptions/Other",
-      "translation": "Exception: {0}"
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Dark/Error/Timeout",
-      "translation": "Failed to execute dark.exe in the allocated time!"
-    },
-    {
-      "id": "/Plugins/KinectOne/Stages/Dark/Error/Result",
-      "translation": "Dark.exe exited with error code: {0}"
-    },
-    {
-      "id": "/Plugins/KinectOne/Dependencies/Runtime/Name",
-      "translation": "Kinect for Xbox One Runtime"
-    }
-  ]
+    "language": "es",
+    "messages": [
+        {
+            "id": "/Plugins/KinectOne/Statuses/Success",
+            "translation": "¡Listo!\nS_OK\n¡Todo correcto!"
+        },
+        {
+            "id": "/Plugins/KinectOne/Statuses/NotAvailable",
+            "translation": "¡Sensor no disponible!\nE_NOTAVAILABLE\nComprueba que el Kinect One está conectado a un USB 3.0 de tu PC y a la fuente de alimentación."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Downloading/WiX",
+            "translation": "Downloading WiX Toolset..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Extraction",
+            "translation": "Toolset extraction failed! Exception: {0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Installation",
+            "translation": "Toolset installation failed! Exception: {0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Downloading/Runtime",
+            "translation": "Downloading Kinect for Xbox One Runtime..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/Runtime/Installation",
+            "translation": "Runtime installation failed! Exception: {0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Unpacking",
+            "translation": "Unpacking {0}..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Installing",
+            "translation": "Installing {0}..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/Other",
+            "translation": "Exception: {0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Dark/Error/Timeout",
+            "translation": "Failed to execute dark.exe in the allocated time!"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Dark/Error/Result",
+            "translation": "Dark.exe exited with error code: {0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Dependencies/Runtime/Name",
+            "translation": "Kinect for Xbox One Runtime"
+        },
+        {
+            "id": "/JointsEnum/JointHead",
+            "translation": "Cabeza"
+        },
+        {
+            "id": "/JointsEnum/JointNeck",
+            "translation": "Cuello"
+        },
+        {
+            "id": "/JointsEnum/JointSpineShoulder",
+            "translation": "Espina (Hombros)"
+        },
+        {
+            "id": "/JointsEnum/JointShoulderLeft",
+            "translation": "Hombro Izquierdo"
+        },
+        {
+            "id": "/JointsEnum/JointElbowLeft",
+            "translation": "Codo Izquierdo"
+        },
+        {
+            "id": "/JointsEnum/JointWristLeft",
+            "translation": "Muñeca Izquierda"
+        },
+        {
+            "id": "/JointsEnum/JointHandLeft",
+            "translation": "Mano Izquierda"
+        },
+        {
+            "id": "/JointsEnum/JointHandTipLeft",
+            "translation": "Punta de la Mano Izquierda"
+        },
+        {
+            "id": "/JointsEnum/JointThumbLeft",
+            "translation": "Pulgar Izquierdo"
+        },
+        {
+            "id": "/JointsEnum/JointShoulderRight",
+            "translation": "Hombro Derecho"
+        },
+        {
+            "id": "/JointsEnum/JointElbowRight",
+            "translation": "Codo Derecho"
+        },
+        {
+            "id": "/JointsEnum/JointWristRight",
+            "translation": "Muñeca Derecha"
+        },
+        {
+            "id": "/JointsEnum/JointHandRight",
+            "translation": "Mano Derecha"
+        },
+        {
+            "id": "/JointsEnum/JointHandTipRight",
+            "translation": "Punta de la Mano Derecha"
+        },
+        {
+            "id": "/JointsEnum/JointThumbRight",
+            "translation": "Pulgar Derecho"
+        },
+        {
+            "id": "/JointsEnum/JointSpineMiddle",
+            "translation": "Espina (Medio)"
+        },
+        {
+            "id": "/JointsEnum/JointSpineWaist",
+            "translation": "Cintura"
+        },
+        {
+            "id": "/JointsEnum/JointHipLeft",
+            "translation": "Cadera Izquierda"
+        },
+        {
+            "id": "/JointsEnum/JointKneeLeft",
+            "translation": "Rodilla Izquierda"
+        },
+        {
+            "id": "/JointsEnum/JointFootLeft",
+            "translation": "Pie Izquierdo"
+        },
+        {
+            "id": "/JointsEnum/JointFootTipLeft",
+            "translation": "Punta del Pie Izquierdo"
+        },
+        {
+            "id": "/JointsEnum/JointHipRight",
+            "translation": "Cadera Derecha"
+        },
+        {
+            "id": "/JointsEnum/JointKneeRight",
+            "translation": "Rodilla Derecha"
+        },
+        {
+            "id": "/JointsEnum/JointFootRight",
+            "translation": "Pie Derecho"
+        },
+        {
+            "id": "/JointsEnum/JointFootTipRight",
+            "translation": "Punta del Pie Derecho"
+        },
+        {
+            "id": "/JointsEnum/JointManual",
+            "translation": "Manual"
+        },
+        {
+            "id": "/InputActions/Names/PauseLeft",
+            "translation": "Pausa Izquierda"
+        },
+        {
+            "id": "/InputActions/Names/PointLeft",
+            "translation": "Punto Izquierdo"
+        },
+        {
+            "id": "/InputActions/Names/GrabLeft",
+            "translation": "Agarre izquierdo"
+        },
+        {
+            "id": "/InputActions/Names/PauseRight",
+            "translation": "Pausa Derecha"
+        },
+        {
+            "id": "/InputActions/Names/PointRight",
+            "translation": "Punto Derecho"
+        },
+        {
+            "id": "/InputActions/Names/GrabRight",
+            "translation": "Agarre derecho"
+        },
+        {
+            "id": "/InputActions/Descriptions/PauseLeft",
+            "translation": "Gesto de pausa con la mano izquierda"
+        },
+        {
+            "id": "/InputActions/Descriptions/PointLeft",
+            "translation": "Gesto de señalar con la mano izquierda"
+        },
+        {
+            "id": "/InputActions/Descriptions/GrabLeft",
+            "translation": "Gesto de agarre con la mano izquierda"
+        },
+        {
+            "id": "/InputActions/Descriptions/PauseRight",
+            "translation": "Gesto de pausa con la mano derecha"
+        },
+        {
+            "id": "/InputActions/Descriptions/PointRight",
+            "translation": "Gesto de señalar con la mano derecha"
+        },
+        {
+            "id": "/InputActions/Descriptions/GrabRight",
+            "translation": "Gesto de agarre con la mano derecha"
+        },
+        {
+            "id": "/Plugins/KinectOne/Fixes/Microphone/Name",
+            "translation": "Micrófono de Kinect"
+        },
+        {
+            "id": "/Plugins/KinectOne/Fixes/NotReady/Prompt/MustEnableKinectMicrophone",
+            "translation": "¡El micrófono de Kinect está desactivado! Por favor, actívalo en la configuración del sistema, ya que es necesario para que el SDK de Kinect for Windows funcione correctamente."
+        }
+    ]
 }

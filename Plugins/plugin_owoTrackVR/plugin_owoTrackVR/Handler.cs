@@ -15,28 +15,53 @@ namespace plugin_OwoTrack;
 
 internal static class Discovery
 {
-    public static int DataPort { get; set; }
+    private static readonly object SyncRoot = new();
+    private static readonly HashSet<int> RegisteredPorts = [];
+    private static int _primaryPort = 6969;
     private static int InfoPort => 35903;
 
     private static UdpClient Client { get; set; }
-    private static bool IsRunning { get; set; } = true;
+    private static bool IsRunning { get; set; }
     public static IAmethystHost Host { get; set; }
 
-    public static bool Restart(int dataPort, IAmethystHost host)
+    public static bool RegisterPort(int dataPort, IAmethystHost host)
     {
-        DataPort = dataPort;
-        Host = host;
+        lock (SyncRoot)
+        {
+            RegisteredPorts.Add(dataPort);
+            _primaryPort = dataPort;
+            Host = host ?? Host;
 
-        Stop();
-        var result = Start();
+            if (IsRunning && Client is not null)
+                return true;
 
-        if (!result)
-            Host?.Log("Failed to restart discovery service.");
+            StopLocked();
+            var result = StartLocked();
 
-        return result;
+            if (!result)
+                Host?.Log("Failed to start discovery service.");
+
+            return result;
+        }
     }
 
-    private static bool Start()
+    public static void UnregisterPort(int dataPort)
+    {
+        lock (SyncRoot)
+        {
+            RegisteredPorts.Remove(dataPort);
+            if (RegisteredPorts.Count == 0)
+            {
+                StopLocked();
+            }
+            else if (_primaryPort == dataPort)
+            {
+                _primaryPort = RegisteredPorts.Min();
+            }
+        }
+    }
+
+    private static bool StartLocked()
     {
         try
         {
@@ -56,6 +81,10 @@ internal static class Discovery
                         Host?.Log($"Socket exception: {ex.Message}");
                         break;
                     }
+                    catch (ObjectDisposedException)
+                    {
+                        break;
+                    }
                     catch (Exception ex)
                     {
                         Host?.Log($"Unexpected exception: {ex.Message}");
@@ -68,7 +97,7 @@ internal static class Discovery
         catch (Exception ex)
         {
             Host?.Log($"Error starting discovery: {ex.Message}");
-            Stop();
+            StopLocked();
         }
 
         return false;
@@ -76,22 +105,38 @@ internal static class Discovery
 
     private static async Task<bool> ReceiveDiscoveryMessage()
     {
-        if (Client.Available is 0)
+        var client = Client;
+        if (client is null || client.Available is 0)
             return false;
 
         var remoteEp = new IPEndPoint(IPAddress.Any, 0);
-        var response = Client.Receive(ref remoteEp);
+        var response = client.Receive(ref remoteEp);
         var received = Encoding.UTF8.GetString(response);
 
         if (received.TrimEnd('\0', '\r', '\n') != "DISCOVERY") return true;
 
-        var sendBytes = Encoding.UTF8.GetBytes($"{DataPort}:Default\n");
-        await Client.SendAsync(sendBytes, sendBytes.Length, remoteEp);
+        int replyPort;
+        lock (SyncRoot)
+        {
+            replyPort = _primaryPort;
+        }
+
+        var sendBytes = Encoding.UTF8.GetBytes($"{replyPort}:Default\n");
+        await client.SendAsync(sendBytes, sendBytes.Length, remoteEp);
 
         return true;
     }
 
     public static void Stop()
+    {
+        lock (SyncRoot)
+        {
+            RegisteredPorts.Clear();
+            StopLocked();
+        }
+    }
+
+    private static void StopLocked()
     {
         try
         {
@@ -118,19 +163,28 @@ internal class Handler(IAmethystHost host)
         Ok = 0
     }
 
-    public int Port { get; init; } = 6969;
+    public int Port { get; set; } = 6969;
     public IAmethystHost Host { get; set; } = host;
     private DeviceServer Server { get; set; }
-    public List<string> Addresses { get; private set; }
+    public List<string> Addresses { get; private set; } = ["127.0.0.1"];
 
     public uint ConnectionRetries { get; set; }
     public bool IsInitialized { get; set; }
     public ConnectionStatus Status { get; set; } = ConnectionStatus.NotStarted;
     public bool CalibratingForward { get; set; }
     public bool CalibratingDown { get; set; }
-    public Quaternion GlobalRotation { get; set; }
-    public Quaternion LocalRotation { get; set; }
+    public Quaternion GlobalRotation { get; set; } = Quaternion.Identity;
+    public Quaternion LocalRotation { get; set; } = Quaternion.Identity;
     public EventHandler<string> StatusChanged { get; set; }
+
+    /// <summary>
+    ///     Latest raw IMU orientation rotated into Amethyst's coordinate frame
+    ///     before applying GlobalRotation / LocalRotation.
+    /// </summary>
+    public Quaternion RawRemoteOrientation =>
+        Server is null
+            ? Quaternion.Identity
+            : Quaternion.CreateFromAxisAngle(new Vector3(1, 0, 0), -MathF.PI / 2f) * Server.Orientation;
 
     public Handler Next()
     {
@@ -214,18 +268,17 @@ internal class Handler(IAmethystHost host)
 
     public ConnectionStatus Initialize()
     {
-        // Optionally initialize the server
-        // (Warning: this can be done only once)
-        if (Status is ConnectionStatus.NotStarted)
+        if (Status is ConnectionStatus.NotStarted or ConnectionStatus.InitFailed or ConnectionStatus.PortsTaken)
             try
             {
+                Server?.Stop();
                 Server = new DeviceServer(Host)
                 {
                     Port = Port
                 };
 
-                if (!Discovery.Restart(Port, Host))
-                    Host.Log("Failed to start discovery service.");
+                if (!Discovery.RegisterPort(Port, Host))
+                    Host?.Log($"Failed to register port {Port} with discovery service.");
 
                 if (!Server.StartListening())
                     return Status = ConnectionStatus.PortsTaken;
@@ -236,6 +289,7 @@ internal class Handler(IAmethystHost host)
             {
                 Host?.Log("Failed to set up the handler!");
                 Host?.Log(ex);
+                return Status = ConnectionStatus.InitFailed;
             }
 
         if (Status is ConnectionStatus.InitFailed
@@ -251,50 +305,51 @@ internal class Handler(IAmethystHost host)
     public void Shutdown()
     {
         IsInitialized = false;
+        CalibratingForward = false;
+        CalibratingDown = false;
+
+        Server?.Stop();
+        Server = null;
+
+        Discovery.UnregisterPort(Port);
+        Status = ConnectionStatus.NotStarted;
     }
 
-    public (Vector3 Position, Quaternion Orientation) CalculatePose(
-        (Vector3 Position, Quaternion Orientation, float Yaw) headsetPose,
-        Vector3 globalOffset, Vector3 deviceOffset, Vector3 trackerOffset)
+    /// <summary>
+    ///     Compute the pure calibrated IMU orientation around the local origin.
+    ///     Position is intentionally omitted so Amethyst's RelativeAnchorConfig
+    ///     positions this tracker relative to the HMD or another sensor joint.
+    /// </summary>
+    public Quaternion CalculateOrientation(Quaternion? referenceHmdOrientation = null, float? referenceHmdYaw = null)
     {
         if (!IsInitialized || Status is not ConnectionStatus.Ok || Server is null)
-            return (Vector3.Zero, Quaternion.Identity);
+            return Quaternion.Identity;
 
-        /* Prepare for the position calculations */
-
-        (Vector3 Position, Quaternion Orientation) pose = (headsetPose.Position, Quaternion.Identity);
-        var offsetBasis = new Basis(headsetPose.Orientation);
-
-        var remoteQuaternion = Quaternion.CreateFromAxisAngle(
-            new Vector3(1, 0, 0), -MathF.PI / 2f) * Server.Orientation;
+        var remoteQuaternion = RawRemoteOrientation;
 
         if (CalibratingForward)
-        {
-            GlobalRotation = Quaternion.CreateFromYawPitchRoll(
-                remoteQuaternion.GetYaw() - offsetBasis.Quaternion.GetYaw(new Vector3(0, 0, -1)), 0, 0); // YXZ
-
-            globalOffset = Vector3.Normalize(offsetBasis.XForm(new Vector3(
-                0, 0, -1)) * new Vector3(1, 0, 1)) + new Vector3(0, 0.2f, 0);
-
-            deviceOffset = Vector3.Zero;
-            trackerOffset = Vector3.Zero;
-        }
+            GlobalRotation = ComputeForwardCalibration(remoteQuaternion, referenceHmdOrientation ?? Quaternion.Identity);
 
         remoteQuaternion = GlobalRotation * remoteQuaternion;
 
         if (CalibratingDown)
-            LocalRotation = Quaternion.Inverse(remoteQuaternion) * Quaternion
-                .CreateFromAxisAngle(new Vector3(0, 1, 0), -headsetPose.Yaw);
+            LocalRotation = ComputeDownCalibration(remoteQuaternion, referenceHmdYaw ?? 0f);
 
         remoteQuaternion *= LocalRotation;
-        pose.Orientation = remoteQuaternion;
+        return Quaternion.Normalize(remoteQuaternion);
+    }
 
-        var finalBasis = new Basis(remoteQuaternion);
-        pose.Position.X += globalOffset.X + offsetBasis.XForm(deviceOffset).X + finalBasis.XForm(trackerOffset).X;
-        pose.Position.Y += globalOffset.Y + offsetBasis.XForm(deviceOffset).Y + finalBasis.XForm(trackerOffset).Y;
-        pose.Position.Z += globalOffset.Z + offsetBasis.XForm(deviceOffset).Z + finalBasis.XForm(trackerOffset).Z;
+    public static Quaternion ComputeForwardCalibration(Quaternion rawRemoteOrientation, Quaternion hmdOrientation)
+    {
+        var offsetBasis = new Basis(hmdOrientation == Quaternion.Zero ? Quaternion.Identity : hmdOrientation);
+        return Quaternion.CreateFromYawPitchRoll(
+            rawRemoteOrientation.GetYaw() - offsetBasis.Quaternion.GetYaw(new Vector3(0, 0, -1)), 0, 0);
+    }
 
-        return pose;
+    public static Quaternion ComputeDownCalibration(Quaternion globalRotatedOrientation, float hmdYaw)
+    {
+        return Quaternion.Inverse(globalRotatedOrientation) *
+               Quaternion.CreateFromAxisAngle(new Vector3(0, 1, 0), -hmdYaw);
     }
 }
 
@@ -438,6 +493,22 @@ internal class DeviceServer(IAmethystHost host)
         }
 
         return false;
+    }
+
+    public void Stop()
+    {
+        try
+        {
+            _isConnectionAlive = false;
+            _isDataAvailable = false;
+            Socket?.Close();
+            Socket?.Dispose();
+            Socket = null;
+        }
+        catch (Exception ex)
+        {
+            Host?.Log($"Error stopping socket on port {Port}: {ex.Message}");
+        }
     }
 
     private void FlushBuffer()

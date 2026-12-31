@@ -1,0 +1,293 @@
+{
+  "language": "zh",
+  "messages": [
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/Index",
+      "translation": "B、握持键和扳机键"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/Oculus",
+      "translation": "X、握持键和扳机键"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/VIVE",
+      "translation": "触控板、握持键和扳机键"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/WMR",
+      "translation": "菜单键、握持键和扳机键"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Footer",
+      "translation": "此按键绑定可在 SteamVR 输入设置中更改。"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Header",
+      "translation": "你也可以在 VR 中切换追踪器冻结！\n按下左手控制器上的 {0}。"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReManifest",
+      "translation": "重新安装 SteamVR 清单"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReRegister",
+      "translation": "重新注册 SteamVR 驱动条目"
+    },
+    {
+      "id": "/SettingsPage/ReManifest/Error/NotFound",
+      "translation": "无法安装 Amethyst VR 清单。\n它真的在这里吗……？"
+    },
+    {
+      "id": "/SettingsPage/ReManifest/Error/Other",
+      "translation": "无法安装 Amethyst VR 清单。\n请检查 SteamVR 日志并考虑向我们反馈。"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/Index",
+      "translation": "B、握持键和扳机键"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/Oculus",
+      "translation": "A、握持键和扳机键"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/VIVE",
+      "translation": "触控板、握持键和扳机键"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/WMR",
+      "translation": "菜单键、握持键和扳机键"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Footer",
+      "translation": "此按键绑定可在 SteamVR 输入设置中更改。"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Header",
+      "translation": "你也可以在 VR 中切换骨骼翻转！\n按下右手控制器上的 {0}。"
+    },
+    {
+      "id": "/ServerStatuses/WTF",
+      "translation": "无法检查状态 (ᗜˬᗜ)\nE_WTF\n出了非常严重的问题。"
+    },
+    {
+      "id": "/ServerStatuses/Success",
+      "translation": "成功！(代码 {0})\nI_OK\n一切正常！"
+    },
+    {
+      "id": "/ServerStatuses/OpenVRError",
+      "translation": "OPENVR 初始化错误 (代码 {0})\nE_OVRINIT_ERROR\n请检查 SteamVR 是否正在运行，以及你的 VR 头显是否正确连接，然后点击“刷新”重试。此外，你可以重启 SteamVR 并查看其日志。"
+    },
+    {
+      "id": "/ServerStatuses/OpenVRElevatedError",
+      "translation": "OPENVR 权限过高 (代码 {0})\nE_VRSERVER_RUNAS\n如果 SteamVR 以管理员权限运行，Amethyst 将无法与 OpenVR API 通信，请以普通权限启动它。你也可以以管理员身份运行 Amethyst 来消除此错误。"
+    },
+    {
+      "id": "/ServerStatuses/AmethystElevatedError",
+      "translation": "AMETHYST 权限过高 (代码 {0})\nE_AMETHYST_RUNAS\nAmethyst 正以管理员权限运行，请以普通权限启动它。以管理员权限运行时，Amethyst 无法与 OpenVR API 通信。"
+    },
+    {
+      "id": "/ServerStatuses/IVRInputError",
+      "translation": "OPENVR 操作错误 (代码 {0})\nE_IVRINPUT_ERROR\n请检查 SteamVR 是否正常运行，以及你的 VR 控制器是否已连接。此外，你可以重启 SteamVR 并查看其日志。"
+    },
+    {
+      "id": "/ServerStatuses/ConnectionError",
+      "translation": "服务器连接错误 (代码 {0})\nE_CONNECTION_ERROR\n请检查 SteamVR 附加组件（不是覆盖层）并启用 Amethyst。你也可以尝试在 Amethyst 的 SteamVR 服务设置中重新注册驱动条目。"
+    },
+    {
+      "id": "/ServerStatuses/RPCChannelFailure",
+      "translation": "RPC 通道失败 (代码 {0})\nE_RPC_CHAN_FAILURE\n无法连接到 RPC 通道，因为它为空。请重启、检查日志并在 Discord 上联系我们。"
+    },
+    {
+      "id": "/ServerStatuses/Exception",
+      "translation": "检查时发生异常 (代码 {0})\nE_EXCEPTION_WHILE_CHECKING\n启动 RPC 服务器时发生异常：{1}"
+    },
+    {
+      "id": "/ServerStatuses/ServerFailure",
+      "translation": "严重服务器故障 (代码 {0})\nE_FATAL_SERVER_FAILURE\n请重启、检查日志并在 Discord 上联系我们。"
+    },
+    {
+      "id": "/ServerStatuses/NeedsEmulation",
+      "translation": "驱动未注册 (代码 {0})\nE_DRIVER_UNREGISTERED\nAmethyst SteamVR 驱动尚未注册（或旧版驱动仍在生效）。请重新注册驱动并重启 SteamVR。"
+    },
+    {
+      "id": "/ServerStatuses/EmulationEnabled",
+      "translation": "驱动功能受限 (代码 {0})\nW_HOOKS_INACTIVE\n全身追踪器仍可正常工作，但头显/控制器覆盖和 Tracking Handoff 当前不可用。"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/DriverNotFound",
+      "translation": "未找到 Amethyst 驱动文件夹。\n它真的在这里吗……？"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/Content",
+      "translation": "已存在一个或多个名为“Amethyst”的驱动，\n是否立即移除？"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/Content_K2EX",
+      "translation": "检测到 K2EX SteamVR 驱动的副本。\n它与 Amethyst 不兼容，需要移除。\n立即移除吗？"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/PrimaryButton",
+      "translation": "移除"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/PrimaryButton_K2EX",
+      "translation": "移除"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/SecondaryButton",
+      "translation": "中止"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/SecondaryButton_K2EX",
+      "translation": "中止"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRegisterException",
+      "translation": "无法注册 Amethyst 驱动，\n发生了严重异常。"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRemoveException",
+      "translation": "无法移除 Amethyst 驱动，\n发生了严重异常。"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRemoveException_K2EX",
+      "translation": "无法移除 K2EX SteamVR 驱动，\n发生了严重异常。"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/Elevation",
+      "translation": "Amethyst 无法结束 SteamVR 进程，\n因为它正以管理员权限运行。\n请手动强制关闭 SteamVR 后重试。"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/Finished",
+      "translation": "一切就绪！"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/Content",
+      "translation": "需要关闭 SteamVR\n才能正确注册，立即结束进程吗？"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/PrimaryButton",
+      "translation": "结束进程"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/SecondaryButton",
+      "translation": "中止"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/OpenVRPathsError",
+      "translation": "无法读取 OpenVRPaths！\n请确保它未损坏，\n并至少运行过一次 SteamVR。"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/OpenVRPathsWriteError",
+      "translation": "无法注册 Amethyst 驱动，\nopenvrpaths 写入错误。"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/SteamVRNotFound",
+      "translation": "未找到 SteamVR，\n请确保已安装。"
+    },
+    {
+      "id": "/Dependencies/Driver",
+      "translation": "OpenVR 驱动"
+    },
+    {
+      "id": "/Dependencies/Null",
+      "translation": "Null 驱动"
+    },
+    {
+      "id": "/InputActions/Buttons/View",
+      "translation": "管理自定义输入操作"
+    },
+    {
+      "id": "/InputActions/Picker/Options/New",
+      "translation": "新建操作"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewAction",
+      "translation": "新建输入操作"
+    },
+    {
+      "id": "/InputActions/Buttons/Test",
+      "translation": "测试"
+    },
+    {
+      "id": "/InputActions/Buttons/Remove",
+      "translation": "移除"
+    },
+    {
+      "id": "/InputActions/Buttons/Add",
+      "translation": "添加"
+    },
+    {
+      "id": "/InputActions/Title/NoSelection",
+      "translation": "未选择"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "点击已注册的输入操作之一以预览。\n你可以编辑其代码、测试或永久删除。"
+    },
+    {
+      "id": "/InputActions/Code/Input",
+      "translation": "使用 C# 为此输入操作编写你自己的处理程序，然后点击“添加”在 SteamVR 中注册该操作。接着前往 SteamVR 输入设置，将你的组合键绑定到自定义输入。\n\n你可以通过访问全局脚本变量 'data' 来使用组合键数据。也可以在开头添加 \"hosted\"，在 Amethyst 的上下文中执行脚本。\n\n例如，隐藏追踪器：\n{\n    hosted\n    Interfacing.AppTrackersInitialized = false;\n}\n\n更多信息请参阅 docs.k2vr.tech 和 learn.microsoft.com"
+    },
+    {
+      "id": "/InputActions/Code/Test",
+      "translation": "代码测试输出将显示在此处..."
+    },
+    {
+      "id": "/ServerStatuses/-110/Title",
+      "translation": "SteamVR 驱动未注册"
+    },
+    {
+      "id": "/ServerStatuses/-111/Title",
+      "translation": "头显与控制器覆盖不可用"
+    },
+    {
+      "id": "/ServerStatuses/-110/Content",
+      "translation": "注册 Amethyst SteamVR 驱动并重启 SteamVR，以启用全身追踪器、模拟功能和 Tracking Handoff。"
+    },
+    {
+      "id": "/ServerStatuses/-111/Content",
+      "translation": "虚拟全身追踪器仍可正常工作，但头显/控制器覆盖和 Tracking Handoff 当前未激活。"
+    },
+    {
+      "id": "/SettingsPage/Buttons/EnableNullDriver",
+      "translation": "启用 Null 驱动（无头显）"
+    },
+    {
+      "id": "/SettingsPage/Buttons/DisableNullDriver",
+      "translation": "禁用 Null 驱动"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/Content",
+      "translation": "SteamVR 内置的“null”驱动会创建一个虚拟显示器，使 SteamVR、FBT 追踪器和模拟功能可以在没有物理头显的情况下运行。\n\n这将备份你当前的 steamvr.vrsettings 配置并设置：\n• driver_null.enable = true\n• steamvr.activateMultipleDrivers = true\n• steamvr.forcedDriver = \"null\"\n\n在使用真实 VR 头显前，请记得禁用 Null 驱动。"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/PrimaryButton",
+      "translation": "启用 Null 驱动"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/SecondaryButton",
+      "translation": "取消"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/Content",
+      "translation": "恢复已备份的 steamvr.vrsettings 配置并禁用 SteamVR 的 Null 驱动？"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/PrimaryButton",
+      "translation": "禁用并重启 SteamVR"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/SecondaryButton",
+      "translation": "取消"
+    },
+    {
+      "id": "/Settings/Toggles/Standable",
+      "translation": "开启 Standable 支持"
+    },
+    {
+      "id": "/Settings/Toggles/Standable/Comment",
+      "translation": "ー Amethyst 会将推测的追踪器标记为无效"
+    }
+  ]
+}

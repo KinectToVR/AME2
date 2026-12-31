@@ -34,6 +34,19 @@ internal class SetupData : ICoreSetupData
     {
         get => typeof(IServiceEndpoint);
     }
+
+    public IDeviceVariantMetadata Variant => null;
+
+    public SetupInfoDialogData InfoDialog => new(
+        TitleKey: "SteamVR",
+        BodyKey: "Recommended for PCVR. Sends your full-body trackers directly into SteamVR so they work in VRChat, ChilloutVR, and other SteamVR games.",
+        BulletKeys:
+        [
+            "Best choice if you play VR on PC through SteamVR (including Quest/Pico via Link, Air Link, Virtual Desktop, or ALVR).",
+            "Supports full-body tracking, automatic walk calibration, controller shortcuts, and headset or controller tracking improvements.",
+            "Amethyst will register its SteamVR add-on automatically during setup."
+        ],
+        RequireExplicitConfirm: true);
 }
 
 internal class DriverInstaller : IDependencyInstaller
@@ -82,7 +95,7 @@ internal class VrDriver : IDependency
                 var openVrPaths = OpenVrPaths.TryRead();
                 return openVrPaths?.external_drivers?.Any(driver =>
                     !string.IsNullOrEmpty(driver) &&
-                    driver.Contains("Amethyst", StringComparison.OrdinalIgnoreCase) &&
+                    driver.Contains("00Amethyst", StringComparison.OrdinalIgnoreCase) &&
                     Directory.Exists(driver)) ?? false;
             }
             catch (Exception)
@@ -178,14 +191,15 @@ internal class VrDriver : IDependency
             await Task.Factory.StartNew(helper.CloseSteamVr, cancellationToken);
         }
 
-        /* 1.1 Copy packaged Amethyst drivers */
+        /* 1.1 Copy packaged unified 00Amethyst driver */
 
         // Copy all driver files to Amethyst's local data folder
-        var localAmethystDriverPath = Path.Join(PathsHandler.LocalFolderPath, "Amethyst");
+        var localAmethystDriverPath = Path.Join(PathsHandler.LocalFolderPath, "00Amethyst");
         Directory.CreateDirectory(localAmethystDriverPath);
-        new DirectoryInfo(Path.Join(Directory.GetParent(
-                Assembly.GetExecutingAssembly().Location)!.FullName, "Driver", "Amethyst"))
-            .CopyToFolder(localAmethystDriverPath);
+        var packagedDriverDir = new DirectoryInfo(Path.Join(Directory.GetParent(
+            Assembly.GetExecutingAssembly().Location)!.FullName, "Driver", "00Amethyst"));
+        if (packagedDriverDir.Exists)
+            packagedDriverDir.CopyToFolder(localAmethystDriverPath);
 
         // If there's none (still), cry about it and abort
         if (string.IsNullOrEmpty(localAmethystDriverPath) || !Directory.Exists(localAmethystDriverPath))
@@ -342,9 +356,10 @@ internal class VrDriver : IDependency
             var steamVrSettings =
                 JObject.Parse(await File.ReadAllTextAsync(resultPaths.Path.VrSettingsPath, cancellationToken));
 
-            // Enable & unblock the Amethyst Driver
+            // Enable & unblock the unified 00Amethyst driver and remove legacy Amethyst section
             steamVrSettings.Remove("driver_Amethyst");
-            steamVrSettings.Add("driver_Amethyst", JObject.FromObject(
+            steamVrSettings.Remove("driver_00Amethyst");
+            steamVrSettings.Add("driver_00Amethyst", JObject.FromObject(
                 new { enable = true, blocked_by_safe_mode = false }));
 
             await File.WriteAllTextAsync(resultPaths.Path.VrSettingsPath, steamVrSettings.ToString(),

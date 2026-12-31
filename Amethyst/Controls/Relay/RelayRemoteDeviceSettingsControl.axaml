@@ -1,0 +1,170 @@
+<UserControl x:Class="Amethyst.Controls.Relay.RelayRemoteDeviceSettingsControl"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:relay="using:Amethyst.Controls.Relay"
+             xmlns:svc="using:Amethyst.Services.Relay"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <Style Selector="Border.transportBadge">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.transportBadge TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFamily" Value="Consolas" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Orientation="Vertical" Spacing="10">
+
+        <!-- Live connection metrics card -->
+        <Border Classes="cardSingle" Padding="14,12">
+            <StackPanel Orientation="Vertical" Spacing="8">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Ellipse x:Name="StatusDot"
+                             Grid.Column="0"
+                             Width="10" Height="10"
+                             VerticalAlignment="Center"
+                             Fill="{DynamicResource SystemFillColorNeutralBrush}" />
+                    <TextBlock x:Name="StatusTextBlock"
+                               Grid.Column="1"
+                               FontSize="14" FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <Border x:Name="TransportBadge"
+                            Grid.Column="2"
+                            Classes="transportBadge"
+                            IsVisible="False">
+                        <TextBlock x:Name="TransportBadgeText" />
+                    </Border>
+                </Grid>
+
+                <TextBlock x:Name="MetricsSummaryText"
+                           FontSize="13"
+                           FontFamily="Consolas"
+                           Opacity="0.75"
+                           IsVisible="False" />
+
+                <TextBlock x:Name="LastErrorText"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                           IsVisible="False" />
+            </StackPanel>
+        </Border>
+
+        <!-- Editable endpoint & transport settings -->
+        <StackPanel Orientation="Vertical" Spacing="0">
+            <Border Classes="cardTop" Padding="14,12">
+                <StackPanel Orientation="Vertical" Spacing="8">
+                    <TextBlock FontSize="14" FontWeight="SemiBold"
+                               Text="{utils:Translate '/Relay/Receiver/ConnectionSettings'}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <AutoCompleteBox x:Name="EndpointAutoCompleteBox"
+                                         Grid.Column="0"
+                                         FontSize="14"
+                                         MinHeight="38"
+                                         MinimumPrefixLength="0"
+                                         FilterMode="Custom"
+                                         Watermark="{utils:Translate '/Relay/Receiver/EndpointWatermark'}"
+                                         SelectionChanged="EndpointAutoCompleteBox_SelectionChanged"
+                                         KeyDown="EndpointAutoCompleteBox_KeyDown">
+                            <AutoCompleteBox.ItemTemplate>
+                                <DataTemplate x:DataType="svc:DiscoveredRelayHost">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="2,4">
+                                        <ic:SymbolIcon Symbol="Cast" FontSize="15" Opacity="0.75" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding SuggestionLabel}"
+                                                   FontSize="14"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </AutoCompleteBox.ItemTemplate>
+                        </AutoCompleteBox>
+
+                        <Button x:Name="ApplyReconnectButton"
+                                Grid.Column="1"
+                                Classes="accent vr"
+                                MinHeight="38"
+                                FontSize="14" FontWeight="SemiBold"
+                                Click="ApplyReconnectButton_Click"
+                                Content="{utils:Translate '/Relay/Receiver/ApplyReconnect'}" />
+                    </Grid>
+
+                    <fa:InfoBar x:Name="EndpointErrorInfoBar"
+                                Severity="Error"
+                                IsOpen="True"
+                                IsClosable="False"
+                                IsVisible="False" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="cardBottom" Padding="14,8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0"
+                               FontSize="14" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Text="{utils:Translate '/Relay/Sender/ForceTcp'}" />
+                    <ToggleSwitch x:Name="ForceTcpToggle"
+                                  Grid.Column="1"
+                                  Classes="vr"
+                                  OnContent="" OffContent=""
+                                  VerticalAlignment="Center"
+                                  IsCheckedChanged="ForceTcpToggle_IsCheckedChanged" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- Devices exposed by this host -->
+        <Border Classes="cardSingle" Padding="14,12">
+            <StackPanel Orientation="Vertical" Spacing="6">
+                <TextBlock FontSize="13" FontWeight="SemiBold" Opacity="0.75"
+                           Text="{utils:Translate '/Relay/Receiver/HostDevices'}" />
+
+                <ItemsControl x:Name="HostDevicesItemsControl">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="relay:RelayHostDeviceItem">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,3">
+                                <Ellipse Grid.Column="0" Width="8" Height="8"
+                                         VerticalAlignment="Center"
+                                         Fill="{Binding StatusBrush}" />
+                                <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="1">
+                                    <TextBlock Text="{Binding DisplayName}"
+                                               FontSize="14" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Subtitle}"
+                                               FontSize="12" Opacity="0.65"
+                                               IsVisible="{Binding HasSubtitle}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Remove Relay host button -->
+        <Button x:Name="RemoveHostButton"
+                Classes="vr"
+                HorizontalAlignment="Left"
+                FontSize="14" FontWeight="SemiBold"
+                Click="RemoveHostButton_Click">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ic:SymbolIcon Symbol="Delete" FontSize="15" VerticalAlignment="Center" />
+                <TextBlock VerticalAlignment="Center"
+                           Text="{utils:Translate '/Relay/Receiver/RemoveHost'}" />
+            </StackPanel>
+        </Button>
+
+    </StackPanel>
+</UserControl>

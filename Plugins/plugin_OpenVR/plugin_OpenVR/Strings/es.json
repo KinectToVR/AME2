@@ -75,8 +75,7 @@
     },
     {
       "id": "/ServerStatuses/OpenVRError",
-      "translation": "OPENVR INIT ERROR (Code {0})\nE_OVRINIT_ERROR\nComprueba que SteamVR se está ejecutando, y que el visor VR esté conectado correctamente, entonces haz clic en 'Actualizar'. Adicionalmente, puedes reiniciar SteamVR y comprobar los registros.",
-      "translatorComment": "[Refresh] as in the refresh button, /DevicesPage/Buttons/Reconnect @Amethyst, make sure it's the same string!"
+      "translation": "OPENVR INIT ERROR (Code {0})\nE_OVRINIT_ERROR\nComprueba que SteamVR se está ejecutando, y que el visor VR esté conectado correctamente, entonces haz clic en 'Actualizar'. Adicionalmente, puedes reiniciar SteamVR y comprobar los registros."
     },
     {
       "id": "/ServerStatuses/OpenVRElevatedError",
@@ -105,6 +104,14 @@
     {
       "id": "/ServerStatuses/ServerFailure",
       "translation": "FATAL SERVER FAILURE (Code {0})\nE_FATAL_SERVER_FAILURE\nReinicia, comprueba los registros y contactanos en Discord."
+    },
+    {
+      "id": "/ServerStatuses/NeedsEmulation",
+      "translation": "CONTROLADOR NO REGISTRADO (Código {0})\nE_DRIVER_UNREGISTERED\nEl controlador de Amethyst para SteamVR no está registrado (o sigue activo un controlador anterior). Vuelve a registrar el controlador y reinicia SteamVR."
+    },
+    {
+      "id": "/ServerStatuses/EmulationEnabled",
+      "translation": "FUNCIONES DEL CONTROLADOR LIMITADAS (Código {0})\nW_HOOKS_INACTIVE\nLos rastreadores de cuerpo completo siguen funcionando con normalidad, pero la anulación de visor/mandos y Tracking Handoff no están disponibles actualmente."
     },
     {
       "id": "/CrashHandler/ReRegister/DriverNotFound",
@@ -181,6 +188,106 @@
     {
       "id": "/Dependencies/Driver",
       "translation": "OpenVR Driver"
+    },
+    {
+      "id": "/Dependencies/Null",
+      "translation": "Controlador Null"
+    },
+    {
+      "id": "/InputActions/Buttons/View",
+      "translation": "Gestionar acciones de entrada personalizadas"
+    },
+    {
+      "id": "/InputActions/Picker/Options/New",
+      "translation": "Nueva acción"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewAction",
+      "translation": "Nueva acción de entrada"
+    },
+    {
+      "id": "/InputActions/Buttons/Test",
+      "translation": "Probar"
+    },
+    {
+      "id": "/InputActions/Buttons/Remove",
+      "translation": "Eliminar"
+    },
+    {
+      "id": "/InputActions/Buttons/Add",
+      "translation": "Añadir"
+    },
+    {
+      "id": "/InputActions/Title/NoSelection",
+      "translation": "Sin selección"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "Haz clic en una de las acciones de entrada registradas para previsualizarla.\nPodrás editar su código, probarla o eliminarla permanentemente."
+    },
+    {
+      "id": "/InputActions/Code/Input",
+      "translation": "Escribe tu propio controlador para esta acción de entrada en C# y haz clic en 'Añadir' para registrar la acción en SteamVR. Luego ve a la configuración de entrada de SteamVR y asigna tu combinación a tu propia entrada.\n\nPuedes usar los datos de la combinación accediendo a la variable global 'data'. También es posible evaluar el script en el contexto de Amethyst añadiendo \"hosted\" al principio.\n\nPor ejemplo, para desactivar los rastreadores:\n{\n    hosted\n    Interfacing.AppTrackersInitialized = false;\n}\n\nPara más información, consulta docs.k2vr.tech y learn.microsoft.com"
+    },
+    {
+      "id": "/InputActions/Code/Test",
+      "translation": "La salida de la prueba de código aparecerá aquí..."
+    },
+    {
+      "id": "/ServerStatuses/-110/Title",
+      "translation": "El controlador de SteamVR no está registrado"
+    },
+    {
+      "id": "/ServerStatuses/-111/Title",
+      "translation": "Anulación de visor y mandos no disponible"
+    },
+    {
+      "id": "/ServerStatuses/-110/Content",
+      "translation": "Registra el controlador de Amethyst para SteamVR y reinicia SteamVR para activar los rastreadores de cuerpo completo, la emulación y Tracking Handoff."
+    },
+    {
+      "id": "/ServerStatuses/-111/Content",
+      "translation": "Los rastreadores virtuales de cuerpo completo siguen funcionando con normalidad, pero la anulación de visor/mandos y Tracking Handoff están inactivos actualmente."
+    },
+    {
+      "id": "/SettingsPage/Buttons/EnableNullDriver",
+      "translation": "Activar controlador Null (sin visor)"
+    },
+    {
+      "id": "/SettingsPage/Buttons/DisableNullDriver",
+      "translation": "Desactivar controlador Null"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/Content",
+      "translation": "El controlador 'null' integrado de SteamVR crea una pantalla virtual para que SteamVR, los rastreadores FBT y la emulación puedan ejecutarse sin un visor físico.\n\nEsto hará una copia de seguridad de tus valores actuales de steamvr.vrsettings y establecerá:\n• driver_null.enable = true\n• steamvr.activateMultipleDrivers = true\n• steamvr.forcedDriver = \"null\"\n\nRecuerda desactivar el controlador Null antes de usar un visor VR real."
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/PrimaryButton",
+      "translation": "Activar controlador Null"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/SecondaryButton",
+      "translation": "Cancelar"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/Content",
+      "translation": "¿Restaurar los valores guardados de steamvr.vrsettings y desactivar el controlador Null de SteamVR?"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/PrimaryButton",
+      "translation": "Desactivar y reiniciar SteamVR"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/SecondaryButton",
+      "translation": "Cancelar"
+    },
+    {
+      "id": "/Settings/Toggles/Standable",
+      "translation": "Activar compatibilidad con Standable"
+    },
+    {
+      "id": "/Settings/Toggles/Standable/Comment",
+      "translation": "ー Amethyst marcará los rastreadores inferidos como no válidos"
     }
   ]
 }

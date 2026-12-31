@@ -1,0 +1,248 @@
+<UserControl x:Class="Amethyst.Controls.DeviceConfiguratorView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Amethyst.ViewModels"
+             xmlns:relay="using:Amethyst.Controls.Relay"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             MinWidth="680" MinHeight="420"
+             x:Name="Root">
+
+    <!-- Confirmed: the selectors flatten into a breadcrumb path header,
+         and the freed area shows the host's follow-up content -->
+    <Grid RowDefinitions="Auto,*">
+
+        <Border Grid.Row="0" x:Name="BreadcrumbHeader"
+                IsVisible="{Binding #Root.ViewModel.ShowBreadcrumb}"
+                Padding="24,14"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderThickness="0,0,0,1"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"
+                           Text="{Binding #Root.ViewModel.Breadcrumb}" />
+                <HyperlinkButton Grid.Column="1" VerticalAlignment="Center" Padding="8,4"
+                                 Click="ChangeSelectionButton_OnClick"
+                                 Content="{utils:Translate '/DeviceConfigurator/ChangeSelection'}" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" x:Name="SelectorGrid"
+              IsVisible="{Binding #Root.ViewModel.ShowSelectors}"
+              ColumnDefinitions="Auto,Auto,*">
+
+            <!-- Gray macOS-style family sidebar with full-height vertical separator -->
+            <Border Grid.Column="0" Width="230" Padding="0"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                    IsEnabled="{Binding #Root.ViewModel.AllowInteraction}">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <ContentPresenter Grid.Row="0" Margin="16,16,16,0"
+                                      Content="{Binding #Root.SidebarHeaderContent}"
+                                      IsVisible="{Binding #Root.SidebarHeaderContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  AllowAutoHide="True"
+                                  Padding="10,0,10,0" Margin="0"
+                                  ClipToBounds="True">
+                        <ListBox x:Name="FamilyList" Classes="vr" Margin="0,14,0,0" Background="Transparent" BorderThickness="0"
+                                 SelectionChanged="FamilyList_OnSelectionChanged"
+                                 ItemsSource="{Binding #Root.ViewModel.Families}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeviceConfiguratorFamily">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="4,4">
+                                        <Viewbox Grid.Column="0" MaxWidth="24" MaxHeight="24"
+                                                 VerticalAlignment="Center" Child="{Binding Icon}" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                                   TextWrapping="Wrap" MaxLines="2"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding FamilyName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+
+                    <ContentPresenter Grid.Row="2" Margin="10,8,10,12"
+                                      Content="{Binding #Root.SidebarFooterContent}"
+                                      IsVisible="{Binding #Root.SidebarFooterContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </Grid>
+            </Border>
+
+            <!-- Subtle gray cascading variant column with full-height vertical separator -->
+            <Border Grid.Column="1" x:Name="VariantColumn"
+                    Width="205" Padding="0"
+                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                    BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                    IsVisible="{Binding #Root.ViewModel.ShowVariantColumn}"
+                    IsEnabled="{Binding #Root.ViewModel.AllowInteraction}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              AllowAutoHide="True"
+                              Padding="10,0,10,0" Margin="0"
+                              ClipToBounds="True">
+                    <ListBox x:Name="VariantList" Classes="vr" Margin="0,14,0,12" Background="Transparent" BorderThickness="0"
+                             SelectionChanged="VariantList_OnSelectionChanged"
+                             ItemsSource="{Binding #Root.ViewModel.SelectedFamily.Variants}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DeviceConfiguratorEntry">
+                                <TextBlock Margin="4,4" VerticalAlignment="Center"
+                                           TextWrapping="Wrap" MaxLines="2"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding DisplayName}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+            </Border>
+
+            <!-- The contextual details pane -->
+            <Grid Grid.Column="2" Margin="22,18,22,0" RowDefinitions="Auto,*,Auto">
+
+                <fa:InfoBar Grid.Row="0" Margin="0,0,0,10"
+                            x:Name="ErrorBanner"
+                            Severity="Error" IsOpen="True" IsClosable="False"
+                            IsVisible="{Binding #Root.ViewModel.HasError}"
+                            Message="{Binding #Root.ViewModel.ErrorText}" />
+
+                <!-- Empty state -->
+                <Grid Grid.Row="1" x:Name="EmptyStatePanel" Opacity="0.75"
+                      IsVisible="{Binding #Root.ViewModel.ShowEmptyState}">
+                    <StackPanel Orientation="Vertical" Spacing="16" Margin="0,-24,0,0"
+                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <ic:SymbolIcon Symbol="UsbPlug" FontSize="56"
+                                       HorizontalAlignment="Center" />
+                        <TextBlock TextAlignment="Center" TextWrapping="Wrap" FontSize="14"
+                                   Text="{utils:Translate '/DeviceConfigurator/Empty'}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Family overview: 'Which one should I choose?' guidance -->
+                <Grid Grid.Row="1" x:Name="FamilyOverviewPanel" RowDefinitions="Auto,Auto,*"
+                      RowSpacing="8" IsVisible="{Binding #Root.ViewModel.ShowFamilyOverview}">
+                    <TextBlock Grid.Row="0" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Text="{Binding #Root.ViewModel.SelectedFamily.FamilyName}" />
+                    <TextBlock Grid.Row="1" FontSize="14" Opacity="0.8" TextWrapping="Wrap"
+                               Text="{utils:Translate '/Installer/Views/Setup/Captions/Selection'}" />
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                                  AllowAutoHide="True"
+                                  Padding="0,0,22,0" Margin="0,0,-22,0">
+                        <ItemsControl ItemsSource="{Binding #Root.ViewModel.SelectedFamily.Variants}"
+                                      Margin="0,0,0,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeviceConfiguratorEntry">
+                                    <Border Classes="cardSingle" Margin="0,0,0,8" Padding="10">
+                                        <StackPanel Orientation="Vertical" Spacing="4">
+                                            <TextBlock FontWeight="SemiBold"
+                                                       Text="{Binding DisplayName}" />
+                                            <TextBlock Opacity="0.75" TextWrapping="Wrap"
+                                                       IsVisible="{Binding HasSummary}"
+                                                       Text="{Binding Summary}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Variant details -->
+                <ScrollViewer Grid.Row="1" x:Name="VariantDetailsPanel"
+                              VerticalScrollBarVisibility="Auto"
+                              AllowAutoHide="True"
+                              Padding="0,0,22,0" Margin="0,0,-22,0"
+                              IsVisible="{Binding #Root.ViewModel.ShowVariantDetails}">
+                    <StackPanel Orientation="Vertical" Spacing="10" Margin="0,2,0,18">
+
+                        <Viewbox MaxWidth="64" MaxHeight="64" HorizontalAlignment="Left"
+                                 Child="{Binding #Root.ViewModel.SelectedVariant.Icon}" />
+
+                        <TextBlock FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Text="{Binding #Root.ViewModel.SelectedVariant.DisplayName}" />
+
+                        <TextBlock Opacity="0.8" TextWrapping="Wrap"
+                                   IsVisible="{Binding #Root.ViewModel.SelectedVariant.HasSummary}"
+                                   Text="{Binding #Root.ViewModel.SelectedVariant.Summary}" />
+
+                        <relay:RelayConnectionSetupControl x:Name="RelaySetupControl"
+                                                           IsVisible="{Binding #Root.ViewModel.IsRelayReceiverSelected}"
+                                                           ConnectionCommitted="RelaySetupControl_OnConnectionCommitted" />
+
+                        <ItemsControl IsVisible="{Binding #Root.ViewModel.SelectedVariant.HasTags}"
+                                      ItemsSource="{Binding #Root.ViewModel.SelectedVariant.Tags}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Classes="cardSingle" CornerRadius="10" Padding="10,3">
+                                        <TextBlock FontSize="12" Text="{Binding}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Classes="cardSingle" Padding="10"
+                                IsVisible="{Binding #Root.ViewModel.SelectedVariant.HasPublisher}">
+                            <StackPanel Orientation="Vertical" Spacing="4">
+                                <TextBlock Opacity="0.8" TextWrapping="Wrap"
+                                           Text="{Binding #Root.ViewModel.SelectedVariant.Publisher}" />
+                                <TextBlock Opacity="0.6"
+                                           IsVisible="{Binding #Root.ViewModel.SelectedVariant.HasVersion}"
+                                           Text="{Binding #Root.ViewModel.SelectedVariant.Version}" />
+                            </StackPanel>
+                        </Border>
+
+                        <HyperlinkButton Padding="0"
+                                         IsVisible="{Binding #Root.ViewModel.SelectedVariant.HasWebsite}"
+                                         NavigateUri="{Binding #Root.ViewModel.SelectedVariant.Website}"
+                                         Content="{Binding #Root.ViewModel.SelectedVariant.Website}" />
+
+                        <fa:InfoBar Severity="Informational" IsOpen="True" IsClosable="False"
+                                    IsVisible="{Binding #Root.ViewModel.SelectedVariant.HasDependency}"
+                                    Message="{utils:Translate '/DeviceConfigurator/Dependency'}" />
+
+                        <fa:InfoBar Severity="Warning" IsOpen="True" IsClosable="False"
+                                    IsVisible="{Binding #Root.ViewModel.HasWarning}"
+                                    Message="{Binding #Root.ViewModel.WarningText}" />
+
+                        <StackPanel Orientation="Vertical" Spacing="4"
+                                    IsVisible="{Binding #Root.ViewModel.HasInstructions}">
+                            <TextBlock FontWeight="SemiBold"
+                                       Text="{utils:Translate '/DeviceConfigurator/Instructions'}" />
+                            <TextBlock Opacity="0.8" TextWrapping="Wrap"
+                                       Text="{Binding #Root.ViewModel.InstructionsSummary}" />
+                        </StackPanel>
+
+                        <fa:InfoBar Severity="Error" IsOpen="True" IsClosable="False"
+                                    IsVisible="{Binding #Root.ViewModel.IsSelectedVariantUnsupported}"
+                                    Message="{Binding #Root.ViewModel.SelectedVariantUnsupportedText}" />
+
+                        <HyperlinkButton Padding="0" Margin="0,4,0,0"
+                                         IsVisible="{Binding #Root.ViewModel.HasHiddenVariants}"
+                                         Click="ShowAlternativeVariantsButton_OnClick"
+                                         Content="{utils:Translate '/DeviceConfigurator/ShowAlternativeVariants'}" />
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Optional detail footer (e.g. Confirm button in modal host) -->
+                <ContentPresenter Grid.Row="2" Margin="0,12,0,16"
+                                  Content="{Binding #Root.DetailFooterContent}"
+                                  IsVisible="{Binding #Root.DetailFooterContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Grid>
+        </Grid>
+
+        <!-- Host content after confirmation -->
+        <ContentPresenter Grid.Row="1" x:Name="HostContentPresenter"
+                          IsVisible="{Binding #Root.ViewModel.ShowBreadcrumb}"
+                          Content="{Binding #Root.HostContent}" />
+    </Grid>
+</UserControl>

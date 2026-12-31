@@ -1,0 +1,217 @@
+{
+    "language": "zh",
+    "messages": [
+        {
+            "id": "/Plugins/KinectOne/Statuses/Success",
+            "translation": "成功！\nS_OK\n一切正常！"
+        },
+        {
+            "id": "/Plugins/KinectOne/Statuses/NotAvailable",
+            "translation": "传感器不可用！\nE_NOTAVAILABLE\n请检查 Kinect 是否已插入电脑的 USB 接口和电源插座。"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Downloading/WiX",
+            "translation": "正在下载 WiX Toolset..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Extraction",
+            "translation": "工具集解压失败！异常：{0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Installation",
+            "translation": "工具集安装失败！异常：{0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Downloading/Runtime",
+            "translation": "正在下载 Kinect for Xbox One Runtime..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/Runtime/Installation",
+            "translation": "运行时安装失败！异常：{0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Unpacking",
+            "translation": "正在解包 {0}..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Installing",
+            "translation": "正在安装 {0}..."
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Exceptions/Other",
+            "translation": "异常：{0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Dark/Error/Timeout",
+            "translation": "未能在规定时间内执行 dark.exe！"
+        },
+        {
+            "id": "/Plugins/KinectOne/Stages/Dark/Error/Result",
+            "translation": "Dark.exe 退出，错误代码：{0}"
+        },
+        {
+            "id": "/Plugins/KinectOne/Dependencies/Runtime/Name",
+            "translation": "Kinect for Xbox One Runtime"
+        },
+        {
+            "id": "/JointsEnum/JointHead",
+            "translation": "头部"
+        },
+        {
+            "id": "/JointsEnum/JointNeck",
+            "translation": "颈部"
+        },
+        {
+            "id": "/JointsEnum/JointSpineShoulder",
+            "translation": "脊柱（肩部）"
+        },
+        {
+            "id": "/JointsEnum/JointShoulderLeft",
+            "translation": "左肩"
+        },
+        {
+            "id": "/JointsEnum/JointElbowLeft",
+            "translation": "左肘"
+        },
+        {
+            "id": "/JointsEnum/JointWristLeft",
+            "translation": "左腕"
+        },
+        {
+            "id": "/JointsEnum/JointHandLeft",
+            "translation": "左手"
+        },
+        {
+            "id": "/JointsEnum/JointHandTipLeft",
+            "translation": "左指尖"
+        },
+        {
+            "id": "/JointsEnum/JointThumbLeft",
+            "translation": "左拇指"
+        },
+        {
+            "id": "/JointsEnum/JointShoulderRight",
+            "translation": "右肩"
+        },
+        {
+            "id": "/JointsEnum/JointElbowRight",
+            "translation": "右肘"
+        },
+        {
+            "id": "/JointsEnum/JointWristRight",
+            "translation": "右腕"
+        },
+        {
+            "id": "/JointsEnum/JointHandRight",
+            "translation": "右手"
+        },
+        {
+            "id": "/JointsEnum/JointHandTipRight",
+            "translation": "右指尖"
+        },
+        {
+            "id": "/JointsEnum/JointThumbRight",
+            "translation": "右拇指"
+        },
+        {
+            "id": "/JointsEnum/JointSpineMiddle",
+            "translation": "脊柱（中部）"
+        },
+        {
+            "id": "/JointsEnum/JointSpineWaist",
+            "translation": "腰部"
+        },
+        {
+            "id": "/JointsEnum/JointHipLeft",
+            "translation": "左髋"
+        },
+        {
+            "id": "/JointsEnum/JointKneeLeft",
+            "translation": "左膝"
+        },
+        {
+            "id": "/JointsEnum/JointFootLeft",
+            "translation": "左脚"
+        },
+        {
+            "id": "/JointsEnum/JointFootTipLeft",
+            "translation": "左脚尖"
+        },
+        {
+            "id": "/JointsEnum/JointHipRight",
+            "translation": "右髋"
+        },
+        {
+            "id": "/JointsEnum/JointKneeRight",
+            "translation": "右膝"
+        },
+        {
+            "id": "/JointsEnum/JointFootRight",
+            "translation": "右脚"
+        },
+        {
+            "id": "/JointsEnum/JointFootTipRight",
+            "translation": "右脚尖"
+        },
+        {
+            "id": "/JointsEnum/JointManual",
+            "translation": "手动"
+        },
+        {
+            "id": "/InputActions/Names/PauseLeft",
+            "translation": "左手暂停"
+        },
+        {
+            "id": "/InputActions/Names/PointLeft",
+            "translation": "左手指向"
+        },
+        {
+            "id": "/InputActions/Names/GrabLeft",
+            "translation": "左手抓取"
+        },
+        {
+            "id": "/InputActions/Names/PauseRight",
+            "translation": "右手暂停"
+        },
+        {
+            "id": "/InputActions/Names/PointRight",
+            "translation": "右手指向"
+        },
+        {
+            "id": "/InputActions/Names/GrabRight",
+            "translation": "右手抓取"
+        },
+        {
+            "id": "/InputActions/Descriptions/PauseLeft",
+            "translation": "左手暂停手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/PointLeft",
+            "translation": "左手指向手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/GrabLeft",
+            "translation": "左手抓取手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/PauseRight",
+            "translation": "右手暂停手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/PointRight",
+            "translation": "右手指向手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/GrabRight",
+            "translation": "右手抓取手势"
+        },
+        {
+            "id": "/Plugins/KinectOne/Fixes/Microphone/Name",
+            "translation": "Kinect 麦克风"
+        },
+        {
+            "id": "/Plugins/KinectOne/Fixes/NotReady/Prompt/MustEnableKinectMicrophone",
+            "translation": "Kinect 麦克风已禁用！请在系统设置中启用它，因为 Kinect for Windows SDK 需要它才能正常工作。"
+        }
+    ]
+}

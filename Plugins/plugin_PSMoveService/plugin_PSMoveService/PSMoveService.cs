@@ -23,7 +23,7 @@ using static PSMoveServiceExCAPI.PSMoveServiceExCAPI;
 
 namespace plugin_PSMoveService;
 
-[Export(typeof(ITrackingDevice))]
+[Export(typeof(ITrackingDeviceProvider))]
 [ExportMetadata("Name", "PSMove Service")]
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-DVCEPSMOVEEX")]
 [ExportMetadata("Publisher", "K2VR Team")]
@@ -32,10 +32,37 @@ namespace plugin_PSMoveService;
 [ExportMetadata("DependencyLink", "https://github.com/Timocop/PSMoveServiceEx/releases")]
 [ExportMetadata("DependencyInstaller", typeof(CoreInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
+public class PsMoveServiceProvider : SingleDeviceProvider<PsMoveService>
+{
+    // The app host, imported from the app's composition container
+    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+
+    protected override PsMoveService CreateInstance() => new(Host);
+}
+
 public class PsMoveService : ITrackingDevice
 {
-    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+    // The app host, injected by this plugin's device provider
+    private IAmethystHost Host { get; set; }
+
+    public PsMoveService(IAmethystHost host = null)
+    {
+        // Save the app host, injected by this plugin's device provider
+        Host = host;
+    }
+
     private Service Service { get; } = new("127.0.0.1");
+
+    // Device identity: stable serial and display name of this single device
+    public string Serial => "psmove";
+    public string HardwareSerial => null;
+    public string DisplayName => "PSMove Service";
+
+    // Controller tracking supports the full seven-point preset
+    public TrackerPresetId DefaultRecommendedPreset => TrackerPresetId.FivePoint;
+
+    // This device is a full FBT source, not a diagnostic tap
+    public bool IsReadOnlySource => false;
 
     private bool PluginLoaded { get; set; }
     private UserControl InterfaceRoot { get; set; }
@@ -255,20 +282,29 @@ public class PsMoveService : ITrackingDevice
                 // Note we're all fine
                 IsSkeletonTracked = true;
 
-                // Copy pose data from the controller
+                // Determine tracking state and granular confidence values
+                var isPoseValid = controller.m_Info.IsPoseValid();
+                var isStable = isPoseValid && controller.IsControllerStable();
+
+                jointEnumerator.Current.TrackingState = !isPoseValid
+                    ? TrackedJointState.StateNotTracked
+                    : isStable
+                        ? TrackedJointState.StateTracked
+                        : TrackedJointState.StateInferred;
+
+                var confidence = jointEnumerator.Current.TrackingState switch
+                {
+                    TrackedJointState.StateTracked => 1.0f,
+                    TrackedJointState.StateInferred => 0.4f,
+                    _ => 0.0f
+                };
+
+                jointEnumerator.Current.PositionConfidence = confidence;
+                jointEnumerator.Current.OrientationConfidence = confidence;
+
+                // Copy pose data from the controller (setting Position updates PoseTimestampUs monotonically)
                 jointEnumerator.Current.Position = controller.PoseVector();
                 jointEnumerator.Current.Orientation = controller.OrientationQuaternion();
-
-                //// Copy physics data from the controller
-                //jointEnumerator.Current.Velocity = controller.PoseVelocity();
-                //jointEnumerator.Current.Acceleration = controller.PoseAcceleration();
-                //jointEnumerator.Current.AngularVelocity = controller.PoseAngularVelocity();
-                //jointEnumerator.Current.AngularAcceleration = controller.PoseAngularAcceleration();
-
-                // Parse/copy the tracking state
-                jointEnumerator.Current.TrackingState = controller.IsControllerStable()
-                    ? TrackedJointState.StateTracked // Tracking is all fine!
-                    : TrackedJointState.StateInferred; // Kinda unstable...?
 
                 // Update input actions (using extensions defined below)
                 // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault

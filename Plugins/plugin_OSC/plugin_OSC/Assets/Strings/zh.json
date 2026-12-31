@@ -1,0 +1,65 @@
+{
+  "language": "zh",
+  "messages": [
+    {
+      "id": "/Settings/Labels/IPAddress",
+      "translation": "IP 地址："
+    },
+    {
+      "id": "/Settings/Labels/UDPPort",
+      "translation": "UDP 端口："
+    },
+    {
+      "id": "/Settings/Labels/TCPPort",
+      "translation": "TCP 端口："
+    },
+    {
+      "id": "/Statuses/Success",
+      "translation": "成功！\nS_OK\n一切正常！"
+    },
+    {
+      "id": "/Statuses/ManualOverride",
+      "translation": "成功！（手动覆盖）\nS_OK\n一切正常！"
+    },
+    {
+      "id": "/Statuses/InitException",
+      "translation": "严重异常！\nE_EXCEPTION\n出错了！消息：{0}"
+    },
+    {
+      "id": "/Statuses/Unknown",
+      "translation": "连接错误！\nE_NOT_STARTED\n请点击“刷新”按钮以启动服务器。"
+    },
+    {
+      "id": "/Settings/Labels/IPAddressInvalid",
+      "translation": "IP 地址无效！"
+    },
+    {
+      "id": "/Settings/Labels/PortInvalid",
+      "translation": "OSC 端口无效！"
+    },
+    {
+      "id": "/Setup/InfoDialog/Title",
+      "translation": "VRChat OSC（一体机）"
+    },
+    {
+      "id": "/Setup/InfoDialog/Body",
+      "translation": "仅当你直接在一体机头显（例如 Oculus Quest）上游玩 VRChat 时才选择此项。将通过本地 Wi-Fi 使用 OSC 发送追踪器数据。"
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Calibration",
+      "translation": "校准方式为先在 Amethyst 中站在游玩区域中央，然后使用 VRChat 内置的 FBT 校准功能。"
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/InputBindings",
+      "translation": "没有 SteamVR 时，无法使用 VR 内控制器快捷键（如快速冻结或翻转）。"
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Standable",
+      "translation": "无法与 Standable 等 SteamVR 附加组件同时使用。"
+    },
+    {
+      "id": "/Setup/InfoDialog/Warning",
+      "translation": "如果你通过 SteamVR 游玩 PCVR，请改选 SteamVR，以获得更简便的校准和更广泛的游戏支持。"
+    }
+  ]
+}

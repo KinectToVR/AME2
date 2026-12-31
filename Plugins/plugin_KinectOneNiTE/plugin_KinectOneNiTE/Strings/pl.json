@@ -1,0 +1,217 @@
+{
+  "language": "pl",
+  "messages": [
+    {
+      "id": "/Plugins/KinectOne/Statuses/Success",
+      "translation": "Sukces!\nS_OK\nWszystko działa!"
+    },
+    {
+      "id": "/Plugins/KinectOne/Statuses/NotAvailable",
+      "translation": "Czujnik niedostępny!\nE_NOTAVAILABLE\nSprawdź, czy Kinect jest podłączony do portu USB w komputerze oraz do zasilania."
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Downloading/WiX",
+      "translation": "Pobieranie WiX Toolset..."
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Extraction",
+      "translation": "Wypakowywanie WiX Toolset nie powiodło się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Exceptions/WiX/Installation",
+      "translation": "Instalacja WiX Toolset nie powiodła się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Downloading/Runtime",
+      "translation": "Pobieranie Kinect for Xbox One Runtime..."
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Exceptions/Runtime/Installation",
+      "translation": "Instalacja środowiska uruchomieniowego nie powiodła się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Unpacking",
+      "translation": "Wypakowywanie {0}..."
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Installing",
+      "translation": "Instalowanie {0}..."
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Exceptions/Other",
+      "translation": "Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Dark/Error/Timeout",
+      "translation": "Nie udało się uruchomić dark.exe w wyznaczonym czasie!"
+    },
+    {
+      "id": "/Plugins/KinectOne/Stages/Dark/Error/Result",
+      "translation": "dark.exe zakończył działanie z kodem błędu: {0}"
+    },
+    {
+      "id": "/Plugins/KinectOne/Dependencies/Runtime/Name",
+      "translation": "Kinect for Xbox One Runtime"
+    },
+    {
+      "id": "/JointsEnum/JointHead",
+      "translation": "Głowa"
+    },
+    {
+      "id": "/JointsEnum/JointNeck",
+      "translation": "Szyja"
+    },
+    {
+      "id": "/JointsEnum/JointSpineShoulder",
+      "translation": "Kręgosłup (barki)"
+    },
+    {
+      "id": "/JointsEnum/JointShoulderLeft",
+      "translation": "Lewy bark"
+    },
+    {
+      "id": "/JointsEnum/JointElbowLeft",
+      "translation": "Lewy łokieć"
+    },
+    {
+      "id": "/JointsEnum/JointWristLeft",
+      "translation": "Lewy nadgarstek"
+    },
+    {
+      "id": "/JointsEnum/JointHandLeft",
+      "translation": "Lewa dłoń"
+    },
+    {
+      "id": "/JointsEnum/JointHandTipLeft",
+      "translation": "Czubek lewej dłoni"
+    },
+    {
+      "id": "/JointsEnum/JointThumbLeft",
+      "translation": "Lewy kciuk"
+    },
+    {
+      "id": "/JointsEnum/JointShoulderRight",
+      "translation": "Prawy bark"
+    },
+    {
+      "id": "/JointsEnum/JointElbowRight",
+      "translation": "Prawy łokieć"
+    },
+    {
+      "id": "/JointsEnum/JointWristRight",
+      "translation": "Prawy nadgarstek"
+    },
+    {
+      "id": "/JointsEnum/JointHandRight",
+      "translation": "Prawa dłoń"
+    },
+    {
+      "id": "/JointsEnum/JointHandTipRight",
+      "translation": "Czubek prawej dłoni"
+    },
+    {
+      "id": "/JointsEnum/JointThumbRight",
+      "translation": "Prawy kciuk"
+    },
+    {
+      "id": "/JointsEnum/JointSpineMiddle",
+      "translation": "Kręgosłup (środek)"
+    },
+    {
+      "id": "/JointsEnum/JointSpineWaist",
+      "translation": "Talia"
+    },
+    {
+      "id": "/JointsEnum/JointHipLeft",
+      "translation": "Lewe biodro"
+    },
+    {
+      "id": "/JointsEnum/JointKneeLeft",
+      "translation": "Lewe kolano"
+    },
+    {
+      "id": "/JointsEnum/JointFootLeft",
+      "translation": "Lewa stopa"
+    },
+    {
+      "id": "/JointsEnum/JointFootTipLeft",
+      "translation": "Czubek lewej stopy"
+    },
+    {
+      "id": "/JointsEnum/JointHipRight",
+      "translation": "Prawe biodro"
+    },
+    {
+      "id": "/JointsEnum/JointKneeRight",
+      "translation": "Prawe kolano"
+    },
+    {
+      "id": "/JointsEnum/JointFootRight",
+      "translation": "Prawa stopa"
+    },
+    {
+      "id": "/JointsEnum/JointFootTipRight",
+      "translation": "Czubek prawej stopy"
+    },
+    {
+      "id": "/JointsEnum/JointManual",
+      "translation": "Ręczny"
+    },
+    {
+      "id": "/InputActions/Names/PauseLeft",
+      "translation": "Lewa pauza"
+    },
+    {
+      "id": "/InputActions/Names/PointLeft",
+      "translation": "Lewe wskazanie"
+    },
+    {
+      "id": "/InputActions/Names/GrabLeft",
+      "translation": "Lewy chwyt"
+    },
+    {
+      "id": "/InputActions/Names/PauseRight",
+      "translation": "Prawa pauza"
+    },
+    {
+      "id": "/InputActions/Names/PointRight",
+      "translation": "Prawe wskazanie"
+    },
+    {
+      "id": "/InputActions/Names/GrabRight",
+      "translation": "Prawy chwyt"
+    },
+    {
+      "id": "/InputActions/Descriptions/PauseLeft",
+      "translation": "Gest pauzy lewą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/PointLeft",
+      "translation": "Gest wskazania lewą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/GrabLeft",
+      "translation": "Gest chwytu lewą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/PauseRight",
+      "translation": "Gest pauzy prawą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/PointRight",
+      "translation": "Gest wskazania prawą dłonią"
+    },
+    {
+      "id": "/InputActions/Descriptions/GrabRight",
+      "translation": "Gest chwytu prawą dłonią"
+    },
+    {
+      "id": "/Plugins/KinectOne/Fixes/Microphone/Name",
+      "translation": "Mikrofon Kinect"
+    },
+    {
+      "id": "/Plugins/KinectOne/Fixes/NotReady/Prompt/MustEnableKinectMicrophone",
+      "translation": "Mikrofon Kinect jest wyłączony! Włącz go w ustawieniach systemu, ponieważ jest wymagany do prawidłowego działania Kinect for Windows SDK."
+    }
+  ]
+}

@@ -6,19 +6,18 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Amethyst.Contract;
 using Avalonia.Controls;
-using Capnp.Rpc;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using plugin_OpenVR.Pages;
 using plugin_OpenVR.Utils;
 using Valve.VR;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using Driver = Amethyst.Driver;
 using Exception = System.Exception;
 
 #pragma warning disable VSTHRD002 // Avoid problematic synchronous waits
@@ -29,12 +28,14 @@ namespace plugin_OpenVR;
 [ExportMetadata("Name", "SteamVR")]
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-SNDP-SENDPTOPENVR")]
 [ExportMetadata("Publisher", "K2VR Team")]
-[ExportMetadata("Version", "2.0.0.0")]
+[ExportMetadata("Version", "3.0.0.0")]
 [ExportMetadata("Website", "https://github.com/KinectToVR/AME2")]
 [ExportMetadata("DependencyInstaller", typeof(DriverInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
-public class SteamVR : IServiceEndpoint
+public class SteamVR : IServiceEndpoint, IPoseInterceptSink
 {
+    private const string NullDriverBackupSettingKey = "NullDriverSettingsBackup";
+
     private InputActions _controllerInputActions = new()
     {
         CalibrationConfirmed = (_, _) => { },
@@ -45,9 +46,15 @@ public class SteamVR : IServiceEndpoint
 
     private uint _vrNotificationId;
     private ulong _vrOverlayHandle = OpenVR.k_ulOverlayHandleInvalid;
-    private bool _isEmulationEnabledLast;
     private int _serviceStatus;
+    private bool _lastHooksActiveState = true;
     private static bool _logInputVerbose;
+
+    private readonly object _interceptLock = new();
+    private List<InterceptableDeviceInfo> _interceptableDevices = [];
+    private Dictionary<string, uint> _targetKeyToDeviceId = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<uint, string> _deviceIdToControllerType = [];
+    private RawDevicesTapProvider _rawDevicesTap;
 
     public SteamVR()
     {
@@ -55,7 +62,6 @@ public class SteamVR : IServiceEndpoint
     }
 
     public static SteamVR Instance { get; set; }
-    private TcpRpcClient TcpClient { get; set; }
 
     public static bool LogInputVerbose
     {
@@ -67,7 +73,8 @@ public class SteamVR : IServiceEndpoint
         }
     }
 
-    public string DriverFolderName => IsEmulationEnabled ? "00Amethyst" : "Amethyst";
+    // Unified single driver target on Windows & Linux
+    public string DriverFolderName => "00Amethyst";
     public bool IsStandableSupportEnabled { get; set; } // Managed by SettingsPage
 
     public SteamEvrInput VrInput { get; set; }
@@ -78,16 +85,24 @@ public class SteamVR : IServiceEndpoint
     private bool PluginLoaded { get; set; }
     private UserControl InterfaceRoot { get; set; }
     private SettingsPage Settings { get; set; }
-    internal static RpcDispatcher Dispatcher { get; set; } = new();
+
+    private ShmTransport ShmTransport { get; set; }
+    private ShmRpcClient ShmClient { get; set; }
+    private Exception ServerDriverException { get; set; }
+
+    public EVRInitError LastOpenVrInitError { get; private set; } = EVRInitError.None;
+
+    public bool IsMissingHmdError =>
+        LastOpenVrInitError is EVRInitError.Init_HmdNotFound or EVRInitError.Init_HmdNotFoundPresenceFailed;
+
+    public bool IsNullHmdActive =>
+        (ShmClient?.NullHmdActive ?? false) || IsNullDriverEnabledInSettings();
 
     private Vector3 VrPlayspaceTranslation =>
         OpenVR.System.GetRawZeroPoseToStandingAbsoluteTrackingPose().GetPosition();
 
     private Quaternion VrPlayspaceOrientationQuaternion =>
         OpenVR.System.GetRawZeroPoseToStandingAbsoluteTrackingPose().GetOrientation();
-
-    private Driver.IIDriverService DriverService { get; set; }
-    private Exception ServerDriverException { get; set; }
 
     [Import(typeof(IAmethystHost))] public IAmethystHost Host { get; set; }
 
@@ -184,8 +199,6 @@ public class SteamVR : IServiceEndpoint
     public bool IsHeadsetEmulationEnabled =>
         Host is not null && Host.IsTrackerEnabled(TrackerType.TrackerHead);
 
-    public bool? WasEmulationEnabledOk { get; set; }
-
     public bool IsEmulationEnabled =>
         IsControllerEmulationEnabled || IsHeadsetEmulationEnabled;
 
@@ -194,13 +207,15 @@ public class SteamVR : IServiceEndpoint
 
     public int? ServiceStatusSoftLock { get; set; }
 
-    public bool IsDriverInPaths => OpenVrPaths.TryRead()?.external_drivers.Any(x =>
-        x == Path.Join(Host.PathHelper.LocalFolder.FullName, "Amethyst") ||
-        x == Path.Join(Host.PathHelper.LocalFolder.FullName, "Amethyst").ShortPath()) ?? false;
+    public bool IsLegacyDriverInPaths => OpenVrPaths.TryRead()?.external_drivers.Any(x =>
+        !string.IsNullOrEmpty(x) &&
+        x.EndsWith("Amethyst", StringComparison.OrdinalIgnoreCase) &&
+        !x.EndsWith("00Amethyst", StringComparison.OrdinalIgnoreCase)) ?? false;
 
-    public bool IsEmulatedDriverInPaths => OpenVrPaths.TryRead()?.external_drivers.Any(x =>
-        x == Path.Join(Host.PathHelper.LocalFolder.FullName, "00Amethyst") ||
-        x == Path.Join(Host.PathHelper.LocalFolder.FullName, "00Amethyst").ShortPath()) ?? false;
+    public bool IsUnifiedDriverInPaths => OpenVrPaths.TryRead()?.external_drivers.Any(x =>
+        !string.IsNullOrEmpty(x) &&
+        x.Contains("00Amethyst", StringComparison.OrdinalIgnoreCase) &&
+        Directory.Exists(x)) ?? false;
 
     public int ServiceStatus
     {
@@ -210,30 +225,43 @@ public class SteamVR : IServiceEndpoint
             if (value is -110 or -111)
             {
                 ServiceStatusSoftLock = value;
-                SetupRelayInfoBarOverride();
-                return; // Don't do anything else
+                UpdatePluginInfoBar();
+                return;
             }
 
             _serviceStatus = value;
             ServiceStatusSoftLock = null;
-            SetupRelayInfoBarOverride();
+            UpdatePluginInfoBar();
+        }
+    }
 
-            return;
+    private void UpdatePluginInfoBar()
+    {
+        if (Host is null) return;
 
-            void SetupRelayInfoBarOverride()
-            {
-                Host.GetType().GetMethod("SetRelayInfoBarOverride")!.Invoke(Host, [
-                    ServiceStatus is -110 or -111 ?
-                        new InfoBarData
-                        {
-                            Title = Host?.RequestLocalizedString($"/ServerStatuses/{ServiceStatus}/Title"),
-                            Content = Host?.RequestLocalizedString($"/ServerStatuses/{ServiceStatus}/Content"),
-                            IsOpen = true,
-                            Closable = false
-                        }.AsPackedData :
-                        null
-                ]);
-            }
+        if (ServiceStatus == -110)
+        {
+            Host.SetPluginInfoBar(new InfoBarData(
+                Host.RequestLocalizedString("/ServerStatuses/-110/Title"),
+                Host.RequestLocalizedString("/ServerStatuses/-110/Content"),
+                PluginInfoBarSeverity.Error,
+                Host.RequestLocalizedString("/SettingsPage/Buttons/ReRegister"),
+                () => Settings?.ReRegisterButton_OnClick(null, null),
+                Closable: false));
+        }
+        else if (ServiceStatus == -111 || (Initialized && ShmClient is { IsDriverAlive: true, HooksActive: false }))
+        {
+            Host.SetPluginInfoBar(new InfoBarData(
+                Host.RequestLocalizedString("/ServerStatuses/-111/Title"),
+                Host.RequestLocalizedString("/ServerStatuses/-111/Content"),
+                PluginInfoBarSeverity.Warning,
+                Host.RequestLocalizedString("/SettingsPage/Buttons/ReRegister"),
+                () => Settings?.ReRegisterButton_OnClick(null, null),
+                Closable: true));
+        }
+        else
+        {
+            Host.SetPluginInfoBar(null);
         }
     }
 
@@ -263,7 +291,7 @@ public class SteamVR : IServiceEndpoint
 
             -10 => Host.RequestLocalizedString("/ServerStatuses/Exception")
                 .Replace("{0}", ServiceStatus.ToString())
-                .Replace("{1}", ServerDriverException.Message),
+                .Replace("{1}", ServerDriverException?.Message ?? "Unknown"),
 
             -2 => Host.RequestLocalizedString("/ServerStatuses/RPCChannelFailure")
                 .Replace("{0}", ServiceStatus.ToString()),
@@ -290,28 +318,23 @@ public class SteamVR : IServiceEndpoint
 
     public Dictionary<TrackerType, SortedSet<IKeyInputAction>> SupportedInputActions =>
         Host is not null && (Host.IsTrackerEnabled(TrackerType.TrackerLeftHand) ||
-                             Host.IsTrackerEnabled(TrackerType.TrackerRightHand)) ?
-            (OperatingSystem.IsWindows() ? _supportedInputActions : []) :
-            [];
+                             Host.IsTrackerEnabled(TrackerType.TrackerRightHand))
+            ? _supportedInputActions
+            : [];
 
     public SortedSet<TrackerType> AdditionalSupportedTrackerTypes =>
     [
         TrackerType.TrackerHanded,
-        // TrackerType.TrackerLeftFoot, // Already OK
-        // TrackerType.TrackerRightFoot, // Already OK
         TrackerType.TrackerLeftShoulder,
         TrackerType.TrackerRightShoulder,
         TrackerType.TrackerLeftElbow,
         TrackerType.TrackerRightElbow,
         TrackerType.TrackerLeftKnee,
         TrackerType.TrackerRightKnee,
-        // TrackerType.TrackerWaist, // Already OK
         TrackerType.TrackerChest,
         TrackerType.TrackerCamera,
         TrackerType.TrackerKeyboard,
-        OperatingSystem.IsWindows() ?
-            TrackerType.TrackerHead : // Emulation support
-            TrackerType.TrackerWaist, // Disabled on linux
+        TrackerType.TrackerHead,
         TrackerType.TrackerLeftHand,
         TrackerType.TrackerRightHand
     ];
@@ -320,7 +343,6 @@ public class SteamVR : IServiceEndpoint
 
     public InputActions ControllerInputActions
     {
-        // ReSharper disable once AssignNullToNotNullAttribute
         get => IsControllerEmulationEnabled ? null : _controllerInputActions;
         set => _controllerInputActions = value;
     }
@@ -330,8 +352,8 @@ public class SteamVR : IServiceEndpoint
         get => OpenVR.Applications?.GetApplicationAutoLaunch("K2VR.Amethyst") ?? false;
         set
         {
-            if (!Initialized || OpenVR.Applications is null) return; // Sanity check
-            Settings?.InstallVrApplicationManifest(); // Just in case
+            if (!Initialized || OpenVR.Applications is null) return;
+            Settings?.InstallVrApplicationManifest();
             var appError = OpenVR.Applications.SetApplicationAutoLaunch("K2VR.Amethyst", value);
 
             if (appError != EVRApplicationError.None)
@@ -345,35 +367,33 @@ public class SteamVR : IServiceEndpoint
     public bool AutoCloseAmethyst
     {
         get => _vrOverlayHandle != OpenVR.k_ulOverlayHandleInvalid;
-        set { } // ignored, closes always
+        set { }
     }
 
     public bool IsAmethystVisible
     {
         get
         {
-            if (!Initialized || OpenVR.System is null ||
-                OpenVR.Overlay is null) return true; // Sanity check
+            if (!Initialized || OpenVR.System is null || OpenVR.Overlay is null) return true;
 
-            // Check if we're running on null
+            if (IsNullHmdActive)
+                return true;
+
             StringBuilder systemStringBuilder = new(1024);
             var propertyError = ETrackedPropertyError.TrackedProp_Success;
             OpenVR.System.GetStringTrackedDeviceProperty(
                 OpenVR.k_unTrackedDeviceIndex_Hmd, ETrackedDeviceProperty.Prop_TrackingSystemName_String,
                 systemStringBuilder, 1024, ref propertyError);
 
-            // Just return true for debug reasons
-            if (systemStringBuilder.ToString().Contains("null") ||
+            if (systemStringBuilder.ToString().Contains("null", StringComparison.OrdinalIgnoreCase) ||
                 propertyError != ETrackedPropertyError.TrackedProp_Success)
                 return true;
 
-            // Also check if we're not idle / standby
             var status = OpenVR.System.GetTrackedDeviceActivityLevel(OpenVR.k_unTrackedDeviceIndex_Hmd);
             if (status != EDeviceActivityLevel.k_EDeviceActivityLevel_UserInteraction &&
                 status != EDeviceActivityLevel.k_EDeviceActivityLevel_UserInteraction_Timeout)
-                return false; // Standby - hide
+                return false;
 
-            // Check if the dashboard is open
             return OpenVR.Overlay?.IsDashboardVisible() ?? false;
         }
     }
@@ -382,7 +402,7 @@ public class SteamVR : IServiceEndpoint
     {
         get
         {
-            if (!Initialized || OpenVR.System is null) return null; // Sanity check
+            if (!Initialized || OpenVR.System is null) return null;
             var controllerModel = new StringBuilder(1024);
             var error = ETrackedPropertyError.TrackedProp_Success;
 
@@ -392,10 +412,119 @@ public class SteamVR : IServiceEndpoint
                 ETrackedDeviceProperty.Prop_ModelNumber_String,
                 controllerModel, 1024, ref error);
 
-            // Actually, controller system name
             return controllerModel.ToString();
         }
     }
+
+    #region IPoseInterceptSink
+
+    public bool IsInterceptAvailable => Initialized && ShmClient is { HooksActive: true };
+
+    public ITrackingDeviceProvider RawDevicesTap => _rawDevicesTap;
+
+    public IReadOnlyList<InterceptableDeviceInfo> GetInterceptableDevices()
+    {
+        lock (_interceptLock)
+            return _interceptableDevices.ToList();
+    }
+
+    public bool TryResolveRuntimeDeviceId(string targetKey, out uint runtimeDeviceId)
+    {
+        if (string.IsNullOrEmpty(targetKey))
+        {
+            runtimeDeviceId = 0;
+            return false;
+        }
+
+        lock (_interceptLock)
+            return _targetKeyToDeviceId.TryGetValue(targetKey, out runtimeDeviceId);
+    }
+
+    public Task<bool> SetInterceptEnabledAsync(uint runtimeDeviceId, bool enabled, CancellationToken ct = default)
+    {
+        if (ShmClient is null || !IsInterceptAvailable)
+            return Task.FromResult(false);
+
+        return ShmClient.SetInterceptEnabledAsync(runtimeDeviceId, enabled, ct);
+    }
+
+    public void WritePoseOverrides(ReadOnlySpan<PoseOverrideCommand> commands)
+    {
+        if (ShmClient is null || !IsInterceptAvailable)
+            return;
+
+        ShmClient.PulseHostHeartbeat();
+        for (int i = 0; i < commands.Length; i++)
+            ShmClient.WritePoseOverride(commands[i]);
+    }
+
+    public async Task<bool> RegisterInterceptDriverAsync(CancellationToken ct = default)
+    {
+        if (Host is null)
+            return false;
+
+        try
+        {
+            var local00AmethystPath = Path.Join(Host.PathHelper.LocalFolder.FullName, DriverFolderName);
+            await Task.Run(() =>
+            {
+                Directory.CreateDirectory(local00AmethystPath);
+                var pluginDir = Directory.GetParent(Assembly.GetExecutingAssembly().Location)?.FullName;
+                if (!string.IsNullOrEmpty(pluginDir))
+                {
+                    var packagedDriverDir = new DirectoryInfo(Path.Join(pluginDir, "Driver", DriverFolderName));
+                    if (packagedDriverDir.Exists)
+                        packagedDriverDir.CopyToFolder(local00AmethystPath);
+                }
+            }, ct).ConfigureAwait(false);
+
+            if (!Directory.Exists(local00AmethystPath))
+            {
+                Host.Log($"00Amethyst driver directory not found at: {local00AmethystPath}", LogSeverity.Warning);
+                return false;
+            }
+
+            var openVrPaths = OpenVrPaths.TryRead();
+            if (openVrPaths is null)
+            {
+                Host.Log("Unable to read openvrpaths.vrpath while registering 00Amethyst.", LogSeverity.Warning);
+                return false;
+            }
+
+            openVrPaths.RegisterUnified00Amethyst(local00AmethystPath);
+
+            try
+            {
+                var resultPaths = new VrHelper().UpdateSteamPaths();
+                if (resultPaths.Exists.VrSettingsExist && File.Exists(resultPaths.Path.VrSettingsPath))
+                {
+                    var steamVrSettings = JObject.Parse(
+                        await File.ReadAllTextAsync(resultPaths.Path.VrSettingsPath, ct).ConfigureAwait(false));
+                    steamVrSettings.Remove("driver_Amethyst");
+                    steamVrSettings.Remove("driver_00Amethyst");
+                    steamVrSettings.Add("driver_00Amethyst", JObject.FromObject(
+                        new { enable = true, blocked_by_safe_mode = false }));
+
+                    await File.WriteAllTextAsync(
+                        resultPaths.Path.VrSettingsPath, steamVrSettings.ToString(), ct).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                Host.Log($"Updating steamvr.vrsettings during 00Amethyst registration failed: {ex.Message}", LogSeverity.Warning);
+            }
+
+            RequestServiceRestart("Register 00Amethyst driver");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Host.Log($"Failed to register 00Amethyst driver: {ex.Message}", LogSeverity.Error);
+            return false;
+        }
+    }
+
+    #endregion
 
     public Task OnLoad()
     {
@@ -403,12 +532,12 @@ public class SteamVR : IServiceEndpoint
         VrInputStatic = VrInput;
         HostStatic = Host;
 
+        EnsureShmOpened();
+
         Settings = new SettingsPage { DataParent = this, Host = Host };
         InterfaceRoot = Settings;
 
         PluginLoaded = true;
-        _isEmulationEnabledLast = IsEmulationEnabled;
-
         IsStandableSupportEnabled = Host?.PluginSettings
             .GetSetting("StandableSupport", false) ?? false;
 
@@ -417,66 +546,52 @@ public class SteamVR : IServiceEndpoint
 
     public async Task Initialize()
     {
-        // Reset the status
         ServiceStatus = 0;
 
-        // Check if Amethyst is running as admin
-        // Check if OpenVR is running as admin
-        // Initialize OpenVR if we're ready to go
         if (VrHelper.IsCurrentProcessElevated() != VrHelper.IsOpenVrElevated() ||
-            !await Task.Run(OpenVrStartup)) // Wait for the system to initialize
+            !await Task.Run(OpenVrStartup))
         {
             ServiceStatus = 1;
+            Settings?.RefreshNullDriverMenuVisibility();
             return;
         }
 
-        // Install the manifest
         Settings?.InstallVrApplicationManifest();
-
-        // Update bindings
         UpdateBindingTexts();
-
-        // Startup input actions
         EvrActionsStartup();
 
-        // Connect to the server driver
         await K2ServerDriverRefresh();
+        RefreshInterceptableDevices();
+        Settings?.RefreshNullDriverMenuVisibility();
     }
 
     public void Heartbeat()
     {
         try
         {
+            ShmClient?.PulseHostHeartbeat();
+
             lock (InitLock)
             {
                 UpdateInputBindings();
                 ParseVrEvents();
             }
-        }
-        catch (Exception e)
-        {
-            Host?.Log("Exception processing a heart beat call! " +
-                      $"Message: {e.Message}", LogSeverity.Error);
-        }
 
-        try
-        {
-            if (_isEmulationEnabledLast != IsEmulationEnabled)
+            if (Initialized && ShmTransport is { IsMapped: true })
             {
-                Host?.Log("Emulation config has changed!");
-                ServiceStatus = IsEmulationEnabled switch
+                // Detect any newly present external devices in SHM not yet indexed
+                if (HasUnindexedPresentShmDevice())
+                    RefreshInterceptableDevices();
+
+                _rawDevicesTap?.UpdateAllFromShm();
+
+                bool hooksNow = ShmClient?.HooksActive ?? false;
+                if (hooksNow != _lastHooksActiveState)
                 {
-                    true when IsDriverInPaths => -110,
-                    false when IsEmulatedDriverInPaths => -111,
-                    true when IsEmulatedDriverInPaths => _serviceStatus, // Remove soft-lock if we went back
-                    false when IsDriverInPaths => _serviceStatus, // Remove soft-lock if we went back
-                    _ => IsEmulationEnabled ? -110 : -111
-                };
-
-                Host?.RefreshStatusInterface();
+                    _lastHooksActiveState = hooksNow;
+                    UpdatePluginInfoBar();
+                }
             }
-
-            _isEmulationEnabledLast = IsEmulationEnabled;
         }
         catch (Exception e)
         {
@@ -490,12 +605,15 @@ public class SteamVR : IServiceEndpoint
         lock (InitLock)
         lock (Host.UpdateThreadLock)
         {
-            Initialized = false; // vrClient dll unloaded
-            OpenVR.Shutdown(); // Shutdown OpenVR
+            Initialized = false;
+            OpenVR.Shutdown();
 
-            ServiceStatus = 1; // Update VR status
+            ShmClient?.Dispose();
+            ShmClient = null;
+            ShmTransport?.Dispose();
+            ShmTransport = null;
 
-            // K2ServerDriverRefresh(); // TODO
+            ServiceStatus = 1;
             Host?.RefreshStatusInterface();
         }
 
@@ -508,14 +626,10 @@ public class SteamVR : IServiceEndpoint
             string.IsNullOrEmpty(message.Title) ||
             string.IsNullOrEmpty(message.Text)) return;
 
-        // Hide the current notification (if being shown)
-        if (_vrNotificationId != 0) // If valid
+        if (_vrNotificationId != 0)
             OpenVR.Notifications?.RemoveNotification(_vrNotificationId);
 
-        // Empty image data
         var notificationBitmap = new NotificationBitmap_t();
-
-        // null is the icon/image texture
         OpenVR.Notifications?.CreateNotification(
             _vrOverlayHandle, 0, EVRNotificationType.Transient,
             message.Title + '\n' + message.Text, EVRNotificationStyle.Application,
@@ -526,11 +640,11 @@ public class SteamVR : IServiceEndpoint
     {
         try
         {
-            if (!Initialized || OpenVR.System is null) return true; // Sanity check
+            if (!Initialized || OpenVR.System is null || ShmClient is null)
+                return wantReply ? false : null;
 
-            // Auto-returns null if the service is null
-            DriverService?.RequestVrRestart(reason).FireAndForget();
-            return true; // Wait and return
+            _ = ShmClient.RequestVrRestartAsync(reason);
+            return true;
         }
         catch (Exception)
         {
@@ -538,72 +652,108 @@ public class SteamVR : IServiceEndpoint
         }
     }
 
-    public (Vector3 Position, Quaternion Orientation)? HeadsetPose
+    public unsafe (Vector3 Position, Quaternion Orientation)? HeadsetPose
     {
         get
         {
-            if (!Initialized || OpenVR.System is null) return (Vector3.Zero, Quaternion.Identity); // Sanity check
-            // if (IsHeadsetEmulationEnabled) return null; // Sanity check don't inbreed calibration poses
+            if (!Initialized || OpenVR.System is null)
+                return (Vector3.Zero, Quaternion.Identity);
 
-            // Capture RAW HMD pose
-            var devicePose = new TrackedDevicePose_t[1]; // HMD only
+            // Prefer pre-hook raw HMD pose from 00Amethyst SHM tap when hooks are active
+            if (ShmClient is { HooksActive: true } &&
+                ShmTransport is { IsMapped: true } &&
+                ShmTransport.TryReadRawExternalDevice(OpenVR.k_unTrackedDeviceIndex_Hmd, out var rawHmd) &&
+                (rawHmd.Flags & ShmConstants.RawFlagPresent) != 0u)
+            {
+                // Null HMD is permanently static at (0,0,0): return null so CalibrationView
+                // switches automatically to 1-point Center & Fixed-Height Calibration.
+                if ((rawHmd.Flags & ShmConstants.RawFlagIsNullDriver) != 0u)
+                    return null;
+
+                var pos = new Vector3(rawHmd.PosRawWorld[0], rawHmd.PosRawWorld[1], rawHmd.PosRawWorld[2]);
+                var rot = new Quaternion(rawHmd.RotRawWorld[0], rawHmd.RotRawWorld[1], rawHmd.RotRawWorld[2], rawHmd.RotRawWorld[3]);
+                if (rot.LengthSquared() < 1e-8f) rot = Quaternion.Identity;
+                return (pos, Quaternion.Normalize(rot));
+            }
+
+            // Fallback to OpenVR.System when HooksActive == 0
+            if (IsNullHmdActive)
+                return null;
+
+            var devicePose = new TrackedDevicePose_t[1];
             OpenVR.System.GetDeviceToAbsoluteTrackingPose(
                 ETrackingUniverseOrigin.TrackingUniverseStanding, 0, devicePose);
 
-            // Assert that HMD is at index 0
             if (OpenVR.System.GetTrackedDeviceClass(0) != ETrackedDeviceClass.HMD)
-                return (Vector3.Zero, Quaternion.Identity); // Failed
+                return (Vector3.Zero, Quaternion.Identity);
 
             (Vector3 Position, Quaternion Orientation) raw =
                 (devicePose[0].mDeviceToAbsoluteTracking.GetPosition(),
                     devicePose[0].mDeviceToAbsoluteTracking.GetOrientation());
 
-            return (IsHeadsetEmulationEnabled ?
-                    Vector3.Zero // Return 0,0,0 if emulating a tracked headset
-                    :
-                    Vector3.Transform(raw.Position - VrPlayspaceTranslation,
+            return (IsHeadsetEmulationEnabled
+                    ? Vector3.Zero
+                    : Vector3.Transform(raw.Position - VrPlayspaceTranslation,
                         Quaternion.Inverse(VrPlayspaceOrientationQuaternion)),
                 Quaternion.Inverse(VrPlayspaceOrientationQuaternion) * raw.Orientation);
         }
     }
 
-    public List<TrackerBase> GetTrackerPoses()
+    public unsafe TrackerBase GetTrackerPose(string contains, bool canBeFromAmethyst = true)
     {
-        if (!Initialized || OpenVR.System is null) return null; // Sanity check
+        if (!Initialized || OpenVR.System is null) return null;
 
-        string GetDeviceName(uint index)
+        // Route external (non-Amethyst) tracker reads (e.g. ExtFlip) through RawExternalDevices[64] SHM tap when HooksActive
+        if (!canBeFromAmethyst && ShmClient is { HooksActive: true } && ShmTransport is { IsMapped: true })
         {
-            StringBuilder serialStringBuilder = new(1024);
-            var serialError = ETrackedPropertyError.TrackedProp_Success;
-            OpenVR.System.GetStringTrackedDeviceProperty(index, ETrackedDeviceProperty.Prop_SerialNumber_String,
-                serialStringBuilder, (uint)serialStringBuilder.Capacity, ref serialError);
+            List<InterceptableDeviceInfo> snapshot;
+            Dictionary<uint, string> ctrlTypes;
+            lock (_interceptLock)
+            {
+                snapshot = _interceptableDevices.ToList();
+                ctrlTypes = new Dictionary<uint, string>(_deviceIdToControllerType);
+            }
 
-            return serialStringBuilder.ToString();
+            foreach (var dev in snapshot)
+            {
+                bool matches =
+                    (ctrlTypes.TryGetValue(dev.RuntimeDeviceId, out var ct) &&
+                     ct.IndexOf(contains, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                    dev.Serial.IndexOf(contains, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    dev.DisplayName.IndexOf(contains, StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (!matches) continue;
+
+                if (ShmTransport.TryReadRawExternalDevice(dev.RuntimeDeviceId, out var rawSlot) &&
+                    (rawSlot.Flags & ShmConstants.RawFlagPresent) != 0u &&
+                    (rawSlot.Flags & ShmConstants.RawFlagIsAmethystOwned) == 0u &&
+                    (rawSlot.Flags & ShmConstants.RawFlagConnected) != 0u)
+                {
+                    var rot = new Quaternion(
+                        rawSlot.RotRawWorld[0], rawSlot.RotRawWorld[1],
+                        rawSlot.RotRawWorld[2], rawSlot.RotRawWorld[3]);
+                    if (rot.LengthSquared() < 1e-8f) rot = Quaternion.Identity;
+
+                    return new TrackerBase
+                    {
+                        Serial = dev.Serial,
+                        Role = TrackerType.TrackerWaist,
+                        ConnectionState = true,
+                        TrackingState = (rawSlot.Flags & ShmConstants.RawFlagPoseValid) != 0u
+                            ? TrackedJointState.StateTracked
+                            : TrackedJointState.StateInferred,
+                        Position = new Vector3(rawSlot.PosRawWorld[0], rawSlot.PosRawWorld[1], rawSlot.PosRawWorld[2]),
+                        Orientation = Quaternion.Normalize(rot),
+                        Velocity = new Vector3(rawSlot.VelRawWorld[0], rawSlot.VelRawWorld[1], rawSlot.VelRawWorld[2]),
+                        AngularVelocity = new Vector3(rawSlot.AngVelRawWorld[0], rawSlot.AngVelRawWorld[1], rawSlot.AngVelRawWorld[2])
+                    };
+                }
+            }
         }
 
-        var devicePose = new TrackedDevicePose_t[OpenVR.k_unMaxTrackedDeviceCount];
-        OpenVR.System.GetDeviceToAbsoluteTrackingPose(
-            ETrackingUniverseOrigin.TrackingUniverseStanding, 0, devicePose);
-
-        // Get pos & rot
-        return devicePose.Select((x, i) => new TrackerBase
+        // Fallback to OpenVR.System when HooksActive == 0 or canBeFromAmethyst == true
+        (bool Found, uint Index) FindVrTracker(string role, bool canBeAme)
         {
-            Serial = GetDeviceName((uint)i),
-            Position = Vector3.Transform(x
-                    .mDeviceToAbsoluteTracking.GetPosition() - VrPlayspaceTranslation,
-                Quaternion.Inverse(VrPlayspaceOrientationQuaternion)),
-            Orientation = Quaternion.Inverse(VrPlayspaceOrientationQuaternion) *
-                          x.mDeviceToAbsoluteTracking.GetOrientation()
-        }).ToList();
-    }
-
-    public TrackerBase GetTrackerPose(string contains, bool canBeFromAmethyst = true)
-    {
-        if (!Initialized || OpenVR.System is null) return null; // Sanity check
-
-        (bool Found, uint Index) FindVrTracker(string role, bool canBeAme = true)
-        {
-            // Loop through all devices
             for (uint i = 0; i < OpenVR.k_unMaxTrackedDeviceCount; i++)
             {
                 StringBuilder roleStringBuilder = new(1024);
@@ -613,10 +763,10 @@ public class SteamVR : IServiceEndpoint
                     roleStringBuilder, (uint)roleStringBuilder.Capacity, ref roleError);
 
                 if (roleStringBuilder.Length <= 0)
-                    continue; // Don't waste our time
+                    continue;
 
-                // If we've actually found the one
-                if (roleStringBuilder.ToString().IndexOf(role, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (roleStringBuilder.ToString().IndexOf(role, StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
 
                 var status = OpenVR.System.GetTrackedDeviceActivityLevel(i);
                 if (status != EDeviceActivityLevel.k_EDeviceActivityLevel_UserInteraction &&
@@ -628,11 +778,10 @@ public class SteamVR : IServiceEndpoint
                 OpenVR.System.GetStringTrackedDeviceProperty(i, ETrackedDeviceProperty.Prop_SerialNumber_String,
                     serialStringBuilder, (uint)serialStringBuilder.Capacity, ref serialError);
 
-                // Check if it's not ame, return what we've got
-                if (!(!canBeAme && serialStringBuilder.ToString().Contains("AME-"))) return (true, i);
+                if (!(!canBeAme && serialStringBuilder.ToString().Contains("AME-")))
+                    return (true, i);
             }
 
-            // We've failed if the loop's finished
             return (false, OpenVR.k_unTrackedDeviceIndexInvalid);
         }
 
@@ -640,18 +789,16 @@ public class SteamVR : IServiceEndpoint
         OpenVR.System.GetDeviceToAbsoluteTrackingPose(
             ETrackingUniverseOrigin.TrackingUniverseStanding, 0, devicePose);
 
-        var trackerPair = FindVrTracker(contains, false);
+        var trackerPair = FindVrTracker(contains, canBeFromAmethyst);
         if (!trackerPair.Found) return null;
 
-        // Extract pose from the returns
-        // We don't care if it's invalid by any chance
         var waistPose = devicePose[trackerPair.Index];
-
-        // Get pos & rot
         return new TrackerBase
         {
-            Position = Vector3.Transform(waistPose
-                    .mDeviceToAbsoluteTracking.GetPosition() - VrPlayspaceTranslation,
+            Serial = contains,
+            Role = TrackerType.TrackerWaist,
+            Position = Vector3.Transform(
+                waistPose.mDeviceToAbsoluteTracking.GetPosition() - VrPlayspaceTranslation,
                 Quaternion.Inverse(VrPlayspaceOrientationQuaternion)),
             Orientation = Quaternion.Inverse(VrPlayspaceOrientationQuaternion) *
                           waistPose.mDeviceToAbsoluteTracking.GetOrientation()
@@ -661,56 +808,77 @@ public class SteamVR : IServiceEndpoint
     public async Task<IEnumerable<(TrackerBase Tracker, bool Success)>> SetTrackerStates(
         IEnumerable<TrackerBase> trackerBases, bool wantReply = true)
     {
-        if (DriverService is null)
-            return [];
+        if (!Initialized || OpenVR.System is null || ShmClient is null || ServiceStatus != 0)
+            return wantReply ? [] : null;
 
         try
         {
-            // Driver client sanity check: return empty or null if not valid
-            if (!Initialized || OpenVR.System is null || DriverService is null || ServiceStatus != 0)
-                return wantReply ? new List<(TrackerBase Tracker, bool Success)>() : null;
+            ShmClient.PulseHostHeartbeat();
+            var list = trackerBases.ToList();
+            var results = new List<(TrackerBase Tracker, bool Success)>(list.Count);
 
-            var enumTrackerBases = trackerBases.ToList();
-            await Dispatcher.InvokeAsync(() =>
+            foreach (var tracker in list)
             {
-                foreach (var trackerBase in enumTrackerBases.ToList())
-                    DriverService.SetTrackerState(trackerBase.ComTracker(IsStandableSupportEnabled)).Wait(0);
-            }).ConfigureAwait(false);
+                bool ok = await ShmClient.SetTrackerStateAsync(tracker, IsStandableSupportEnabled).ConfigureAwait(false);
+                results.Add((tracker, ok));
+            }
 
-            return wantReply ? enumTrackerBases.Select(x => (x, true)) : null;
+            return wantReply ? results : null;
         }
         catch (Exception e)
         {
-            Host?.Log($"Failed to update one or more trackers, exception: {e.Message}");
-            return wantReply ? new List<(TrackerBase Tracker, bool Success)> { (null, false) } : null;
+            Host?.Log($"Failed to set tracker states, exception: {e.Message}");
+            return wantReply ? [(null, false)] : null;
         }
     }
 
-    public async Task<IEnumerable<(TrackerBase Tracker, bool Success)>> UpdateTrackerPoses(
+    public Task<IEnumerable<(TrackerBase Tracker, bool Success)>> UpdateTrackerPoses(
         IEnumerable<TrackerBase> trackerBases, bool wantReply = true, CancellationToken? token = null)
     {
-        if (DriverService is null)
-            return [];
+        if (!Initialized || OpenVR.System is null || ShmClient is null || ServiceStatus != 0)
+            return Task.FromResult<IEnumerable<(TrackerBase Tracker, bool Success)>>(wantReply ? [] : null);
 
         try
         {
-            // Driver client sanity check: return empty or null if not valid
-            if (!Initialized || OpenVR.System is null || DriverService is null || ServiceStatus != 0)
-                return wantReply ? new List<(TrackerBase Tracker, bool Success)>() : null;
+            ShmClient.PulseHostHeartbeat();
+            var list = trackerBases.ToList();
 
-            var enumTrackerBases = trackerBases.ToList();
-            await Dispatcher.InvokeAsync(() =>
+            foreach (var tracker in list)
             {
-                foreach (var trackerBase in enumTrackerBases.ToList())
-                    DriverService.UpdateTracker(trackerBase.ComTracker(IsStandableSupportEnabled)).Wait(0);
-            }).ConfigureAwait(false);
+                if (tracker.Role == TrackerType.TrackerHead)
+                {
+                    if (IsInterceptAvailable)
+                    {
+                        var headCmd = new PoseOverrideCommand
+                        {
+                            RuntimeDeviceId = OpenVR.k_unTrackedDeviceIndex_Hmd,
+                            Channels = PoseOverrideChannels.Position |
+                                       (IsNullHmdActive ? PoseOverrideChannels.Orientation : PoseOverrideChannels.None) |
+                                       PoseOverrideChannels.Velocity |
+                                       PoseOverrideChannels.Validity,
+                            PositionRawWorld = tracker.Position,
+                            OrientationRawWorld = tracker.Orientation,
+                            VelocityRawWorld = tracker.Velocity ?? Vector3.Zero,
+                            BlendAlpha = tracker.ConnectionState ? 1.0f : 0.0f,
+                            ForceValid = tracker.TrackingState != TrackedJointState.StateNotTracked
+                        };
+                        ShmClient.WritePoseOverride(headCmd);
+                    }
+                }
+                else
+                {
+                    ShmClient.WriteVirtualTrackerPose(tracker, IsStandableSupportEnabled);
+                }
+            }
 
-            return wantReply ? enumTrackerBases.Select(x => (x, true)) : null;
+            return Task.FromResult<IEnumerable<(TrackerBase Tracker, bool Success)>>(
+                wantReply ? list.Select(x => (x, true)).ToList() : null);
         }
         catch (Exception e)
         {
-            Host?.Log($"Failed to update one or more trackers, exception: {e.Message}");
-            return wantReply ? new List<(TrackerBase Tracker, bool Success)>() : null;
+            Host?.Log($"Failed to update tracker poses, exception: {e.Message}");
+            return Task.FromResult<IEnumerable<(TrackerBase Tracker, bool Success)>>(
+                wantReply ? [(null, false)] : null);
         }
     }
 
@@ -722,31 +890,30 @@ public class SteamVR : IServiceEndpoint
             return Task.CompletedTask;
         }
 
-        if (!Initialized || OpenVR.System is null || DriverService is null || ServiceStatus != 0) return Task.CompletedTask;
+        if (!Initialized || OpenVR.System is null || ShmClient is null || ServiceStatus != 0)
+            return Task.CompletedTask;
+
         if (data is null || action.DataType != data.GetType())
         {
             Host?.Log($"Received invalid data {data} with type {data?.GetType()} incompatible " +
                       $"with key input \"{action.Name}\" of type {action.DataType} for {receiver}.");
-            return Task.CompletedTask; // Don't send to the driver service, it's not going to work anyway
+            return Task.CompletedTask;
         }
 
         var trackerType = receiver ?? SupportedInputActions.FirstOrDefault(x => x.Value.Any(y => y.Equals(action))).Key;
-        if (data is not false && data is not 0.0f && data is not 0.0) // Log only for actual data input and not defaults
+        if (data is not false && data is not 0.0f && data is not 0.0)
             Host?.Log($"Processed key input \"{action.Name}\" of type {action.DataType} with data {data} for {trackerType}.");
 
         switch (data)
         {
             case bool boolData:
-                if (IsEmulationEnabled)
-                    DriverService?.UpdateInputBoolean((Driver.TrackerType)trackerType, action.Guid, boolData);
+                ShmClient.UpdateControllerInputBoolean(trackerType, action.Guid, boolData);
                 break;
             case float scalarData:
-                if (IsEmulationEnabled)
-                    DriverService?.UpdateInputScalar((Driver.TrackerType)trackerType, action.Guid, scalarData);
+                ShmClient.UpdateControllerInputScalar(trackerType, action.Guid, scalarData);
                 break;
             case double scalarData:
-                if (IsEmulationEnabled)
-                    DriverService?.UpdateInputScalar((Driver.TrackerType)trackerType, action.Guid, (float)scalarData);
+                ShmClient.UpdateControllerInputScalar(trackerType, action.Guid, (float)scalarData);
                 break;
             default:
                 Host?.Log($"Data {data} with type {data.GetType()} was not processed because its type is not supported.");
@@ -760,36 +927,21 @@ public class SteamVR : IServiceEndpoint
     {
         try
         {
-            // Update bindings
             UpdateBindingTexts();
-
-            // Refresh the driver, just in case
             await K2ServerDriverRefresh();
 
-            // Driver client sanity check: return empty or null if not valid
-            if (!Initialized || OpenVR.System is null || DriverService is null ||
-                ServiceStatus != 0)
-            {
+            if (!Initialized || OpenVR.System is null || ShmClient is null || ServiceStatus != 0)
                 return (-1, "SERVICE_INVALID", 0);
-            }
 
-            // Grab the current time and send the message
-            var messageSendTimeStopwatch = new Stopwatch();
+            var sw = Stopwatch.StartNew();
+            bool ok = await ShmClient.RefreshDeviceMetaAsync().ConfigureAwait(false);
+            sw.Stop();
 
-            messageSendTimeStopwatch.Start();
-            var ms = await DriverService.PingDriverService().Dispatch();
-            messageSendTimeStopwatch.Stop();
+            if (!ok)
+                return (-1, "SHM_COMMAND_TIMEOUT", sw.ElapsedTicks);
 
-            // Return tuple with response and elapsed time
-            Host.Log($"Ping: {ms - DateTimeOffset.Now.ToUnixTimeMilliseconds()}ms");
-            return (0, "OK", messageSendTimeStopwatch.ElapsedTicks);
-        }
-        catch (TimeoutException e)
-        {
-            Host.Log(e, LogSeverity.Error);
-            ServiceStatus = -10;
-            ServerDriverException = e;
-            return (-1, $"EXCEPTION {e.Message}", 0);
+            Host?.Log($"SHM Round-trip: {sw.Elapsed.TotalMilliseconds:F2} ms (HooksActive={ShmClient.HooksActive}, NullHmd={ShmClient.NullHmdActive})");
+            return (0, "OK", sw.ElapsedTicks);
         }
         catch (Exception e)
         {
@@ -799,275 +951,276 @@ public class SteamVR : IServiceEndpoint
         }
     }
 
-    #region Amethyst VRDriver Methods
+    #region SHM & External Device Discovery
 
-    private async Task<int> InitAmethystServerAsync(int target)
+    private void EnsureShmOpened()
     {
-        try
-        {
-            await Dispatcher.InvokeAsync(() =>
-            {
-                Host?.Log("Searching for the driver service...");
-                TcpClient = new TcpRpcClient("127.0.0.1", target);
-                //MidlayerExtensions.AddBuffering(client);
+        if (ShmTransport is { IsMapped: true })
+            return;
 
-                TcpClient.WhenConnected!.Wait(1000);
+        string linuxDriverRoot = Host is not null
+            ? Path.Join(Host.PathHelper.LocalFolder.FullName, DriverFolderName)
+            : null;
 
-                Host?.Log($"Trying to get service of {typeof(Driver.IIDriverService)}...");
-                DriverService = TcpClient.GetMain<Driver.IIDriverService>();
-                Host?.Log($"{nameof(DriverService)} is {DriverService?.GetType()}!");
-            }).ConfigureAwait(false);
-
-            Host?.Log($"{nameof(DriverService)} is {DriverService?.GetType()}!");
-        }
-        catch (RpcException e)
-        {
-            Host?.Log(e.ToString(), LogSeverity.Error);
-            ServerDriverException = e;
-
-            Host?.Log(Path.Join(Host.PathHelper.LocalFolder.FullName, "Amethyst"));
-
-            return IsEmulationEnabled switch
-            {
-                true when IsDriverInPaths => -110,
-                false when IsEmulatedDriverInPaths => -111,
-                _ => -1
-            };
-        }
-        catch (TimeoutException e)
-        {
-            Host?.Log(e.ToString(), LogSeverity.Error);
-            ServerDriverException = e; // Backup the exception
-
-            return IsEmulationEnabled switch
-            {
-                true when IsDriverInPaths => -110,
-                false when IsEmulatedDriverInPaths => -111,
-                _ => -1
-            };
-        }
-        catch (Exception e)
-        {
-            Host?.Log(e.ToString(), LogSeverity.Error);
-            ServerDriverException = e; // Backup the exception
-            return -10;
-        }
-
-        return 0;
+        ShmTransport = ShmTransport.OpenOrCreate(linuxDriverRoot);
+        ShmClient = new ShmRpcClient(ShmTransport);
+        _rawDevicesTap = new RawDevicesTapProvider(ShmTransport);
     }
 
-    private async Task<int> CheckK2ServerStatusAsync()
+    private Task<int> CheckK2ServerStatusAsync()
     {
-        // Don't check if OpenVR failed
-        if (ServiceStatus == 1) return 1;
+        if (ServiceStatus == 1) return Task.FromResult(1);
 
         try
         {
-            /* Initialize the port */
-            Host.Log("Initializing the server IPC...");
-            var initCode = await InitAmethystServerAsync(1234).ConfigureAwait(false); // TODO
+            EnsureShmOpened();
+            ShmClient.PulseHostHeartbeat();
 
-            Host.Log($"Server IPC initialization {(initCode == 0 ? "succeed" : "failed")}, exit code: {initCode}",
-                initCode == 0 ? LogSeverity.Info : LogSeverity.Error);
+            if (!Initialized || OpenVR.System is null)
+                return Task.FromResult(1);
 
-            try
-            {
-                // Driver client sanity check: return empty or null if not valid
-                if (!Initialized || OpenVR.System is null)
-                    return 1;
+            if (!IsUnifiedDriverInPaths)
+                return Task.FromResult(-110);
 
-                if (initCode != 0)
-                    return initCode;
+            if (!ShmClient.IsDriverAlive)
+                return Task.FromResult(-1);
 
-                if (DriverService is null)
-                    return -2;
-
-                // Grab the current time and send the message
-                Host.Log("Trying to ping the service...");
-
-                var ms = await DriverService.PingDriverService().Dispatch();
-                Host.Log($"Ping: {ms - DateTimeOffset.Now.ToUnixTimeMilliseconds()}ms");
-
-                return 0; // Everything should be fine
-            }
-            catch (TimeoutException e)
-            {
-                Host.Log(e, LogSeverity.Error);
-                ServerDriverException = e;
-                return -10;
-            }
-            catch (RpcException e)
-            {
-                Host.Log(e.ToString(), LogSeverity.Error);
-                ServerDriverException = e;
-
-                return IsEmulationEnabled switch
-                {
-                    true when IsDriverInPaths => -110,
-                    false when IsEmulatedDriverInPaths => -111,
-                    _ => -1
-                };
-            }
-            catch (Exception e)
-            {
-                Host.Log(e.ToString(), LogSeverity.Error);
-                ServerDriverException = e;
-                return -10;
-            }
+            _lastHooksActiveState = ShmClient.HooksActive;
+            Host?.Log($"Connected to 00Amethyst SHM (DriverPid={ShmTransport.DriverPid}, Caps=0x{ShmTransport.DriverCapabilities:X}, HooksActive={ShmClient.HooksActive}, NullHmd={ShmClient.NullHmdActive})");
+            return Task.FromResult(0);
         }
         catch (Exception e)
         {
-            Host.Log("Server status check failed! " +
-                     $"Exception: {e.Message}\n{e.StackTrace}", LogSeverity.Warning);
-
-            return -10;
+            Host?.Log($"SHM driver status check failed: {e.Message}", LogSeverity.Error);
+            ServerDriverException = e;
+            return Task.FromResult(-10);
         }
-
-        /*
-         * codes:
-            all ok: 0
-
-            server could not be reached - timeout: -1
-            server could not be reached - exception: -10
-
-            server handler was invalid - null: -2
-
-            fatal run-time failure: 10
-         */
     }
 
     private async Task K2ServerDriverRefresh()
     {
         ServiceStatus = await CheckK2ServerStatusAsync();
-
-        // Request a quick status refresh
+        UpdatePluginInfoBar();
         Host?.RefreshStatusInterface();
+    }
+
+    private bool HasUnindexedPresentShmDevice()
+    {
+        if (ShmTransport is not { IsMapped: true }) return false;
+
+        lock (_interceptLock)
+        {
+            for (uint i = 0; i < ShmConstants.MaxOpenVrDevices; i++)
+            {
+                if (!ShmTransport.TryReadRawExternalDevice(i, out var slot))
+                    continue;
+
+                if ((slot.Flags & ShmConstants.RawFlagPresent) == 0u ||
+                    (slot.Flags & ShmConstants.RawFlagIsAmethystOwned) != 0u)
+                    continue;
+
+                bool alreadyIndexed = _interceptableDevices.Any(d => d.RuntimeDeviceId == i);
+                if (!alreadyIndexed)
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private void RefreshInterceptableDevices()
+    {
+        if (!Initialized || OpenVR.System is null)
+            return;
+
+        var discovered = new List<InterceptableDeviceInfo>();
+        var keyMap = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        var ctrlTypeMap = new Dictionary<uint, string>();
+
+        for (uint idx = 0; idx < OpenVR.k_unMaxTrackedDeviceCount; idx++)
+        {
+            var cls = OpenVR.System.GetTrackedDeviceClass(idx);
+            if (cls is not (ETrackedDeviceClass.HMD or ETrackedDeviceClass.Controller or ETrackedDeviceClass.GenericTracker))
+                continue;
+
+            var trackingSystem = GetStringProperty(idx, ETrackedDeviceProperty.Prop_TrackingSystemName_String);
+            if (string.Equals(trackingSystem, "amethyst", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (ShmTransport is { IsMapped: true } &&
+                ShmTransport.TryReadRawExternalDevice(idx, out var rawSlot) &&
+                (rawSlot.Flags & ShmConstants.RawFlagIsAmethystOwned) != 0u)
+                continue;
+
+            var serial = GetStringProperty(idx, ETrackedDeviceProperty.Prop_SerialNumber_String);
+            var model = GetStringProperty(idx, ETrackedDeviceProperty.Prop_ModelNumber_String);
+            var ctrlType = GetStringProperty(idx, ETrackedDeviceProperty.Prop_ControllerType_String);
+            if (!string.IsNullOrEmpty(ctrlType))
+                ctrlTypeMap[idx] = ctrlType;
+
+            InterceptDeviceClass interceptClass;
+            string targetKey;
+            string roleSuffix;
+
+            if (cls == ETrackedDeviceClass.HMD)
+            {
+                interceptClass = InterceptDeviceClass.Hmd;
+                targetKey = "openvr::role::Hmd";
+                roleSuffix = "HMD";
+            }
+            else if (cls == ETrackedDeviceClass.Controller)
+            {
+                var role = OpenVR.System.GetControllerRoleForTrackedDeviceIndex(idx);
+                if (role == ETrackedControllerRole.Invalid)
+                {
+                    var propErr = ETrackedPropertyError.TrackedProp_Success;
+                    int hint = OpenVR.System.GetInt32TrackedDeviceProperty(
+                        idx, ETrackedDeviceProperty.Prop_ControllerRoleHint_Int32, ref propErr);
+                    if (propErr == ETrackedPropertyError.TrackedProp_Success)
+                        role = (ETrackedControllerRole)hint;
+                }
+
+                if (role == ETrackedControllerRole.LeftHand)
+                {
+                    interceptClass = InterceptDeviceClass.LeftController;
+                    targetKey = "openvr::role::LeftController";
+                    roleSuffix = "Left Controller";
+                }
+                else if (role == ETrackedControllerRole.RightHand)
+                {
+                    interceptClass = InterceptDeviceClass.RightController;
+                    targetKey = "openvr::role::RightController";
+                    roleSuffix = "Right Controller";
+                }
+                else
+                {
+                    interceptClass = InterceptDeviceClass.GenericTracker;
+                    targetKey = $"openvr::serial::{(string.IsNullOrEmpty(serial) ? idx.ToString() : serial)}";
+                    roleSuffix = "Controller";
+                }
+            }
+            else
+            {
+                interceptClass = InterceptDeviceClass.GenericTracker;
+                targetKey = $"openvr::serial::{(string.IsNullOrEmpty(serial) ? idx.ToString() : serial)}";
+                roleSuffix = "Tracker";
+            }
+
+            var displayName = string.IsNullOrWhiteSpace(model)
+                ? $"{roleSuffix} #{idx}"
+                : $"{model} ({roleSuffix})";
+
+            var info = new InterceptableDeviceInfo(
+                targetKey, idx, serial, trackingSystem, displayName, interceptClass);
+            discovered.Add(info);
+            keyMap[targetKey] = idx;
+        }
+
+        lock (_interceptLock)
+        {
+            _interceptableDevices = discovered;
+            _targetKeyToDeviceId = keyMap;
+            _deviceIdToControllerType = ctrlTypeMap;
+        }
+
+        _rawDevicesTap?.SyncDiscoveredDevices(discovered);
+    }
+
+    private static string GetStringProperty(uint deviceIndex, ETrackedDeviceProperty prop)
+    {
+        if (OpenVR.System is null) return string.Empty;
+        var sb = new StringBuilder(256);
+        var err = ETrackedPropertyError.TrackedProp_Success;
+        OpenVR.System.GetStringTrackedDeviceProperty(deviceIndex, prop, sb, (uint)sb.Capacity, ref err);
+        return err == ETrackedPropertyError.TrackedProp_Success ? sb.ToString() : string.Empty;
     }
 
     #endregion
 
-    #region OpenVR Interfacing Methods
+    #region OpenVR Interfacing & Null Driver Backup/Restore
 
     private bool OpenVrStartup()
     {
-        // Only re-init VR if needed
+        LastOpenVrInitError = EVRInitError.None;
+
         if (OpenVR.System is null)
         {
-            Host.Log("Attempting connection to VRSystem... ");
+            Host.Log("Attempting connection to VRSystem...");
 
             try
             {
-                Host.Log("Creating a cancellation token...");
-                using var cancellationTokenSource = new CancellationTokenSource();
-                cancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(7));
-
-                Host.Log("Waiting for the VR System to initialize...");
                 var eError = EVRInitError.None;
-
                 OpenVR.Init(ref eError, EVRApplicationType.VRApplication_Overlay);
-                Initialized = true; // vrClient dll loaded
+                LastOpenVrInitError = eError;
 
-                Host.Log("The VRSystem finished initializing...");
                 if (eError != EVRInitError.None)
                 {
+                    Initialized = false;
                     Host.Log($"IVRSystem could not be initialized: EVRInitError Code {eError}", LogSeverity.Error);
-                    return false; // Catastrophic failure!
+                    return false;
                 }
+
+                Initialized = true;
             }
             catch (Exception e)
             {
+                Initialized = false;
                 Host.Log($"The VR System failed to initialize ({e.Message}), giving up!", LogSeverity.Error);
-                return false; // Took too long to initialize, abort!
+                return false;
             }
         }
 
-        // Re-check
         if (OpenVR.System is null) return false;
 
-        // We're good to go!
         Host.Log("Looks like the VR System is ready to go!");
-
-        // Initialize the overlay
-        OpenVR.Overlay?.DestroyOverlay(_vrOverlayHandle); // Destroy the overlay in case it somehow exists
+        OpenVR.Overlay?.DestroyOverlay(_vrOverlayHandle);
         OpenVR.Overlay?.CreateOverlay("k2vr.amethyst.desktop", "Amethyst", ref _vrOverlayHandle);
-
-        Host.Log($"VR Playspace translation: \n{VrPlayspaceTranslation}");
-        Host.Log($"VR Playspace orientation: \n{VrPlayspaceOrientationQuaternion}");
-        return true; // OK
+        return true;
     }
 
     private bool EvrActionsStartup()
     {
         Host.Log("Attempting to set up EVR Input Actions...");
-
         if (!VrInput.InitInputActions())
         {
-            Host.Log("Could not set up Input Actions. Please check the upper log for further information.",
-                LogSeverity.Error);
-            DisplayToast(("EVR Input Actions Init Failure!",
-                "Couldn't set up Input Actions. Please check the log file for further information."));
+            Host.Log("Could not set up Input Actions.", LogSeverity.Error);
             return false;
         }
-
         Host.Log("EVR Input Actions set up OK");
         return true;
     }
 
     private void UpdateInputBindings()
     {
-        // Here, update EVR Input actions
         if (!Initialized || OpenVR.System is null) return;
 
-        // Don't process input bindings for emulated controllers
         if (IsControllerEmulationEnabled)
         {
             _controllerInputActions.MovePositionValues = Vector3.Zero;
             _controllerInputActions.AdjustRotationValues = Vector2.Zero;
-            return; // Don't proceed any further
+            return;
         }
 
-        // Backup the current (OLD) data
         var bFreezeState = VrInput.TrackerFreezeActionData;
         var bFlipToggleState = VrInput.TrackerFlipToggleData;
 
-        // Update all input actions
         if (!VrInput.UpdateActionStates())
-        {
-            Host.Log("Could not update EVR Input Actions. Please check logs for further information",
-                LogSeverity.Error);
-        }
+            Host.Log("Could not update EVR Input Actions.", LogSeverity.Error);
 
-        // Update the Tracking Freeze : toggle
-        // Only if the state has changed from 1 to 0: button was clicked
         if (!VrInput.TrackerFreezeActionData && bFreezeState)
-        {
-            Host.Log("[Input Actions] Input: Tracking freeze toggled");
             _controllerInputActions.TrackingFreezeToggled?.Invoke(this, EventArgs.Empty);
-        }
 
-        // Update the Flip Toggle : toggle
-        // Only if the state has changed from 1 to 0: button was clicked
         if (!VrInput.TrackerFlipToggleData && bFlipToggleState)
-        {
-            Host.Log("[Input Actions] Input: Flip toggled");
             _controllerInputActions.SkeletonFlipToggled?.Invoke(this, EventArgs.Empty);
-        }
 
-        // Update the Calibration:Confirm : one-time switch
-        // Only one-way switch this time, reset at calibration's end
         if (VrInput.ConfirmAndSaveActionData)
             _controllerInputActions.CalibrationConfirmed?.Invoke(this, EventArgs.Empty);
 
-        // Update the Calibration:ModeSwap : one-time switch
-        // Only if the state has changed from 1 to 0: chord was done
         if (VrInput.ModeSwapActionData)
             _controllerInputActions.CalibrationModeChanged?.Invoke(this, EventArgs.Empty);
 
-        // Update the Calibration:FineTune : held switch
         var posMultiplexer = VrInput.FineTuneActionData ? .0015f : .015f;
         var rotMultiplexer = VrInput.FineTuneActionData ? .1f : 1f;
 
-        // Update the Calibration:Joystick : vector2 x2
         _controllerInputActions.MovePositionValues =
             new Vector3(VrInput.LeftJoystickActionData.X * posMultiplexer,
                 VrInput.RightJoystickActionData.Y * posMultiplexer,
@@ -1080,113 +1233,77 @@ public class SteamVR : IServiceEndpoint
 
     private void ParseVrEvents()
     {
-        // Poll and parse all needed VR (overlay) events
-        if (!Initialized || OpenVR.System is null || OpenVR.Overlay is null) return;
+        if (!Initialized || OpenVR.System is null) return;
 
+        bool topologyChanged = false;
         var vrEvent = new VREvent_t();
-        while (OpenVR.Overlay.PollNextOverlayEvent(_vrOverlayHandle,
-                   ref vrEvent, (uint)Marshal.SizeOf<VREvent_t>()))
-        {
-            if (vrEvent.eventType != (uint)EVREventType.VREvent_Quit) continue;
-            Host.Log("VREvent_Quit has been called, requesting more time for handling the exit...");
+        uint eventSize = (uint)Marshal.SizeOf<VREvent_t>();
 
-            Initialized = false; // Mark as not initialized to block all actions with requirements of such
-            _ = Task.Run(() => Host.RequestExit("OpenVR shutting down!")); // 1s before shutdown
-            OpenVR.System.AcknowledgeQuit_Exiting(); // We have 1s to call this, amethyst shuts down next
+        if (OpenVR.Overlay is not null)
+        {
+            while (OpenVR.Overlay.PollNextOverlayEvent(_vrOverlayHandle, ref vrEvent, eventSize))
+            {
+                if (vrEvent.eventType == (uint)EVREventType.VREvent_Quit)
+                {
+                    Host.Log("VREvent_Quit received, exiting cleanly...");
+                    Initialized = false;
+                    _ = Task.Run(() => Host.RequestExit("OpenVR shutting down!"));
+                    OpenVR.System.AcknowledgeQuit_Exiting();
+                    return;
+                }
+
+                if (IsTopologyEvent((EVREventType)vrEvent.eventType))
+                    topologyChanged = true;
+            }
         }
+
+        while (OpenVR.System.PollNextEvent(ref vrEvent, eventSize))
+        {
+            if (IsTopologyEvent((EVREventType)vrEvent.eventType))
+                topologyChanged = true;
+        }
+
+        if (topologyChanged)
+            RefreshInterceptableDevices();
     }
+
+    private static bool IsTopologyEvent(EVREventType type) => type is
+        EVREventType.VREvent_TrackedDeviceActivated or
+        EVREventType.VREvent_TrackedDeviceDeactivated or
+        EVREventType.VREvent_TrackedDeviceRoleChanged or
+        EVREventType.VREvent_PropertyChanged;
 
     private void UpdateBindingTexts()
     {
-        if (!Initialized || OpenVR.System is null) return; // Sanity check
+        if (!Initialized || OpenVR.System is null) return;
 
-        // Freeze
+        var controllerModel = GetStringProperty(
+            OpenVR.System.GetTrackedDeviceIndexForControllerRole(ETrackedControllerRole.LeftHand),
+            ETrackedDeviceProperty.Prop_ModelNumber_String);
+
+        string ResolveButtons(string baseKey)
         {
-            var header = Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Header");
-
-            // Change the tip depending on the currently connected controllers
-            var controllerModel = new StringBuilder(1024);
-            var error = ETrackedPropertyError.TrackedProp_Success;
-
-            OpenVR.System.GetStringTrackedDeviceProperty(
-                OpenVR.System.GetTrackedDeviceIndexForControllerRole(
-                    ETrackedControllerRole.LeftHand),
-                ETrackedDeviceProperty.Prop_ModelNumber_String,
-                controllerModel, 1024, ref error);
-
-            if (controllerModel.ToString().Contains("knuckles", StringComparison.OrdinalIgnoreCase) ||
-                controllerModel.ToString().Contains("index", StringComparison.OrdinalIgnoreCase))
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Buttons/Index"));
-            }
-
-            else if (controllerModel.ToString().Contains("vive", StringComparison.OrdinalIgnoreCase))
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Buttons/VIVE"));
-            }
-
-            else if (controllerModel.ToString().Contains("mr", StringComparison.OrdinalIgnoreCase))
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Buttons/WMR"));
-            }
-
-            else
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Buttons/Oculus"));
-            }
-
-            _controllerInputActions.TrackingFreezeActionTitleString = header;
-            _controllerInputActions.TrackingFreezeActionContentString =
-                Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Footer");
+            if (controllerModel.Contains("knuckles", StringComparison.OrdinalIgnoreCase) ||
+                controllerModel.Contains("index", StringComparison.OrdinalIgnoreCase))
+                return Host.RequestLocalizedString($"{baseKey}/Buttons/Index");
+            if (controllerModel.Contains("vive", StringComparison.OrdinalIgnoreCase))
+                return Host.RequestLocalizedString($"{baseKey}/Buttons/VIVE");
+            if (controllerModel.Contains("mr", StringComparison.OrdinalIgnoreCase))
+                return Host.RequestLocalizedString($"{baseKey}/Buttons/WMR");
+            return Host.RequestLocalizedString($"{baseKey}/Buttons/Oculus");
         }
 
-        // Flip
-        {
-            var header = Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Header");
+        _controllerInputActions.TrackingFreezeActionTitleString =
+            Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Header")
+                .Replace("{0}", ResolveButtons("/GeneralPage/Tips/TrackingFreeze"));
+        _controllerInputActions.TrackingFreezeActionContentString =
+            Host.RequestLocalizedString("/GeneralPage/Tips/TrackingFreeze/Footer");
 
-            // Change the tip depending on the currently connected controllers
-            var controllerModel = new StringBuilder(1024);
-            var error = ETrackedPropertyError.TrackedProp_Success;
-
-            OpenVR.System.GetStringTrackedDeviceProperty(
-                OpenVR.System.GetTrackedDeviceIndexForControllerRole(
-                    ETrackedControllerRole.LeftHand),
-                ETrackedDeviceProperty.Prop_ModelNumber_String,
-                controllerModel, 1024, ref error);
-
-            if (controllerModel.ToString().Contains("knuckles", StringComparison.OrdinalIgnoreCase) ||
-                controllerModel.ToString().Contains("index", StringComparison.OrdinalIgnoreCase))
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Buttons/Index"));
-            }
-
-            else if (controllerModel.ToString().Contains("vive", StringComparison.OrdinalIgnoreCase))
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Buttons/VIVE"));
-            }
-
-            else if (controllerModel.ToString().Contains("mr", StringComparison.OrdinalIgnoreCase))
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Buttons/WMR"));
-            }
-
-            else
-            {
-                header = header.Replace("{0}",
-                    Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Buttons/Oculus"));
-            }
-
-            _controllerInputActions.SkeletonFlipActionTitleString = header;
-            _controllerInputActions.SkeletonFlipActionContentString =
-                Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Footer");
-        }
+        _controllerInputActions.SkeletonFlipActionTitleString =
+            Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Header")
+                .Replace("{0}", ResolveButtons("/SettingsPage/Tips/FlipToggle"));
+        _controllerInputActions.SkeletonFlipActionContentString =
+            Host.RequestLocalizedString("/SettingsPage/Tips/FlipToggle/Footer");
     }
 
     public string ToggleActionLogging()
@@ -1196,161 +1313,149 @@ public class SteamVR : IServiceEndpoint
         return $"Action data changes logging {(VrInput.LogActionDataChanges ? "enabled" : "disabled")}";
     }
 
-    public bool SetupNullDriver(bool enableDriver, bool enableViewport = false)
+    public bool IsNullDriverEnabledInSettings()
     {
-        // Play a sound
+        try
+        {
+            var resultPaths = new VrHelper().UpdateSteamPaths();
+            if (!resultPaths.Exists.VrSettingsExist || !File.Exists(resultPaths.Path.VrSettingsPath))
+                return false;
+
+            var settings = JObject.Parse(File.ReadAllText(resultPaths.Path.VrSettingsPath));
+            bool driverNullEnabled = settings["driver_null"]?["enable"]?.Value<bool>() ?? false;
+            bool forcedNull = string.Equals(
+                settings["steamvr"]?["forcedDriver"]?.Value<string>(),
+                "null",
+                StringComparison.OrdinalIgnoreCase);
+            return driverNullEnabled || forcedNull;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    public bool EnableNullDriverWithBackup(bool enableViewport = false)
+    {
         Host?.PlayAppSound(SoundType.Invoke);
 
-        VrHelper helper = new();
-        var resultPaths = helper.UpdateSteamPaths();
-
-        // Check if SteamVR was found
-        if (!resultPaths.Exists.SteamExists ||
-            !resultPaths.Exists.VrSettingsExist)
+        var resultPaths = new VrHelper().UpdateSteamPaths();
+        if (!resultPaths.Exists.SteamExists || !resultPaths.Exists.VrSettingsExist)
         {
-            Host?.Log("Steam not found");
+            Host?.Log("SteamVR settings not found while enabling Null Driver.", LogSeverity.Warning);
             return false;
         }
 
-        try // Try-Catch it
+        try
         {
-            var settings = JObject.Parse(
-                File.ReadAllText(resultPaths.Path.VrSettingsPath));
+            var settings = JObject.Parse(File.ReadAllText(resultPaths.Path.VrSettingsPath));
+
+            // Back up existing values once (don't overwrite an existing backup if already backed up)
+            if (string.IsNullOrEmpty(Host?.PluginSettings.GetSetting<string>(NullDriverBackupSettingKey, null)))
+            {
+                var backup = new JObject
+                {
+                    ["driver_null"] = settings["driver_null"]?.DeepClone(),
+                    ["forcedDriver"] = settings["steamvr"]?["forcedDriver"]?.DeepClone(),
+                    ["activateMultipleDrivers"] = settings["steamvr"]?["activateMultipleDrivers"]?.DeepClone(),
+                    ["enableHomeApp"] = settings["steamvr"]?["enableHomeApp"]?.DeepClone()
+                };
+                Host?.PluginSettings.SetSetting(NullDriverBackupSettingKey, backup.ToString(Formatting.None));
+            }
 
             settings["steamvr"] ??= new JObject();
             settings["steamvr"]["activateMultipleDrivers"] = true;
-
-            if (enableDriver)
+            settings["steamvr"]["forcedDriver"] = "null";
+            settings["driver_null"] = JObject.FromObject(new
             {
-                settings["steamvr"]["forcedDriver"] = "null";
-                settings["driver_null"] = JObject.FromObject(new
-                {
-                    displayFrequency = 60,
-                    enable = true,
-                    id = "Null Driver",
-                    renderHeight = 0,
-                    renderWidth = 0,
-                    secondsFromVsyncToPhotons = 0.10000000149011612,
-                    serialNumber = "Null 4711",
-                    windowHeight = enableViewport ? 1080 : 0,
-                    windowWidth = enableViewport ? 1920 : 0,
-                    windowX = 0,
-                    windowY = 0
-                });
-            }
-            else
-            {
-                settings["steamvr"]["forcedDriver"]?.Remove();
-                settings["driver_null"]?.Remove();
-            }
+                displayFrequency = 60,
+                enable = true,
+                id = "Null Driver",
+                renderHeight = 0,
+                renderWidth = 0,
+                secondsFromVsyncToPhotons = 0.10000000149011612,
+                serialNumber = "Null 4711",
+                windowHeight = enableViewport ? 1080 : 0,
+                windowWidth = enableViewport ? 1920 : 0,
+                windowX = 0,
+                windowY = 0
+            });
 
-            File.WriteAllText(resultPaths.Path.VrSettingsPath,
-                settings.ToString(Formatting.Indented));
-
+            File.WriteAllText(resultPaths.Path.VrSettingsPath, settings.ToString(Formatting.Indented));
             return true;
         }
         catch (Exception ex)
         {
-            Host?.Log(ex);
+            Host?.Log(ex, LogSeverity.Error);
             return false;
         }
     }
+
+    public bool DisableNullDriverAndRestore()
+    {
+        Host?.PlayAppSound(SoundType.Invoke);
+
+        var resultPaths = new VrHelper().UpdateSteamPaths();
+        if (!resultPaths.Exists.SteamExists || !resultPaths.Exists.VrSettingsExist)
+        {
+            Host?.Log("SteamVR settings not found while disabling Null Driver.", LogSeverity.Warning);
+            return false;
+        }
+
+        try
+        {
+            var settings = JObject.Parse(File.ReadAllText(resultPaths.Path.VrSettingsPath));
+            var backupJson = Host?.PluginSettings.GetSetting<string>(NullDriverBackupSettingKey, null);
+
+            if (!string.IsNullOrEmpty(backupJson))
+            {
+                var backup = JObject.Parse(backupJson);
+                if (backup["driver_null"] is { Type: not JTokenType.Null } prevNull)
+                    settings["driver_null"] = prevNull;
+                else
+                    settings.Remove("driver_null");
+
+                settings["steamvr"] ??= new JObject();
+                RestoreKey((JObject)settings["steamvr"], "forcedDriver", backup["forcedDriver"]);
+                RestoreKey((JObject)settings["steamvr"], "activateMultipleDrivers", backup["activateMultipleDrivers"]);
+                RestoreKey((JObject)settings["steamvr"], "enableHomeApp", backup["enableHomeApp"]);
+
+                Host?.PluginSettings.SetSetting(NullDriverBackupSettingKey, string.Empty);
+            }
+            else
+            {
+                settings.Remove("driver_null");
+                if (settings["steamvr"] is JObject steamVrObj)
+                    steamVrObj.Remove("forcedDriver");
+            }
+
+            File.WriteAllText(resultPaths.Path.VrSettingsPath, settings.ToString(Formatting.Indented));
+            RequestServiceRestart("Null Driver disabled by Amethyst; restarting SteamVR.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Host?.Log(ex, LogSeverity.Error);
+            return false;
+        }
+
+        static void RestoreKey(JObject target, string key, JToken backupVal)
+        {
+            if (backupVal is { Type: not JTokenType.Null })
+                target[key] = backupVal;
+            else
+                target.Remove(key);
+        }
+    }
+
+    public bool SetupNullDriver(bool enableDriver, bool enableViewport = false) =>
+        enableDriver ? EnableNullDriverWithBackup(enableViewport) : DisableNullDriverAndRestore();
 
     #endregion
 }
 
 public static class OvrExtensions
 {
-    public static void FireAndForget(this Task t)
-    {
-        Task.Run(async () => await t);
-    }
-
-    public static async Task<T> Dispatch<T>(this Task<T> t)
-    {
-        return await SteamVR.Dispatcher.InvokeAsync(async () => await t);
-    }
-
-    public static async Task Dispatch(this Task t)
-    {
-        await SteamVR.Dispatcher.InvokeAsync(async () => await t);
-    }
-
-    public static async Task Dispatch(this Action t)
-    {
-        await SteamVR.Dispatcher.InvokeAsync(t);
-    }
-
-    public static Driver.TrackerBase ComTracker(this TrackerBase tracker, bool allowInferred)
-    {
-        return new Driver.TrackerBase
-        {
-            ConnectionState = tracker.ConnectionState,
-            TrackingState =
-                allowInferred ?
-                    tracker.TrackingState is not TrackedJointState.StateNotTracked :
-                    tracker.TrackingState is TrackedJointState.StateTracked,
-            Serial = tracker.Serial,
-            Role = (Driver.TrackerType)tracker.Role,
-            Position = tracker.Position.ComVector(),
-            Orientation = tracker.Orientation.ComQuaternion(),
-            Velocity = tracker.Velocity.ComVector(),
-            Acceleration = tracker.Acceleration.ComVector(),
-            AngularVelocity = tracker.AngularVelocity.ComVector(),
-            AngularAcceleration = tracker.AngularAcceleration.ComVector()
-        };
-    }
-
-    public static Driver.TrackerBase ComTracker00(this TrackerBase tracker, bool allowInferred)
-    {
-        return new Driver.TrackerBase
-        {
-            ConnectionState = tracker.ConnectionState,
-            TrackingState =
-                allowInferred ?
-                    tracker.TrackingState is not TrackedJointState.StateNotTracked :
-                    tracker.TrackingState is TrackedJointState.StateTracked,
-            Serial = tracker.Serial,
-            Role = (Driver.TrackerType)tracker.Role,
-            Position = tracker.Position.ComVector00(),
-            Orientation = tracker.Orientation.ComQuaternion00(),
-            Velocity = tracker.Velocity.ComVector00(),
-            Acceleration = tracker.Acceleration.ComVector00(),
-            AngularVelocity = tracker.AngularVelocity.ComVector00(),
-            AngularAcceleration = tracker.AngularAcceleration.ComVector00()
-        };
-    }
-
-    public static Driver.Vector3 ComVector(this Vector3 v)
-    {
-        return new Driver.Vector3 { X = v.X, Y = v.Y, Z = v.Z };
-    }
-
-    public static Driver.Vector3Nullable ComVector(this Vector3? v)
-    {
-        return new Driver.Vector3Nullable { HasValue = v.HasValue, Value = v?.ComVector() ?? new Driver.Vector3() };
-    }
-
-    public static Driver.Quaternion ComQuaternion(this Quaternion q)
-    {
-        return new Driver.Quaternion { X = q.X, Y = q.Y, Z = q.Z, W = q.W };
-    }
-
-    public static Driver.Vector3 ComVector00(this Vector3 v)
-    {
-        return new Driver.Vector3 { X = v.X, Y = v.Y, Z = v.Z };
-    }
-
-    public static Driver.Vector3Nullable ComVector00(this Vector3? v)
-    {
-        return new Driver.Vector3Nullable { HasValue = v.HasValue, Value = v?.ComVector00() ?? new Driver.Vector3() };
-    }
-
-    public static Driver.Quaternion ComQuaternion00(this Quaternion q)
-    {
-        return new Driver.Quaternion { X = q.X, Y = q.Y, Z = q.Z, W = q.W };
-    }
-
     public static Vector3 GetPosition(this HmdMatrix34_t mat)
     {
         return new Vector3(mat.m3, mat.m7, mat.m11);
@@ -1377,7 +1482,7 @@ public static class OvrExtensions
         q.X = MathF.CopySign(q.X, mat.m9 - mat.m6);
         q.Y = MathF.CopySign(q.Y, mat.m2 - mat.m8);
         q.Z = MathF.CopySign(q.Z, mat.m4 - mat.m1);
-        return q; // Extracted, fixed ovr quaternion!
+        return q;
     }
 
     public static void ShowDialog(this IAmethystHost host, Control control)

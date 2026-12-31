@@ -22,14 +22,14 @@ public partial class OffsetsView : UserControl, INotifyPropertyChanged
                 new AppTracker(),
                 new AppTracker()
             ] :
-            AppData.Settings.TrackersVector.Where(x => x.IsActive).ToList();
+            AppData.Settings.Trackers.Where(x => x.IsActive).ToList();
 
     public OffsetsView()
     {
         InitializeComponent();
         AppData.Settings.PropertyChanged += (_, args) =>
         {
-            if (string.IsNullOrEmpty(args.PropertyName) || args.PropertyName == nameof(AppSettings.TrackersVector))
+            if (string.IsNullOrEmpty(args.PropertyName) || args.PropertyName == nameof(AppSettings.Trackers))
                 Refresh();
         };
     }

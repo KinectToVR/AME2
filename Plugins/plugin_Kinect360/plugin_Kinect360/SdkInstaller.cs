@@ -24,6 +24,19 @@ internal class SetupData : ICoreSetupData
 
     public string GroupName => "kinect";
     public Type PluginType => typeof(ITrackingDevice);
+    public IDeviceVariantMetadata Variant => new Kinect360SdkVariantMetadata();
+}
+
+internal sealed class Kinect360SdkVariantMetadata : IDeviceVariantMetadata
+{
+    public string DeviceFamilyId => "k2vr.kinect360";
+    public string DeviceFamilyName => "Xbox 360 Kinect";
+    public string VariantId => "sdk";
+    public string VariantName => "Microsoft Kinect SDK 1.8";
+    public string VariantSummary => "Best choice on Windows. Uses Microsoft's official Kinect drivers with full-body tracking and tilt motor control.";
+    public IReadOnlyList<string> VariantTags => ["Windows", "Official SDK"];
+    public int VariantPriority => OperatingSystem.IsWindows() ? 100 : 0;
+    public string ExclusiveHardwareFamily => "usb.kinect360";
 }
 
 internal class SdkInstaller : IDependencyInstaller

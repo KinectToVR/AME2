@@ -1,0 +1,89 @@
+{
+  "language": "zh",
+  "messages": [
+    {
+      "id": "/Plugins/PSMS/Statuses/Success",
+      "translation": "成功！\nS_OK\n一切正常！"
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NotConnected",
+      "translation": "客户端连接错误！\nE_PSMS_NOT_CONNECTED\n请检查 PSMoveService 是否正在运行、正常工作且可供客户端访问。"
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NotRunning",
+      "translation": "API 连接错误！\nE_PSMS_NOT_INITIALIZED\n请检查 PSMoveService 是否正在运行、正常工作且可供客户端访问。"
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NoJoints",
+      "translation": "未找到控制器！\nE_PSMS_NO_JOINTS\n请检查是否已连接控制器，以及 PSMoveService 是否正常工作。"
+    },
+    {
+      "id": "/Plugins/PSMS/Settings/Contents/Dim",
+      "translation": "如果你仅使用 PSMS 进行旋转追踪，可以调暗控制器 LED 灯光以节省电量。"
+    },
+    {
+      "id": "/Plugins/PSMS/Settings/Labels/Dim",
+      "translation": "调暗 PSMS 灯光："
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/Eye/Name",
+      "translation": "PSEye 驱动"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/PSMS/Name",
+      "translation": "PSMoveService"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/VDM/Name",
+      "translation": "虚拟设备管理器"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/Service",
+      "translation": "正在下载 PSMove Service"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Extraction",
+      "translation": "PSMove Service 解压失败！异常：{0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Installation",
+      "translation": "PSMove Service 安装失败！异常：{0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/VDM",
+      "translation": "正在下载 PSMS-VDManager"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/VDM/Extraction",
+      "translation": "PSMS-VDM 解压失败！异常：{0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/VDM/Installation",
+      "translation": "PSMS-VDM 安装失败！异常：{0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/Eye",
+      "translation": "正在下载 PSEye 驱动"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Eye/Extraction",
+      "translation": "压缩包解压失败！异常：{0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installing/Eye",
+      "translation": "正在设置 PSEye 驱动"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installation/Eye/Success",
+      "translation": "PSEye 驱动安装成功！"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installation/Eye/Fail",
+      "translation": "PSEye 驱动安装失败！退出代码：{0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Installation",
+      "translation": "PSEye 驱动安装失败！异常：{0}"
+    }
+  ]
+}

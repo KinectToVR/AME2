@@ -1,0 +1,297 @@
+{
+    "language": "es",
+    "messages": [
+        {
+            "id": "DeviceName",
+            "translation": "Dispositivo de ejemplo"
+        },
+        {
+            "id": "DeviceStatusStopped",
+            "translation": "S_STOPPED\nDETENIDO\nInicializa el dispositivo para iniciar el esqueleto simulado."
+        },
+        {
+            "id": "DeviceStatusLost",
+            "translation": "E_TRACKING_LOST\nSEGUIMIENTO PERDIDO\nLa simulación de seguimiento está configurada en No rastreado."
+        },
+        {
+            "id": "DeviceStatusReady",
+            "translation": "S_OK\nRASTREANDO\nHay 25 articulaciones deterministas disponibles; no se requiere hardware."
+        },
+        {
+            "id": "DeviceSettingsTitle",
+            "translation": "Dispositivo simulado de cuerpo completo"
+        },
+        {
+            "id": "DeviceSettingsDescription",
+            "translation": "Genera las 25 articulaciones no manuales con movimiento determinista, orientaciones, confianza, física y marcas de tiempo monótonas. Amethyst aplica la inversión usando la transformación de calibración de este dispositivo."
+        },
+        {
+            "id": "MotionMode",
+            "translation": "Modo de movimiento"
+        },
+        {
+            "id": "MotionGuidedRoute",
+            "translation": "Ruta de calibración guiada"
+        },
+        {
+            "id": "MotionIdle",
+            "translation": "Balanceo en reposo y respiración"
+        },
+        {
+            "id": "MotionWalk",
+            "translation": "Caminar en el sitio"
+        },
+        {
+            "id": "MotionStationary",
+            "translation": "Estacionario"
+        },
+        {
+            "id": "GuidedRouteDescription",
+            "translation": "La ruta guiada se detiene en tres estaciones no colineales y luego se desplaza entre ellas. Úsala para la calibración automática; cambia a Estacionario para pruebas de postura fija."
+        },
+        {
+            "id": "MotionSpeed",
+            "translation": "Velocidad de movimiento"
+        },
+        {
+            "id": "TrackingMode",
+            "translation": "Simulación del estado de seguimiento"
+        },
+        {
+            "id": "TrackingTracked",
+            "translation": "Totalmente rastreado"
+        },
+        {
+            "id": "TrackingOcclusions",
+            "translation": "Oclusiones intermitentes de manos y pies"
+        },
+        {
+            "id": "TrackingNotTracked",
+            "translation": "Seguimiento perdido"
+        },
+        {
+            "id": "CalibrationCaptureStatus",
+            "translation": "Captura una pose estable de la cabeza y del visor"
+        },
+        {
+            "id": "CalibrationStationLeft",
+            "translation": "Primera estación: quédate quieto y luego captura. Usa tres posiciones no colineales."
+        },
+        {
+            "id": "CalibrationStationForward",
+            "translation": "Segunda estación: quédate quieto y luego captura. Usa tres posiciones no colineales."
+        },
+        {
+            "id": "CalibrationStationRight",
+            "translation": "Tercera estación: quédate quieto y luego captura. Usa tres posiciones no colineales."
+        },
+        {
+            "id": "CalibrationNeedSamples",
+            "translation": "Se requieren tres muestras válidas de cabeza/HMD."
+        },
+        {
+            "id": "CalibrationCollinear",
+            "translation": "Las tres estaciones no deben ser colineales."
+        },
+        {
+            "id": "CalibrationInvalid",
+            "translation": "La transformación recuperada no es válida."
+        },
+        {
+            "id": "CalibrationMismatch",
+            "translation": "Las muestras no describen una única transformación rígida estable. Mantén ambas simulaciones sincronizadas e inténtalo de nuevo."
+        },
+        {
+            "id": "ServiceStatusReady",
+            "translation": "S_OK\nCONECTADO\nEl almacenamiento en memoria para HMD, mandos y rastreadores está listo."
+        },
+        {
+            "id": "ServiceStatusStopped",
+            "translation": "S_STOPPED\nDETENIDO\nInicializa el punto de conexión local para aceptar datos de rastreadores."
+        },
+        {
+            "id": "FreezeActionTitle",
+            "translation": "Alternar congelación desde el Servicio de ejemplo"
+        },
+        {
+            "id": "FreezeActionContent",
+            "translation": "Pulsa el botón izquierdo Y simulado."
+        },
+        {
+            "id": "FlipActionTitle",
+            "translation": "Alternar inversión desde el Servicio de ejemplo"
+        },
+        {
+            "id": "FlipActionContent",
+            "translation": "Pulsa el botón derecho B simulado."
+        },
+        {
+            "id": "ActionLeftX",
+            "translation": "Izquierdo X: modo de calibración"
+        },
+        {
+            "id": "ActionLeftXDescription",
+            "translation": "Cambiar entre ajuste de posición y rotación."
+        },
+        {
+            "id": "ActionLeftY",
+            "translation": "Izquierdo Y: congelar"
+        },
+        {
+            "id": "ActionLeftYDescription",
+            "translation": "Alternar congelación del seguimiento."
+        },
+        {
+            "id": "ActionRightA",
+            "translation": "Derecho A: confirmar calibración"
+        },
+        {
+            "id": "ActionRightADescription",
+            "translation": "Confirmar y guardar la calibración manual."
+        },
+        {
+            "id": "ActionRightB",
+            "translation": "Derecho B: invertir"
+        },
+        {
+            "id": "ActionRightBDescription",
+            "translation": "Alternar inversión del esqueleto."
+        },
+        {
+            "id": "ServiceSettingsTitle",
+            "translation": "Punto de conexión VR en memoria"
+        },
+        {
+            "id": "ServiceSettingsDescription",
+            "translation": "Almacena los rastreadores de Amethyst localmente y proporciona un HMD más mandos izquierdo y derecho. No se utilizan sockets, entornos de ejecución VR ni hardware."
+        },
+        {
+            "id": "HeadsetEnabled",
+            "translation": "Simular visor"
+        },
+        {
+            "id": "ControllersEnabled",
+            "translation": "Simular mandos"
+        },
+        {
+            "id": "SynchronizeReference",
+            "translation": "Seguir el movimiento del dispositivo y la ruta de calibración"
+        },
+        {
+            "id": "AnimateControllers",
+            "translation": "Animar poses de los mandos"
+        },
+        {
+            "id": "HeadsetYaw",
+            "translation": "Guiñada del visor (grados)"
+        },
+        {
+            "id": "ControllerInputTitle",
+            "translation": "Entrada de mando virtual"
+        },
+        {
+            "id": "ControllerInputDescription",
+            "translation": "Usa estos controles para probar asignaciones y calibración: izquierdo X cambia el modo, izquierdo Y congela, derecho A confirma y derecho B invierte. Los interruptores de gatillo y agarre siguen disponibles para asignaciones de entrada personalizadas."
+        },
+        {
+            "id": "CalibrationModeButton",
+            "translation": "Izquierdo X: cambiar modo de calibración"
+        },
+        {
+            "id": "ConfirmCalibrationButton",
+            "translation": "Derecho A: confirmar calibración"
+        },
+        {
+            "id": "FreezeButton",
+            "translation": "Izquierdo Y: alternar congelación"
+        },
+        {
+            "id": "FlipButton",
+            "translation": "Derecho B: alternar inversión"
+        },
+        {
+            "id": "LeftTrigger",
+            "translation": "Gatillo izquierdo"
+        },
+        {
+            "id": "RightTrigger",
+            "translation": "Gatillo derecho"
+        },
+        {
+            "id": "LeftGrip",
+            "translation": "Agarre izquierdo"
+        },
+        {
+            "id": "RightGrip",
+            "translation": "Agarre derecho"
+        },
+        {
+            "id": "FineAdjustment",
+            "translation": "Ajuste fino de calibración manual"
+        },
+        {
+            "id": "LeftStickX",
+            "translation": "Joystick izquierdo X"
+        },
+        {
+            "id": "LeftStickY",
+            "translation": "Joystick izquierdo Y"
+        },
+        {
+            "id": "RightStickY",
+            "translation": "Joystick derecho Y"
+        },
+        {
+            "id": "CenterSticks",
+            "translation": "Centrar ambos joysticks"
+        },
+        {
+            "id": "RestartEndpoint",
+            "translation": "Reiniciar el punto de conexión local y borrar los rastreadores almacenados"
+        },
+        {
+            "id": "SetupDeviceTitle",
+            "translation": "Dispositivo de ejemplo (Simulador)"
+        },
+        {
+            "id": "SetupDeviceBody",
+            "translation": "Elige esta opción para probar Amethyst sin conectar ningún hardware de seguimiento real. Incluye una vista previa simulada de la configuración del SDK de Kinect."
+        },
+        {
+            "id": "SetupDeviceJoints",
+            "translation": "Simula un esqueleto de cuerpo completo con rutas animadas de caminata, reposo y calibración."
+        },
+        {
+            "id": "SetupDeviceMotion",
+            "translation": "Te permite añadir varios dispositivos simulados para probar mezcla, fusión y perfiles."
+        },
+        {
+            "id": "SetupDeviceFlip",
+            "translation": "Muestra una vista previa de la licencia y del progreso de instalación del SDK de Kinect sin modificar tu sistema."
+        },
+        {
+            "id": "SetupServiceTitle",
+            "translation": "Servicio de ejemplo (Simulador)"
+        },
+        {
+            "id": "SetupServiceBody",
+            "translation": "Elige esta opción para probar rastreadores, calibración y atajos sin ejecutar SteamVR ni VRChat. Incluye una vista previa simulada del registro del controlador de SteamVR."
+        },
+        {
+            "id": "SetupServiceReferences",
+            "translation": "Proporciona un visor virtual y mandos izquierdo/derecho para probar la calibración y el traspaso."
+        },
+        {
+            "id": "SetupServiceStorage",
+            "translation": "Mantiene todos los rastreadores simulados en memoria sin necesidad de un entorno de ejecución VR."
+        },
+        {
+            "id": "SetupServiceInput",
+            "translation": "Muestra una vista previa del progreso del registro del controlador de SteamVR sin modificar SteamVR."
+        },
+        {
+            "id": "SetupDebugOnly",
+            "translation": "Amethyst solo carga este ejemplo en compilaciones Debug."
+        }
+    ]
+}

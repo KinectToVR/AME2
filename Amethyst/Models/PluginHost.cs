@@ -61,7 +61,7 @@ public class PluginHost(string guid) : IAmethystHost
     // Note: if joint's off, its trackingState will be ITrackedJointState::State_NotTracked
     public List<TrackedJoint> AppJointPoses
     {
-        get => AppData.Settings.TrackersVector.Select(x => x.GetTrackedJoint()).ToList();
+        get => AppData.Settings.Trackers.Select(x => x.GetTrackedJoint()).ToList();
     }
 
     // Get the HMD Yaw (exclusively)
@@ -76,16 +76,10 @@ public class PluginHost(string guid) : IAmethystHost
         get => Plugins.GetHmdPose;
     }
 
-    // Check if a joint with the specified role is provided by the base device
-    public bool IsTrackedJointValid(TrackedJointType jointType)
-    {
-        return AppPlugins.BaseTrackingDevice.TrackedJoints.Exists(x => x.Role == jointType);
-    }
-
     // Check if a tracker with the specified role is enabled and active
     public bool IsTrackerEnabled(TrackerType trackerType)
     {
-        return AppData.Settings.TrackersVector
+        return AppData.Settings.Trackers
             .Any(x => x.Role == trackerType && x.IsActive);
     }
 
@@ -95,66 +89,92 @@ public class PluginHost(string guid) : IAmethystHost
         get => UpdateLock;
     }
 
-    // Get the hook joint pose (typically Head, fallback to .First())
-    public (Vector3 Position, Quaternion Orientation) GetHookJointPose(bool calibrated = false)
+    // Get the current pose of the joint with the selected role, provided by
+    // the device identified with [deviceKey] ("PluginId::Serial"). The pose
+    // is read from the update loop's lock-free joint snapshot cache.
+    public (Vector3 Position, Quaternion Orientation)? GetJointPose(
+        string deviceKey, TrackedJointType jointType, bool calibrated = false)
     {
-        var (jointPosition, jointOrientation) = DeviceHookJointPosition
-            .TryGetValue(AppData.Settings.TrackingDeviceGuid, out var pose) ?
-            pose // Copy the position if everything's fine, return a placeholder if not
-            :
-            (Vector3.Zero, Quaternion.Identity);
+        // Resolve the app-side device wrapper: either by its DeviceKey,
+        // or by a raw plugin GUID (mapped to its first device)
+        var device = AppPlugins.GetDeviceByKeyOrGuid(deviceKey);
+        if (device is null) return null;
 
-        if (!calibrated)
-            return (jointPosition, jointOrientation);
+        // Read the latest cached joint pose snapshot of this device
+        if (!Interfacing.DeviceJointPoses.TryGetValue(device.DeviceKey, out var joints) ||
+            !joints.TryGetValue(jointType, out var pose)) return null;
+
+        if (!calibrated) return pose;
 
         // Construct the calibrated pose
-        return (Vector3.Transform(
-                    // Input, position
-                    jointPosition - AppData.Settings.DeviceCalibrationOrigins
-                        .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Vector3.Zero),
-                    // Rotation
-                    AppData.Settings.DeviceCalibrationRotationMatrices
-                        .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Quaternion.Identity)) +
-                // Translation
-                AppData.Settings.DeviceCalibrationTranslationVectors
-                    .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Vector3.Zero) +
-                // Origin
-                AppData.Settings.DeviceCalibrationOrigins
-                    .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Vector3.Zero),
-            // Orientation
-            AppData.Settings.DeviceCalibrationRotationMatrices
-                .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Quaternion.Identity) * jointOrientation);
+        var calibration = AppData.Settings.Calibrations.GetValueOrDefault(device.DeviceKey);
+        var rotation = calibration?.Rotation ?? Quaternion.Identity;
+        var translation = calibration?.Translation ?? Vector3.Zero;
+        var origin = calibration?.Origin ?? Vector3.Zero;
+
+        return (Vector3.Transform(pose.Position - origin, rotation) + translation + origin,
+            rotation * pose.Orientation);
     }
 
-    // Get the pose of the relative transform origin joint
-    public (Vector3 Position, Quaternion Orientation) GetTransformJointPose(bool calibrated = false)
+    // Get the current calibration transform of the device
+    // identified with [deviceKey] ("PluginId::Serial")
+    public bool TryGetDeviceCalibration(string deviceKey, out DeviceCalibrationTransform transform)
     {
-        var (jointPosition, jointOrientation) = DeviceRelativeTransformOrigin
-            .TryGetValue(AppData.Settings.TrackingDeviceGuid, out var pose) ?
-            pose // Copy the position if everything's fine, return a placeholder if not
-            :
-            (Vector3.Zero, Quaternion.Identity);
+        // Resolve the app-side device wrapper: either by its DeviceKey,
+        // or by a raw plugin GUID (mapped to its first device)
+        var device = AppPlugins.GetDeviceByKeyOrGuid(deviceKey);
+        transform = default;
 
-        if (!calibrated)
-            return (jointPosition, jointOrientation);
+        if (device is null) return false;
 
-        // Construct the calibrated pose
-        return (Vector3.Transform(
-                    // Input, position
-                    jointPosition - AppData.Settings.DeviceCalibrationOrigins
-                        .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Vector3.Zero),
-                    // Rotation
-                    AppData.Settings.DeviceCalibrationRotationMatrices
-                        .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Quaternion.Identity)) +
-                // Translation
-                AppData.Settings.DeviceCalibrationTranslationVectors
-                    .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Vector3.Zero) +
-                // Origin
-                AppData.Settings.DeviceCalibrationOrigins
-                    .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Vector3.Zero),
-            // Orientation
-            AppData.Settings.DeviceCalibrationRotationMatrices
-                .GetValueOrDefault(AppData.Settings.TrackingDeviceGuid, Quaternion.Identity) * jointOrientation);
+        // Mark the transform as calibrated when a record is present
+        var calibration = AppData.Settings.Calibrations.GetValueOrDefault(device.DeviceKey);
+
+        transform = new DeviceCalibrationTransform
+        {
+            Rotation = calibration?.Rotation ?? Quaternion.Identity,
+            Translation = calibration?.Translation ?? Vector3.Zero,
+            Origin = calibration?.Origin ?? Vector3.Zero,
+            // Flip is a per-instance record setting now
+            IsFlipped = AppData.Settings.GetConfiguredDevice(device.DeviceKey)?.FlipEnabled ?? false,
+            IsCalibrated = calibration is not null
+        };
+        return true;
+    }
+
+    // Show or update (pass null to dismiss) the plugin info bar.
+    // Note: severity styling is not applied yet.
+    public void SetPluginInfoBar(InfoBarData data)
+    {
+        Shared.Main.Context.Notices[NoticeType.Plugin].IsOpen = data is not null;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Title = data?.Title;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Message = data?.Message;
+        Shared.Main.Context.Notices[NoticeType.Plugin].ActionContent = data?.ButtonLabel;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Action = data?.ButtonClick;
+        Shared.Main.Context.Notices[NoticeType.Plugin].Closable = data?.Closable ?? false;
+
+        Shared.Events.RefreshMainWindowEvent?.Set();
+    }
+
+    // Run the requested commands with elevated (administrator) privileges
+    public Task<ElevatedCommandResult> RunElevatedAsync(ElevatedCommandRequest request,
+        IProgress<string> logOutput = null, CancellationToken ct = default)
+    {
+        Logger.Info($"[{Guid}] Requesting an elevated command run: " +
+                    string.Join("; ", request.Steps.Select(step => step.Executable)));
+
+        // The full elevation-worker protocol: authenticated transport,
+        // one privilege prompt for the whole batch, streamed stdout/stderr,
+        // pkexec 'sudo ...' fallback on Linux.
+        return ElevationWorker.RunElevatedAsync(request, logOutput, ct);
+    }
+
+    // Get all devices currently added/loaded into Amethyst, with their identities
+    public IReadOnlyList<(DeviceIdentity Identity, ITrackingDevice Device)> GetActiveDevices()
+    {
+        return AppPlugins.TrackingDevicesList.Values
+            .Select(device => (device.Identity, device.Device))
+            .ToList();
     }
 
     // Log a message to Amethyst logs : handler
@@ -227,8 +247,9 @@ public class PluginHost(string guid) : IAmethystHost
             if (AppPlugins.TrackingDevicesList.TryGetValue(Guid, out var device) && device is not null)
                 device.RefreshWatchHandlers(); // Re-register joint changes handlers
 
-            // Check if used in any way: as the base, an override, or the endpoint
-            if (!AppPlugins.IsBase(Guid) && !AppPlugins.IsOverride(Guid) &&
+            // Check if used in any way: as a configured device or the endpoint
+            if (!AppData.Settings.ConfiguredDevices.Any(record =>
+                    string.Equals(record.PluginId, Guid, StringComparison.OrdinalIgnoreCase)) &&
                 AppPlugins.CurrentServiceEndpoint.Guid != Guid &&
                 Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY") return;
 
@@ -239,27 +260,6 @@ public class PluginHost(string guid) : IAmethystHost
             AppData.Settings.SaveSettings(); // Save it!
             if (locked) Monitor.Exit(UpdateLock); // Try entering the lock
         });
-
-        try
-        {
-            // Check if the relay plugin is there
-            if (!AppPlugins.ServiceEndpointsList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var relay)) return;
-            Logger.Info("Reloading additional devices from Amethyst Tracking Relay...");
-
-            // Check for backfeed configuration not to "reload" ourselves away
-            var isBackfeedProperty = relay.Service.GetType().GetProperty("IsBackfeed");
-            if (isBackfeedProperty is null || !isBackfeedProperty.CanRead) return;
-            if (isBackfeedProperty.GetValue(relay.Service) as bool? ?? false) return;
-
-            // Get the reload property and tell the client to refresh itself
-            var requestReloadProperty = relay.Service.GetType().GetProperty("RequestReload");
-            if (requestReloadProperty is null || !requestReloadProperty.CanRead) return;
-            ((Action<CancellationToken>)requestReloadProperty.GetValue(relay.Service))?.Invoke(default);
-        }
-        catch (Exception e)
-        {
-            Logger.Warn(e);
-        }
     }
 
     // Get Amethyst UI language
@@ -327,7 +327,7 @@ public class PluginHost(string guid) : IAmethystHost
         try
         {
             // Invoke all linked input actions
-            AppData.Settings.TrackersVector
+            AppData.Settings.Trackers
                 .SelectMany(x => x.InputActionsMap.Where(y => y.Value?.Guid == action.Guid)
                     .Select(y => (Tracker: x.Role, Action: y.Key.LinkedAction))).ToList()
                 .ForEach(x => AppPlugins.CurrentServiceEndpoint.ProcessKeyInput(x.Action, data, x.Tracker));
@@ -348,7 +348,7 @@ public class PluginHost(string guid) : IAmethystHost
     // Devices may use this to skip updating unused actions
     public bool CheckInputActionIsUsed(IKeyInputAction action)
     {
-        return AppData.Settings.TrackersVector
+        return AppData.Settings.Trackers
             .Any(x => x.InputActionsMap.Any(y => y.Value?.Guid == action.Guid));
     }
 
@@ -367,28 +367,6 @@ public class PluginHost(string guid) : IAmethystHost
     }
 
     // INTERNAL: Available only via reflection, not defined in the Host interface
-    // Tells the application to reload remote devices, MUST be called from the relay
-    public void ReloadRemoteDevices()
-    {
-        AppPlugins.ReloadRemoteDevices();
-    }
-
-    // INTERNAL: Available only via reflection, not defined in the Host interface
-    // Override the Relay InfoBar title, content, and button data
-    // Passing null will reset the bar, and if there's no bar, passing data will show it
-    public void SetRelayInfoBarOverride((string Title, string Content, string Button, Action Click, bool Closable)? infoBarData)
-    {
-        Shared.Main.Context.Notices[NoticeType.Plugin].IsOpen = infoBarData is not null;
-        Shared.Main.Context.Notices[NoticeType.Plugin].Title = infoBarData?.Title;
-        Shared.Main.Context.Notices[NoticeType.Plugin].Message = infoBarData?.Content;
-        Shared.Main.Context.Notices[NoticeType.Plugin].ActionContent = infoBarData?.Button;
-        Shared.Main.Context.Notices[NoticeType.Plugin].Action = infoBarData?.Click;
-        Shared.Main.Context.Notices[NoticeType.Plugin].Closable = infoBarData?.Closable ?? false;
-
-        Shared.Events.RefreshMainWindowEvent?.Set();
-    }
-
-    // INTERNAL: Available only via reflection, not defined in the Host interface
     public void ShowDialog(Control content)
     {
         Dispatcher.UIThread.Post(() => new LargeDialog() { Child = content }.Show());
@@ -399,12 +377,30 @@ public class PluginHost(string guid) : IAmethystHost
     {
         try
         {
-            // return General.IsPreviewActive
-            //     ? Enum.GetValues<TrackedJointType>().Where(x => x is not TrackedJointType.JointManual).ToList()
-            //     : // TODO
-            return AppData.Settings.TrackersVector
-                .Where(x => x.IsActive && x.ManagingDeviceGuid == Guid)
-                .Select(x => TrackingDevices[Guid].TrackedJoints[x.IsOverridden ? x.SelectedOverrideJointId : x.SelectedBaseTrackedJointId].Role).ToList();
+            var roles = new List<TrackedJointType>();
+
+            foreach (var tracker in AppData.Settings.Trackers.Where(x => x.IsActive))
+            {
+                // Explicit sources: each channel enables its joint on its device
+                if (tracker.PositionSource is { } position &&
+                    AppPlugins.GetDeviceByKeyOrGuid(position.DeviceKey)?.Guid == Guid)
+                    roles.Add(position.JointRole);
+
+                if (tracker.OrientationSource is { } orientation &&
+                    AppPlugins.GetDeviceByKeyOrGuid(orientation.DeviceKey)?.Guid == Guid)
+                    roles.Add(orientation.JointRole);
+
+                // Channels without an explicit source use the first active
+                // device's (the automatic binding source's) role-mapped joint
+                if (AppPlugins.PrimaryDevice.Guid == Guid &&
+                    (tracker.PositionSource is null || tracker.OrientationSource is null) &&
+                    TypeUtils.TrackerTypeJointDictionary.TryGetValue(
+                        tracker.Role, out var mapped) &&
+                    mapped != TrackedJointType.JointManual)
+                    roles.Add(mapped);
+            }
+
+            return roles.Distinct().ToList();
         }
         catch (Exception)
         {
@@ -551,6 +547,19 @@ public class CoreHost(string guid) : IDependencyInstaller.ILocalizationHost
     {
         return Plugins.SetLocalizationResourcesRoot(path, Guid);
     }
+
+    // Run the requested commands with elevated (administrator) privileges
+    public Task<ElevatedCommandResult> RunElevatedAsync(ElevatedCommandRequest request,
+        IProgress<string> logOutput = null, CancellationToken ct = default)
+    {
+        Logger.Info($"[{Guid}] Requesting an elevated command run: " +
+                    string.Join("; ", request.Steps.Select(step => step.Executable)));
+
+        // The full elevation-worker protocol: authenticated transport,
+        // one privilege prompt for the whole batch, streamed stdout/stderr,
+        // pkexec 'sudo ...' fallback on Linux.
+        return ElevationWorker.RunElevatedAsync(request, logOutput, ct);
+    }
 }
 
 public partial class LoadAttemptedPlugin : INotifyPropertyChanged
@@ -634,7 +643,7 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
     public bool IsLoaded
     {
-        get => LoadSuccess && !AppData.Settings.DisabledPluginsGuidSet.Contains(Guid);
+        get => LoadSuccess && !AppData.Settings.DisabledPluginIds.Contains(Guid);
         set
         {
             if (IsLoaded == value) return; // No changes
@@ -645,12 +654,12 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
             }
 
             // Disable/Enable this plugin
-            if (value) AppData.Settings.DisabledPluginsGuidSet.Remove(Guid);
-            else AppData.Settings.DisabledPluginsGuidSet.Add(Guid);
+            if (value) AppData.Settings.DisabledPluginIds.Remove(Guid);
+            else AppData.Settings.DisabledPluginIds.Add(Guid);
 
             // Check if the change is valid : tracking provider
             if (AppPlugins.TrackingDevicesList.ContainsKey(Guid) &&
-                AppData.Settings.DisabledPluginsGuidSet.Contains(Guid))
+                AppData.Settings.DisabledPluginIds.Contains(Guid))
             {
                 SortedSet<string> loadedDeviceSet = [];
 
@@ -666,19 +675,19 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
                 // If we've just disabled the last loaded device, re-enable the first
                 if (AppPlugins.TrackingDevicesList.Keys.All(
-                        AppData.Settings.DisabledPluginsGuidSet.Contains) ||
+                        AppData.Settings.DisabledPluginIds.Contains) ||
 
                     // If this entry happens to be the last one of the official ones
                     (loadedDeviceSet.Contains(Guid) && loadedDeviceSet.All(
-                        AppData.Settings.DisabledPluginsGuidSet.Contains)))
+                        AppData.Settings.DisabledPluginIds.Contains)))
 
                     // Re-enable this device if upper conditions are met
-                    AppData.Settings.DisabledPluginsGuidSet.Remove(Guid);
+                    AppData.Settings.DisabledPluginIds.Remove(Guid);
             }
 
             // Check if the change is valid : service endpoint
             else if (AppPlugins.ServiceEndpointsList.ContainsKey(Guid) &&
-                     AppData.Settings.DisabledPluginsGuidSet.Contains(Guid))
+                     AppData.Settings.DisabledPluginIds.Contains(Guid))
             {
                 SortedSet<string> loadedServiceSet = [];
 
@@ -690,14 +699,14 @@ public partial class LoadAttemptedPlugin : INotifyPropertyChanged
 
                 // If we've just disabled the last loaded service, re-enable the first
                 if (AppPlugins.ServiceEndpointsList.Keys.All(
-                        AppData.Settings.DisabledPluginsGuidSet.Contains) ||
+                        AppData.Settings.DisabledPluginIds.Contains) ||
 
                     // If this entry happens to be the last one of the official ones
                     (loadedServiceSet.Contains(Guid) && loadedServiceSet.All(
-                        AppData.Settings.DisabledPluginsGuidSet.Contains)))
+                        AppData.Settings.DisabledPluginIds.Contains)))
 
                     // Re-enable this service if upper conditions are met
-                    AppData.Settings.DisabledPluginsGuidSet.Remove(Guid);
+                    AppData.Settings.DisabledPluginIds.Remove(Guid);
             }
 
             // Show the reload tip on any valid changes
@@ -1753,7 +1762,7 @@ public class AppTrackerEntry
 
     public bool IsEnabled
     {
-        get => AppData.Settings.TrackersVector.Any(x => x.Role == TrackerRole);
+        get => AppData.Settings.Trackers.Any(x => x.Role == TrackerRole);
     }
 }
 
@@ -1896,6 +1905,12 @@ public class InputActionBindingEntry : INotifyPropertyChanged
 
 public static partial class CollectionExtensions
 {
+    internal static bool IsSupportedPluginCatalog(AssemblyCatalog assemblyCatalog) =>
+        assemblyCatalog.Parts.Any(part => part.ExportDefinitions.Any(export =>
+            export.ContractName == typeof(ITrackingDevice).FullName ||
+            export.ContractName == typeof(ITrackingDeviceProvider).FullName ||
+            export.ContractName == typeof(IServiceEndpoint).FullName));
+
     public static bool AddPlugin<T>(this ICollection<T> collection, DirectoryInfo item) where T : ComposablePartCatalog
     {
         // Give up if the plugin directory is invalid
@@ -1960,9 +1975,7 @@ public static partial class CollectionExtensions
                 var assemblyCatalog = new AssemblyCatalog(assemblyFile);
 
                 // Check if it's the plugin we're searching for
-                if (!assemblyCatalog.Parts.Any(x => x.ExportDefinitions
-                        .Any(y => y.ContractName == typeof(ITrackingDevice).FullName ||
-                                  y.ContractName == typeof(IServiceEndpoint).FullName))) continue;
+                if (!IsSupportedPluginCatalog(assemblyCatalog)) continue;
 
                 collection.Add((T)(object)assemblyCatalog);
                 return true; // This plugin is probably supported, yay!

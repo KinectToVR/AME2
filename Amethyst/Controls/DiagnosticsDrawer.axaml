@@ -1,0 +1,177 @@
+<UserControl x:Class="Amethyst.Controls.DiagnosticsDrawer"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Amethyst.ViewModels"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="300"
+             x:Name="Root" x:DataType="vm:DiagnosticsViewModel">
+
+    <!-- Bottom overlay content. The General-page launcher controls IsExpanded;
+         the view refreshes from a 500 ms timer only while visible and attached. -->
+    <Border Classes="cardSingle" CornerRadius="4" x:Name="DrawerRoot"
+            IsVisible="{Binding IsExpanded}">
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
+
+            <!-- Header: title, sample age, pipeline rate, dismiss -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10"
+                  Margin="8,6,8,6">
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10"
+                            VerticalAlignment="Center">
+                    <ic:SymbolIcon Symbol="PulseSquare" />
+                    <TextBlock FontWeight="SemiBold" VerticalAlignment="Center"
+                               Text="{utils:Translate '/Diagnostics/Title'}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                            VerticalAlignment="Center">
+                    <TextBlock FontSize="13" Opacity="0.7" VerticalAlignment="Center"
+                               Text="{utils:Translate '/Diagnostics/Age'}" />
+                    <TextBlock x:Name="SnapshotAgeLabel" FontSize="13" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Text="{Binding SnapshotAgeText}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                            VerticalAlignment="Center">
+                    <TextBlock FontSize="13" Opacity="0.7" VerticalAlignment="Center"
+                               Text="{utils:Translate '/Diagnostics/Fps'}" />
+                    <TextBlock x:Name="PipelineFpsLabel" FontSize="13" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Text="{Binding PipelineFpsText}" />
+                </StackPanel>
+
+                <Button x:Name="DismissButton" Grid.Column="3" Classes="vr" CornerRadius="4"
+                        Click="DismissButton_OnClick"
+                        Width="36" Height="36" Padding="0"
+                        ToolTip.Tip="{utils:Translate '/Diagnostics/Title'}"
+                        AutomationProperties.Name="{utils:Translate '/Diagnostics/Title'}"
+                        HorizontalAlignment="Right">
+                    <ic:SymbolIcon Symbol="Dismiss" />
+                </Button>
+            </Grid>
+
+            <!-- Body: per-device, per-tracker, and handoff rows -->
+            <ScrollViewer Grid.Row="1" MaxHeight="230" Padding="4,0,4,4"
+                          VerticalScrollBarVisibility="Auto"
+                          IsVisible="{Binding IsExpanded}" x:Name="BodyScroller">
+                <StackPanel Orientation="Vertical" Spacing="10">
+
+                    <!-- No data yet -->
+                    <TextBlock x:Name="NoDataHint" FontSize="13" Opacity="0.7"
+                               TextWrapping="Wrap" IsVisible="{Binding !HasSnapshot}"
+                               Text="{utils:Translate '/Diagnostics/NoData'}" />
+
+                    <!-- Devices -->
+                    <StackPanel Orientation="Vertical" Spacing="4">
+                        <TextBlock FontWeight="SemiBold" FontSize="15"
+                                   Text="{utils:Translate '/Diagnostics/Titles/Devices'}" />
+
+                        <TextBlock FontSize="12" Opacity="0.6" Margin="0,-2,0,0"
+                                   IsVisible="{Binding !HasDevices}"
+                                   Text="{utils:Translate '/Diagnostics/Devices/None'}" />
+
+                        <ItemsControl ItemsSource="{Binding Devices}" x:Name="DeviceList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeviceDiagnosticsRow">
+                                    <Border Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1" CornerRadius="4"
+                                            Padding="10,6" Margin="0,2,0,4">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel Orientation="Vertical" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" FontSize="14"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Text="{Binding DisplayName}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock FontSize="12" Opacity="0.75"
+                                                               Text="{Binding FpsText}" />
+                                                    <TextBlock FontSize="12" Opacity="0.75"
+                                                               Text="{Binding JointsText}" />
+                                                    <TextBlock FontSize="12" Opacity="0.75"
+                                                               IsVisible="{Binding IsFlipped}"
+                                                               Text="{utils:Translate '/Diagnostics/Flipped'}" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <Button Grid.Column="1" Classes="vr" CornerRadius="4"
+                                                    Command="{Binding #Root.ViewModel.PreviewDeviceCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{utils:Translate '/Diagnostics/Devices/Preview'}"
+                                                    IsEnabled="{Binding !IsPreviewSource}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Trackers -->
+                    <StackPanel Orientation="Vertical" Spacing="4">
+                        <TextBlock FontWeight="SemiBold" FontSize="15"
+                                   Text="{utils:Translate '/Diagnostics/Titles/Trackers'}" />
+
+                        <TextBlock FontSize="12" Opacity="0.6" Margin="0,-2,0,0"
+                                   IsVisible="{Binding !HasTrackers}"
+                                   Text="{utils:Translate '/Diagnostics/Trackers/None'}" />
+
+                        <ItemsControl ItemsSource="{Binding Trackers}" x:Name="TrackerList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TrackerDiagnosticsRow">
+                                    <Border Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1" CornerRadius="4"
+                                            Padding="10,4" Margin="0,2,0,2">
+                                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                                            <TextBlock FontWeight="SemiBold" FontSize="13"
+                                                       Text="{Binding RoleName}" />
+                                            <TextBlock Grid.Column="1" FontSize="13" Opacity="0.75"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding Serial}" />
+                                            <TextBlock Grid.Column="2" FontSize="13"
+                                                       HorizontalAlignment="Right"
+                                                       Text="{Binding StateText}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Handoff overrides -->
+                    <StackPanel Orientation="Vertical" Spacing="4">
+                        <TextBlock FontWeight="SemiBold" FontSize="15"
+                                   Text="{utils:Translate '/Diagnostics/Titles/Handoffs'}" />
+
+                        <TextBlock FontSize="12" Opacity="0.6" Margin="0,-2,0,0"
+                                   IsVisible="{Binding !HasHandoffs}"
+                                   Text="{utils:Translate '/Diagnostics/Handoffs/None'}" />
+
+                        <ItemsControl ItemsSource="{Binding Handoffs}" x:Name="HandoffList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HandoffDiagnosticsRow">
+                                    <Border Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1" CornerRadius="4"
+                                            Padding="10,4" Margin="0,2,0,2">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                            <TextBlock FontWeight="SemiBold" FontSize="13"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding TargetName}" />
+                                            <TextBlock Grid.Column="1" FontSize="13" Opacity="0.75"
+                                                       Text="{Binding BlendText}" />
+                                            <TextBlock Grid.Column="2" FontSize="13"
+                                                       HorizontalAlignment="Right"
+                                                       Text="{Binding StateText}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

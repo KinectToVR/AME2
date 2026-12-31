@@ -49,19 +49,8 @@ jobs:
         include:
           - os: windows-latest
             preset: x64-release
-            triplet: x64-windows-static
-            vcpkgPkgs: "capnproto minhook"
-            use_hooks: "ON"
-          - os: windows-latest
-            preset: x64-release-nohooks
-            triplet: x64-windows-static
-            vcpkgPkgs: "capnproto"
-            use_hooks: "OFF"
           - os: ubuntu-latest
             preset: linux-x64-release
-            triplet: x64-linux
-            vcpkgPkgs: "capnproto"
-            use_hooks: "OFF"
 
     steps:
       - name: Checkout
@@ -85,41 +74,9 @@ jobs:
       - name: Set up CMake
         uses: lukka/get-cmake@latest
 
-      - name: Set up vcpkg
-        id: runvcpkg
-        uses: lukka/run-vcpkg@v11
-        with:
-          vcpkgGitCommitId: 0d9d4684352ba8de70bdf251c6fc9a3c464fa12b
-
-      - name: Install vcpkg packages (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $triplet = '${{ matrix.triplet }}'
-          $pkgsRaw = '${{ matrix.vcpkgPkgs }}'
-          $pkgs = $pkgsRaw -split '\s+' | Where-Object { $_ -and $_.Trim().Length -gt 0 }
-          [string[]]$vcpkgArgs = @()
-          foreach ($p in $pkgs) { $vcpkgArgs += ("$($p.Trim()):$triplet") }
-          if ($vcpkgArgs.Count -gt 0) { & "$env:VCPKG_ROOT\vcpkg.exe" install @vcpkgArgs }
-
-      - name: Install vcpkg packages (Linux)
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          triplet='${{ matrix.triplet }}'
-          pkgs='${{ matrix.vcpkgPkgs }}'
-          args=""
-          for p in $pkgs; do args+="$p:$triplet "; done
-          "$VCPKG_ROOT/vcpkg" install $args
-
       - name: Configure (CMake preset)
         working-directory: ${{ github.workspace }}/Plugins/plugin_OpenVR
-        run: >-
-          cmake
-          --preset "${{ matrix.preset }}"
-          -DCMAKE_TOOLCHAIN_FILE="${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake"
-          -DUSE_HOOKS=${{ matrix.use_hooks }}
+        run: cmake --preset "${{ matrix.preset }}"
 
       - name: Build (CMake preset)
         working-directory: ${{ github.workspace }}/Plugins/plugin_OpenVR
@@ -461,9 +418,42 @@ jobs:
           path: Plugins/plugin_KinectOne/plugin_KinectOne/bin/Release/Publish/**
           if-no-files-found: error
 
+  managed-tests:
+    name: Managed unit tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build & run managed tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          dotnet test Amethyst.Tests/Amethyst.Tests.csproj -c Debug --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: managed-tests-${{ runner.os }}
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+
   build-publish:
     name: Build & Package AME2 Artifacts
-    needs: [compute-version, build-native-openvr, build-native-nite, build-kinect-plugins]
+    needs: [compute-version, build-native-openvr, build-native-nite, build-kinect-plugins, managed-tests]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -558,7 +548,7 @@ jobs:
           foreach ($req in @(
             "plugin_OpenVR/plugin_OpenVR.dll",
             "plugin_OpenVR/libopenvr_api.so",
-            "plugin_OpenVR/Driver/Amethyst/bin/linux64/driver_Amethyst.so",
+            "plugin_OpenVR/Driver/00Amethyst/bin/linux64/driver_00Amethyst.so",
             "plugin_Kinect360NiTE/plugin_Kinect360NiTE.dll",
             "plugin_Kinect360NiTE/libOpenNI2.so",
             "plugin_Kinect360NiTE/libNiTE2.so",
@@ -584,8 +574,8 @@ jobs:
             "plugin_KinectOne",
             "plugin_PSMoveService",
             "plugin_OpenVR/openvr_api.dll",
-            "plugin_OpenVR/Driver/00Amethyst",
-            "plugin_OpenVR/Driver/Amethyst/bin/win64",
+            "plugin_OpenVR/Driver/00Amethyst/bin/win64",
+            "plugin_OpenVR/Driver/Amethyst",
             "plugin_Kinect360NiTE/OpenNI2/Drivers/Kinect2.dll",
             "plugin_Kinect360NiTE/OpenNI2/Drivers/libfreenect2-openni2.so",
             "plugin_KinectOneNiTE/OpenNI2/Drivers/Kinect.dll",
@@ -624,7 +614,6 @@ jobs:
           foreach ($req in @(
             "plugin_OpenVR/plugin_OpenVR.dll",
             "plugin_OpenVR/openvr_api.dll",
-            "plugin_OpenVR/Driver/Amethyst/bin/win64/driver_Amethyst.dll",
             "plugin_OpenVR/Driver/00Amethyst/bin/win64/driver_00Amethyst.dll",
             "plugin_Kinect360/plugin_Kinect360.dll",
             "plugin_KinectOne/plugin_KinectOne.dll",
@@ -648,7 +637,8 @@ jobs:
           }
           foreach ($forbid in @(
             "plugin_OpenVR/libopenvr_api.so",
-            "plugin_OpenVR/Driver/Amethyst/bin/linux64",
+            "plugin_OpenVR/Driver/00Amethyst/bin/linux64",
+            "plugin_OpenVR/Driver/Amethyst",
             "plugin_Kinect360NiTE/OpenNI2/Drivers/Kinect2.dll",
             "plugin_Kinect360NiTE/OpenNI2/Drivers/libfreenect2-openni2.so",
             "plugin_Kinect360NiTE/51-kinect.rules",

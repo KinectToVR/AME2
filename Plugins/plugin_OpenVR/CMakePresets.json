@@ -9,9 +9,7 @@
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "cl.exe",
-        "CMAKE_CXX_COMPILER": "cl.exe",
-        "CMAKE_TOOLCHAIN_FILE": "D:/vcpkg/scripts/buildsystems/vcpkg.cmake",
-        "VCPKG_TARGET_TRIPLET": "x64-windows-static"
+        "CMAKE_CXX_COMPILER": "cl.exe"
       },
       "condition": {
         "type": "equals",
@@ -21,29 +19,7 @@
     },
     {
       "name": "x64-debug",
-      "displayName": "x64 Debug",
-      "inherits": "windows-base",
-      "architecture": {
-        "value": "x64",
-        "strategy": "external"
-      },
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "USE_HOOKS": "ON"
-      }
-    },
-    {
-      "name": "x64-release",
-      "displayName": "x64 Release",
-      "inherits": "x64-debug",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "USE_HOOKS": "ON"
-      }
-    },
-    {
-      "name": "x64-debug-nohooks",
-      "displayName": "x64 Debug",
+      "displayName": "x64 Debug (00Amethyst)",
       "inherits": "windows-base",
       "architecture": {
         "value": "x64",
@@ -54,9 +30,13 @@
       }
     },
     {
-      "name": "x64-release-nohooks",
-      "displayName": "x64 Release",
-      "inherits": "x64-debug",
+      "name": "x64-release",
+      "displayName": "x64 Release (00Amethyst)",
+      "inherits": "windows-base",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -67,10 +47,6 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
-      "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "/home/akaya/.vcpkg/scripts/buildsystems/vcpkg.cmake",
-        "VCPKG_TARGET_TRIPLET": "x64-linux"
-      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -84,7 +60,7 @@
     },
     {
       "name": "linux-x64-debug",
-      "displayName": "Linux x64 Debug",
+      "displayName": "Linux x64 Debug (00Amethyst)",
       "inherits": "linux-base",
       "architecture": {
         "value": "x64",
@@ -96,8 +72,12 @@
     },
     {
       "name": "linux-x64-release",
-      "displayName": "Linux x64 Release",
+      "displayName": "Linux x64 Release (00Amethyst)",
       "inherits": "linux-base",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }

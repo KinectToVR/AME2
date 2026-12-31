@@ -11,6 +11,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Media.Transformation;
 using Avalonia.Metadata;
 using Avalonia.Platform.Storage;
@@ -565,13 +567,14 @@ public static class StringExtensions
     public static string Format(this string s, params object[] arguments)
     {
         var result = s; // Create a backup
-        var formats = arguments.ToList();
+        if (arguments is null) return result;
 
-        foreach (var format in formats)
+        for (var i = 0; i < arguments.Length; i++)
         {
-            if (result.Contains($"{{{formats.IndexOf(format)}}}")) // Check whether the replace index is valid
-                result = result.Replace($"{{{formats.IndexOf(format)}}}", format?.ToString() ?? string.Empty);
-            else Logger.Info($"{s} doesn't contain a placeholder for index {{{formats.IndexOf(format)}}}!");
+            var placeholder = $"{{{i}}}";
+            if (result.Contains(placeholder)) // Check whether the replace index is valid
+                result = result.Replace(placeholder, arguments[i]?.ToString() ?? string.Empty);
+            else Logger.Info($"{s} doesn't contain a placeholder for index {placeholder}!");
         }
 
         return result; // Return the outer result

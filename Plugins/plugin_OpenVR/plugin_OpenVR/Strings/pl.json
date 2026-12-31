@@ -1,0 +1,293 @@
+{
+  "language": "pl",
+  "messages": [
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/Index",
+      "translation": "B, Grip i Trigger"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/Oculus",
+      "translation": "X, Grip i Trigger"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/VIVE",
+      "translation": "Touchpad, Grip i Trigger"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Buttons/WMR",
+      "translation": "przycisk Menu, Grip i Trigger"
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Footer",
+      "translation": "To przypisanie można zmienić w ustawieniach wejścia SteamVR."
+    },
+    {
+      "id": "/GeneralPage/Tips/TrackingFreeze/Header",
+      "translation": "Możesz też przełączać zamrożenie trackerów w VR! \nNaciśnij {0} na lewym kontrolerze."
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReManifest",
+      "translation": "Zainstaluj ponownie manifesty SteamVR"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReRegister",
+      "translation": "Zarejestruj ponownie sterownik SteamVR"
+    },
+    {
+      "id": "/SettingsPage/ReManifest/Error/NotFound",
+      "translation": "Nie udało się zainstalować manifestu VR Amethyst.\nCzy na pewno gdzieś tu jest...?"
+    },
+    {
+      "id": "/SettingsPage/ReManifest/Error/Other",
+      "translation": "Nie udało się zainstalować manifestu VR Amethyst.\nSprawdź logi SteamVR i rozważ zgłoszenie tego błędu."
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/Index",
+      "translation": "B, Grip i Trigger"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/Oculus",
+      "translation": "A, Grip i Trigger"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/VIVE",
+      "translation": "Touchpad, Grip i Trigger"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Buttons/WMR",
+      "translation": "przycisk Menu, Grip i Trigger"
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Footer",
+      "translation": "To przypisanie można zmienić w ustawieniach wejścia SteamVR."
+    },
+    {
+      "id": "/SettingsPage/Tips/FlipToggle/Header",
+      "translation": "Możesz też przełączać flip szkieletu w VR! \nNaciśnij {0} na prawym kontrolerze."
+    },
+    {
+      "id": "/ServerStatuses/WTF",
+      "translation": "NIE UDAŁO SIĘ SPRAWDZIĆ STATUSU (ᗜˬᗜ)\nE_WTF\nCoś się naprawdę mocno zepsuło."
+    },
+    {
+      "id": "/ServerStatuses/Success",
+      "translation": "Sukces! (Kod {0})\nI_OK\nWszystko działa!"
+    },
+    {
+      "id": "/ServerStatuses/OpenVRError",
+      "translation": "BŁĄD INICJALIZACJI OPENVR (Kod {0})\nE_OVRINIT_ERROR\nSprawdź, czy SteamVR jest uruchomiony, a headset VR jest poprawnie podłączony, po czym kliknij „Odśwież”, aby sprawdzić ponownie. Możesz też zrestartować SteamVR i sprawdzić jego logi."
+    },
+    {
+      "id": "/ServerStatuses/OpenVRElevatedError",
+      "translation": "OPENVR Z UPRAWNIENIAMI ADMINISTRATORA (Kod {0})\nE_VRSERVER_RUNAS\nAmethyst nie może komunikować się z API OpenVR, jeśli SteamVR działa z uprawnieniami administratora - uruchom go normalnie. Opcjonalnie możesz również uruchomić Amethyst jako administrator, aby pominąć ten błąd."
+    },
+    {
+      "id": "/ServerStatuses/AmethystElevatedError",
+      "translation": "AMETHYST Z UPRAWNIENIAMI ADMINISTRATORA (Kod {0})\nE_AMETHYST_RUNAS\nAmethyst działa z uprawnieniami administratora - uruchom go normalnie. Amethyst nie może komunikować się z API OpenVR, gdy jest uruchomiony jako administrator."
+    },
+    {
+      "id": "/ServerStatuses/IVRInputError",
+      "translation": "BŁĄD AKCJI OPENVR (Kod {0})\nE_IVRINPUT_ERROR\nSprawdź, czy SteamVR działa prawidłowo, a kontrolery VR są w nim widoczne. Możesz też zrestartować SteamVR i sprawdzić jego logi."
+    },
+    {
+      "id": "/ServerStatuses/ConnectionError",
+      "translation": "BŁĄD POŁĄCZENIA Z SERWEREM (Kod {0})\nE_CONNECTION_ERROR\nSprawdź dodatki SteamVR (NIE nakładki) i włącz Amethyst. Możesz też spróbować ponownie zarejestrować sterownik w ustawieniach usługi SteamVR w Amethyst."
+    },
+    {
+      "id": "/ServerStatuses/RPCChannelFailure",
+      "translation": "AWARIA KANAŁU RPC (Kod {0})\nE_RPC_CHAN_FAILURE\nNie udało się połączyć z kanałem RPC, ponieważ był pusty (null). Uruchom ponownie aplikację, sprawdź logi i napisz do nas na Discordzie."
+    },
+    {
+      "id": "/ServerStatuses/Exception",
+      "translation": "WYJĄTEK PODCZAS SPRAWDZANIA (Kod {0})\nE_EXCEPTION_WHILE_CHECKING\nWystąpił wyjątek podczas uruchamiania serwera RPC: {1}"
+    },
+    {
+      "id": "/ServerStatuses/ServerFailure",
+      "translation": "KRYTYCZNA AWARIA SERWERA (Kod {0})\nE_FATAL_SERVER_FAILURE\nUruchom ponownie aplikację, sprawdź logi i napisz do nas na Discordzie."
+    },
+    {
+      "id": "/ServerStatuses/NeedsEmulation",
+      "translation": "STEROWNIK NIEZAREJESTROWANY (Kod {0})\nE_DRIVER_UNREGISTERED\nSterownik SteamVR Amethyst nie jest zarejestrowany (lub wciąż aktywna jest starsza wersja). Zarejestruj sterownik ponownie i zrestartuj SteamVR."
+    },
+    {
+      "id": "/ServerStatuses/EmulationEnabled",
+      "translation": "OGRANICZONE FUNKCJE STEROWNIKA (Kod {0})\nW_HOOKS_INACTIVE\nTrackery FBT nadal działają normalnie, ale nadpisywanie HMD/kontrolerów oraz Tracking Handoff są obecnie niedostępne."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/DriverNotFound",
+      "translation": "Nie znaleziono folderu sterownika Amethyst.\nCzy na pewno gdzieś tu jest...?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/Content",
+      "translation": "Jeden lub więcej sterowników o nazwie „Amethyst”\njuż istnieje. Usunąć je teraz?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/Content_K2EX",
+      "translation": "Znaleziono kopię sterownika SteamVR K2EX.\nJest on niezgodny z Amethyst i musi zostać usunięty.\nZrobić to teraz?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/PrimaryButton",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/PrimaryButton_K2EX",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/SecondaryButton",
+      "translation": "Przerwij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/SecondaryButton_K2EX",
+      "translation": "Przerwij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRegisterException",
+      "translation": "Nie udało się zarejestrować sterownika Amethyst,\nwystąpił krytyczny wyjątek."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRemoveException",
+      "translation": "Nie udało się usunąć sterownika Amethyst,\nwystąpił krytyczny wyjątek."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRemoveException_K2EX",
+      "translation": "Nie udało się usunąć sterownika SteamVR K2EX,\nwystąpił krytyczny wyjątek."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/Elevation",
+      "translation": "Amethyst nie może zakończyć procesu SteamVR,\nponieważ działa on z uprawnieniami administratora.\nZamknij SteamVR ręcznie i spróbuj ponownie."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/Finished",
+      "translation": "Wszystko gotowe!"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/Content",
+      "translation": "SteamVR musi zostać zamknięty,\naby poprawnie zarejestrować sterownik. Zamknąć go teraz?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/PrimaryButton",
+      "translation": "Zamknij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/SecondaryButton",
+      "translation": "Przerwij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/OpenVRPathsError",
+      "translation": "Nie udało się odczytać pliku OpenVRPaths!\nUpewnij się, że nie jest uszkodzony\ni uruchom SteamVR przynajmniej raz."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/OpenVRPathsWriteError",
+      "translation": "Nie udało się zarejestrować sterownika Amethyst,\nbłąd zapisu openvrpaths."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/SteamVRNotFound",
+      "translation": "Nie znaleziono SteamVR,\nupewnij się, że jest zainstalowany."
+    },
+    {
+      "id": "/Dependencies/Driver",
+      "translation": "Sterownik OpenVR"
+    },
+    {
+      "id": "/Dependencies/Null",
+      "translation": "Null Driver"
+    },
+    {
+      "id": "/InputActions/Buttons/View",
+      "translation": "Zarządzaj własnymi akcjami wejścia"
+    },
+    {
+      "id": "/InputActions/Picker/Options/New",
+      "translation": "Nowa akcja"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewAction",
+      "translation": "Nowa akcja wejścia"
+    },
+    {
+      "id": "/InputActions/Buttons/Test",
+      "translation": "Testuj"
+    },
+    {
+      "id": "/InputActions/Buttons/Remove",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/InputActions/Buttons/Add",
+      "translation": "Dodaj"
+    },
+    {
+      "id": "/InputActions/Title/NoSelection",
+      "translation": "Brak wyboru"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "Kliknij jedną z zarejestrowanych akcji wejścia, aby ją podejrzeć.\nMożesz edytować jej kod, przetestować ją lub trwale usunąć."
+    },
+    {
+      "id": "/InputActions/Code/Input",
+      "translation": "Napisz własną obsługę tej akcji wejścia w języku C# i kliknij „Dodaj”, aby zarejestrować akcję w SteamVR. Następnie przejdź do ustawień wejścia SteamVR i przypisz kombinację do własnego przycisku.\n\nMożesz odczytać dane kombinacji przez zmienną globalną 'data'. Możliwe jest też uruchomienie skryptu w kontekście Amethyst przez dodanie \"hosted\" na początku.\n\nNa przykład, aby usunąć trackery:\n{\n    hosted\n    Interfacing.AppTrackersInitialized = false;\n}\n\nWięcej informacji znajdziesz na docs.k2vr.tech oraz learn.microsoft.com"
+    },
+    {
+      "id": "/InputActions/Code/Test",
+      "translation": "Tutaj pojawi się wynik testowania kodu..."
+    },
+    {
+      "id": "/ServerStatuses/-110/Title",
+      "translation": "Sterownik SteamVR nie jest zarejestrowany"
+    },
+    {
+      "id": "/ServerStatuses/-111/Title",
+      "translation": "Nadpisywanie HMD i kontrolerów niedostępne"
+    },
+    {
+      "id": "/ServerStatuses/-110/Content",
+      "translation": "Zarejestruj sterownik SteamVR Amethyst i zrestartuj SteamVR, aby włączyć trackery FBT, emulację oraz Tracking Handoff."
+    },
+    {
+      "id": "/ServerStatuses/-111/Content",
+      "translation": "Wirtualne trackery FBT nadal działają normalnie, ale nadpisywanie HMD/kontrolerów oraz Tracking Handoff są obecnie nieaktywne."
+    },
+    {
+      "id": "/SettingsPage/Buttons/EnableNullDriver",
+      "translation": "Włącz Null Driver (bez headsetu)"
+    },
+    {
+      "id": "/SettingsPage/Buttons/DisableNullDriver",
+      "translation": "Wyłącz Null Driver"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/Content",
+      "translation": "Wbudowany sterownik „null” w SteamVR tworzy wirtualny ekran, dzięki czemu SteamVR, trackery FBT i emulacja mogą działać bez fizycznego headsetu.\n\nSpowoduje to utworzenie kopii zapasowej bieżących ustawień steamvr.vrsettings i ustawienie:\n• driver_null.enable = true\n• steamvr.activateMultipleDrivers = true\n• steamvr.forcedDriver = \"null\"\n\nPamiętaj, aby wyłączyć Null Driver przed użyciem prawdziwego headsetu VR."
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/PrimaryButton",
+      "translation": "Włącz Null Driver"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/SecondaryButton",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/Content",
+      "translation": "Przywrócić kopię zapasową ustawień steamvr.vrsettings i wyłączyć Null Driver w SteamVR?"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/PrimaryButton",
+      "translation": "Wyłącz i zrestartuj SteamVR"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/SecondaryButton",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/Settings/Toggles/Standable",
+      "translation": "Włącz obsługę Standable"
+    },
+    {
+      "id": "/Settings/Toggles/Standable/Comment",
+      "translation": "ー Amethyst oznaczy wnioskowane trackery jako nieprawidłowe"
+    }
+  ]
+}

@@ -108,11 +108,11 @@
         },
         {
             "id": "/ServerStatuses/NeedsEmulation",
-            "translation": "SERVER CONFIGURATION ERROR (Code {0})\nE_NEED_EMULATION\nCurrently registered OpenVR driver does not support emulation. Please re-register the driver entry from SteamVR service settings within Amethyst."
+            "translation": "DRIVER NOT REGISTERED (Code {0})\nE_DRIVER_UNREGISTERED\nThe Amethyst SteamVR driver is not registered (or an older driver is still active). Please re-register the driver and restart SteamVR."
         },
         {
             "id": "/ServerStatuses/EmulationEnabled",
-            "translation": "SERVER CONFIGURATION ERROR (Code {0})\nE_EMULATION_ENABLED\nCurrently registered OpenVR driver has device and input emulation enabled. Please re-register the driver entry from SteamVR service settings within Amethyst."
+            "translation": "LIMITED DRIVER FEATURES (Code {0})\nW_HOOKS_INACTIVE\nFull-body trackers still work normally, but headset/controller override and Tracking Handoff are currently unavailable."
         },
         {
             "id": "/CrashHandler/ReRegister/DriverNotFound",
@@ -236,19 +236,51 @@
         },
         {
             "id": "/ServerStatuses/-110/Title",
-            "translation": "The registered OpenVR driver does not support emulation."
+            "translation": "SteamVR driver is not registered"
         },
         {
             "id": "/ServerStatuses/-111/Title",
-            "translation": "The registered OpenVR driver has device and input emulation enabled."
+            "translation": "Headset & controller override unavailable"
         },
         {
             "id": "/ServerStatuses/-110/Content",
-            "translation": "Please re-register the driver entry from SteamVR service settings within Amethyst."
+            "translation": "Register the Amethyst SteamVR driver and restart SteamVR to enable full-body trackers, emulation, and Tracking Handoff."
         },
         {
             "id": "/ServerStatuses/-111/Content",
-            "translation": "Please re-register the driver entry from SteamVR service settings within Amethyst."
+            "translation": "Virtual full-body trackers still work normally, but headset/controller override and Tracking Handoff are currently inactive."
+        },
+        {
+            "id": "/SettingsPage/Buttons/EnableNullDriver",
+            "translation": "Enable Null Driver (no headset)"
+        },
+        {
+            "id": "/SettingsPage/Buttons/DisableNullDriver",
+            "translation": "Disable Null Driver"
+        },
+        {
+            "id": "/SettingsPage/NullDriver/Enable/Content",
+            "translation": "SteamVR's built-in 'null' driver creates a virtual display so SteamVR, FBT trackers, and emulation can run without a physical headset.\n\nThis will back up your current steamvr.vrsettings values and set:\n• driver_null.enable = true\n• steamvr.activateMultipleDrivers = true\n• steamvr.forcedDriver = \"null\"\n\nRemember to disable the Null Driver before using a real VR headset."
+        },
+        {
+            "id": "/SettingsPage/NullDriver/Enable/PrimaryButton",
+            "translation": "Enable Null Driver"
+        },
+        {
+            "id": "/SettingsPage/NullDriver/Enable/SecondaryButton",
+            "translation": "Cancel"
+        },
+        {
+            "id": "/SettingsPage/NullDriver/Disable/Content",
+            "translation": "Restore your backed-up steamvr.vrsettings values and disable SteamVR's Null Driver?"
+        },
+        {
+            "id": "/SettingsPage/NullDriver/Disable/PrimaryButton",
+            "translation": "Disable & Restart SteamVR"
+        },
+        {
+            "id": "/SettingsPage/NullDriver/Disable/SecondaryButton",
+            "translation": "Cancel"
         },
         {
             "id": "/Settings/Toggles/Standable",

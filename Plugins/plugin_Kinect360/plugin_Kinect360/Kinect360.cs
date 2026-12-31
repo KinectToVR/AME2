@@ -19,7 +19,7 @@ using Size = System.Drawing.Size;
 
 namespace plugin_Kinect360;
 
-[Export(typeof(ITrackingDevice))]
+[Export(typeof(ITrackingDeviceProvider))]
 [ExportMetadata("Name", "Xbox 360 Kinect")]
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV1")]
 [ExportMetadata("Publisher", "K2VR Team")]
@@ -29,9 +29,35 @@ namespace plugin_Kinect360;
 [ExportMetadata("DependencySource", "https://download.microsoft.com/download/E/C/5/EC50686B-82F4-4DBF-A922-980183B214E6/KinectRuntime-v1.8-Setup.exe")]
 [ExportMetadata("DependencyInstaller", typeof(SdkInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
+public class Kinect360Provider : SingleDeviceProvider<Kinect360>
+{
+    // The app host, imported from the app's composition container
+    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+
+    protected override Kinect360 CreateInstance() => new(Host);
+}
+
 public class Kinect360 : KinectHandler.KinectHandler, ITrackingDevice
 {
-    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+    // The app host, injected by this plugin's device provider
+    private IAmethystHost Host { get; set; }
+
+    public Kinect360(IAmethystHost host = null)
+    {
+        // Save the app host, injected by this plugin's device provider
+        Host = host;
+    }
+
+    // Device identity: stable serial and display name of this single device
+    public string Serial => "kinect360";
+    public string HardwareSerial => null;
+    public string DisplayName => "Xbox 360 Kinect";
+
+    // Full-body skeleton tracking supports the seven-point preset
+    public TrackerPresetId DefaultRecommendedPreset => TrackerPresetId.FivePoint;
+
+    // This device is a full FBT source, not a diagnostic tap
+    public bool IsReadOnlySource => false;
 
     private bool PluginLoaded { get; set; }
     private Control InterfaceRoot { get; set; }
@@ -240,14 +266,24 @@ public class Kinect360 : KinectHandler.KinectHandler, ITrackingDevice
     {
         // Update skeletal data
         var trackedJoints = GetTrackedKinectJoints();
-        trackedJoints.ForEach(x =>
+        for (var i = 0; i < trackedJoints.Count && i < TrackedJoints.Count; i++)
         {
-            TrackedJoints[trackedJoints.IndexOf(x)].TrackingState =
-                (TrackedJointState)x.TrackingState;
+            var src = trackedJoints[i];
+            var dst = TrackedJoints[i];
+            var state = (TrackedJointState)src.TrackingState;
+            var confidence = state switch
+            {
+                TrackedJointState.StateTracked => 1.0f,
+                TrackedJointState.StateInferred => 0.4f,
+                _ => 0.0f
+            };
 
-            TrackedJoints[trackedJoints.IndexOf(x)].Position = x.Position.Safe();
-            TrackedJoints[trackedJoints.IndexOf(x)].Orientation = x.Orientation.Safe();
-        });
+            dst.TrackingState = state;
+            dst.PositionConfidence = confidence;
+            dst.OrientationConfidence = confidence;
+            dst.Position = src.Position.Safe();
+            dst.Orientation = src.Orientation.Safe();
+        }
 
         // Update camera feed
         if (IsCameraEnabled)
@@ -359,10 +395,8 @@ public class Kinect360 : KinectHandler.KinectHandler, ITrackingDevice
         Host?.RefreshStatusInterface();
     }
 
-    public Func<SKBitmap> GetCameraImage => () => CameraImage;
-    public Func<bool> GetIsCameraEnabled => () => IsCameraEnabled;
-    public Action<bool> SetIsCameraEnabled => value => IsCameraEnabled = value;
-    public Func<Vector3, Size> MapCoordinateDelegate => MapCoordinate;
+    // The camera preview reflection contract was removed
+    // from the app; no replacement members are needed here.
 }
 
 internal static class Utils

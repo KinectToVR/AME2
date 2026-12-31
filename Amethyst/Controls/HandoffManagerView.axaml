@@ -1,0 +1,258 @@
+<UserControl x:Class="Amethyst.Controls.HandoffManagerView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Amethyst.ViewModels"
+             xmlns:controls="using:Amethyst.Controls"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             Width="940" MaxWidth="960" Height="600" MaxHeight="620"
+             x:Name="Root">
+
+    <Grid x:Name="ManagerRoot" IsVisible="{Binding #Root.ViewModel.IsSinkAvailable}">
+
+        <!-- Driver gate: the hooked 00Amethyst driver is not active -->
+        <Grid IsVisible="{Binding #Root.ViewModel.IsDriverGateVisible}"
+              Margin="28" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
+            <StackPanel Orientation="Vertical" Spacing="14">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ic:SymbolIcon Symbol="Warning" FontSize="22" VerticalAlignment="Center" />
+                    <TextBlock FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"
+                               Text="{utils:Translate '/HandoffManager/DriverGate/Title'}" />
+                </StackPanel>
+
+                <TextBlock FontSize="14" Opacity="0.8" TextWrapping="Wrap"
+                           Text="{utils:Translate '/HandoffManager/DriverGate/Caption'}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                    <Button Classes="accent vr" CornerRadius="4" MinWidth="200"
+                            FontWeight="SemiBold"
+                            Command="{Binding #Root.ViewModel.EnableHookedDriverCommand}"
+                            Content="{utils:Translate '/HandoffManager/DriverGate/Button'}" />
+                    <Button Classes="vr" CornerRadius="4" MinWidth="100"
+                            Click="CancelButton_Click"
+                            Content="{utils:Translate '/DevicesPage/Buttons/Cancel'}" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Unified macOS/WinUI manager shell once interception is available -->
+        <controls:ManagerDialogShell
+            IsVisible="{Binding #Root.ViewModel.ShowContent}"
+            PrimaryWidth="275"
+            IsSecondaryOpen="False"
+            DetailTitle="{Binding #Root.ViewModel.SelectedDeviceTitle}"
+            DetailSubtitle="{Binding #Root.ViewModel.SelectedDeviceSubtitle}"
+            HasSelection="{Binding #Root.ViewModel.HasSelection}"
+            EmptyStateGlyph="&#xE7F4;"
+            EmptyStateText="{utils:Translate '/HandoffManager/Devices/NoneDiscovered'}">
+
+            <!-- Left sidebar header -->
+            <controls:ManagerDialogShell.PrimaryHeaderContent>
+                <TextBlock FontWeight="SemiBold" FontSize="12" Opacity="0.6" Margin="14,2,6,4"
+                           Text="{utils:Translate '/HandoffManager/Titles/Devices'}" />
+            </controls:ManagerDialogShell.PrimaryHeaderContent>
+
+            <!-- Left gray sidebar: discoverable external devices -->
+            <controls:ManagerDialogShell.PrimaryListContent>
+                <Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  AllowAutoHide="True"
+                                  Padding="10,0,10,0" Margin="0"
+                                  IsVisible="{Binding #Root.ViewModel.HasDevices}">
+                        <ListBox Classes="vr" Background="Transparent" BorderThickness="0"
+                                 ItemsSource="{Binding #Root.ViewModel.Devices}"
+                                 SelectedItem="{Binding #Root.ViewModel.SelectedDevice, Mode=TwoWay}"
+                                 SelectionChanged="DeviceList_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HandoffDeviceItem">
+                                    <StackPanel Orientation="Vertical" Spacing="1" Margin="0,3" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" VerticalAlignment="Center"
+                                                     Fill="{DynamicResource SystemFillColorSuccessBrush}"
+                                                     IsVisible="{Binding IsHandoffActive}" />
+                                            <TextBlock FontWeight="SemiBold" FontSize="14"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Text="{Binding DisplayName}" />
+                                        </StackPanel>
+                                        <TextBlock FontSize="12" Opacity="0.6"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding TrackingSystemTag}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+
+                    <TextBlock FontSize="13" Opacity="0.65" TextWrapping="Wrap"
+                               Margin="18,10,14,0" VerticalAlignment="Top"
+                               IsVisible="{Binding !#Root.ViewModel.HasDevices}"
+                               Text="{utils:Translate '/HandoffManager/Devices/NoneDiscovered'}" />
+                </Grid>
+            </controls:ManagerDialogShell.PrimaryListContent>
+
+            <!-- Left footer: quick-bind WMR + Cancel under separator -->
+            <controls:ManagerDialogShell.PrimaryFooterContent>
+                <StackPanel Orientation="Vertical" Spacing="4">
+                    <Separator Margin="2,2,2,4" />
+                    <Button Classes="vr" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0"
+                            Command="{Binding #Root.ViewModel.EnableWmrHandoffCommand}"
+                            IsEnabled="{Binding #Root.ViewModel.CanQuickBindWmr}"
+                            ToolTip.Tip="{Binding #Root.ViewModel.QuickBindHint}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ic:SymbolIcon Symbol="Flash" FontSize="15" VerticalAlignment="Center" />
+                            <TextBlock VerticalAlignment="Center" FontSize="14"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="{utils:Translate '/HandoffManager/Devices/QuickBind'}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="vr" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0"
+                            Click="CancelButton_Click"
+                            Content="{utils:Translate '/DevicesPage/Buttons/Cancel'}" />
+                </StackPanel>
+            </controls:ManagerDialogShell.PrimaryFooterContent>
+
+            <!-- Right header action: Add rule OR Enable toggle + Remove -->
+            <controls:ManagerDialogShell.DetailHeaderAction>
+                <Panel>
+                    <Button Classes="accent vr" CornerRadius="4"
+                            FontWeight="SemiBold" MinWidth="130"
+                            IsVisible="{Binding !#Root.ViewModel.HasSelectedRule}"
+                            Command="{Binding #Root.ViewModel.AddRuleForSelectedDeviceCommand}"
+                            Content="Add rule" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                IsVisible="{Binding #Root.ViewModel.HasSelectedRule}">
+                        <ToggleSwitch Classes="vr" MinWidth="0" OnContent="" OffContent=""
+                                      VerticalAlignment="Center"
+                                      IsChecked="{Binding #Root.ViewModel.SelectedRule.IsEnabled, Mode=TwoWay}" />
+                        <Button Classes="vrIcon" Width="40" MinHeight="40" CornerRadius="4"
+                                Command="{Binding #Root.ViewModel.RemoveRuleForSelectedDeviceCommand}"
+                                ToolTip.Tip="Remove rule">
+                            <ic:SymbolIcon Symbol="Delete" FontSize="16" />
+                        </Button>
+                    </StackPanel>
+                </Panel>
+            </controls:ManagerDialogShell.DetailHeaderAction>
+
+            <!-- Right detail body -->
+            <controls:ManagerDialogShell.DetailContent>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              AllowAutoHide="True"
+                              Padding="0,0,22,0" Margin="0,0,-22,0">
+                    <Panel>
+                        <!-- No rule for selected device -->
+                        <StackPanel Orientation="Vertical" Spacing="8" Margin="0,8,0,18"
+                                    IsVisible="{Binding !#Root.ViewModel.HasSelectedRule}">
+                            <TextBlock FontSize="14" Opacity="0.75" TextWrapping="Wrap"
+                                       Text="{utils:Translate '/HandoffManager/Rules/None'}" />
+                            <TextBlock FontSize="14" Opacity="0.6" TextWrapping="Wrap"
+                                       Text="{Binding #Root.ViewModel.QuickBindHint}" />
+                        </StackPanel>
+
+                        <!-- Active rule editor (flat WinUI sections matching JointSourcePicker) -->
+                        <StackPanel Orientation="Vertical" Spacing="20" Margin="0,4,0,22"
+                                    IsVisible="{Binding #Root.ViewModel.HasSelectedRule}"
+                                    DataContext="{Binding #Root.ViewModel.SelectedRule}"
+                                    x:DataType="vm:HandoffRuleItem">
+
+                            <!-- Auxiliary source picker -->
+                            <StackPanel Orientation="Vertical" Spacing="6">
+                                <TextBlock FontWeight="SemiBold" FontSize="14" Opacity="0.8"
+                                           Text="Auxiliary source" />
+                                <Button Classes="vr" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        Click="AuxiliarySourceButton_Click">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBlock Grid.Column="0" FontSize="14"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding AuxiliarySourceText}" />
+                                        <ic:SymbolIcon Grid.Column="1" Symbol="ChevronRight"
+                                                       FontSize="12" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Override channels -->
+                            <StackPanel Orientation="Vertical" Spacing="6">
+                                <TextBlock FontWeight="SemiBold" FontSize="14" Opacity="0.8"
+                                           Text="{utils:Translate '/HandoffManager/Rules/Channels'}" />
+                                <WrapPanel Orientation="Horizontal" ItemSpacing="18" LineSpacing="4">
+                                    <CheckBox Classes="vr" IsChecked="{Binding OverridePosition, Mode=TwoWay}"
+                                              Content="{utils:Translate '/HandoffManager/Channels/Position'}" />
+                                    <CheckBox Classes="vr" IsChecked="{Binding OverrideOrientation, Mode=TwoWay}"
+                                              Content="{utils:Translate '/HandoffManager/Channels/Orientation'}" />
+                                    <CheckBox Classes="vr" IsChecked="{Binding OverrideVelocity, Mode=TwoWay}"
+                                              Content="{utils:Translate '/HandoffManager/Channels/Velocity'}" />
+                                    <CheckBox Classes="vr" IsChecked="{Binding OverrideValidity, Mode=TwoWay}"
+                                              Content="{utils:Translate '/HandoffManager/Channels/Validity'}" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Timing sliders -->
+                            <StackPanel Orientation="Vertical" Spacing="8">
+                                <TextBlock FontWeight="SemiBold" FontSize="14" Opacity="0.8"
+                                           Text="{utils:Translate '/HandoffManager/Timing/Title'}" />
+
+                                <Grid ColumnDefinitions="165,*,52" ColumnSpacing="10">
+                                    <TextBlock FontSize="13" VerticalAlignment="Center"
+                                               Text="{utils:Translate '/HandoffManager/Timing/CrossfadeIn'}" />
+                                    <Slider Grid.Column="1" Classes="vr" Minimum="0" Maximum="1"
+                                            Value="{Binding CrossfadeIn, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" FontSize="13" VerticalAlignment="Center"
+                                               TextAlignment="Right"
+                                               Text="{Binding CrossfadeIn, StringFormat='{}{0:0.00} s'}" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="165,*,52" ColumnSpacing="10">
+                                    <TextBlock FontSize="13" VerticalAlignment="Center"
+                                               Text="{utils:Translate '/HandoffManager/Timing/CrossfadeOut'}" />
+                                    <Slider Grid.Column="1" Classes="vr" Minimum="0" Maximum="1"
+                                            Value="{Binding CrossfadeOut, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" FontSize="13" VerticalAlignment="Center"
+                                               TextAlignment="Right"
+                                               Text="{Binding CrossfadeOut, StringFormat='{}{0:0.00} s'}" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="165,*,52" ColumnSpacing="10">
+                                    <TextBlock FontSize="13" VerticalAlignment="Center"
+                                               Text="{utils:Translate '/HandoffManager/Timing/RecoveryHold'}" />
+                                    <Slider Grid.Column="1" Classes="vr" Minimum="0" Maximum="2"
+                                            Value="{Binding RecoveryHold, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" FontSize="13" VerticalAlignment="Center"
+                                               TextAlignment="Right"
+                                               Text="{Binding RecoveryHold, StringFormat='{}{0:0.00} s'}" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="165,*,52" ColumnSpacing="10">
+                                    <TextBlock FontSize="13" VerticalAlignment="Center"
+                                               Text="{utils:Translate '/HandoffManager/Timing/OpticalLossGrace'}" />
+                                    <Slider Grid.Column="1" Classes="vr" Minimum="0" Maximum="2"
+                                            Value="{Binding OpticalLossGrace, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" FontSize="13" VerticalAlignment="Center"
+                                               TextAlignment="Right"
+                                               Text="{Binding OpticalLossGrace, StringFormat='{}{0:0.00} s'}" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="165,*,52" ColumnSpacing="10">
+                                    <TextBlock FontSize="13" VerticalAlignment="Center"
+                                               Text="{utils:Translate '/HandoffManager/Timing/HandOffsetEmaTau'}" />
+                                    <Slider Grid.Column="1" Classes="vr" Minimum="0" Maximum="5"
+                                            Value="{Binding HandOffsetEmaTau, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="2" FontSize="13" VerticalAlignment="Center"
+                                               TextAlignment="Right"
+                                               Text="{Binding HandOffsetEmaTau, StringFormat='{}{0:0.00} s'}" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Panel>
+                </ScrollViewer>
+            </controls:ManagerDialogShell.DetailContent>
+        </controls:ManagerDialogShell>
+    </Grid>
+</UserControl>

@@ -1,0 +1,317 @@
+{
+    "language": "zh",
+    "messages": [
+        {
+            "id": "/Plugins/Kinect360/Statuses/Success",
+            "translation": "成功！\nS_OK\n一切正常！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Statuses/Initializing",
+            "translation": "正在初始化\nS_NUI_INITIALIZING\n设备已连接，但仍在初始化。"
+        },
+        {
+            "id": "/Plugins/Kinect360/Statuses/NotConnected",
+            "translation": "未连接\nE_NUI_NOTCONNECTED\n设备未连接。"
+        },
+        {
+            "id": "/Plugins/Kinect360/Statuses/NotGenuine",
+            "translation": "非正版设备\nE_NUI_NOTGENUINE\nSDK 报告此 Kinect 无效。"
+        },
+        {
+            "id": "/Plugins/Kinect360/Statuses/NotSupported",
+            "translation": "不支持\nE_NUI_NOTSUPPORTED\n设备不受支持。（Xbox Kinect 需要安装 SDK）"
+        },
+        {
+            "id": "/Plugins/Kinect360/Statuses/InsufficientBandwidth",
+            "translation": "带宽不足\nE_NUI_INSUFFICIENTBANDWIDTH\n设备连接的 USB 集线器不满足所需带宽要求。"
+        },
+        {
+            "id": "/Plugins/Kinect360/Statuses/NotPowered",
+            "translation": "未供电\nE_NUI_NOTPOWERED\n您的适配器/线缆可能存在问题，或 Windows 中的 Kinect 设备驱动注册有误。"
+        },
+        {
+            "id": "/Plugins/Kinect360/Statuses/NotReady",
+            "translation": "未就绪\nE_NUI_NOTREADY\n发生了其他未指定的错误。"
+        },
+        {
+            "id": "/Plugins/Kinect360/Settings/Labels/Angle",
+            "translation": "Kinect 俯仰角："
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Downloading/WiX",
+            "translation": "正在下载 WiX Toolset..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Exceptions/WiX/Extraction",
+            "translation": "工具集解压失败！异常：{0}"
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Exceptions/WiX/Installation",
+            "translation": "工具集安装失败！异常：{0}"
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Downloading/Runtime",
+            "translation": "正在下载 Kinect for Xbox 360 Runtime..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Exceptions/Runtime/Installation",
+            "translation": "运行时安装失败！异常：{0}"
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Downloading/Toolkit",
+            "translation": "正在下载 Kinect for Xbox 360 Toolkit..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Exceptions/Toolkit/Installation",
+            "translation": "工具包安装失败！异常：{0}"
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Unpacking",
+            "translation": "正在解包 {0}..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Installing",
+            "translation": "正在安装 {0}..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Exceptions/Other",
+            "translation": "异常：{0}"
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Dark/Error/Timeout",
+            "translation": "未能在规定时间内执行 dark.exe！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Stages/Dark/Error/Result",
+            "translation": "Dark.exe 退出，错误代码：{0}"
+        },
+        {
+            "id": "/Plugins/Kinect360/Dependencies/Runtime/Name",
+            "translation": "Kinect for Xbox 360 Runtime"
+        },
+        {
+            "id": "/Plugins/Kinect360/Dependencies/Toolkit/Name",
+            "translation": "Kinect for Xbox 360 Toolkit"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotPowered/Name",
+            "translation": "未供电"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Name",
+            "translation": "未就绪"
+        },
+        {
+            "id": "/JointsEnum/JointHead",
+            "translation": "头部"
+        },
+        {
+            "id": "/JointsEnum/JointNeck",
+            "translation": "颈部"
+        },
+        {
+            "id": "/JointsEnum/JointSpineShoulder",
+            "translation": "脊柱（肩部）"
+        },
+        {
+            "id": "/JointsEnum/JointShoulderLeft",
+            "translation": "左肩"
+        },
+        {
+            "id": "/JointsEnum/JointElbowLeft",
+            "translation": "左肘"
+        },
+        {
+            "id": "/JointsEnum/JointWristLeft",
+            "translation": "左腕"
+        },
+        {
+            "id": "/JointsEnum/JointHandLeft",
+            "translation": "左手"
+        },
+        {
+            "id": "/JointsEnum/JointHandTipLeft",
+            "translation": "左指尖"
+        },
+        {
+            "id": "/JointsEnum/JointThumbLeft",
+            "translation": "左拇指"
+        },
+        {
+            "id": "/JointsEnum/JointShoulderRight",
+            "translation": "右肩"
+        },
+        {
+            "id": "/JointsEnum/JointElbowRight",
+            "translation": "右肘"
+        },
+        {
+            "id": "/JointsEnum/JointWristRight",
+            "translation": "右腕"
+        },
+        {
+            "id": "/JointsEnum/JointHandRight",
+            "translation": "右手"
+        },
+        {
+            "id": "/JointsEnum/JointHandTipRight",
+            "translation": "右指尖"
+        },
+        {
+            "id": "/JointsEnum/JointThumbRight",
+            "translation": "右拇指"
+        },
+        {
+            "id": "/JointsEnum/JointSpineMiddle",
+            "translation": "脊柱（中部）"
+        },
+        {
+            "id": "/JointsEnum/JointSpineWaist",
+            "translation": "腰部"
+        },
+        {
+            "id": "/JointsEnum/JointHipLeft",
+            "translation": "左髋"
+        },
+        {
+            "id": "/JointsEnum/JointKneeLeft",
+            "translation": "左膝"
+        },
+        {
+            "id": "/JointsEnum/JointFootLeft",
+            "translation": "左脚"
+        },
+        {
+            "id": "/JointsEnum/JointFootTipLeft",
+            "translation": "左脚尖"
+        },
+        {
+            "id": "/JointsEnum/JointHipRight",
+            "translation": "右髋"
+        },
+        {
+            "id": "/JointsEnum/JointKneeRight",
+            "translation": "右膝"
+        },
+        {
+            "id": "/JointsEnum/JointFootRight",
+            "translation": "右脚"
+        },
+        {
+            "id": "/JointsEnum/JointFootTipRight",
+            "translation": "右脚尖"
+        },
+        {
+            "id": "/JointsEnum/JointManual",
+            "translation": "手动"
+        },
+        {
+            "id": "/InputActions/Names/PauseLeft",
+            "translation": "左手暂停"
+        },
+        {
+            "id": "/InputActions/Names/PointLeft",
+            "translation": "左手指向"
+        },
+        {
+            "id": "/InputActions/Names/PauseRight",
+            "translation": "右手暂停"
+        },
+        {
+            "id": "/InputActions/Names/PointRight",
+            "translation": "右手指向"
+        },
+        {
+            "id": "/InputActions/Descriptions/PauseLeft",
+            "translation": "左手暂停手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/PointLeft",
+            "translation": "左手指向手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/PauseRight",
+            "translation": "右手暂停手势"
+        },
+        {
+            "id": "/InputActions/Descriptions/PointRight",
+            "translation": "右手指向手势"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingMemoryIntegrity",
+            "translation": "正在检查是否启用了内存完整性..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/MemoryIntegrityEnabled",
+            "translation": "检测到内存完整性已启用！请禁用它，重启 Windows 后重试。"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingKinectMicrophone",
+            "translation": "正在验证 Kinect 麦克风是否已开启..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectV1MicrophoneFound",
+            "translation": "已找到 Xbox 360 Kinect 麦克风！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectMicrophoneDisabled",
+            "translation": "Kinect 麦克风已禁用！Kinect for Windows SDK 将无法正常工作。请启用麦克风..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallingDrivers",
+            "translation": "正在安装 Kinect for Windows 驱动程序..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriver",
+            "translation": "正在安装 Kinect for Windows Device..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriverSuccess",
+            "translation": "已成功安装 Kinect for Windows Device！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriver",
+            "translation": "正在安装 Kinect for Windows Audio Control..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriverSuccess",
+            "translation": "已成功安装 Kinect for Windows Audio Control！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriver",
+            "translation": "正在安装 Kinect for Windows Audio Array Control..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriverSuccess",
+            "translation": "已成功安装 Kinect for Windows Audio Array Control！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriver",
+            "translation": "正在安装 Kinect for Windows Camera..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriverSuccess",
+            "translation": "已成功安装 Kinect for Windows Camera！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriver",
+            "translation": "正在安装 Kinect for Windows Security Controller..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriverSuccess",
+            "translation": "已成功安装 Kinect for Windows Security Controller！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriver",
+            "translation": "正在为 Kinect USB Audio 分配驱动程序“(Generic USB Audio)”！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriverSuccess",
+            "translation": "已成功为 Kinect USB Audio 分配驱动程序“(Generic USB Audio)”！"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Prompt/MustDisableMemoryIntegrity",
+            "translation": "检测到内存完整性！\n\nKinect for Windows 驱动程序不支持内存完整性。请禁用内存完整性以使用您的 Kinect。"
+        }
+    ]
+}

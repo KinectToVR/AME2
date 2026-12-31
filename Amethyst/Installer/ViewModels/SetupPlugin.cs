@@ -12,19 +12,12 @@ using LoadAttemptedPlugin = Amethyst.Models.LoadAttemptedPlugin;
 
 namespace Amethyst.Installer.ViewModels;
 
-public class SetupPluginGroup
-{
-    public string Name { get; set; }
-    public bool NameValid => !string.IsNullOrEmpty(Name);
-    public bool NameInvalid => string.IsNullOrEmpty(Name);
-
-    public SelectionMode GroupSelectionMode => NameValid
-        ? SelectionMode.Single // One in a group
-        : SelectionMode.Multiple; // Many
-
-    public List<SetupPlugin> Plugins { get; set; }
-}
-
+/// <summary>
+///     A setup-time, metadata-only handle of a plugin assembly: the scanned
+///     CoreSetupData / DependencyInstaller exports of a device or service
+///     plugin that has not been loaded yet. The guided setup's device step
+///     normalizes these into <see cref="Amethyst.ViewModels.DeviceConfiguratorEntry" />s.
+/// </summary>
 public class SetupPlugin : INotifyPropertyChanged
 {
     public Type PluginType => CoreSetupData.PluginType;
@@ -35,13 +28,11 @@ public class SetupPlugin : INotifyPropertyChanged
 
     public string DependencyLink { get; set; }
     public string DependencySource { get; set; }
-    public bool DependencySetupPending { get; set; }
 
     public IDependencyInstaller DependencyInstaller { get; set; }
     public ICoreSetupData CoreSetupData { get; set; }
+    public bool SupportsMultipleDevices { get; set; }
     public Control Icon => CoreSetupData?.PluginIcon as Control;
-
-    public LoadAttemptedPlugin.DependencyInstallHandler InstallHandler { get; } = new();
 
     public (LocalisationFileJson Root, string Directory) LocalizationResourcesRoot { get; set; }
 
@@ -73,463 +64,251 @@ public class SetupPlugin : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler PropertyChanged;
 
-    public async Task PerformDependencyInstallation(IDependency dependency)
-    {
-        /*
-         * Logic
-         * - Validate the DependencyInstaller
-         * - Show the installation grid
-         * - Disable all user input
-         *
-         * Success
-         * - Show the last message, progress 100%S
-         * - Change to 'success', wait 6s
-         *
-         * Failure
-         * - Show the last message, progress 100%F
-         * - Wait 6s, change to 'failure', wait 5s
-         */
-
-        /* Show the installer part */
-
-        // Theoretically not possible, but check anyway
-        if (dependency is null) return;
-        InstallHandler.TokenSource = new CancellationTokenSource();
-        InstallHandler.DependencyName = dependency.Name;
-
-        // Block temporarily
-        InstallHandler.AllowUserInput = false;
-        InstallHandler.OnPropertyChanged();
-        await Task.Delay(500, InstallHandler.TokenSource.Token);
-
-        // Show the installer grid
-        InstallHandler.InstallationWorker = null;
-        InstallHandler.InstallingDependencies = true;
-        InstallHandler.ProgressError = false;
-        InstallHandler.ProgressIndeterminate = true;
-        InstallHandler.ProgressValue = 0.0;
-        InstallHandler.StageName = string.Empty;
-        InstallHandler.HideProgress = false;
-        InstallHandler.NoProgress = false;
-        InstallHandler.OnPropertyChanged();
-
-        // Unblock user input now
-        await Task.Delay(500, InstallHandler.TokenSource.Token);
-        InstallHandler.AllowUserInput = true;
-        InstallHandler.OnPropertyChanged();
-
-        // Loop over all dependencies and install them, give up on failures
-        try
-        {
-            /* Setup and start the installation */
-
-            // Prepare the progress update handler
-            var progress = new Progress<InstallationProgress>();
-            InstallHandler.DependencyName = dependency.Name;
-            InstallHandler.OnPropertyChanged(); // The name
-
-            progress.ProgressChanged += (_, installationProgress) =>
-                Dispatcher.UIThread.Post(() =>
-                {
-                    // Update our progress here
-                    InstallHandler.StageName = installationProgress.StageTitle;
-                    InstallHandler.ProgressIndeterminate = installationProgress.IsIndeterminate;
-                    InstallHandler.ProgressValue = installationProgress.OverallProgress * 100 ?? 0;
-
-                    // Trigger a partial interface reload
-                    InstallHandler.OnPropertyChanged();
-                });
-
-            // Capture the installation thread
-            InstallHandler.InstallationWorker = dependency.Install(progress, InstallHandler.TokenSource.Token);
-
-            // Actually start the installation now
-            var result = await InstallHandler.InstallationWorker;
-
-            /* Parse the result and present it */
-
-            // Show the progress indicator [and the last message if failed]
-            InstallHandler.ProgressError = !result;
-            InstallHandler.ProgressIndeterminate = false;
-            InstallHandler.ProgressValue = 100;
-            InstallHandler.HideProgress = true;
-            InstallHandler.NoProgress = true;
-
-            if (result)
-                InstallHandler.StageName =
-                    Interfacing.LocalizedJsonString("/Installer/Dep/Contents/Success")
-                        .Format(InstallHandler.DependencyName);
-
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(6000, InstallHandler.TokenSource.Token);
-
-            if (!result)
-            {
-                InstallHandler.StageName =
-                    Interfacing.LocalizedJsonString("/SharedStrings/Plugins/Dep/Contents/Failure")
-                        .Format(InstallHandler.DependencyName);
-
-                InstallHandler.OnPropertyChanged();
-                await Task.Delay(5000, InstallHandler.TokenSource.Token);
-            }
-
-            // Block temporarily
-            InstallHandler.AllowUserInput = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500, InstallHandler.TokenSource.Token);
-
-            // Hide the installer grid
-            InstallHandler.InstallingDependencies = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500, InstallHandler.TokenSource.Token);
-
-            // Unblock user input now
-            InstallHandler.AllowUserInput = true;
-            InstallHandler.OnPropertyChanged();
-
-            InstallHandler.TokenSource.Dispose();
-            return; // Exit the whole handler
-        }
-        catch (OperationCanceledException e)
-        {
-            // Show the fail information
-            InstallHandler.StageName = Interfacing.LocalizedJsonString(
-                "/SharedStrings/Plugins/Dep/Contents/Cancelled").Format(e.Message);
-
-            InstallHandler.ProgressError = true;
-            InstallHandler.HideProgress = true;
-            InstallHandler.NoProgress = true;
-            InstallHandler.ProgressValue = 100;
-
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(5000);
-
-            // Hide the installer grid and 'install'
-            InstallHandler.InstallingDependencies = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500);
-
-            // Unblock user input now
-            InstallHandler.AllowUserInput = true;
-            InstallHandler.OnPropertyChanged();
-        }
-        catch (Exception ex)
-        {
-            // Show the fail information
-            InstallHandler.StageName = Interfacing.LocalizedJsonString(
-                "/SharedStrings/Plugins/Dep/Contents/InternalException").Format(ex.Message);
-
-            InstallHandler.ProgressError = true;
-            InstallHandler.HideProgress = true;
-            InstallHandler.NoProgress = true;
-            InstallHandler.ProgressValue = 100;
-
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(5000);
-
-            // Hide the installer grid and 'install'
-            InstallHandler.InstallingDependencies = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500);
-
-            // Unblock user input now
-            InstallHandler.AllowUserInput = true;
-            InstallHandler.OnPropertyChanged();
-        }
-
-        // Clean up after installation
-        InstallHandler.TokenSource.Dispose();
-    }
-
-    public async Task PerformFixApplication(IFix fix, object param = null)
-    {
-        /*
-         * Logic
-         * - Validate the DependencyInstaller
-         * - Show the installation grid
-         * - Disable all user input
-         *
-         * Success
-         * - Show the last message, progress 100%S
-         * - Change to 'success', wait 6s
-         *
-         * Failure
-         * - Show the last message, progress 100%F
-         * - Wait 6s, change to 'failure', wait 5s
-         */
-
-        /* Show the installer part */
-
-        // Theoretically not possible, but check anyway
-        if (fix is null) return;
-        InstallHandler.TokenSource = new CancellationTokenSource();
-        InstallHandler.DependencyName = fix.Name;
-
-        // Block temporarily
-        InstallHandler.AllowUserInput = false;
-        InstallHandler.OnPropertyChanged();
-        await Task.Delay(500, InstallHandler.TokenSource.Token);
-
-        // Show the installer grid
-        InstallHandler.InstallationWorker = null;
-        InstallHandler.InstallingDependencies = true;
-        InstallHandler.ProgressError = false;
-        InstallHandler.ProgressIndeterminate = true;
-        InstallHandler.ProgressValue = 0.0;
-        InstallHandler.StageName = string.Empty;
-        InstallHandler.HideProgress = false;
-        InstallHandler.NoProgress = false;
-        InstallHandler.OnPropertyChanged();
-
-        // Unblock user input now
-        await Task.Delay(500, InstallHandler.TokenSource.Token);
-        InstallHandler.AllowUserInput = true;
-        InstallHandler.OnPropertyChanged();
-
-        // Loop over all dependencies and install them, give up on failures
-        try
-        {
-            /* Setup and start the installation */
-
-            // Prepare the progress update handler
-            var progress = new Progress<InstallationProgress>();
-            InstallHandler.DependencyName = fix.Name;
-            InstallHandler.OnPropertyChanged(); // The name
-
-            progress.ProgressChanged += (_, installationProgress) =>
-                Dispatcher.UIThread.Post(() =>
-                {
-                    // Update our progress here
-                    InstallHandler.StageName = installationProgress.StageTitle;
-                    InstallHandler.ProgressIndeterminate = installationProgress.IsIndeterminate;
-                    InstallHandler.ProgressValue = installationProgress.OverallProgress * 100 ?? 0;
-
-                    // Trigger a partial interface reload
-                    InstallHandler.OnPropertyChanged();
-                });
-
-            var result = true; // Treat "not supported" the same as "success"
-            if (!ISystemShell.Instance.IsCurrentProcessElevated() && Guid is "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV1")
-            {
-                Logger.Warn("Amethyst is not elevated, but the fix will likely " +
-                            "require administrative privileges! Just so you know...");
-            }
-            else
-            {
-                // Capture the installation thread
-                InstallHandler.InstallationWorker = fix.Apply(progress, InstallHandler.TokenSource.Token, param);
-
-                // Actually start the installation now
-                result = await InstallHandler.InstallationWorker;
-            }
-
-            /* Parse the result and present it */
-
-            // Show the progress indicator [and the last message if failed]
-            InstallHandler.ProgressError = !result;
-            InstallHandler.ProgressIndeterminate = false;
-            InstallHandler.ProgressValue = 100;
-            InstallHandler.HideProgress = true;
-            InstallHandler.NoProgress = true;
-
-            if (result)
-                InstallHandler.StageName =
-                    Interfacing.LocalizedJsonString("/Installer/Fix/Contents/Success")
-                        .Format(InstallHandler.DependencyName);
-
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(6000, InstallHandler.TokenSource.Token);
-
-            if (!result)
-            {
-                InstallHandler.StageName =
-                    Interfacing.LocalizedJsonString("/SharedStrings/Plugins/Fix/Contents/Failure")
-                        .Format(InstallHandler.DependencyName);
-
-                InstallHandler.OnPropertyChanged();
-                await Task.Delay(5000, InstallHandler.TokenSource.Token);
-            }
-
-            // Block temporarily
-            InstallHandler.AllowUserInput = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500, InstallHandler.TokenSource.Token);
-
-            // Hide the installer grid
-            InstallHandler.InstallingDependencies = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500, InstallHandler.TokenSource.Token);
-
-            // Unblock user input now
-            InstallHandler.AllowUserInput = true;
-            InstallHandler.OnPropertyChanged();
-
-            InstallHandler.TokenSource.Dispose();
-            return; // Exit the whole handler
-        }
-        catch (OperationCanceledException e)
-        {
-            // Show the fail information
-            InstallHandler.StageName = Interfacing.LocalizedJsonString(
-                "/SharedStrings/Plugins/Dep/Contents/Cancelled").Format(e.Message);
-
-            InstallHandler.ProgressError = true;
-            InstallHandler.HideProgress = true;
-            InstallHandler.NoProgress = true;
-            InstallHandler.ProgressValue = 100;
-
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(5000);
-
-            // Hide the installer grid and 'install'
-            InstallHandler.InstallingDependencies = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500);
-
-            // Unblock user input now
-            InstallHandler.AllowUserInput = true;
-            InstallHandler.OnPropertyChanged();
-        }
-        catch (Exception ex)
-        {
-            // Show the fail information
-            InstallHandler.StageName = Interfacing.LocalizedJsonString(
-                "/SharedStrings/Plugins/Fix/Contents/InternalException").Format(ex.Message);
-
-            InstallHandler.ProgressError = true;
-            InstallHandler.HideProgress = true;
-            InstallHandler.NoProgress = true;
-            InstallHandler.ProgressValue = 100;
-
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(5000);
-
-            // Hide the installer grid and 'install'
-            InstallHandler.InstallingDependencies = false;
-            InstallHandler.OnPropertyChanged();
-            await Task.Delay(500);
-
-            // Unblock user input now
-            InstallHandler.AllowUserInput = true;
-            InstallHandler.OnPropertyChanged();
-        }
-
-        // Clean up after installation
-        InstallHandler.TokenSource.Dispose();
-    }
-
     public string TrimString(string s, int l)
     {
         return s?[..Math.Min(s.Length, l)] +
                (s?.Length > l ? "..." : "");
     }
 
-    public static SetupPlugin CreateFrom(string pluginAssembly)
+    public string ResolveString(string key)
     {
+        if (string.IsNullOrEmpty(key))
+            return string.Empty;
+
+        if (!string.IsNullOrEmpty(Guid))
+        {
+            var pluginLocalized = Interfacing.Plugins.RequestLocalizedString(key, Guid);
+            if (!string.IsNullOrEmpty(pluginLocalized) && pluginLocalized != key)
+                return pluginLocalized;
+        }
+
+        return Translator.Get.String(key);
+    }
+
+    public static SetupPlugin CreateFrom(string pluginAssembly) =>
+        CreateAllFrom(pluginAssembly).FirstOrDefault();
+
+    public static IReadOnlyList<SetupPlugin> CreateAllFrom(string assemblyPath)
+    {
+        var plugins = new List<SetupPlugin>();
+        if (string.IsNullOrEmpty(assemblyPath) || !File.Exists(assemblyPath))
+            return plugins;
+
         try
         {
-            using var mlc = ModuleAssemblyLoadContext.CreateMetadataLoadContext(pluginAssembly);
-            var metadataContext = mlc.LoadFromAssemblyPath(pluginAssembly);
+            using var mlc = ModuleAssemblyLoadContext.CreateMetadataLoadContext(assemblyPath);
+            var metadataContext = mlc.LoadFromAssemblyPath(assemblyPath);
 
-            // Prepare a null context for instantiation
-            ICoreSetupData coreSetupDataContext = null;
-            IDependencyInstaller installerContext = null;
+            // Find every exported type that defines CoreSetupData metadata
+            var setupExportTypes = metadataContext.ExportedTypes
+                .Where(x => x.GetMetadata<Type>("CoreSetupData") is not null)
+                .ToList();
 
-            // Find the plugin export, if exists
-            var placeholderGuid = System.Guid.NewGuid().ToString().ToUpper();
-            var result = metadataContext.ExportedTypes.FirstOrDefault(x => x.CustomAttributes
-                .Any(export => export.ConstructorArguments.FirstOrDefault().Value?.ToString() is "Guid"));
+            if (setupExportTypes.Count == 0)
+                return plugins;
 
-            var pluginAlc = new ModuleAssemblyLoadContext(pluginAssembly);
+            var pluginAlc = new ModuleAssemblyLoadContext(assemblyPath);
+            var loadedAssembly = pluginAlc.LoadFromAssemblyPath(assemblyPath);
+            var pluginDir = Directory.GetParent(assemblyPath)?.FullName;
 
-            // Check whether the plugin defines a setup data element
-            if (result?.GetMetadata<Type>("CoreSetupData") is not null)
-                try
-                {
-                    var contextResult = pluginAlc
-                        .LoadFromAssemblyPath(pluginAssembly)
-                        .GetType(result.GetMetadata<Type>(
-                            "CoreSetupData")?.FullName ?? string.Empty, true);
-
-                    // Instantiate the installer and capture it for the outer scope
-                    coreSetupDataContext = contextResult.Instantiate<ICoreSetupData>();
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex);
-                }
-            else throw new MissingFieldException("Setup plugins must have CoreSetupData defined.");
-
-            // Check whether the plugin defines a dependency installer
-            if (result.GetMetadata<Type>("DependencyInstaller") is not null)
-                try
-                {
-                    var contextResult = pluginAlc
-                        .LoadFromAssemblyPath(pluginAssembly)
-                        .GetType(result.GetMetadata<Type>(
-                            "DependencyInstaller")?.FullName ?? string.Empty, true);
-
-                    // Instantiate the installer and capture it for the outer scope
-                    installerContext = contextResult.Instantiate<IDependencyInstaller>();
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex);
-                }
-
-            // Create the plugin object
-            var plugin = new SetupPlugin
+            foreach (var result in setupExportTypes)
             {
-                Name = result.GetMetadata("Name", Path.GetFileName(pluginAssembly)),
-                Guid = $"{result.GetMetadata("Guid", $"{placeholderGuid}")}:SETUP",
-
-                DependencyLink = result.GetMetadata("DependencyLink", string.Empty)
-                    ?.Format(Interfacing.DocsLanguageCode),
-                DependencySource = result.GetMetadata("DependencySource", string.Empty),
-
-                DependencyInstaller = installerContext,
-                CoreSetupData = coreSetupDataContext
-            };
-
-            // Add the plugin to the 'attempted' list
-            AppPlugins.InstallerPluginsList.Add(plugin);
-
-            // Check whether the plugin defines a dependency installer
-            // ReSharper disable once InvertIf | Metadata already checked
-            if (installerContext is not null)
                 try
                 {
-                    // Set the device's string resources root to its provided folder
-                    // (If it wants to change it, it's gonna need to do that after OnLoad anyway)
-                    Logger.Info($"Registering (" +
-                                $"{result.GetMetadata("Name", $"{pluginAssembly}")}, " +
-                                $"{result.GetMetadata("Guid", $"{pluginAssembly}")}:SETUP) " +
-                                "default root language resource context (AppPlugins)...");
+                    ICoreSetupData coreSetupDataContext = null;
+                    IDependencyInstaller installerContext = null;
+                    var placeholderGuid = System.Guid.NewGuid().ToString().ToUpper();
 
-                    Interfacing.Plugins.SetLocalizationResourcesRoot(
-                        Path.Join(Directory.GetParent(pluginAssembly)!.FullName, "Strings"),
-                        $"{result.GetMetadata("Guid", $"{placeholderGuid}")}:SETUP");
+                    // Instantiate CoreSetupData
+                    var coreSetupType = result.GetMetadata<Type>("CoreSetupData");
+                    if (coreSetupType is not null)
+                        try
+                        {
+                            var contextResult = loadedAssembly.GetType(
+                                coreSetupType.FullName ?? string.Empty, true);
 
-                    Logger.Info($"Overwriting (" +
-                                $"{result.GetMetadata("Name", $"{pluginAssembly}")}, " +
-                                $"{result.GetMetadata("Guid", $"{pluginAssembly}")}:SETUP) " +
-                                "'s localization host (IAmethystHost)...");
+                            coreSetupDataContext = contextResult.Instantiate<ICoreSetupData>();
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error(ex);
+                        }
 
-                    // Allow the installer to use Amethyst APIs
-                    installerContext.Host = new CoreHost(
-                        $"{result.GetMetadata("Guid", $"{placeholderGuid}")}:SETUP");
+                    if (coreSetupDataContext is null)
+                        continue;
+
+                    // Instantiate optional DependencyInstaller
+                    var installerType = result.GetMetadata<Type>("DependencyInstaller");
+                    if (installerType is not null)
+                        try
+                        {
+                            var contextResult = loadedAssembly.GetType(
+                                installerType.FullName ?? string.Empty, true);
+
+                            installerContext = contextResult.Instantiate<IDependencyInstaller>();
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error(ex);
+                        }
+
+                    var pluginGuid = $"{result.GetMetadata("Guid", placeholderGuid)}:SETUP";
+                    var bareGuid = pluginGuid.Replace(":SETUP", string.Empty);
+                    var pluginName = result.GetMetadata("Name", Path.GetFileName(assemblyPath));
+                    var supportsMultipleDevices = coreSetupDataContext.PluginType == typeof(ITrackingDevice) &&
+                                                  ResolveSupportsMultipleDevices(result, loadedAssembly, bareGuid);
+
+                    // Create the plugin object
+                    var plugin = new SetupPlugin
+                    {
+                        Name = pluginName,
+                        Guid = pluginGuid,
+                        Publisher = result.GetMetadata("Publisher", string.Empty),
+                        Website = result.GetMetadata("Website", string.Empty),
+
+                        DependencyLink = result.GetMetadata("DependencyLink", string.Empty)
+                            ?.Format(Interfacing.DocsLanguageCode),
+                        DependencySource = result.GetMetadata("DependencySource", string.Empty),
+
+                        DependencyInstaller = installerContext,
+                        CoreSetupData = coreSetupDataContext,
+                        SupportsMultipleDevices = supportsMultipleDevices
+                    };
+
+                    // Register in InstallerPluginsList under both :SETUP and bare GUID
+                    // so localization lookups resolve cleanly from both SetupPlugin and DeviceConfiguratorViewModel.
+                    for (var i = AppPlugins.InstallerPluginsList.Count - 1; i >= 0; i--)
+                        if (AppPlugins.InstallerPluginsList[i].Guid == pluginGuid ||
+                            AppPlugins.InstallerPluginsList[i].Guid == bareGuid)
+                            AppPlugins.InstallerPluginsList.RemoveAt(i);
+                    AppPlugins.InstallerPluginsList.Add(plugin);
+                    if (!string.Equals(bareGuid, pluginGuid, StringComparison.Ordinal))
+                    {
+                        AppPlugins.InstallerPluginsList.Add(new SetupPlugin
+                        {
+                            Name = pluginName,
+                            Guid = bareGuid,
+                            CoreSetupData = coreSetupDataContext,
+                            SupportsMultipleDevices = supportsMultipleDevices
+                        });
+                    }
+
+                    // Register plugin string resources root (check Assets/Strings then Strings)
+                    if (!string.IsNullOrEmpty(pluginDir))
+                    {
+                        var assetsStringsDir = Path.Combine(pluginDir, "Assets", "Strings");
+                        var stringsDir = Path.Combine(pluginDir, "Strings");
+                        var resolvedStringsDir = Directory.Exists(assetsStringsDir)
+                            ? assetsStringsDir
+                            : Directory.Exists(stringsDir)
+                                ? stringsDir
+                                : null;
+
+                        if (resolvedStringsDir is not null)
+                            try
+                            {
+                                Logger.Info($"Registering ({pluginName}, {pluginGuid}) " +
+                                            $"default root language resource context from \"{resolvedStringsDir}\"...");
+
+                                Interfacing.Plugins.SetLocalizationResourcesRoot(resolvedStringsDir, pluginGuid);
+                                if (!string.Equals(bareGuid, pluginGuid, StringComparison.Ordinal))
+                                    Interfacing.Plugins.SetLocalizationResourcesRoot(resolvedStringsDir, bareGuid);
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.Error(ex);
+                            }
+                    }
+
+                    // Allow the dependency installer to use Amethyst APIs
+                    if (installerContext is not null)
+                        try
+                        {
+                            Logger.Info($"Overwriting ({pluginName}, {pluginGuid}) " +
+                                        "'s localization host (IAmethystHost)...");
+
+                            installerContext.Host = new CoreHost(pluginGuid);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error(ex);
+                        }
+
+                    plugins.Add(plugin);
                 }
                 catch (Exception ex)
                 {
                     Logger.Error(ex);
                 }
-
-            return plugin;
+            }
         }
         catch (Exception ex)
         {
             Logger.Error(ex);
-            return null;
+        }
+
+        return plugins;
+    }
+
+    /// <summary>
+    ///     Safely determines whether a device plugin supports multiple simultaneous
+    ///     instances without instantiating native SDK providers (e.g. Kinect 360/One).
+    /// </summary>
+    private static bool ResolveSupportsMultipleDevices(
+        Type metadataProviderType, Assembly loadedAssembly, string bareGuid)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(bareGuid) &&
+                AppPlugins.DeviceProvidersList.TryGetValue(bareGuid, out var loadedProvider) &&
+                loadedProvider is not null)
+            {
+                return loadedProvider.SupportsMultipleDevices;
+            }
+
+            if (metadataProviderType is null)
+                return false;
+
+            // Types inheriting from SingleDeviceProvider<T> are always single-instance;
+            // inspect via metadata only so native SDK assemblies are never touched.
+            for (var baseType = metadataProviderType.BaseType; baseType is not null; baseType = baseType.BaseType)
+            {
+                if (baseType.IsGenericType &&
+                    baseType.GetGenericTypeDefinition().FullName == typeof(SingleDeviceProvider<>).FullName)
+                    return false;
+            }
+
+            // Must implement ITrackingDeviceProvider to support multiple instances.
+            var implementsProvider = metadataProviderType.GetInterfaces()
+                .Any(i => i.FullName == typeof(ITrackingDeviceProvider).FullName);
+            if (!implementsProvider)
+                return false;
+
+            // Custom ITrackingDeviceProvider not inheriting SingleDeviceProvider<>:
+            // safely query SupportsMultipleDevices if a parameterless constructor is available.
+            try
+            {
+                var runtimeType = loadedAssembly?.GetType(metadataProviderType.FullName ?? string.Empty, false);
+                if (runtimeType is not null &&
+                    !runtimeType.IsAbstract &&
+                    runtimeType.GetConstructor(Type.EmptyTypes) is not null &&
+                    Activator.CreateInstance(runtimeType) is ITrackingDeviceProvider provider)
+                {
+                    return provider.SupportsMultipleDevices;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Info($"Could not instantiate provider '{metadataProviderType.FullName}' to query " +
+                            $"SupportsMultipleDevices; defaulting to true for non-SingleDeviceProvider: {ex.Message}");
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn($"Failed to determine SupportsMultipleDevices for '{bareGuid}': {ex.Message}");
+            return false;
         }
     }
 

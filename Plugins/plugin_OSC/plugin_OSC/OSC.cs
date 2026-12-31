@@ -147,12 +147,29 @@ public class Osc : IServiceEndpoint
         try
         {
             // If the service hasn't started yet
-            if (!_receivers.Any() || !(Host?.IsTrackedJointValid(TrackedJointType.JointHead) ?? false)) return;
+            if (Host is null || !_receivers.Any()) return;
 
-            var headJoint = Host?.GetHookJointPose();
+            var activeDevices = Host.GetActiveDevices();
+            if (activeDevices is null || activeDevices.Count == 0) return;
+
+            // Prefer a calibrated head joint from the first active non-readonly
+            // tracking device, falling back to uncalibrated if not yet calibrated.
+            (Vector3 Position, Quaternion Orientation)? headJoint = null;
+            foreach (var (identity, device) in activeDevices)
+            {
+                if (identity is null || device is null || device.IsReadOnlySource || !device.IsInitialized)
+                    continue;
+
+                var pose = Host.GetJointPose(identity.DeviceKey, TrackedJointType.JointHead, calibrated: true)
+                           ?? Host.GetJointPose(identity.DeviceKey, TrackedJointType.JointHead, calibrated: false);
+                if (!pose.HasValue) continue;
+
+                headJoint = pose;
+                break;
+            }
+
             if (!headJoint.HasValue) return;
 
-            // Vector3 eulerAngles = NumericExtensions.ToEulerAngles(headJoint.Value.Orientation);
             foreach (var receiver in _receivers.Values.ToList())
                 SendTrackerDataToReceiver("head", new OscPosition(headJoint.Value.Position + HeadOffset), receiver);
         }
@@ -798,4 +815,16 @@ internal class SetupData : ICoreSetupData
 
     public string GroupName => string.Empty;
     public Type PluginType => typeof(IServiceEndpoint);
+
+    public SetupInfoDialogData InfoDialog => new(
+        TitleKey: "/Setup/InfoDialog/Title",
+        BodyKey: "/Setup/InfoDialog/Body",
+        BulletKeys:
+        [
+            "/Setup/InfoDialog/Bullets/Calibration",
+            "/Setup/InfoDialog/Bullets/InputBindings",
+            "/Setup/InfoDialog/Bullets/Standable"
+        ],
+        WarningKey: "/Setup/InfoDialog/Warning",
+        RequireExplicitConfirm: true);
 }

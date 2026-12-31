@@ -1,246 +1,206 @@
 ﻿#include "ServerProvider.h"
-
-#include <filesystem>
-#include <iostream>
-#include <ranges>
-#include <semaphore>
-#include <thread>
-
-#include "BodyTracker.h"
 #include "InterfaceHookInjector.h"
 #include "Logging.h"
 
-#include <capnp/ez-rpc.h>
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <cstring>
+#include <format>
+#include <ranges>
+#include <string>
+
+#if defined(_MSC_VER)
+    #define DRIVER_EXPORT __declspec(dllexport)
+#elif defined(__GNUC__)
+    #define DRIVER_EXPORT __attribute__((visibility("default")))
+#else
+    #define DRIVER_EXPORT
+#endif
+
+extern "C" DRIVER_EXPORT void* HmdDriverFactory(const char* pInterfaceName, int* pReturnCode);
 
 namespace amethyst::driver::implementation
 {
+    namespace
+    {
+        struct Vec3d
+        {
+            double x = 0.0, y = 0.0, z = 0.0;
+        };
+
+        struct Quatd
+        {
+            double x = 0.0, y = 0.0, z = 0.0, w = 1.0;
+        };
+
+        inline Quatd NormalizeQuat(const Quatd& q) noexcept
+        {
+            const double lenSq = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+            if (lenSq <= 1e-18)
+                return {0.0, 0.0, 0.0, 1.0};
+            const double inv = 1.0 / std::sqrt(lenSq);
+            return {q.x * inv, q.y * inv, q.z * inv, q.w * inv};
+        }
+
+        inline Quatd ConjQuat(const Quatd& q) noexcept
+        {
+            return {-q.x, -q.y, -q.z, q.w};
+        }
+
+        inline Quatd MulQuat(const Quatd& a, const Quatd& b) noexcept
+        {
+            return {
+                a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+                a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+                a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+                a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z
+            };
+        }
+
+        inline Vec3d RotateVec(const Quatd& q, const Vec3d& v) noexcept
+        {
+            // q * (v, 0) * conj(q)
+            const double tx = 2.0 * (q.y * v.z - q.z * v.y);
+            const double ty = 2.0 * (q.z * v.x - q.x * v.z);
+            const double tz = 2.0 * (q.x * v.y - q.y * v.x);
+            return {
+                v.x + q.w * tx + (q.y * tz - q.z * ty),
+                v.y + q.w * ty + (q.z * tx - q.x * tz),
+                v.z + q.w * tz + (q.x * ty - q.y * tx)
+            };
+        }
+
+        inline Vec3d AddVec(const Vec3d& a, const Vec3d& b) noexcept
+        {
+            return {a.x + b.x, a.y + b.y, a.z + b.z};
+        }
+
+        inline Vec3d SubVec(const Vec3d& a, const Vec3d& b) noexcept
+        {
+            return {a.x - b.x, a.y - b.y, a.z - b.z};
+        }
+
+        inline Vec3d LerpVec(const Vec3d& a, const Vec3d& b, double t) noexcept
+        {
+            return {
+                a.x + (b.x - a.x) * t,
+                a.y + (b.y - a.y) * t,
+                a.z + (b.z - a.z) * t
+            };
+        }
+
+        inline Quatd SlerpQuat(const Quatd& qa, const Quatd& qbIn, double t) noexcept
+        {
+            Quatd a = NormalizeQuat(qa);
+            Quatd b = NormalizeQuat(qbIn);
+
+            double dot = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+            if (dot < 0.0)
+            {
+                dot = -dot;
+                b = {-b.x, -b.y, -b.z, -b.w};
+            }
+
+            if (dot > 0.9995)
+            {
+                return NormalizeQuat({
+                    a.x + (b.x - a.x) * t,
+                    a.y + (b.y - a.y) * t,
+                    a.z + (b.z - a.z) * t,
+                    a.w + (b.w - a.w) * t
+                });
+            }
+
+            dot = std::clamp(dot, -1.0, 1.0);
+            const double theta = std::acos(dot);
+            const double sinTheta = std::sin(theta);
+            const double s0 = std::sin((1.0 - t) * theta) / sinTheta;
+            const double s1 = std::sin(t * theta) / sinTheta;
+
+            return NormalizeQuat({
+                a.x * s0 + b.x * s1,
+                a.y * s0 + b.y * s1,
+                a.z * s0 + b.z * s1,
+                a.w * s0 + b.w * s1
+            });
+        }
+
+        inline bool EqualsIgnoreCase(const std::string& a, const char* b)
+        {
+            const std::size_t len = std::strlen(b);
+            if (a.size() != len)
+                return false;
+            for (std::size_t i = 0; i < len; ++i)
+            {
+                if (std::tolower(static_cast<unsigned char>(a[i])) !=
+                    std::tolower(static_cast<unsigned char>(b[i])))
+                    return false;
+            }
+            return true;
+        }
+    }
+
     vr::EVRInitError ServerProvider::Init(vr::IVRDriverContext* pDriverContext)
     {
-        // Use the driver context (sets up a big set of globals)
-        VR_INIT_SERVER_DRIVER_CONTEXT(pDriverContext)
+        VR_INIT_SERVER_DRIVER_CONTEXT(pDriverContext);
 
-        logMessage("Setting up the server runner...");
+        logMessage("00Amethyst: initializing pure-SHM unified OpenVR driver...");
 
-        uint32_t port = 1234;
-        SetupService(&port); // TODO
-
-        logMessage("Waiting for the setup to finish (<5s)...");
-        if (!driver_semaphore_.try_acquire_for(std::chrono::seconds(5)))
+        if (!shm_.Open(reinterpret_cast<const void*>(&HmdDriverFactory)))
         {
-            logMessage(std::format("Timed out seting up the driver service!"));
+            logMessage("00Amethyst: failed to initialize shared memory transport!");
             return vr::VRInitError_Driver_Failed;
         }
 
-        // Append default trackers
-        logMessage("Adding default trackers...");
-
-        // Add 1 tracker for each role
-        for (uint32_t role = 0; role <= static_cast<int>(Tracker_RightHand); role++)
+        // Prepare virtual BodyTracker instances (spawned lazily on RunFrame via SetTrackerState command)
+        for (uint32_t role = 0; role <= static_cast<uint32_t>(Tracker_RightHand); ++role)
         {
-            if (role == Tracker_Head) continue; // Skip unsupported roles
-            tracker_vector_[static_cast<ITrackerType>(role)] = BodyTracker(
-                ITrackerType_Role_Serial.at(static_cast<ITrackerType>(role)), static_cast<ITrackerType>(role));
+            if (role == Tracker_Head)
+                continue;
+
+            const auto trackerRole = static_cast<ITrackerType>(role);
+            tracker_vector_.emplace(
+                trackerRole,
+                BodyTracker(ITrackerType_Role_Serial.at(trackerRole), trackerRole, &amethystOwnedMask_));
         }
 
-        // Log the prepended trackers
-        for (auto& tracker : tracker_vector_ | std::views::values)
-            logMessage(std::format("Registered a tracker: ({})", tracker.get_serial()));
-
-#if USE_HOOKS
-        logMessage("Injecting server driver hooks...");
-        InjectHooks(this, pDriverContext);
-#else
-        logMessage("Server driver hooks disabled...");
-#endif
-
-        logMessage("Registering driver service handlers: pose handler...");
-        driver_service_->RegisterDriverPoseHandler(
-            [&, this](unsigned int id, vr::DriverPose_t pose) -> int
-            {
-                try
-                {
-                    UpdateDriverPose(id, pose);
-                }
-                catch (const std::exception& e)
-                {
-                    logMessage(std::format("Could not update pose override for ID {}. Exception: {}", id, e.what()));
-                    return 1;
-                }
-                return 0;
-            });
-
-        logMessage("Registering driver service handlers: override handler...");
-        driver_service_->RegisterOverrideSetHandler(
-            [&, this](unsigned int id, bool isEnabled) -> int
-            {
-                try
-                {
-                    SetPoseOverride(id, isEnabled);
-                }
-                catch (const std::exception& e)
-                {
-                    logMessage(std::format("Could not toggle pose override for ID {}. Exception: {}", id, e.what()));
-                    return 1;
-                }
-                return 0;
-            });
-
-        // That's all, mark as okay
-        return vr::VRInitError_None;
-    }
-
-    void ServerProvider::SetupService(uint32_t* port)
-    {
-        std::thread([this, port]
+        // Check escape-hatch setting: "driver_00Amethyst": { "enableHooks": false } (default true)
+        bool enableHooks = true;
+        if (vr::VRSettings() != nullptr)
         {
-            try
-            {
-                if (port == nullptr) return;
+            vr::EVRSettingsError settingsErr = vr::VRSettingsError_None;
+            const bool cfgValue = vr::VRSettings()->GetBool("driver_00Amethyst", "enableHooks", &settingsErr);
+            if (settingsErr == vr::VRSettingsError_None)
+                enableHooks = cfgValue;
+        }
 
-                driver_service_ = std::make_shared<DriverService>();
-                driver_service_->TrackerVector(&tracker_vector_);
-                driver_service_->RebuildCallback(this);
+        if (enableHooks)
+        {
+            logMessage("00Amethyst: installing unified pure vtable hooks...");
+            hooksActive_ = hooking::InjectHooks(this, pDriverContext);
+            if (!hooksActive_)
+                logMessage("00Amethyst: hooks did not attach; continuing in virtual-tracker-only mode.");
+        }
+        else
+        {
+            logMessage("00Amethyst: hooks disabled by steamvr.vrsettings (driver_00Amethyst.enableHooks=false).");
+            hooksActive_ = false;
+        }
 
-                // Set up a server.
-                capnp::EzRpcServer server(kj::heap<DriverImpl>(driver_service_), "*", *port);
+        // Mark HMD slot (0) dirty so RunFrame inspects Null driver status immediately
+        dirtyMetaMask_.fetch_or(1ULL, std::memory_order_acq_rel);
+        UpdateCapabilitiesWord();
 
-                // Write the port number to stdout, in case it was chosen automatically.
-                auto& waitScope = server.getWaitScope();
-                *port = server.getPort().wait(waitScope);
-
-                if (*port == 0)
-                {
-                    // The address format "unix:/path/to/socket" opens a unix domain socket,
-                    // in which case the port will be zero.
-                    logMessage("Listening on Unix socket...");
-                }
-                else
-                {
-                    logMessage(std::format("Listening on port {}...", *port));
-                }
-
-                // Setup done - unlock the service object
-                driver_semaphore_.release();
-
-                // Run forever, accepting connections and handling requests.
-                kj::NEVER_DONE.wait(waitScope);
-
-                //// First we need to set up the KJ async event loop. This should happen one
-                //// per thread that needs to perform RPC.
-                //auto io = kj::setupAsyncIo();
-
-                //// Using KJ APIs, let's parse our network address and listen on it.
-                //kj::Network& network = io.provider->getNetwork();
-                //kj::Own<kj::NetworkAddress> addr = network.parseAddress("*", *port).wait(io.waitScope);
-                //kj::Own<kj::ConnectionReceiver> listener = addr->listen();
-
-                //// Write the port number to stdout, in case it was chosen automatically.
-                //*port = listener->getPort();
-                //if (*port == 0)
-                //{
-                //    // The address format "unix:/path/to/socket" opens a unix domain socket,
-                //    // in which case the port will be zero.
-                //    logMessage("Listening on Unix socket...");
-                //}
-                //else
-                //{
-                //    logMessage(std::format("Listening on port {}...", *port));
-                //}
-
-                //// Start the RPC server.
-                //capnp::TwoPartyServer server(kj::heap<DriverImpl>(driver_service_));
-
-                //// Setup done - unlock the service object
-                //driver_semaphore_.release();
-
-                //// Run forever, accepting connections and handling requests.
-                //server.listen(*listener).wait(io.waitScope);
-                //logMessage("Server exited.");
-
-                //init_apartment(winrt::apartment_type::multi_threaded);
-                //if (const auto& result = CoInitializeSecurity(
-                //    nullptr, -1, nullptr, nullptr,
-                //    RPC_C_AUTHN_LEVEL_PKT_PRIVACY, RPC_C_IMP_LEVEL_IDENTIFY,
-                //    nullptr, EOAC_NONE, nullptr); FAILED(result))
-                //{
-                //    logMessage("Failed to initialize security! "
-                //        "Amethyst's COM server may be revoked when the app disconnects.");
-
-                //    if (result == RPC_E_TOO_LATE)
-                //        logMessage("Reason: CoInitializeSecurity was already called by another driver.");
-                //    else
-                //        logMessage(std::format(
-                //            "Reason: {}", WStringToString(winrt::hresult_error(result).message().c_str())));
-                //}
-
-                //DriverCleanup();
-                //driver_service_ = winrt::make_self<DriverService>();
-
-                //driver_service_->TrackerVector(&tracker_vector_);
-                //driver_service_->RebuildCallback(this);
-
-                //InstallProxyStub();
-
-                //// Lock the service object to keep it alive externally
-                //winrt::check_hresult(CoLockObjectExternal(
-                //    static_cast<IDriverService*>(driver_service_.get()), TRUE, FALSE));
-
-                //// Use STRONG registration to keep it registered
-                //winrt::check_hresult(RegisterActiveObject(
-                //    static_cast<IDriverService*>(driver_service_.get()),
-                //    clsid, ACTIVEOBJECT_STRONG, &register_cookie_));
-
-                //// Sanity check: retrieve proxy to confirm registration
-                //winrt::com_ptr < IUnknown > service;
-                //winrt::check_hresult(GetActiveObject(
-                //    clsid, nullptr, service.put()));
-
-                //// Setup done - unlock the service object
-                //driver_semaphore_.release();
-
-                //MSG msg;
-                //while (GetMessage(&msg, nullptr, 0, 0))
-                //{
-                //    TranslateMessage(&msg);
-                //    DispatchMessage(&msg);
-                //}
-
-                //DriverCleanup();
-                //winrt::uninit_apartment();
-            }
-            catch (const std::exception& e)
-            {
-                logMessage(std::format("Driver service setup failed with error: {}", e.what()));
-            }
-            catch (...)
-            {
-                logMessage("Unknown error during driver service setup.");
-            }
-        }).detach();
-    }
-
-    void ServerProvider::OnRebuildRequested()
-    {
-        logMessage("The server driver was killed by COM. Requesting a restart...");
-        vr::VRServerDriverHost()->RequestRestart(
-            "Amethyst driver's COM server was revoked, please restart SteamVR to respin it. "
-            "If you see this error often, please collect the logs and reach out to us! \n"
-            "As a temporary fix, you can also try starting SteamVR first, and then Amethyst. "
-            "We're deeply sorry! ＞﹏＜",
-            "vrstartup.exe", "", "");
-    }
-
-    void ServerProvider::DriverCleanup()
-    {
-        // TODO
+        return vr::VRInitError_None;
     }
 
     void ServerProvider::Cleanup()
     {
-#if USE_HOOKS
-        logMessage("Disabling server driver hooks...");
-        DisableHooks();
-#endif
+        logMessage("00Amethyst: shutting down driver and restoring vtable hooks...");
+        hooking::DisableHooks();
+        hooksActive_ = false;
+        shm_.Close();
     }
 
     const char* const* ServerProvider::GetInterfaceVersions()
@@ -248,60 +208,370 @@ namespace amethyst::driver::implementation
         return vr::k_InterfaceVersions;
     }
 
+    void ServerProvider::UpdateCapabilitiesWord()
+    {
+        uint32_t caps = amethyst::shm::kCapInputEmulation;
+        if (hooksActive_)
+            caps |= amethyst::shm::kCapHooksActive | amethyst::shm::kCapUnifiedVtableHook;
+        if (nullHmdActive_)
+            caps |= amethyst::shm::kCapNullHmdActive;
+        shm_.SetDriverCapabilities(caps);
+    }
+
+    void ServerProvider::RefreshDirtyDeviceMetadata()
+    {
+        const uint64_t dirty = dirtyMetaMask_.exchange(0ULL, std::memory_order_acq_rel);
+        if (dirty == 0ULL || vr::VRProperties() == nullptr)
+            return;
+
+        auto* region = shm_.Region();
+        for (uint32_t idx = 0; idx < amethyst::shm::kMaxOpenVrDevices; ++idx)
+        {
+            if ((dirty & (1ULL << idx)) == 0ULL)
+                continue;
+
+            const auto props = vr::VRProperties()->TrackedDeviceToPropertyContainer(idx);
+            if (props == vr::k_ulInvalidPropertyContainer)
+                continue;
+
+            vr::ETrackedPropertyError err = vr::TrackedProp_Success;
+            const int32_t devClass = vr::VRProperties()->GetInt32Property(props, vr::Prop_DeviceClass_Int32, &err);
+            if (err == vr::TrackedProp_Success)
+                deviceMeta_[idx].deviceClass.store(static_cast<uint32_t>(devClass), std::memory_order_release);
+
+            err = vr::TrackedProp_Success;
+            const std::string serial = vr::VRProperties()->GetStringProperty(props, vr::Prop_SerialNumber_String, &err);
+            if (err == vr::TrackedProp_Success && !serial.empty())
+            {
+                std::memset(deviceMeta_[idx].serial, 0, sizeof(deviceMeta_[idx].serial));
+                const std::size_t copyLen = (std::min)(serial.size(), sizeof(deviceMeta_[idx].serial) - 1);
+                std::memcpy(deviceMeta_[idx].serial, serial.data(), copyLen);
+            }
+
+            err = vr::TrackedProp_Success;
+            const std::string trackingSys = vr::VRProperties()->GetStringProperty(
+                props, vr::Prop_TrackingSystemName_String, &err);
+            const bool isNullTrackingSys = (err == vr::TrackedProp_Success) && EqualsIgnoreCase(trackingSys, "null");
+
+            err = vr::TrackedProp_Success;
+            const std::string manufacturer = vr::VRProperties()->GetStringProperty(
+                props, vr::Prop_ManufacturerName_String, &err);
+            const bool isNullMfg = (err == vr::TrackedProp_Success) && EqualsIgnoreCase(manufacturer, "null");
+
+            const bool isNull = isNullTrackingSys || isNullMfg;
+            deviceMeta_[idx].isNullDriver.store(isNull ? 1u : 0u, std::memory_order_release);
+
+            if (idx == 0u)
+            {
+                nullHmdActive_ = isNull;
+                UpdateCapabilitiesWord();
+            }
+
+            // Also push metadata directly to SHM slot even if no pose arrived yet (e.g., static null HMD)
+            if (region != nullptr)
+            {
+                amethyst::shm::ShmRawExternalDeviceSlot slot{};
+                amethyst::shm::SeqlockRead(region->rawExternalDevices[idx], slot);
+                slot.deviceClass = deviceMeta_[idx].deviceClass.load(std::memory_order_acquire);
+                if (isNull)
+                    slot.flags |= amethyst::shm::kRawFlagIsNullDriver;
+                else
+                    slot.flags &= ~amethyst::shm::kRawFlagIsNullDriver;
+                std::memcpy(slot.serial, deviceMeta_[idx].serial, sizeof(slot.serial));
+                amethyst::shm::SeqlockWrite(region->rawExternalDevices[idx], slot);
+            }
+        }
+    }
+
+    void ServerProvider::DrainCommands()
+    {
+        amethyst::shm::ShmCommand cmd{};
+        while (shm_.TryPopCommand(cmd))
+        {
+            amethyst::shm::ShmResponse resp{};
+            resp.requestId = cmd.requestId;
+            resp.statusCode = 0;
+
+            switch (cmd.opCode)
+            {
+            case amethyst::shm::kCmdSetTrackerState:
+            {
+                const auto role = static_cast<ITrackerType>(cmd.arg0);
+                const bool connected = (cmd.arg1 & 1u) != 0u;
+
+                if (auto it = tracker_vector_.find(role); it != tracker_vector_.end())
+                {
+                    if (!it->second.is_added())
+                        it->second.spawn(); // Guaranteed on SteamVR RunFrame() main thread!
+                    it->second.set_state(connected);
+                    resp.result0 = it->second.get_index();
+                }
+                else
+                {
+                    resp.statusCode = -2;
+                }
+                break;
+            }
+            case amethyst::shm::kCmdRequestVrRestart:
+            {
+                char reason[sizeof(cmd.payload) + 1]{};
+                std::memcpy(reason, cmd.payload, sizeof(cmd.payload));
+                reason[sizeof(cmd.payload)] = '\0';
+                vr::VRServerDriverHost()->RequestRestart(
+                    reason[0] != '\0' ? reason : "Amethyst requested SteamVR restart.",
+                    "vrstartup.exe", "", "");
+                break;
+            }
+            case amethyst::shm::kCmdSetInterceptEnabled:
+            {
+                const uint32_t deviceIndex = cmd.arg0;
+                const bool enabled = (cmd.arg1 & 1u) != 0u;
+                if (deviceIndex < amethyst::shm::kMaxOpenVrDevices)
+                {
+                    shm_.SetOverrideMaskBit(deviceIndex, enabled);
+                }
+                else
+                {
+                    resp.statusCode = -3;
+                }
+                break;
+            }
+            case amethyst::shm::kCmdRefreshDeviceMeta:
+            {
+                const uint64_t seen = seenDeviceMask_.load(std::memory_order_acquire);
+                dirtyMetaMask_.fetch_or(seen | 1ULL, std::memory_order_acq_rel);
+                break;
+            }
+            default:
+                resp.statusCode = -1;
+                break;
+            }
+
+            shm_.TryPushResponse(resp);
+        }
+    }
+
     void ServerProvider::RunFrame()
     {
-        for (auto& tracker : tracker_vector_ | std::views::values)
-            tracker.update(); // Update all
-    }
+        if (!shm_.IsMapped())
+            return;
 
-    bool ServerProvider::ShouldBlockStandbyMode()
-    {
-        return false;
-    }
+        const int64_t nowUs = amethyst::shm::GetMonotonicTimeUs();
+        shm_.UpdateDriverHeartbeat(nowUs);
 
-    void ServerProvider::EnterStandby()
-    {
-    }
+        // 1. Drain SPSC command ring on SteamVR's main thread
+        DrainCommands();
 
-    void ServerProvider::LeaveStandby()
-    {
+        // 2. Lazily refresh metadata (serial, class, IsNullDriver) for newly seen devices
+        RefreshDirtyDeviceMetadata();
+
+        // 3. Read virtual trackers via lock-free seqlock + 250 ms heartbeat fail-safe
+        const bool hostAlive = shm_.IsHostAlive(nowUs);
+        auto* region = shm_.Region();
+
+        for (auto& [role, tracker] : tracker_vector_)
+        {
+            const auto slotIdx = static_cast<uint32_t>(role);
+            if (slotIdx < amethyst::shm::kMaxVirtualTrackers)
+            {
+                amethyst::shm::ShmVirtualTrackerSlot slot{};
+                if (amethyst::shm::SeqlockRead(region->virtualTrackers[slotIdx], slot))
+                    lastVirtualSlots_[slotIdx] = slot;
+
+                tracker.apply_shm_slot(lastVirtualSlots_[slotIdx], hostAlive);
+            }
+            tracker.update();
+        }
+
+        // 4. Read emulated controller inputs (Left = 0, Right = 1)
+        if (hostAlive)
+        {
+            constexpr ITrackerType kHandRoles[2] = {Tracker_LeftHand, Tracker_RightHand};
+            for (uint32_t hand = 0; hand < amethyst::shm::kMaxControllerHands; ++hand)
+            {
+                amethyst::shm::ShmControllerInputSlot inputSlot{};
+                if (amethyst::shm::SeqlockRead(region->controllerInputs[hand], inputSlot))
+                {
+                    if (inputSlot.epoch != lastInputEpoch_[hand])
+                    {
+                        lastInputEpoch_[hand] = inputSlot.epoch;
+                        if (auto it = tracker_vector_.find(kHandRoles[hand]); it != tracker_vector_.end())
+                            it->second.apply_controller_input(inputSlot);
+                    }
+                }
+            }
+        }
     }
 
     bool ServerProvider::HandleDevicePoseUpdated(uint32_t openVRID, vr::DriverPose_t& pose)
     {
-        // Apply pose overrides for selected IDs
-        if (pose_overrides_.contains(openVRID))
+        if (openVRID >= amethyst::shm::kMaxOpenVrDevices || !shm_.IsMapped())
+            return true;
+
+        auto* region = shm_.Region();
+        const int64_t nowUs = amethyst::shm::GetMonotonicTimeUs();
+        const uint64_t devBit = 1ULL << openVRID;
+
+        // Check if this device belongs to 00Amethyst's own BodyTracker
+        if ((amethystOwnedMask_.load(std::memory_order_acquire) & devBit) != 0ULL)
         {
-            if (openVRID != 0)
-            {
-                pose.qRotation.w = pose_overrides_[openVRID].qRotation.w;
-                pose.qRotation.x = pose_overrides_[openVRID].qRotation.x;
-                pose.qRotation.y = pose_overrides_[openVRID].qRotation.y;
-                pose.qRotation.z = pose_overrides_[openVRID].qRotation.z;
-            }
+            amethyst::shm::ShmRawExternalDeviceSlot ownedSlot{};
+            ownedSlot.flags = amethyst::shm::kRawFlagPresent |
+                              amethyst::shm::kRawFlagIsAmethystOwned |
+                              (pose.deviceIsConnected ? amethyst::shm::kRawFlagConnected : 0u) |
+                              (pose.poseIsValid ? amethyst::shm::kRawFlagPoseValid : 0u);
+            ownedSlot.trackingResult = static_cast<int32_t>(pose.result);
+            ownedSlot.timestampUs = nowUs;
+            amethyst::shm::SeqlockWrite(region->rawExternalDevices[openVRID], ownedSlot);
+            return true;
+        }
 
-            pose.vecPosition[0] = pose_overrides_[openVRID].vecPosition[0];
-            pose.vecPosition[1] = pose_overrides_[openVRID].vecPosition[1];
-            pose.vecPosition[2] = pose_overrides_[openVRID].vecPosition[2];
+        // Trigger lazy metadata lookup on RunFrame() the first time we see this device index
+        if ((seenDeviceMask_.fetch_or(devBit, std::memory_order_acq_rel) & devBit) == 0ULL)
+            dirtyMetaMask_.fetch_or(devBit, std::memory_order_acq_rel);
 
-            pose.poseIsValid = pose_overrides_[openVRID].poseIsValid;
-            pose.deviceIsConnected = pose_overrides_[openVRID].deviceIsConnected;
+        // Pre-hook transform: Driver Space -> OpenVR Raw World Space
+        const Quatd qWFD = NormalizeQuat({
+            pose.qWorldFromDriverRotation.x,
+            pose.qWorldFromDriverRotation.y,
+            pose.qWorldFromDriverRotation.z,
+            pose.qWorldFromDriverRotation.w
+        });
+        const Vec3d tWFD = {
+            pose.vecWorldFromDriverTranslation[0],
+            pose.vecWorldFromDriverTranslation[1],
+            pose.vecWorldFromDriverTranslation[2]
+        };
+        const Quatd qDFH = NormalizeQuat({
+            pose.qDriverFromHeadRotation.x,
+            pose.qDriverFromHeadRotation.y,
+            pose.qDriverFromHeadRotation.z,
+            pose.qDriverFromHeadRotation.w
+        });
+        const Vec3d tDFH = {
+            pose.vecDriverFromHeadTranslation[0],
+            pose.vecDriverFromHeadTranslation[1],
+            pose.vecDriverFromHeadTranslation[2]
+        };
+        const Quatd qDrv = NormalizeQuat({
+            pose.qRotation.x,
+            pose.qRotation.y,
+            pose.qRotation.z,
+            pose.qRotation.w
+        });
+        const Vec3d pDrv = {
+            pose.vecPosition[0],
+            pose.vecPosition[1],
+            pose.vecPosition[2]
+        };
+        const Vec3d vDrv = {
+            pose.vecVelocity[0],
+            pose.vecVelocity[1],
+            pose.vecVelocity[2]
+        };
+        const Vec3d wDrv = {
+            pose.vecAngularVelocity[0],
+            pose.vecAngularVelocity[1],
+            pose.vecAngularVelocity[2]
+        };
+
+        // p_rawWorld = Rotate(qWFD, pDrv + Rotate(qDrv, tDFH)) + tWFD
+        const Vec3d pRawWorld = AddVec(RotateVec(qWFD, AddVec(pDrv, RotateVec(qDrv, tDFH))), tWFD);
+        // q_rawWorld = Normalize(qWFD * qDrv * qDFH)
+        const Quatd qRawWorld = NormalizeQuat(MulQuat(MulQuat(qWFD, qDrv), qDFH));
+        // v_rawWorld = Rotate(qWFD, vDrv)
+        const Vec3d vRawWorld = RotateVec(qWFD, vDrv);
+        // w_rawWorld = Rotate(qWFD, wDrv)
+        const Vec3d wRawWorld = RotateVec(qWFD, wDrv);
+
+        // Publish pre-hook raw pose + status to SHM BEFORE checking overrides
+        amethyst::shm::ShmRawExternalDeviceSlot rawSlot{};
+        rawSlot.flags = amethyst::shm::kRawFlagPresent |
+                        (pose.deviceIsConnected ? amethyst::shm::kRawFlagConnected : 0u) |
+                        (pose.poseIsValid ? amethyst::shm::kRawFlagPoseValid : 0u) |
+                        (deviceMeta_[openVRID].isNullDriver.load(std::memory_order_acquire) != 0u
+                             ? amethyst::shm::kRawFlagIsNullDriver
+                             : 0u);
+        rawSlot.deviceClass = deviceMeta_[openVRID].deviceClass.load(std::memory_order_acquire);
+        rawSlot.trackingResult = static_cast<int32_t>(pose.result);
+        rawSlot.posRawWorld[0] = static_cast<float>(pRawWorld.x);
+        rawSlot.posRawWorld[1] = static_cast<float>(pRawWorld.y);
+        rawSlot.posRawWorld[2] = static_cast<float>(pRawWorld.z);
+        rawSlot.rotRawWorld[0] = static_cast<float>(qRawWorld.x);
+        rawSlot.rotRawWorld[1] = static_cast<float>(qRawWorld.y);
+        rawSlot.rotRawWorld[2] = static_cast<float>(qRawWorld.z);
+        rawSlot.rotRawWorld[3] = static_cast<float>(qRawWorld.w);
+        rawSlot.velRawWorld[0] = static_cast<float>(vRawWorld.x);
+        rawSlot.velRawWorld[1] = static_cast<float>(vRawWorld.y);
+        rawSlot.velRawWorld[2] = static_cast<float>(vRawWorld.z);
+        rawSlot.angVelRawWorld[0] = static_cast<float>(wRawWorld.x);
+        rawSlot.angVelRawWorld[1] = static_cast<float>(wRawWorld.y);
+        rawSlot.angVelRawWorld[2] = static_cast<float>(wRawWorld.z);
+        rawSlot.timestampUs = nowUs;
+        std::memcpy(rawSlot.serial, deviceMeta_[openVRID].serial, sizeof(rawSlot.serial));
+        amethyst::shm::SeqlockWrite(region->rawExternalDevices[openVRID], rawSlot);
+
+        // Post-hook override injection (only if enabled, mask bit set, and host heartbeat alive <= 250 ms)
+        if ((shm_.ReadActiveOverrideMask() & devBit) == 0ULL || !shm_.IsHostAlive(nowUs))
+            return true;
+
+        amethyst::shm::ShmPoseOverrideSlot ov{};
+        if (!amethyst::shm::SeqlockRead(region->poseOverrides[openVRID], ov))
+            return true;
+
+        if ((ov.flags & amethyst::shm::kOvFlagEnabled) == 0u || ov.blendAlpha <= 0.0f)
+            return true;
+
+        const double alpha = std::clamp(static_cast<double>(ov.blendAlpha), 0.0, 1.0);
+        const Quatd qWFDInv = ConjQuat(qWFD);
+        const Quatd qDFHInv = ConjQuat(qDFH);
+
+        const Quatd ovRot = NormalizeQuat({
+            ov.rotRawWorld[0], ov.rotRawWorld[1], ov.rotRawWorld[2], ov.rotRawWorld[3]
+        });
+        const Vec3d ovPos = {ov.posRawWorld[0], ov.posRawWorld[1], ov.posRawWorld[2]};
+        const Vec3d ovVel = {ov.velRawWorld[0], ov.velRawWorld[1], ov.velRawWorld[2]};
+
+        const Quatd qDrvTarget = NormalizeQuat(MulQuat(MulQuat(qWFDInv, ovRot), qDFHInv));
+        const Quatd qForDfh = (ov.channelMask & amethyst::shm::kOverrideOrientation) != 0u
+            ? SlerpQuat(qDrv, qDrvTarget, alpha)
+            : qDrv;
+
+        if ((ov.channelMask & amethyst::shm::kOverrideOrientation) != 0u)
+        {
+            pose.qRotation.x = qForDfh.x;
+            pose.qRotation.y = qForDfh.y;
+            pose.qRotation.z = qForDfh.z;
+            pose.qRotation.w = qForDfh.w;
+        }
+
+        if ((ov.channelMask & amethyst::shm::kOverridePosition) != 0u)
+        {
+            const Vec3d pDrvTarget = SubVec(RotateVec(qWFDInv, SubVec(ovPos, tWFD)), RotateVec(qForDfh, tDFH));
+            const Vec3d pBlended = LerpVec(pDrv, pDrvTarget, alpha);
+            pose.vecPosition[0] = pBlended.x;
+            pose.vecPosition[1] = pBlended.y;
+            pose.vecPosition[2] = pBlended.z;
+        }
+
+        if ((ov.channelMask & amethyst::shm::kOverrideVelocity) != 0u)
+        {
+            const Vec3d vDrvTarget = RotateVec(qWFDInv, ovVel);
+            const Vec3d vBlended = LerpVec(vDrv, vDrvTarget, alpha);
+            pose.vecVelocity[0] = vBlended.x;
+            pose.vecVelocity[1] = vBlended.y;
+            pose.vecVelocity[2] = vBlended.z;
+        }
+
+        if ((ov.channelMask & amethyst::shm::kOverrideValidity) != 0u &&
+            (ov.flags & amethyst::shm::kOvFlagForceValid) != 0u)
+        {
+            pose.poseIsValid = true;
+            pose.deviceIsConnected = true;
+            pose.result = vr::TrackingResult_Running_OK;
         }
 
         return true;
-    }
-
-    void ServerProvider::SetPoseOverride(uint32_t id, bool isEnabled)
-    {
-        if (isEnabled) pose_overrides_[id] = vr::DriverPose_t();
-        else pose_overrides_.erase(id);
-        if (id == 0) m_is_head_override_active = isEnabled;
-    }
-
-    void ServerProvider::UpdateDriverPose(uint32_t id, vr::DriverPose_t pose)
-    {
-        if (pose_overrides_.contains(id))
-            pose_overrides_[id] = pose;
     }
 
     class DriverWatchdog : public vr::IVRWatchdogProvider
@@ -316,38 +586,22 @@ namespace amethyst::driver::implementation
             return vr::VRInitError_None;
         }
 
-        void Cleanup() override
-        {
-        }
+        void Cleanup() override {}
     };
 }
 
-#if defined(_MSC_VER)
-    #define EXPORT __declspec(dllexport)
-#elif defined(__GNUC__)
-    #define EXPORT __attribute__((visibility("default")))
-#else
-    #define EXPORT
-    #pragma warning Unknown dynamic link import/export semantics.
-#endif
-
-extern "C" EXPORT void* HmdDriverFactory(const char* pInterfaceName, int* pReturnCode)
+extern "C" DRIVER_EXPORT void* HmdDriverFactory(const char* pInterfaceName, int* pReturnCode)
 {
     static amethyst::driver::implementation::ServerProvider k2_server_provider;
     static amethyst::driver::implementation::DriverWatchdog k2_watchdog_driver;
 
-    if (0 == strcmp(vr::IServerTrackedDeviceProvider_Version, pInterfaceName))
-    {
+    if (pInterfaceName != nullptr && 0 == std::strcmp(vr::IServerTrackedDeviceProvider_Version, pInterfaceName))
         return &k2_server_provider;
-    }
-    if (0 == strcmp(vr::IVRWatchdogProvider_Version, pInterfaceName))
-    {
+
+    if (pInterfaceName != nullptr && 0 == std::strcmp(vr::IVRWatchdogProvider_Version, pInterfaceName))
         return &k2_watchdog_driver;
-    }
 
-    (*pReturnCode) = vr::VRInitError_None;
-
-    if (pReturnCode)
+    if (pReturnCode != nullptr)
         *pReturnCode = vr::VRInitError_Init_InterfaceNotFound;
 
     return nullptr;

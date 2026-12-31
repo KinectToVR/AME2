@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Reflection;
 using Amethyst.Contract;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Models;
 using Amethyst.Utils;
+using Amethyst.ViewModels;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using FluentAvalonia.UI.Media.Animation;
@@ -39,11 +41,27 @@ public static class AppPlugins
 
     // Device plugins / tracking providers
     public static readonly SortedDictionary<string, TrackingDevice> TrackingDevicesList =
-        Design.IsDesignMode ? new SortedDictionary<string, TrackingDevice> { { "STUB", DeviceStub.Get("STUB") }, { "STUB2", DeviceStub.Get("STUB2") } } : [];
+        Design.IsDesignMode ? new SortedDictionary<string, TrackingDevice>
+        {
+            { "STUB", PluginPlaceholders.Device("STUB", "STUB") },
+            { "STUB2", PluginPlaceholders.Device("STUB2", "STUB2") }
+        } : [];
 
     // Endpoint plugins / tracking receivers
     public static readonly SortedDictionary<string, ServiceEndpoint> ServiceEndpointsList =
-        Design.IsDesignMode ? new SortedDictionary<string, ServiceEndpoint> { { "STUB", ServiceStub.Get("STUB") }, { "STUB2", ServiceStub.Get("STUB2") } } : [];
+        Design.IsDesignMode ? new SortedDictionary<string, ServiceEndpoint>
+        {
+            { "STUB", PluginPlaceholders.Service("STUB", "STUB") },
+            { "STUB2", PluginPlaceholders.Service("STUB2", "STUB2") }
+        } : [];
+
+    // Device providers, keyed by plugin GUID
+    public static readonly SortedDictionary<string, ITrackingDeviceProvider> DeviceProvidersList =
+        Design.IsDesignMode ? new SortedDictionary<string, ITrackingDeviceProvider>() : [];
+
+    // Device keys ("PluginGuid::Serial") to app device wrappers
+    public static readonly SortedDictionary<string, TrackingDevice> TrackingDevicesByKeys =
+        Design.IsDesignMode ? new SortedDictionary<string, TrackingDevice>() : [];
 
     // Written to at the first plugin load
     public static readonly ObservableCollection<LoadAttemptedPlugin> LoadAttemptedPluginsList =
@@ -52,19 +70,94 @@ public static class AppPlugins
     // Used by the installer module - device plugins
     public static readonly ObservableCollection<SetupPlugin> InstallerPluginsList = [];
 
+    // Core setup data (variant metadata, family grouping, icons) of loaded
+    // device plugins, keyed by plugin GUID. Written at plugin load time by
+    // instantiating each plugin's exported ICoreSetupData type.
+    public static readonly SortedDictionary<string, ICoreSetupData> DeviceSetupDataList = [];
+
+    // Plugins that export a setup / firmware wizard provider, keyed by GUID
+    public static readonly SortedSet<string> DeviceWizardProviders = [];
+
+    // Instantiated ISetupWizardProvider exports, keyed by plugin GUID:
+    // the wizard modal host (Devices page / guided setup) reads these
+    public static readonly SortedDictionary<string, ISetupWizardProvider>
+        DeviceWizardProviderInstances = [];
+
     public static IEnumerable<LoadAttemptedPlugin> LoadedPluginsList => LoadAttemptedPluginsList.Where(x => x.IsLoaded);
     public static IEnumerable<LoadAttemptedPlugin> ErrorPluginsList => LoadAttemptedPluginsList.Where(x => !x.IsLoaded);
 
     // Plugin settings (Note: GUIDs must not overlap)
     public static AppPluginSettings PluginSettings { get; set; } = new();
 
-    // Get the base tracking provider device
-    public static TrackingDevice BaseTrackingDevice =>
-        TrackingDevicesList.TryGetValue(AppData.Settings.TrackingDeviceGuid, out var result) ? result : DeviceStub.Get("STUB");
+    // Plugins the application loads only in debug builds: the sample plugin
+    // (Plugins/plugin_Sample) doubles as the plugin development sample and
+    // as a fake device + service for debugging. Release builds skip plugins
+    // with these GUIDs and warn, even if their files are present. The sample
+    // plugin's source documents the same rule above its GUID constants.
+    public static readonly string[] DebugOnlyPluginGuids =
+    [
+        "K2VRTEAM-AME2-APII-DVCE-STUBDEVICE",
+        "K2VRTEAM-AME2-APII-SNDP-STUBSERVICE"
+    ];
 
-    // Get the currently in-operation tracking service
+    // Whether a plugin with this GUID is blocked in the current build:
+    // debug builds load the sample plugin normally, release builds reject it.
+    public static bool IsPluginBlockedInThisBuild(string guid)
+    {
+#if DEBUG
+        return false;
+#else
+        return DebugOnlyPluginGuids.Contains(guid);
+#endif
+    }
+
+    // The first device instance enabled by the active profile: the
+    // automatic role-mapped source for trackers without an explicit
+    // joint source. A placeholder wrapper is returned when no configured
+    // device is currently loaded.
+    public static TrackingDevice PrimaryDevice
+    {
+        get
+        {
+            foreach (var record in AppData.Settings.GetActiveDevices())
+                if (TrackingDevicesByKeys.TryGetValue(record.DeviceKey, out var device))
+                    return device;
+
+            return PluginPlaceholders.Device("No device", "UNLOADED");
+        }
+    }
+
+    // The device instance providing the camera preview: the first active
+    // device with camera support, else the primary device (a non-camera
+    // device simply never produces an image)
+    public static TrackingDevice CameraDevice
+    {
+        get
+        {
+            foreach (var record in AppData.Settings.GetActiveDevices())
+                if (TrackingDevicesByKeys.TryGetValue(record.DeviceKey, out var device) &&
+                    device.IsCameraSupported)
+                    return device;
+
+            return PrimaryDevice;
+        }
+    }
+
+    // The device instances enabled by the active profile, resolved against
+    // the loaded wrappers; unresolvable records are skipped
+    public static List<TrackingDevice> ActiveDevices()
+    {
+        return AppData.Settings.GetActiveDevices()
+            .Select(record => TrackingDevicesByKeys.TryGetValue(record.DeviceKey, out var device)
+                ? device : null)
+            .Where(device => device is not null)
+            .ToList();
+    }
+
+    // Get the currently in-operation tracking service; a placeholder wrapper
+    // is returned when the selected service plugin is not loaded
     public static ServiceEndpoint CurrentServiceEndpoint =>
-        ServiceEndpointsList.TryGetValue(AppData.Settings.ServiceEndpointGuid, out var result) ? result : ServiceStub.Get("STUB");
+        ServiceEndpointsList.TryGetValue(AppData.Settings.ServiceEndpointPluginId, out var result) ? result : PluginPlaceholders.Service("No service", "UNLOADED");
 
     // Get a <exists, tracking device> by guid
     public static (bool Exists, TrackingDevice Device) GetDevice(string guid)
@@ -98,23 +191,247 @@ public static class AppPlugins
         return false;
     }
 
+    // Resolve a device by its DeviceKey ("PluginGuid::Serial"),
+    // or by a raw plugin GUID (mapped to its first device)
+    public static TrackingDevice GetDeviceByKeyOrGuid(string keyOrGuid)
+    {
+        if (string.IsNullOrEmpty(keyOrGuid)) return null;
+        if (TrackingDevicesByKeys.TryGetValue(keyOrGuid, out var device)) return device;
+        return TrackingDevicesList.TryGetValue(keyOrGuid, out var legacyDevice) ? legacyDevice : null;
+    }
+
+    // Active DynamicHub / provider Devices.CollectionChanged subscriptions
+    private static readonly Dictionary<string, (ITrackingDeviceProvider Provider, NotifyCollectionChangedEventHandler Handler)>
+        ProviderCollectionSubscriptions = new(StringComparer.OrdinalIgnoreCase);
+
+    private static string _activeRawTapKey;
+
+    // Register an app device wrapper in both the GUID-keyed map and
+    // the DeviceKey-keyed map. [listKey] is the plugin GUID for the first
+    // device of a provider, or "PluginGuid::Serial" for any further devices.
+    public static void RegisterDeviceWrapper(string listKey, TrackingDevice device)
+    {
+        TrackingDevicesList[listKey] = device;
+        TrackingDevicesByKeys[device.DeviceKey] = device;
+    }
+
+    // Unregister every app device wrapper of the given plugin GUID,
+    // from both the GUID-keyed and the DeviceKey-keyed maps
+    public static void UnregisterDeviceWrappers(string pluginGuid)
+    {
+        DetachDeviceProvider(pluginGuid);
+        TrackingDevicesList.Remove(pluginGuid);
+        TrackingDevicesByKeys.Where(pair => pair.Value.Guid == pluginGuid)
+            .Select(pair => pair.Key).ToList()
+            .ForEach(key =>
+            {
+                TrackingDevicesByKeys.Remove(key);
+                AppTrackingRuntime.App.UnregisterDevice(key);
+            });
+    }
+
+    /// <summary>
+    ///     Restore saved StaticOrManual instances via CreateDeviceAsync(savedSerial),
+    ///     wrap all devices exposed by the provider, register them with the lifecycle
+    ///     manager, and subscribe to provider.Devices.CollectionChanged for DynamicHub
+    ///     / hot-plug updates.
+    /// </summary>
+    public static async Task AttachDeviceProviderAsync(
+        string pluginGuid,
+        string pluginName,
+        string pluginLocation,
+        Version version,
+        string pluginFolder,
+        ITrackingDeviceProvider provider,
+        bool registerInTrackingDevicesList = true,
+        CancellationToken ct = default)
+    {
+        if (provider is null || string.IsNullOrEmpty(pluginGuid)) return;
+
+        DetachDeviceProvider(pluginGuid);
+
+        static string EffectiveSerial(ITrackingDevice dev, string guid) =>
+            dev.Serial is null or "INVALID" ? guid : dev.Serial;
+
+        // StaticOrManual: restore any persisted multi-device serials via CreateDeviceAsync(savedSerial)
+        if (provider.DiscoveryMode == DeviceDiscoveryMode.StaticOrManual)
+        {
+            var existingSerials = provider.Devices
+                .Select(d => EffectiveSerial(d, pluginGuid))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var savedRecords = AppData.Settings.ConfiguredDevices
+                .Where(r => string.Equals(r.PluginId, pluginGuid, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            foreach (var record in savedRecords)
+            {
+                if (existingSerials.Contains(record.Serial)) continue;
+                try
+                {
+                    var created = await provider.CreateDeviceAsync(record.Serial, ct);
+                    if (created is not null)
+                    {
+                        if (!provider.Devices.Contains(created))
+                            provider.Devices.Add(created);
+                        existingSerials.Add(EffectiveSerial(created, pluginGuid));
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.Warn($"Could not restore saved device ({pluginGuid}::{record.Serial}): {e.Message}");
+                }
+            }
+        }
+
+        void WrapAndRegister(ITrackingDevice providerDevice)
+        {
+            if (providerDevice is null) return;
+
+            var deviceWrapper = new TrackingDevice(
+                pluginName, pluginGuid, pluginLocation, version, providerDevice)
+            {
+                LocalizationResourcesRoot = (new LocalisationFileJson(),
+                    PathsHandler.GetPluginStringsDirectory(pluginFolder))
+            };
+
+            if (registerInTrackingDevicesList)
+            {
+                var listKey = TrackingDevicesList.ContainsKey(pluginGuid)
+                    ? deviceWrapper.DeviceKey
+                    : pluginGuid;
+                RegisterDeviceWrapper(listKey, deviceWrapper);
+            }
+            else
+            {
+                TrackingDevicesByKeys[deviceWrapper.DeviceKey] = deviceWrapper;
+            }
+
+            AppTrackingRuntime.App.RegisterDevice(deviceWrapper);
+        }
+
+        void UnregisterSingle(ITrackingDevice providerDevice)
+        {
+            if (providerDevice is null) return;
+
+            var serial = EffectiveSerial(providerDevice, pluginGuid);
+            var deviceKey = $"{pluginGuid}::{serial}";
+
+            TrackingDevicesByKeys.Remove(deviceKey);
+            if (registerInTrackingDevicesList)
+            {
+                foreach (var key in TrackingDevicesList
+                             .Where(pair => ReferenceEquals(pair.Value.Device, providerDevice) ||
+                                            string.Equals(pair.Value.DeviceKey, deviceKey, StringComparison.OrdinalIgnoreCase))
+                             .Select(pair => pair.Key).ToList())
+                    TrackingDevicesList.Remove(key);
+            }
+
+            AppTrackingRuntime.App.UnregisterDevice(deviceKey);
+        }
+
+        foreach (var providerDevice in provider.Devices.ToList())
+            WrapAndRegister(providerDevice);
+
+        // Subscribe to DynamicHub / runtime hot-plug additions and removals
+        NotifyCollectionChangedEventHandler handler = (_, args) =>
+        {
+            void ApplyChange()
+            {
+                if (args.Action == NotifyCollectionChangedAction.Reset)
+                {
+                    foreach (var key in TrackingDevicesByKeys
+                                 .Where(p => string.Equals(p.Value.Guid, pluginGuid, StringComparison.OrdinalIgnoreCase))
+                                 .Select(p => p.Key).ToList())
+                    {
+                        TrackingDevicesByKeys.Remove(key);
+                        AppTrackingRuntime.App.UnregisterDevice(key);
+                    }
+
+                    if (registerInTrackingDevicesList)
+                    {
+                        foreach (var key in TrackingDevicesList
+                                     .Where(p => string.Equals(p.Value.Guid, pluginGuid, StringComparison.OrdinalIgnoreCase))
+                                     .Select(p => p.Key).ToList())
+                            TrackingDevicesList.Remove(key);
+                    }
+
+                    foreach (var dev in provider.Devices.ToList())
+                        WrapAndRegister(dev);
+                }
+                else
+                {
+                    if (args.OldItems is not null)
+                        foreach (var item in args.OldItems.OfType<ITrackingDevice>())
+                            UnregisterSingle(item);
+
+                    if (args.NewItems is not null)
+                        foreach (var item in args.NewItems.OfType<ITrackingDevice>())
+                            WrapAndRegister(item);
+                }
+
+                if (registerInTrackingDevicesList)
+                    DevicesPageViewModel.NotifyExternalChange();
+            }
+
+            if (Dispatcher.UIThread.CheckAccess())
+                ApplyChange();
+            else
+                Dispatcher.UIThread.Post(ApplyChange);
+        };
+
+        provider.Devices.CollectionChanged += handler;
+        ProviderCollectionSubscriptions[pluginGuid] = (provider, handler);
+    }
+
+    public static void DetachDeviceProvider(string pluginGuid)
+    {
+        if (string.IsNullOrEmpty(pluginGuid)) return;
+        if (!ProviderCollectionSubscriptions.Remove(pluginGuid, out var entry)) return;
+
+        entry.Provider.Devices.CollectionChanged -= entry.Handler;
+    }
+
+    /// <summary>
+    ///     Attach the active service endpoint's IPoseInterceptSink.RawDevicesTap
+    ///     DynamicHub provider (if any), detaching any previous endpoint's tap.
+    /// </summary>
+    public static void SyncEndpointRawDevicesTap()
+    {
+        if (!string.IsNullOrEmpty(_activeRawTapKey))
+        {
+            UnregisterDeviceWrappers(_activeRawTapKey);
+            _activeRawTapKey = null;
+        }
+
+        var endpoint = CurrentServiceEndpoint;
+        var rawTap = endpoint?.PoseInterceptSink?.RawDevicesTap;
+        if (rawTap is null) return;
+
+        var tapGuid = $"{endpoint.Guid}::RAW_TAP";
+        _activeRawTapKey = tapGuid;
+        _ = AttachDeviceProviderAsync(
+            tapGuid, $"{endpoint.Name} (Raw Tap)", endpoint.Location, endpoint.Version,
+            string.Empty, rawTap, registerInTrackingDevicesList: false);
+    }
+
     public static void UpdateTrackingDevicesInterface()
     {
         if (TrackingDevicesList.Count < 1) return; // Just give up
 
-        var currentDevice = BaseTrackingDevice;
-        var baseStatusOk = currentDevice.DeviceStatus == 0;
+        var activeDevices = ActiveDevices();
+        if (activeDevices.Count < 1) return; // Just give up
 
-        var overrideStatusOk = true;
-        var failingOverrideGuid = "";
+        var primaryDevice = activeDevices[0];
+        var primaryStatusOk = primaryDevice.DeviceStatus == 0;
 
-        foreach (var device in AppData.Settings.OverrideDevicesGuidMap
-                     .Where(device =>
-                         TrackingDevicesList.TryGetValue(device, out var deviceInternal) &&
-                         deviceInternal.DeviceStatus != 0))
+        var anyDeviceFailed = false;
+        var failingDeviceGuid = "";
+
+        foreach (var device in activeDevices.Where(device => device.DeviceStatus != 0))
         {
-            overrideStatusOk = false;
-            failingOverrideGuid = device;
+            anyDeviceFailed = true;
+            failingDeviceGuid = device.Guid;
         }
 
         General.AdditionalDeviceErrorsHyperlinkTappedEvent =
@@ -132,22 +449,9 @@ public static class AppPlugins
 
                 await Task.Delay(500);
 
-                // Should already be init-ed after 500ms, but check anyway
-                if (Devices.DevicesTreeView is null) return;
-                var devicesListIndex = TrackingDevicesList.Keys
-                    .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
-                    .ToList().IndexOf(failingOverrideGuid);
-                if (devicesListIndex < 0 || devicesListIndex >= Devices.DevicesTreeView.ItemCount) return;
-                var devicesListNode = Devices.DevicesTreeView.Items[devicesListIndex];
-
-                var skipAnimation = Devices.DevicesTreeView.SelectedItem == devicesListNode;
-                Devices.DevicesTreeView.SelectedItem = devicesListNode;
-
-                AppData.Settings.PreviousSelectedTrackingDeviceGuid = failingOverrideGuid;
-                AppData.Settings.SelectedTrackingDeviceGuid = failingOverrideGuid;
-
-                await Devices.ReloadSelectedDevice(skipAnimation);
-                Shared.Events.ReloadDevicesPageEvent?.Set(); // Full reload
+                // Select the failing device; the page view model renders
+                // the rest of its details from the selection
+                DevicesPageViewModel.Instance.RequestSelectDevice(failingDeviceGuid);
             }));
 
         // Update general tab
@@ -155,20 +459,18 @@ public static class AppPlugins
         {
             // Don't show device errors if we've got a server error
             if (!Interfacing.IsServiceEndpointPresent)
-                baseStatusOk = true; // Skip if the server's failed
+                primaryStatusOk = true; // Skip if the server's failed
 
-            var show = !baseStatusOk;
+            var show = !primaryStatusOk;
             General.ErrorWhatText.IsVisible = show;
             General.ErrorWhatGrid.IsVisible = show;
             General.ErrorButtonsGrid.IsVisible = show;
             General.TrackingDeviceErrorLabel.IsVisible = show;
 
             // Split status and message by \n
-            var message = StringUtils.SplitStatusString(currentDevice.DeviceStatusString);
-            if (message is null || message.Length < 3)
-                message = ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"];
+            var message = StringUtils.SplitStatusStringOrDefault(primaryDevice.DeviceStatusString);
 
-            General.DeviceNameLabel.Text = currentDevice.Name;
+            General.DeviceNameLabel.Text = primaryDevice.Name;
             General.DeviceStatusLabel.Text = message[0];
             General.TrackingDeviceErrorLabel.Text = message[1];
             General.ErrorWhatText.Text = message[2];
@@ -176,16 +478,16 @@ public static class AppPlugins
             // Dim the calibration button if can't calibrate right now
             General.CalibrationButton.Opacity =
                 !General.CalibrationButton.IsEnabled || // Don't dim if disabled
-                AppData.Settings.OverrideDevicesGuidMap.Count > 0 ||
-                baseStatusOk // Don't dim if we have overrides or just are OK
+                activeDevices.Count > 1 ||
+                primaryStatusOk // Don't dim if we have more devices or just are OK
                     ?
                     1.0 :
                     0.5;
 
-            // -- or the single set base device doesn't match the service
-            if (AppData.Settings.OverrideDevicesGuidMap.Count <= 0 && baseStatusOk &&
+            // -- or the single configured device doesn't match the service
+            if (activeDevices.Count <= 1 && primaryStatusOk &&
                 CurrentServiceEndpoint.ControllerInputActions == null &&
-                (currentDevice.TrackedJoints.All(x =>
+                (primaryDevice.TrackedJoints.All(x =>
                     x.Role != TrackedJointType.JointHead) || CurrentServiceEndpoint.HeadsetPose == null))
                 General.CalibrationButton.Opacity = 0.5;
 
@@ -195,192 +497,34 @@ public static class AppPlugins
                 CurrentServiceEndpoint.ControllerInputActions != null ||
                 // Or when automatic calibration *should be* available
                 (CurrentServiceEndpoint.HeadsetPose != null &&
-                 (currentDevice.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) ||
-                  AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive)));
+                 (primaryDevice.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) ||
+                  AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive)));
 
             // Show the 'additional errors' button if there are errors
             // Skip if the server driver's not present
             General.AdditionalDeviceErrorsHyperlink.IsVisible =
-                !overrideStatusOk && Interfacing.IsServiceEndpointPresent;
-
-            // Set the app state (optionally)
-            if (Interfacing.CurrentPageTag == "devices")
-                Interfacing.CurrentAppState =
-                    Devices.DevicesTreeView is not null && overrideStatusOk &&
-                    AppData.Settings.OverrideDevicesGuidMap
-                        .Contains(AppData.Settings.SelectedTrackingDeviceGuid) ?
-                        "overrides" // Currently managing overrides
-                        :
-                        "devices"; // Currently viewing tracking devices
+                anyDeviceFailed && Interfacing.IsServiceEndpointPresent;
         }
-
-        // Update settings tab
-        if (Settings.FlipDropDown is null) return;
-
-        // Overwritten a bit earlier
-        Settings.FlipToggle.IsEnabled = currentDevice.IsFlipSupported;
-        Settings.FlipDropDown.IsEnabled = currentDevice.IsFlipSupported;
-        Settings.FlipDropDownGrid.Opacity = currentDevice.IsFlipSupported ?
-            1.0 // If supported : display as normal
-            :
-            0.5; // IF not : dim a bit (and probably hide)
-
-        // Update extflip
-        CheckFlipSupport();
     }
 
+    /// <summary>
+    ///     Reconnected or not, the Devices page re-renders itself from its
+    ///     view model: status, error and settings panels are all derived
+    ///     from the selected device there.
+    /// </summary>
     public static async Task HandleDeviceRefresh(bool shouldReconnect)
     {
-        // Just give up if not set up yet
-        if (Devices.ErrorWhatText is null) return;
+        // Reconnect the currently selected device if asked to
+        if (shouldReconnect && DevicesPageViewModel.Instance.SelectedDevice is { } selected)
+            await selected.Initialize();
 
-        var jointsValidBackup = Devices.DevicesJointsValid;
-        Devices.DevicesJointsValid = false; // Block signals
-        var currentDevice =
-            GetDevice(AppData.Settings.SelectedTrackingDeviceGuid ?? AppData.Settings.TrackingDeviceGuid);
-
-        if (shouldReconnect) await currentDevice.Device.Initialize();
-
-        // Update the status
-        var statusOk = currentDevice.Device.StatusOk;
-        Devices.ErrorWhatText.IsVisible = !statusOk;
-        Devices.DeviceErrorGrid.IsVisible = !statusOk;
-        Devices.TrackingDeviceErrorLabel.IsVisible = !statusOk;
-        Devices.TrackingDeviceChangePanel.IsVisible = statusOk;
-
-        // Update the device
-        var message = StringUtils.SplitStatusString(currentDevice.Device.DeviceStatusString);
-        if (message is null || message.Length < 3)
-            message = ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"];
-
-        Devices.DeviceNameLabel.Text = currentDevice.Device.Name;
-        Devices.DeviceStatusLabel.Text = message[0];
-        Devices.TrackingDeviceErrorLabel.Text = message[1];
-        Devices.ErrorWhatText.Text = message[2];
-
-        // Update device-provided settings
-        Devices.SelectedDeviceSettingsRootLayoutPanel.IsVisible =
-            currentDevice.Device.SettingsInterfaceRoot is Control;
-
-        Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Clear();
-        if (currentDevice.Device.SettingsInterfaceRoot is Control root)
-            Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Add(root);
-
-        // We're done
-        Devices.DevicesJointsValid = jointsValidBackup;
+        DevicesPageViewModel.NotifyExternalChange();
     }
 
+    /// <summary> The synchronous twin of <see cref="HandleDeviceRefresh" /> </summary>
     public static void HandleDeviceRefreshSync()
     {
-        // Just give up if not set up yet
-        if (Devices.ErrorWhatText is null) return;
-
-        var jointsValidBackup = Devices.DevicesJointsValid;
-        Devices.DevicesJointsValid = false; // Block signals
-        var currentDevice =
-            GetDevice(AppData.Settings.SelectedTrackingDeviceGuid ?? AppData.Settings.TrackingDeviceGuid);
-
-        // Update the status
-        var statusOk = currentDevice.Device.StatusOk;
-        Devices.ErrorWhatText.IsVisible = !statusOk;
-        Devices.DeviceErrorGrid.IsVisible = !statusOk;
-        Devices.TrackingDeviceErrorLabel.IsVisible = !statusOk;
-        Devices.TrackingDeviceChangePanel.IsVisible = statusOk;
-
-        // Update the device
-        var message = StringUtils.SplitStatusString(currentDevice.Device.DeviceStatusString);
-        if (message is null || message.Length < 3)
-            message = ["The status message was broken!", "E_FIX_YOUR_SHIT", "AAAAA"];
-
-        Devices.DeviceNameLabel.Text = currentDevice.Device.Name;
-        Devices.DeviceStatusLabel.Text = message[0];
-        Devices.TrackingDeviceErrorLabel.Text = message[1];
-        Devices.ErrorWhatText.Text = message[2];
-
-        // Update device-provided settings
-        Devices.SelectedDeviceSettingsRootLayoutPanel.IsVisible =
-            currentDevice.Device.SettingsInterfaceRoot is Control;
-
-        Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Clear();
-        if (currentDevice.Device.SettingsInterfaceRoot is Control root)
-            Devices.SelectedDeviceSettingsRootLayoutPanel.Children.Add(root);
-
-        // We're done
-        Devices.DevicesJointsValid = jointsValidBackup;
-    }
-
-    public static bool IsExternalFlipSupportable()
-    {
-        if (!BaseTrackingDevice.IsFlipSupported) return false;
-
-        /* Now check if either waist tracker is overridden or disabled
-         * And then search in OpenVR for a one with waist role */
-
-        // If we have an override and if it's actually affecting the waist rotation
-        foreach (var overrideDeviceGuid in AppData.Settings.OverrideDevicesGuidMap
-                     .Where(overrideDeviceGuid =>
-                         AppData.Settings.TrackersVector[0].IsActive &&
-                         AppData.Settings.TrackersVector[0].IsOrientationOverridden &&
-                         AppData.Settings.TrackersVector[0].OverrideGuid == overrideDeviceGuid))
-            if (TrackingDevicesList.TryGetValue(overrideDeviceGuid, out var overrideDevice))
-                return !overrideDevice.IsFlipSupported;
-
-        // If still not, then also check if the waist is disabled by any chance
-        return !AppData.Settings.TrackersVector[0].IsActive &&
-               CurrentServiceEndpoint.GetTrackerPose("waist", false) != null;
-    }
-
-    public static void CheckFlipSupport()
-    {
-        if (Settings.ExternalFlipCheckBox is null) return;
-
-        Settings.FlipToggle.IsEnabled = BaseTrackingDevice.IsFlipSupported;
-        Settings.FlipDropDown.IsEnabled = AppData.Settings.IsFlipEnabled
-                                          && Settings.FlipToggle.IsEnabled;
-
-        Settings.FlipDropDownGrid.Opacity = Settings.FlipToggle.IsEnabled ? 1.0 : 0.5;
-        Settings.FlipDropDownContainer.IsVisible =
-            CurrentServiceEndpoint.Guid is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY" &&
-            Settings.FlipToggle.IsEnabled ?
-                true :
-                false;
-
-        if (!AppData.Settings.IsFlipEnabled || !Settings.FlipToggle.IsEnabled)
-        {
-            Settings.FlipDropDown.IsEnabled = false;
-            Settings.FlipDropDown.IsExpanded = false;
-        }
-        else
-        {
-            Settings.FlipDropDown.IsEnabled = true;
-        }
-
-        // Everything's fine
-        if (IsExternalFlipSupportable() &&
-            AppData.Settings.IsFlipEnabled &&
-            AppData.Settings.IsExternalFlipEnabled)
-        {
-            Settings.ExternalFlipStatusLabel.Text =
-                Interfacing.LocalizedJsonString("/SettingsPage/Captions/ExtFlipStatus/Active");
-
-            Settings.ExternalFlipStatusStackPanel.IsVisible = true;
-        }
-        // No tracker detected
-        else if (AppData.Settings.IsExternalFlipEnabled)
-        {
-            Settings.ExternalFlipStatusLabel.Text =
-                Interfacing.LocalizedJsonString("/SettingsPage/Captions/ExtFlipStatus/NoTracker");
-
-            Settings.ExternalFlipStatusStackPanel.IsVisible = true;
-        }
-        // Disabled by the user
-        else
-        {
-            Settings.ExternalFlipStatusLabel.Text =
-                Interfacing.LocalizedJsonString("/SettingsPage/Captions/ExtFlipStatus/Disabled");
-
-            Settings.ExternalFlipStatusStackPanel.IsVisible = false;
-        }
+        DevicesPageViewModel.NotifyExternalChange();
     }
 
     public static void TrackersConfigChanged(bool showToasts = true)
@@ -391,8 +535,8 @@ public static class AppPlugins
         if (!showToasts) Logger.Info("Any toast won't be shown this time: force-disabled");
 
         // Refresh trackers MVVM (everywhere)
-        AppData.Settings.OnPropertyChanged("TrackersVector");
-        Shared.Events.ReloadDevicesPageEvent?.Set();
+        AppData.Settings.OnPropertyChanged("Trackers");
+        DevicesPageViewModel.NotifyExternalChange();
 
         // If this is the first time and happened runtime, also show the notification
         if (Interfacing.AppTrackersSpawned && CurrentServiceEndpoint.IsRestartOnChangesNeeded)
@@ -429,294 +573,6 @@ public static class AppPlugins
             Logger.Info("Trackers config has changed! " +
                         "The selected tracking service endpoint doesn't need to restart, though. What a lucky day~!");
 
-        // Enable/Disable Flip
-        CheckFlipSupport();
     }
 
-    public static void CheckOverrideIndexes(string guid)
-    {
-        // Do we need to save?
-        var settingsChangesMade = false;
-
-        // Check if all joints have valid IDs
-        if (TrackingDevicesList.TryGetValue(guid, out var device))
-            foreach (var tracker in AppData.Settings.TrackersVector.Where(tracker =>
-                         tracker.OverrideGuid == guid &&
-                         tracker.OverrideJointId >= device.TrackedJoints.Count))
-            {
-                tracker.OverrideJointId = 0;
-                settingsChangesMade = true;
-            }
-
-        // Save it (if needed)
-        if (settingsChangesMade)
-            AppData.Settings.SaveSettings();
-    }
-
-    public static void CheckBaseIndexes()
-    {
-        // Do we need to save?
-        var settingsChangesMade = false;
-
-        // Check if all joints have valid IDs
-        foreach (var tracker in AppData.Settings.TrackersVector.Where(tracker =>
-                     tracker.SelectedTrackedJointId >= BaseTrackingDevice.TrackedJoints.Count))
-        {
-            tracker.SelectedTrackedJointId = 0;
-            settingsChangesMade = true;
-        }
-
-        // Save it (if needed)
-        if (settingsChangesMade)
-            AppData.Settings.SaveSettings();
-    }
-
-    public static bool IsBase(string guid)
-    {
-        return AppData.Settings.TrackingDeviceGuid == guid;
-    }
-
-    public static bool IsOverride(string guid)
-    {
-        return AppData.Settings.OverrideDevicesGuidMap.Contains(guid);
-    }
-
-    public static void ReloadRemoteDevices()
-    {
-        try
-        {
-            // Check if the relay plugin is there
-            Logger.Info("Reloading additional devices from Amethyst Tracking Relay...");
-            if (!TrackingDevicesList.TryGetValue("K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY", out var relay))
-                throw new Exception("Amethyst Tracking Relay is not available."); // Returns
-
-            var relayDevicesProperty = relay.Device.GetType().GetProperty("RelayTrackingDevices");
-            if (relayDevicesProperty is null || !relayDevicesProperty.CanRead)
-                throw new Exception("Amethyst Tracking Relay is not available."); // Returns
-
-            var relayHostProperty = relay.Device.GetType().GetProperty("RelayHostname");
-            if (relayHostProperty is null || !relayHostProperty.CanRead)
-                throw new Exception("Amethyst Tracking Relay is not available."); // Returns
-
-            // First compose a list of all already-added remote devices
-            var existingDevices = TrackingDevicesList.Where(x => x.Key.StartsWith("TRACKINGRELAY:")).ToList();
-
-            // Try to read the list of available remote devices from the relay (TRACKINGRELAY:)
-            var remoteDevices = ((Dictionary<string, (string Name, ITrackingDevice Device)>)
-                relayDevicesProperty.GetValue(relay.Device))?.Where(x => x.Key.StartsWith("TRACKINGRELAY:")).ToList();
-            if (remoteDevices is null) throw new Exception("Amethyst Tracking Relay is not available."); // Returns
-
-            /*
-             * 1. Find removed devices and de-select them if they're currently used
-             * 2. Find devices that are the same and replace them, recompute joints
-             * 3. Find new devices and add them to the dictionary
-             */
-
-            // 1: Deselect and remove "removed" (obviously...) devices
-            foreach (var removedDevice in existingDevices.Where(x => remoteDevices.All(y => y.Key != x.Key)))
-                lock (Interfacing.UpdateLock)
-                {
-                    // Block interface interactions
-                    Devices.DevicesJointsValid = false;
-
-                    // Deselect the device, update status
-                    Logger.Info($"Checking whether {removedDevice.Key} is used anywhere...");
-                    if (IsBase(removedDevice.Key))
-                        try
-                        {
-                            AppData.Settings.TrackingDeviceGuid =
-                                TrackingDevicesList.First(x => !x.Key.StartsWith("TRACKINGRELAY:") && !x.Value.IsOverride).Key;
-                        }
-                        catch (Exception)
-                        {
-                            var deviceGuid = TrackingDevicesList.First(x => !x.Key.StartsWith("TRACKINGRELAY:")).Key;
-                            AppData.Settings.OverrideDevicesGuidMap.Remove(deviceGuid);
-                            AppData.Settings.TrackingDeviceGuid = deviceGuid;
-                        }
-
-                    if (IsOverride(removedDevice.Key))
-                        AppData.Settings.OverrideDevicesGuidMap.Remove(removedDevice.Key);
-
-                    // Remove the device now
-                    Logger.Info($"Removing device {removedDevice.Key}");
-                    TrackingDevicesList.Remove(removedDevice.Key);
-
-                    // Everything else HAS TO BE done in foreground
-                    // We're messing with something that should've remained
-                    //   static since after the app's started, after all...
-                    Dispatcher.UIThread.Post(async void () =>
-                    {
-                        try
-                        {
-                            // Update the status here
-                            Logger.Info("Updating the device status and management interface...");
-                            await HandleDeviceRefresh(false);
-
-                            // Additionally check settings
-                            Logger.Info("Checking the configuration before continuing...");
-                            AppData.Settings.CheckSettings();
-
-                            // Make all the devices refresh their props
-                            Logger.Info("Refreshing shared properties of all other devices...");
-                            TrackingDevicesList.ToList()
-                                .ForEach(x => x.Value.OnPropertyChanged());
-
-                            // Update other statuses
-                            Logger.Info("Updating the device status and management interface...");
-                            UpdateTrackingDevicesInterface();
-
-                            // Check the application config, save
-                            Logger.Info("Saving the configuration...");
-                            AppData.Settings.CheckSettings();
-                            AppData.Settings.SaveSettings();
-
-                            // Unblock config checking from XAML
-                            Devices.DevicesJointsValid = true;
-                            Logger.Info($"Removed device {removedDevice.Key}");
-                        }
-                        catch (Exception e)
-                        {
-                            Logger.Error($"Removing remote plugin {removedDevice.Key} failed with an exception: " +
-                                         $"Message: {e.Message}\nErrors occurred: {e.InnerException}\n" +
-                                         $"Possible causes: {e.Source}\nTrace: {e.StackTrace}");
-                        }
-                    });
-                }
-
-            // 2: Try to replace already existing devices
-            foreach (var replacedDevice in remoteDevices.Where(x => existingDevices.Any(y => y.Key == x.Key)))
-                lock (Interfacing.UpdateLock)
-                {
-                    // Block interface interactions
-                    Devices.DevicesJointsValid = false;
-
-                    // Deselect the device, update status
-                    Logger.Info($"Replacing {replacedDevice.Key} in the devices list...");
-                    var relayDir = Path.GetDirectoryName(Assembly.GetAssembly(relay.Device.GetType())?.Location)
-                                   ?? Interfacing.TemporaryFolder.GetLocalPath();
-                    TrackingDevicesList[replacedDevice.Key] = new TrackingDevice(
-                        replacedDevice.Value.Name, replacedDevice.Key,
-                        Assembly.GetAssembly(replacedDevice.Value.Device.GetType())?.Location ?? relayDir,
-                        new Version("1.0.0.0"), replacedDevice.Value.Device)
-                    {
-                        HostMachineName = relayHostProperty.GetValue(relay.Device) as string,
-                        LocalizationResourcesRoot = (new LocalisationFileJson(),
-                            Path.Join(relayDir, "Strings"))
-                    };
-
-                    // Everything else HAS TO BE done in foreground
-                    // We're messing with something that should've remained
-                    //   static since after the app's started, after all...
-                    Dispatcher.UIThread.Post(async void () =>
-                    {
-                        try
-                        {
-                            // Update the status here
-                            Logger.Info("Updating the device status and management interface...");
-                            await HandleDeviceRefresh(false);
-
-                            // Additionally check settings
-                            Logger.Info("Checking the configuration before continuing...");
-                            AppData.Settings.CheckSettings();
-
-                            // Make all the devices refresh their props
-                            Logger.Info("Refreshing shared properties of all other devices...");
-                            TrackingDevicesList.ToList()
-                                .ForEach(x => x.Value.OnPropertyChanged());
-
-                            // Update other statuses
-                            Logger.Info("Updating the device status and management interface...");
-                            UpdateTrackingDevicesInterface();
-
-                            // Check the application config, save
-                            Logger.Info("Saving the configuration...");
-                            AppData.Settings.CheckSettings();
-                            AppData.Settings.SaveSettings();
-
-                            // Unblock config checking from XAML
-                            Devices.DevicesJointsValid = true;
-                            Logger.Info($"Replaced device {replacedDevice.Key}");
-                        }
-                        catch (Exception e)
-                        {
-                            Logger.Error($"Replacing remote plugin {replacedDevice.Key} failed with an exception: " +
-                                         $"Message: {e.Message}\nErrors occurred: {e.InnerException}\n" +
-                                         $"Possible causes: {e.Source}\nTrace: {e.StackTrace}");
-                        }
-                    });
-                }
-
-            // 3: Add newly discovered remote devices
-            foreach (var addedDevice in remoteDevices.Where(x => existingDevices.All(y => y.Key != x.Key)))
-                lock (Interfacing.UpdateLock)
-                {
-                    // Block interface interactions
-                    Devices.DevicesJointsValid = false;
-
-                    // Deselect the device, update status
-                    Logger.Info($"Adding {addedDevice.Key} to the devices list...");
-                    var relayDir = Path.GetDirectoryName(Assembly.GetAssembly(relay.Device.GetType())?.Location)
-                                   ?? Interfacing.TemporaryFolder.GetLocalPath();
-                    TrackingDevicesList[addedDevice.Key] = new TrackingDevice(
-                        addedDevice.Value.Name, addedDevice.Key,
-                        Assembly.GetAssembly(addedDevice.Value.Device.GetType())?.Location ?? relayDir,
-                        new Version("1.0.0.0"), addedDevice.Value.Device)
-                    {
-                        HostMachineName = relayHostProperty.GetValue(relay.Device) as string,
-                        LocalizationResourcesRoot = (new LocalisationFileJson(),
-                            Path.Join(relayDir, "Strings"))
-                    };
-
-                    // Everything else HAS TO BE done in foreground
-                    // We're messing with something that should've remained
-                    //   static since after the app's started, after all...
-                    Dispatcher.UIThread.Post(async void () =>
-                    {
-                        try
-                        {
-                            // Update the status here
-                            Logger.Info("Updating the device status and management interface...");
-                            await HandleDeviceRefresh(false);
-
-                            // Additionally check settings
-                            Logger.Info("Checking the configuration before continuing...");
-                            AppData.Settings.CheckSettings();
-
-                            // Make all the devices refresh their props
-                            Logger.Info("Refreshing shared properties of all other devices...");
-                            TrackingDevicesList.ToList()
-                                .ForEach(x => x.Value.OnPropertyChanged());
-
-                            // Update other statuses
-                            Logger.Info("Updating the device status and management interface...");
-                            UpdateTrackingDevicesInterface();
-
-                            // Check the application config, save
-                            Logger.Info("Saving the configuration...");
-                            AppData.Settings.CheckSettings();
-                            AppData.Settings.SaveSettings();
-
-                            // Unblock config checking from XAML
-                            Devices.DevicesJointsValid = true;
-                            Logger.Info($"Added device {addedDevice.Key}");
-                        }
-                        catch (Exception e)
-                        {
-                            Logger.Error($"Adding remote plugin {addedDevice.Key} failed with an exception: " +
-                                         $"Message: {e.Message}\nErrors occurred: {e.InnerException}\n" +
-                                         $"Possible causes: {e.Source}\nTrace: {e.StackTrace}");
-                        }
-                    });
-                }
-        }
-        catch (Exception e)
-        {
-            Logger.Error("Reloading remote plugins failed with an exception: " +
-                         $"Message: {e.Message}\nErrors occurred: {e.InnerException}\n" +
-                         $"Possible causes: {e.Source}\nTrace: {e.StackTrace}");
-        }
-
-        // Reload the devices list on the (well...) *devices* page
-        Events.RequestReloadRemoteDevicesEvent?.Invoke(null, EventArgs.Empty);
-    }
 }

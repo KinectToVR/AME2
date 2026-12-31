@@ -8,6 +8,7 @@
     xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
     xmlns:controls1="clr-namespace:Amethyst.Controls"
     xmlns:models="clr-namespace:Amethyst.Models"
+    xmlns:design="clr-namespace:Amethyst.DesignTime"
     xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
     Loaded="Page_Loaded" mc:Ignorable="d" Background="Transparent"
     x:Name="Root">

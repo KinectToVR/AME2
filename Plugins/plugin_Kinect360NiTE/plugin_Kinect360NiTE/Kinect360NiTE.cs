@@ -18,7 +18,7 @@ using Quaternion = System.Numerics.Quaternion;
 
 namespace plugin_Kinect360NiTE;
 
-[Export(typeof(ITrackingDevice))]
+[Export(typeof(ITrackingDeviceProvider))]
 [ExportMetadata("Name", "Xbox 360 Kinect (NiTE)")]
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-NITEKINECTV1")]
 [ExportMetadata("Publisher", "K2VR Team")]
@@ -27,9 +27,35 @@ namespace plugin_Kinect360NiTE;
 [ExportMetadata("DependencyLink", "https://docs.k2vr.tech/{0}/360/setup/")]
 [ExportMetadata("DependencyInstaller", typeof(UdevInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
+public class Kinect360Provider : SingleDeviceProvider<Kinect360>
+{
+    // The app host, imported from the app's composition container
+    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+
+    protected override Kinect360 CreateInstance() => new(Host);
+}
+
 public class Kinect360 : ITrackingDevice
 {
-    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+    // The app host, injected by this plugin's device provider
+    private IAmethystHost Host { get; set; }
+
+    public Kinect360(IAmethystHost host = null)
+    {
+        // Save the app host, injected by this plugin's device provider
+        Host = host;
+    }
+
+    // Device identity: stable serial and display name of this single device
+    public string Serial => "kinect360";
+    public string HardwareSerial { get; private set; }
+    public string DisplayName => "Xbox 360 Kinect";
+
+    // Full-body skeleton tracking supports the seven-point preset
+    public TrackerPresetId DefaultRecommendedPreset => TrackerPresetId.FivePoint;
+
+    // This device is a full FBT source, not a diagnostic tap
+    public bool IsReadOnlySource => false;
 
     private bool PluginLoaded { get; set; }
     public bool IsCameraEnabled { get; set; }
@@ -429,6 +455,7 @@ public class Kinect360 : ITrackingDevice
 
         // If we're okay to go, set up
         CurrentDevice = newDevice;
+        HardwareSerial = string.IsNullOrWhiteSpace(device.Uri) ? null : device.Uri.Trim();
 
         // Color (optional if driver only exposes depth)
         if (CurrentDevice.HasSensor(Device.SensorType.Color))
@@ -617,6 +644,8 @@ public class Kinect360 : ITrackingDevice
                 CurrentDevice = null;
             }
 
+            HardwareSerial = null;
+
             NiTE.Shutdown();
             OpenNI.Shutdown();
 
@@ -692,13 +721,19 @@ public class Kinect360 : ITrackingDevice
                          .Select((t, i) => (user.Skeleton.GetJoint(t.AsNui()), i)))
             {
                 var joint = TrackedJoints[index];
+                var isSkeletonTracked = user.Skeleton.State == Skeleton.SkeletonState.Tracked;
+                var posConf = isSkeletonTracked && x.IsValid ? Math.Clamp(x.PositionConfidence, 0.0f, 1.0f) : 0.0f;
+                var oriConf = isSkeletonTracked && x.IsValid ? Math.Clamp(x.OrientationConfidence, 0.0f, 1.0f) : 0.0f;
+
                 joint.TrackingState = user.Skeleton.State switch
                 {
-                    Skeleton.SkeletonState.Tracked when x.PositionConfidence > 0.4f && x.IsValid => TrackedJointState.StateTracked,
+                    Skeleton.SkeletonState.Tracked when posConf > 0.4f && x.IsValid => TrackedJointState.StateTracked,
                     Skeleton.SkeletonState.Tracked => TrackedJointState.StateInferred,
                     _ => TrackedJointState.StateNotTracked
                 };
 
+                joint.PositionConfidence = posConf;
+                joint.OrientationConfidence = oriConf;
                 joint.Position = x.Position.ToVector().Safe();
                 joint.Orientation = x.Orientation.ToQuaternion().Safe();
             }
@@ -786,25 +821,8 @@ public class Kinect360 : ITrackingDevice
         // ignored
     }
 
-    public Func<SKBitmap> GetCameraImage
-    {
-        get => () => CameraImage;
-    }
-
-    public Func<bool> GetIsCameraEnabled
-    {
-        get => () => IsCameraEnabled;
-    }
-
-    public Action<bool> SetIsCameraEnabled
-    {
-        get => value => IsCameraEnabled = value;
-    }
-
-    public Func<Vector3, System.Drawing.Size> MapCoordinateDelegate
-    {
-        get => MapCoordinate;
-    }
+    // The camera preview reflection contract was removed
+    // from the app; no replacement members are needed here.
 
     private System.Drawing.Size MapCoordinate(Vector3 arg)
     {

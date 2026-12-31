@@ -33,7 +33,6 @@ public static class Shared
             RefreshMainWindowEvent,
             ReloadGeneralPageEvent,
             ReloadSettingsPageEvent,
-            ReloadDevicesPageEvent,
             ReloadInfoPageEvent,
             ReloadPluginsPageEvent,
             ReloadVendorPagesEvent = new(false);
@@ -41,10 +40,7 @@ public static class Shared
         public static readonly ManualResetEvent
             StartMainLoopEvent = new(false);
 
-        public static RequestEvent RequestJointSelectorExpandersCollapseEvent;
-        public static RequestEvent RequestOverrideExpandersCollapseEvent;
         public static RaisedEvent RequestJointSettingsRefreshEvent;
-        public static RaisedEvent RequestReloadRemoteDevicesEvent;
 
         public static EventHandler<bool> OnAllowNavigationChanged;
         public static EventHandler ReloadInfoBarsEvent;
@@ -58,7 +54,6 @@ public static class Shared
 
             ReloadGeneralPageEvent?.Set();
             ReloadSettingsPageEvent?.Set();
-            ReloadDevicesPageEvent?.Set();
             ReloadInfoPageEvent?.Set();
             ReloadPluginsPageEvent?.Set();
             ReloadVendorPagesEvent?.Set();
@@ -67,7 +62,7 @@ public static class Shared
             {
                 // Reload other stuff, like statuses
                 AppPlugins.UpdateTrackingDevicesInterface();
-                await AppPlugins.HandleDeviceRefresh(false);
+                await AppPlugins.HandleDeviceRefresh(false); // Refreshes the devices page view model
             });
         }
     }
@@ -283,7 +278,7 @@ public static class Shared
         // General Page
         public static bool GeneralTabSetupFinished = false;
         public static ToggleButton ToggleTrackersButton;
-        public static MenuFlyoutItem OffsetsButton;
+        public static Button OffsetsButton;
         public static Button CalibrationButton;
 
         public static TextBlock
@@ -318,104 +313,7 @@ public static class Shared
         public static bool SettingsTabSetupFinished = false;
 
         public static Button RestartButton;
-        public static Grid FlipDropDownGrid;
         public static ScrollViewer PageMainScrollViewer;
-        public static ToggleSwitch FlipToggle;
-        public static Expander FlipDropDown;
-
-        public static CheckBox
-            ExternalFlipCheckBox;
-
-        public static TextBlock
-            ExternalFlipStatusLabel;
-
-        public static StackPanel
-            ExternalFlipStatusStackPanel,
-            FlipDropDownContainer;
-    }
-
-    public static class Devices
-    {
-        // Devices Page
-        public static bool DevicesTabSetupFinished = false, // On-load setup
-            DevicesJointsValid = true; // Optionally no signal
-
-        public static TextBlock
-            DeviceNameLabel,
-            DeviceStatusLabel,
-            ErrorWhatText,
-            TrackingDeviceErrorLabel;
-
-        public static Grid
-            DeviceErrorGrid,
-            TrackingDeviceChangePanel;
-
-        public static Button
-            SetAsOverrideButton,
-            SetAsBaseButton,
-            DeselectDeviceButton;
-
-        public static ListBox DevicesTreeView;
-        public static StackPanel SelectedDeviceSettingsRootLayoutPanel;
-
-        private static void ReloadSelectedDeviceImpl(bool manual, bool reconnect = false)
-        {
-            // Update GeneralPage status
-            AppPlugins.UpdateTrackingDevicesInterface();
-
-            // Overwrite the selected device if still null for some reason
-            AppData.Settings.SelectedTrackingDeviceGuid ??= AppData.Settings.TrackingDeviceGuid;
-            AppData.Settings.PreviousSelectedTrackingDeviceGuid ??= AppData.Settings.TrackingDeviceGuid;
-
-            // Refresh the device MVVM
-            if (AppPlugins.TrackingDevicesList.TryGetValue(AppData.Settings.SelectedTrackingDeviceGuid, out var selectedDevice))
-                selectedDevice.OnPropertyChanged();
-
-            if (AppPlugins.IsBase(AppData.Settings.SelectedTrackingDeviceGuid))
-            {
-                Logger.Info($"Selected a base ({AppData.Settings.SelectedTrackingDeviceGuid})");
-                SetAsOverrideButton.IsEnabled = false;
-                SetAsBaseButton.IsEnabled = false;
-
-                DeselectDeviceButton.IsVisible = false;
-            }
-            else if (AppPlugins.IsOverride(AppData.Settings.SelectedTrackingDeviceGuid))
-            {
-                Logger.Info($"Selected an override ({AppData.Settings.SelectedTrackingDeviceGuid})");
-                SetAsOverrideButton.IsEnabled = false;
-                SetAsBaseButton.IsEnabled = true;
-
-                DeselectDeviceButton.IsVisible = true;
-                if (!DeviceErrorGrid.IsVisible)
-                    Interfacing.CurrentAppState = "overrides";
-            }
-            else
-            {
-                Logger.Info($"Selected a [none] ({AppData.Settings.SelectedTrackingDeviceGuid})");
-                SetAsOverrideButton.IsEnabled = true;
-                SetAsBaseButton.IsEnabled = true;
-
-                DeselectDeviceButton.IsVisible = false;
-            }
-        }
-
-        public static async Task ReloadSelectedDevice(bool manual, bool reconnect = false)
-        {
-            // Update the status here
-            await AppPlugins.HandleDeviceRefresh(reconnect);
-
-            // Reload the device
-            ReloadSelectedDeviceImpl(manual, reconnect);
-        }
-        
-        public static void ReloadSelectedDeviceSync(bool manual)
-        {
-            // Update the status here
-            AppPlugins.HandleDeviceRefreshSync();
-
-            // Reload the device
-            ReloadSelectedDeviceImpl(manual);
-        }
     }
 
     public static class TeachingTips

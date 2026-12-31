@@ -1,0 +1,3293 @@
+{
+  "language": "pl",
+  "messages": [
+    {
+      "id": "/GeneralPage/Buttons/Abort",
+      "translation": "Przerwij"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Calibration/Base",
+      "translation": "Podstawowe"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Calibration/Begin",
+      "translation": "Kalibruj"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Calibration/Override",
+      "translation": "Nadpisanie"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Cancel",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Discard",
+      "translation": "Odrzuć"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Help/Discord",
+      "translation": "Uzyskaj pomoc na Discordzie"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Help/Docs",
+      "translation": "Zobacz dokumentację online"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Offsets",
+      "translation": "Dostosuj offsety"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Save",
+      "translation": "Zapisz"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Skeleton/Freeze",
+      "translation": "Zamroź"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Skeleton/Hide",
+      "translation": "Ukryj szkielet"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Skeleton/Show",
+      "translation": "Pokaż szkielet"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Skeleton/Unfreeze",
+      "translation": "Odmroź"
+    },
+    {
+      "id": "/GeneralPage/Buttons/TrackersToggle/Connect",
+      "translation": "Połącz trackery"
+    },
+    {
+      "id": "/GeneralPage/Buttons/TrackersToggle/Disconnect",
+      "translation": "Odłącz trackery"
+    },
+    {
+      "id": "/GeneralPage/Buttons/TrackersToggle/Reconnect",
+      "translation": "Połącz ponownie trackery"
+    },
+    {
+      "id": "/GeneralPage/Buttons/DeviceSettings",
+      "translation": "Zobacz ustawienia urządzenia {0}"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Aborted",
+      "translation": "Kalibracja przerwana!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Automatic",
+      "translation": "Stań w trzech miejscach swojego obszaru gry."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Captured",
+      "translation": "Pozycja zarejestrowana!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Done",
+      "translation": "Kalibracja zakończona!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Manual",
+      "translation": "Przesuwaj trackery za pomocą kontrolerów VR."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Move",
+      "translation": "Pozycja {0} z {1}\nPrzejdź w inne miejsce"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Points",
+      "translation": "Spróbuj zwiększyć liczbę punktów, jeśli po kalibracji trackery znajdują się w złym miejscu."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Recommended",
+      "translation": "Zalecane"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Stand",
+      "translation": "Pozycja {0} z {1}\nStój nieruchomo!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Start",
+      "translation": "Rozpocznij kalibrację"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Headers/Automatic",
+      "translation": "Kalibracja automatyczna"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Headers/Manual",
+      "translation": "Kalibracja ręczna"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Brief/Left",
+      "translation": "L"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Brief/Right",
+      "translation": "P"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Grips/Both",
+      "translation": "L+P Grip"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Grips/Left",
+      "translation": "L Grip"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Grips/Right",
+      "translation": "P Grip"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/InputsNotice",
+      "translation": "Przypisania przycisków mogą się różnić przy użyciu niestandardowych ustawień. W takim przypadku sprawdź ekran przypisań sterowania dla Amethyst."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Triggers/Both",
+      "translation": "L+P Trigger"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Triggers/Left",
+      "translation": "L Trigger"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Labels/Triggers/Right",
+      "translation": "P Trigger"
+    },
+    {
+      "id": "/GeneralPage/Calibration/LabelsWhat/Brief/Left",
+      "translation": "Ruch lewo/prawo/przód/tył\nObrót wokół osi Y"
+    },
+    {
+      "id": "/GeneralPage/Calibration/LabelsWhat/Brief/Right",
+      "translation": "Ruch góra/dół\nObrót wokół osi X"
+    },
+    {
+      "id": "/GeneralPage/Calibration/LabelsWhat/Grips/Left",
+      "translation": "Precyzyjna regulacja"
+    },
+    {
+      "id": "/GeneralPage/Calibration/LabelsWhat/Grips/Right",
+      "translation": "Przełącz ruch/obrót"
+    },
+    {
+      "id": "/GeneralPage/Calibration/LabelsWhat/Triggers",
+      "translation": "Potwierdź"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Automatic",
+      "translation": "Automatyczna"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Choose",
+      "translation": "Wybierz tryb kalibracji"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Device",
+      "translation": "Wybierz urządzenie do kalibracji"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Manual",
+      "translation": "Ręczna"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Points",
+      "translation": "Punkty pomiarowe:"
+    },
+    {
+      "id": "/GeneralPage/Captions/CalibrateOverrides",
+      "translation": "Masz skonfigurowane nadpisania śledzenia.\nKtóre urządzenie chcesz skalibrować?"
+    },
+    {
+      "id": "/GeneralPage/Captions/Device/Name",
+      "translation": "Bieżące urządzenie:"
+    },
+    {
+      "id": "/GeneralPage/Captions/Device/Status",
+      "translation": "Status:"
+    },
+    {
+      "id": "/GeneralPage/Captions/DriverStatus",
+      "translation": "Sukces! (Kod 1)"
+    },
+    {
+      "id": "/GeneralPage/Captions/DriverStatus/Label",
+      "translation": "Status {0}:"
+    },
+    {
+      "id": "/GeneralPage/Captions/FreezeLowerOnly",
+      "translation": "Zamroź tylko dolną część ciała"
+    },
+    {
+      "id": "/GeneralPage/Captions/Offsets/Orientation/X",
+      "translation": "Pitch (X):"
+    },
+    {
+      "id": "/GeneralPage/Captions/Offsets/Orientation/Y",
+      "translation": "Yaw (Y):"
+    },
+    {
+      "id": "/GeneralPage/Captions/Offsets/Orientation/Z",
+      "translation": "Roll (Z):"
+    },
+    {
+      "id": "/GeneralPage/Captions/Offsets/Position/X",
+      "translation": "X (Lewo):"
+    },
+    {
+      "id": "/GeneralPage/Captions/Offsets/Position/Y",
+      "translation": "Y (Góra):"
+    },
+    {
+      "id": "/GeneralPage/Captions/Offsets/Position/Z",
+      "translation": "Z (Przód):"
+    },
+    {
+      "id": "/GeneralPage/Captions/OverrideDevice/Name",
+      "translation": "Urządzenie nadpisujące:"
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/Disabled",
+      "translation": "Podgląd szkieletu wyłączony"
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/DisabledText",
+      "translation": "Aby go ponownie włączyć, kliknij\nprzycisk „Pokaż szkielet”."
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/Force",
+      "translation": "Wymuś podgląd"
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/FusedOutput",
+      "translation": "Amethyst (wyjście)"
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/NoDashboard",
+      "translation": "Panel VR jest zamknięty"
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/NoDashboardText",
+      "translation": "Podgląd jest wstrzymany, aby oszczędzać zasoby\ni zostanie wznowiony, gdy wrócisz."
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/NoFocus",
+      "translation": "Okno nie jest aktywne"
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/NoFocusText",
+      "translation": "Podgląd jest wstrzymany, aby oszczędzać zasoby\ni zostanie wznowiony, gdy wrócisz."
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/NoSkeleton",
+      "translation": "Nie znaleziono szkieletu"
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/NoSkeletonText",
+      "translation": "Upewnij się, że urządzenie działa prawidłowo\ni widzi Twoje ciało do śledzenia."
+    },
+    {
+      "id": "/GeneralPage/Captions/Preview/NoSkeletonTextCalibrating",
+      "translation": "Musisz być w VR i mieć działające\nśledzenie szkieletu, aby użyć kalibracji automatycznej."
+    },
+    {
+      "id": "/GeneralPage/Captions/Tooltips/Orientation",
+      "translation": "Obrót jest podawany w stopniach."
+    },
+    {
+      "id": "/GeneralPage/Captions/Tooltips/Position",
+      "translation": "Pozycja jest podawana w metrach."
+    },
+    {
+      "id": "/GeneralPage/Captions/VersionText",
+      "translation": "Wersja Amethyst:"
+    },
+    {
+      "id": "/GeneralPage/Captions/OtherErrors/Line1",
+      "translation": "Inne urządzenia zgłaszają błędy statusu!"
+    },
+    {
+      "id": "/GeneralPage/Captions/OtherErrors/Line2",
+      "translation": "Kliknij tutaj, aby je zobaczyć"
+    },
+    {
+      "id": "/GeneralPage/Labels/Inferred",
+      "translation": "Szacowane"
+    },
+    {
+      "id": "/GeneralPage/Labels/Tracking",
+      "translation": "Śledzenie"
+    },
+    {
+      "id": "/GeneralPage/Tips/NoCalibration/Footer",
+      "translation": "Urządzenie, które próbujesz skalibrować, zgłasza błąd statusu.\nUpewnij się, że jest podłączone i działa prawidłowo."
+    },
+    {
+      "id": "/GeneralPage/Tips/NoCalibration/Header",
+      "translation": "Tego urządzenia nie można teraz skalibrować!"
+    },
+    {
+      "id": "/GeneralPage/Titles/Device",
+      "translation": "Urządzenie"
+    },
+    {
+      "id": "/GeneralPage/Titles/Status",
+      "translation": "Status"
+    },
+    {
+      "id": "/GeneralPage/Titles/Trackers",
+      "translation": "Trackery"
+    },
+    {
+      "id": "/SettingsPage/Buttons/Error/Dismiss",
+      "translation": "Zamknij"
+    },
+    {
+      "id": "/SettingsPage/Buttons/Reset",
+      "translation": "Usuń konfigurację i uruchom ponownie"
+    },
+    {
+      "id": "/SettingsPage/Buttons/RestartService",
+      "translation": "Uruchom ponownie {0}"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ViewLogs",
+      "translation": "Otwórz folder logów Amethyst"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ServiceSettings",
+      "translation": "Zobacz ustawienia usługi {0}"
+    },
+    {
+      "id": "/SettingsPage/Captions/AutoStart",
+      "translation": "Uruchamiaj automatycznie wraz z {0}"
+    },
+    {
+      "id": "/SettingsPage/Captions/CalibrateExtFlip",
+      "translation": "Kliknij, aby skalibrować"
+    },
+    {
+      "id": "/SettingsPage/Captions/ExtFlip",
+      "translation": "Gdy włączone: Amethyst wykryje, czy stoisz tyłem,\nsprawdzając aktywny zewnętrzny tracker pasa (jeśli jest dostępny)"
+    },
+    {
+      "id": "/SettingsPage/Captions/ExtFlipStatus/Active",
+      "translation": "Wykryto i działa!"
+    },
+    {
+      "id": "/SettingsPage/Captions/ExtFlipStatus/Disabled",
+      "translation": "Wyłączone!"
+    },
+    {
+      "id": "/SettingsPage/Captions/ExtFlipStatus/NoTracker",
+      "translation": "Nie wykryto zewnętrznego trackera pasa ani nadpisania!"
+    },
+    {
+      "id": "/SettingsPage/Captions/FaceTheKinect",
+      "translation": "Stań przodem do Kinecta!"
+    },
+    {
+      "id": "/SettingsPage/Captions/Filters/Orientation",
+      "translation": "Śledzenie orientacji:"
+    },
+    {
+      "id": "/SettingsPage/Captions/Filters/Position",
+      "translation": "Filtr śledzenia pozycji:"
+    },
+    {
+      "id": "/SettingsPage/Captions/JointSource",
+      "translation": "Źródło jointa:"
+    },
+    {
+      "id": "/SettingsPage/Captions/SkeletonFlip",
+      "translation": "Odbij trackery lustrzanie po odwróceniu się od {0}"
+    },
+    {
+      "id": "/SettingsPage/Captions/Sounds",
+      "translation": "Włącz dźwięki aplikacji"
+    },
+    {
+      "id": "/SettingsPage/Captions/TrackerPairs",
+      "translation": "Użyj par trackerów"
+    },
+    {
+      "id": "/SettingsPage/Captions/TrackersAutoCheck",
+      "translation": "Wykrywaj i wyłączaj już istniejące trackery"
+    },
+    {
+      "id": "/SettingsPage/Captions/TrackersAutoSpawn",
+      "translation": "Automatycznie łącz włączone trackery przy starcie"
+    },
+    {
+      "id": "/SettingsPage/Captions/TrackersRestart/Line1",
+      "translation": "Włączenie lub wyłączenie trackera wymaga ponownego uruchomienia {0}"
+    },
+    {
+      "id": "/SettingsPage/Captions/TrackersRestart/Line2",
+      "translation": "oraz Amethyst, aby zmiany weszły w życie."
+    },
+    {
+      "id": "/SettingsPage/Captions/Services",
+      "translation": "Wysyłaj trackery do:"
+    },
+    {
+      "id": "/SettingsPage/Captions/ServiceRestart",
+      "translation": "{0} wymaga ponownego uruchomienia, aby poprawnie włączyć/wyłączyć trackery."
+    },
+    {
+      "id": "/SettingsPage/Elements/ExtFlipCalibration/ToolTip",
+      "translation": "Kalibracja"
+    },
+    {
+      "id": "/SettingsPage/Elements/FlipToggle/ToolTip",
+      "translation": "Wyłączenie zapobiegnie odwracaniu śledzenia,\ngdy się obrócisz."
+    },
+    {
+      "id": "/SettingsPage/Filters/Orientation/Device",
+      "translation": "Domyślna orientacja"
+    },
+    {
+      "id": "/SettingsPage/Filters/Orientation/HMD",
+      "translation": "Podążaj za HMD"
+    },
+    {
+      "id": "/SettingsPage/Filters/Orientation/MathBased",
+      "translation": "Orientacja na podstawie kostek"
+    },
+    {
+      "id": "/SettingsPage/Filters/Orientation/MathBasedV2",
+      "translation": "Orientacja na podstawie nóg"
+    },
+    {
+      "id": "/SettingsPage/Filters/Orientation/Off",
+      "translation": "Wyłącz orientację"
+    },
+    {
+      "id": "/SettingsPage/Filters/Position/Kalman",
+      "translation": "Filtr 1€"
+    },
+    {
+      "id": "/SettingsPage/Filters/Position/LERP",
+      "translation": "Interpolacja liniowa"
+    },
+    {
+      "id": "/SettingsPage/Filters/Position/LowPass",
+      "translation": "Filtr dolnoprzepustowy"
+    },
+    {
+      "id": "/SettingsPage/Filters/Position/Prediction",
+      "translation": "Predykcja adaptacyjna"
+    },
+    {
+      "id": "/SettingsPage/Filters/Position/Off",
+      "translation": "Wyłącz filtr"
+    },
+    {
+      "id": "/SettingsPage/Filters/Managed",
+      "translation": "Zarządzane przez {0}"
+    },
+    {
+      "id": "/SettingsPage/ReManifest/Error/NotFound",
+      "translation": "Nie udało się zainstalować manifestu VR Amethyst.\nSprawdź, czy plik znajduje się w katalogu głównym (.exe)."
+    },
+    {
+      "id": "/SettingsPage/ReManifest/Error/Other",
+      "translation": "Nie udało się zainstalować manifestu VR Amethyst.\nSprawdź logi i rozważ zgłoszenie tego problemu."
+    },
+    {
+      "id": "/SettingsPage/ReRegister/Error/NotFound",
+      "translation": "Nie znaleziono pliku wykonywalnego obsługi awarii Amethyst.\nJest on wymagany do ponownej rejestracji, sprawdź czy istnieje."
+    },
+    {
+      "id": "/SettingsPage/Titles/ExtFlip",
+      "translation": "Używaj danych zewnętrznego trackera pasa zamiast HMD, gdy zostanie wykryty"
+    },
+    {
+      "id": "/SettingsPage/Titles/SkeletonFlip",
+      "translation": "Skeleton flip"
+    },
+    {
+      "id": "/SettingsPage/Titles/Application",
+      "translation": "Aplikacja"
+    },
+    {
+      "id": "/SettingsPage/Titles/TrackerConfig/Header",
+      "translation": "Konfiguracja trackerów"
+    },
+    {
+      "id": "/SettingsPage/Titles/TrackerConfig/Learn",
+      "translation": "Dowiedz się więcej o tych ustawieniach"
+    },
+    {
+      "id": "/SettingsPage/Titles/Services",
+      "translation": "Wyjście śledzenia"
+    },
+    {
+      "id": "/SettingsPage/Titles/Troubleshooting",
+      "translation": "Rozwiązywanie problemów"
+    },
+    {
+      "id": "/SettingsPage/Themes/System",
+      "translation": "Zgodnie z motywem systemu"
+    },
+    {
+      "id": "/SettingsPage/Themes/Dark",
+      "translation": "Ciemny"
+    },
+    {
+      "id": "/SettingsPage/Themes/White",
+      "translation": "Jasny"
+    },
+    {
+      "id": "/SettingsPage/Labels/DisplayLanguage",
+      "translation": "Język wyświetlania:"
+    },
+    {
+      "id": "/SettingsPage/Labels/AppTheme",
+      "translation": "Motyw aplikacji:"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Explanations/EKF",
+      "translation": "Najwyższe opóźnienie, ale bardzo czyste wyniki. Wszystkie drgania są usuwane,\na szybkie ruchy pozostają responsywne, ponieważ filtr jest predykcyjny."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Explanations/LERP",
+      "translation": "Minimalne opóźnienie, sprawia wrażenie szybszego ruchu niż możliwości sensora.\nDrgania są nadal zauważalne."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Explanations/LowPass",
+      "translation": "Opóźnienie jest lekko zauważalne, ale usuwa drgania i wygląda płynniej niż bez filtra."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Explanations/None",
+      "translation": "Surowy sygnał 30 Hz bezpośrednio z sensora."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Names/EKF",
+      "translation": "- Filtr 1€"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Names/LERP",
+      "translation": "- Interpolacja liniowa (domyślny)"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Names/LowPass",
+      "translation": "- Filtr dolnoprzepustowy"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Filters/Names/None",
+      "translation": "- Wyłącz filtr"
+    },
+    {
+      "id": "/SettingsLearn/Captions/ManageTrackers",
+      "translation": "Gdy włączysz lub wyłączysz zestaw trackerów, zostaną one od razu utworzone lub usunięte,\nale nadal będą widoczne na liście urządzeń w {0}.\n[[Trackery, które właśnie wyłączyłeś, będą widoczne jako wyłączone do czasu ponownego uruchomienia {0}.\n]]Jeśli napotkasz problemy z wykrywaniem trackerów w aplikacjach, najpierw uruchom ponownie."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Explanations/Default",
+      "translation": "To ustawienie może być niestabilne u niektórych użytkowników Xbox One Kinect - w takim przypadku wypróbuj\nobrót obliczany programowo. Jest to orientacja jointa szacowana przez Kinect SDK na podstawie pozycji\nkażdego jointa w łańcuchu. Wyobraź sobie strzałki przyczepione do każdej kończyny, wskazujące\nw stronę jej końca. Dla trackerów stóp działanie różni się między modelami Kinect.\nNa Xbox One obrót opiera się na czubku stopy, co pozwala stopom się obracać.\nNa Xbox 360 obrót opiera się wyłącznie na kostce, więc brak jest obrotu stóp."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Explanations/HMD",
+      "translation": "Trackery będą podążać za kierunkiem, w którym zwrócony jest headset w osi Y (obracanie się),\nale nie będą się obracać w pozostałych dwóch osiach."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Explanations/MathBased",
+      "translation": "Ta opcja jest dostępna tylko dla trackerów stóp.\nKierunek stóp jest obliczany na podstawie kąta między kostką a czubkiem stopy,\na zakres jest zmniejszony do 50%, aby uniknąć drgań. Umożliwia to obrót stóp na Xbox 360 Kinect."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Explanations/MathBasedV2",
+      "translation": "Ta opcja jest dostępna tylko dla trackerów stóp.\nOrientacja stóp jest obliczana na podstawie pozycji jointów całej nogi i pasa.\nZawiera usprawnienia zwiększające responsywność. Umożliwia to obrót stóp na Xbox One Kinect."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Explanations/None",
+      "translation": "Trackery w ogóle się nie obracają, z wyjątkiem sytuacji, gdy włączone jest odbicie lustrzane (flip) po odwróceniu się tyłem."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Introduction",
+      "translation": "Wszystkie ustawienia obrotu nadal podlegają odbiciu lustrzanemu trackerów (flip szkieletu), gdy jest ono włączone."
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Names/Default",
+      "translation": "- Domyślna orientacja"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Names/HMD",
+      "translation": "- Podążaj za HMD"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Names/MathBased",
+      "translation": "- Orientacja na podstawie kostek"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Names/MathBasedV2",
+      "translation": "- Orientacja na podstawie nóg"
+    },
+    {
+      "id": "/SettingsLearn/Captions/Orientation/Names/None",
+      "translation": "- Wyłącz orientację"
+    },
+    {
+      "id": "/SettingsLearn/Captions/TrackerConfig",
+      "translation": "Amethyst obsługuje do 7 podstawowych trackerów. Dodatkowe można przełączać za pomocą ikony koła zębatego.\nKażdy tracker lub zestaw trackerów ma ustawienia określające sposób obsługi obrotu i filtrowania.\nPozwala to na przykład ustawić silny filtr na stopy i pas, jeśli zamierzasz często siedzieć,\na jednocześnie szybsze ustawienie dla łokci, aby dokładniej podążały za dłońmi."
+    },
+    {
+      "id": "/SettingsLearn/Captions/TrackerConfigNote",
+      "translation": "Uwaga: Niektóre z tych ustawień mają znaczenie tylko podczas korzystania z Kinecta."
+    },
+    {
+      "id": "/SettingsLearn/Titles/FilterSettings",
+      "translation": "Ustawienia filtrów:"
+    },
+    {
+      "id": "/SettingsLearn/Titles/ManageTrackers",
+      "translation": "Włączanie i wyłączanie trackerów:"
+    },
+    {
+      "id": "/SettingsLearn/Titles/RotationSettings",
+      "translation": "Ustawienia obrotu:"
+    },
+    {
+      "id": "/SettingsLearn/Titles/TrackerConfig",
+      "translation": "O konfiguracji trackerów"
+    },
+    {
+      "id": "/DevicesPage/Buttons/AddDevice",
+      "translation": "Dodaj urządzenie"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Cancel",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/DevicesPage/Buttons/CombineDevices",
+      "translation": "Połącz / scal urządzenia"
+    },
+    {
+      "id": "/DevicesPage/Buttons/ConfigurePresets",
+      "translation": "Konfiguruj presety"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Confirm",
+      "translation": "Potwierdź"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Deselect/ToolTip",
+      "translation": "Odznaczenie tego urządzenia usunie je\nz roli nadpisania."
+    },
+    {
+      "id": "/DevicesPage/Buttons/Deselect",
+      "translation": "Odznacz"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Disconnect",
+      "translation": "Odłącz"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove",
+      "translation": "Usuń urządzenie"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove/ToolTip",
+      "translation": "Kliknij ponownie, aby usunąć to urządzenie"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Title",
+      "translation": "Usunąć {0}?"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Body",
+      "translation": "Usunięcie tego urządzenia wyłączy je i odłączy. Wszystkie trackery, fuzje lub reguły przełączania korzystające z niego zostaną przełączone z powrotem w tryb automatyczny."
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Confirm",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Cancel",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/DevicesPage/Warnings/NoJoints",
+      "translation": "To urządzenie obecnie nie udostępnia żadnych śledzonych jointów. Trackery ustawione na tryb automatyczny nie będą otrzymywać pozycji, dopóki nie zgłosi ono jointów lub nie zostanie dodane inne urządzenie."
+    },
+    {
+      "id": "/DevicesPage/Buttons/JoinDiscord",
+      "translation": "Dołącz do Discorda"
+    },
+    {
+      "id": "/DevicesPage/Buttons/NoJoints/Dismiss",
+      "translation": "Zamknij"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Reconnect",
+      "translation": "Odśwież"
+    },
+    {
+      "id": "/DevicesPage/Buttons/SetAs/Base/ToolTip",
+      "translation": "Urządzenie będzie dostarczać główną\npozycję i obrót wirtualnych trackerów."
+    },
+    {
+      "id": "/DevicesPage/Buttons/SetAs/Base",
+      "translation": "Ustaw jako bazowe"
+    },
+    {
+      "id": "/DevicesPage/Buttons/SetAs/Header/ToolTip",
+      "translation": "Ustaw wybrane urządzenie\njako bazowe lub nadpisujące."
+    },
+    {
+      "id": "/DevicesPage/Buttons/SetAs/Header",
+      "translation": "Ustaw urządzenie jako..."
+    },
+    {
+      "id": "/DevicesPage/Buttons/SetAs/Override/ToolTip",
+      "translation": "Urządzenie nadpisze pozycję/obrót\njednego lub więcej wirtualnych trackerów."
+    },
+    {
+      "id": "/DevicesPage/Buttons/SetAs/Override",
+      "translation": "Ustaw jako nadpisanie"
+    },
+    {
+      "id": "/DevicesPage/Buttons/SetupWizard",
+      "translation": "Kreator konfiguracji / oprogramowania"
+    },
+    {
+      "id": "/DevicesPage/Buttons/SwitchVariant",
+      "translation": "Zmień wariant"
+    },
+    {
+      "id": "/DevicesPage/Buttons/TrackerSettings",
+      "translation": "Ustawienia trackerów"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Unbind",
+      "translation": "Odłącz przypisanie"
+    },
+    {
+      "id": "/DevicesPage/Buttons/ViewDocs",
+      "translation": "Zobacz dokumentację"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoBindings",
+      "translation": "Żadne trackery jeszcze nie używają tego urządzenia"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoDevices",
+      "translation": "Dodaj urządzenie, aby rozpocząć śledzenie"
+    },
+    {
+      "id": "/DevicesPage/Placeholders/Joints/Disabled/PlaceholderText",
+      "translation": "Joint wyłączony"
+    },
+    {
+      "id": "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText",
+      "translation": "Brak nadpisania"
+    },
+    {
+      "id": "/DevicesPage/Titles/ActiveBindings",
+      "translation": "Aktywne bindingi"
+    },
+    {
+      "id": "/DevicesPage/Titles/AddDevice",
+      "translation": "Dodaj urządzenie"
+    },
+    {
+      "id": "/DevicesPage/Titles/Check/Orientation",
+      "translation": "Orientacja"
+    },
+    {
+      "id": "/DevicesPage/Titles/Check/Position",
+      "translation": "Pozycja"
+    },
+    {
+      "id": "/DevicesPage/Titles/CurrentDevice",
+      "translation": "Aktualnie śledzone"
+    },
+    {
+      "id": "/DevicesPage/Titles/DeviceBase",
+      "translation": "Urządzenie:"
+    },
+    {
+      "id": "/DevicesPage/Titles/DeviceHasNoJoints",
+      "translation": "To urządzenie nie udostępnia żadnych jointów\nNie będziesz móc go ustawić ani używać!"
+    },
+    {
+      "id": "/DevicesPage/Titles/DeviceOverride",
+      "translation": "Nadpisanie:"
+    },
+    {
+      "id": "/DevicesPage/Titles/Devices",
+      "translation": "Urządzenia"
+    },
+    {
+      "id": "/DevicesPage/Titles/DeviceSettings",
+      "translation": "Ustawienia urządzenia"
+    },
+    {
+      "id": "/DevicesPage/Titles/DeviceStatus",
+      "translation": "Status:"
+    },
+    {
+      "id": "/DevicesPage/Titles/Joints/Assign",
+      "translation": "Przypisz jointy"
+    },
+    {
+      "id": "/DevicesPage/Titles/Joints/ElbowsAndKnees",
+      "translation": "Trackery łokci i kolan"
+    },
+    {
+      "id": "/DevicesPage/Titles/Joints/Other",
+      "translation": "Inne trackery"
+    },
+    {
+      "id": "/DevicesPage/Titles/Joints/WaistAndFeet",
+      "translation": "Trackery pasa i stóp"
+    },
+    {
+      "id": "/DevicesPage/Titles/NoDevices",
+      "translation": "Brak skonfigurowanych urządzeń"
+    },
+    {
+      "id": "/DevicesPage/Titles/NoOverrides",
+      "translation": "Brak nadpisań"
+    },
+    {
+      "id": "/DevicesPage/Titles/Overrides/Header",
+      "translation": "Nadpisania"
+    },
+    {
+      "id": "/DevicesPage/Titles/Set/Orientation",
+      "translation": "Orientacja:"
+    },
+    {
+      "id": "/DevicesPage/Titles/Set/Position",
+      "translation": "Pozycja:"
+    },
+    {
+      "id": "/DevicesPage/Titles/Set/TrackedJoint",
+      "translation": "Śledzony joint:"
+    },
+    {
+      "id": "/DevicesPage/Titles/Set/Tracker",
+      "translation": "Tracker:"
+    },
+    {
+      "id": "/DevicesPage/Titles/SetAsDevice",
+      "translation": "Ustaw jako urządzenie śledzące:"
+    },
+    {
+      "id": "/DevicesPage/Titles/SwitchVariant",
+      "translation": "Zmień wariant"
+    },
+    {
+      "id": "/DevicesPage/Badges/Devices/Disabled",
+      "translation": "Wyłączone"
+    },
+    {
+      "id": "/DevicesPage/Badges/Devices/Explicit",
+      "translation": "Jawne"
+    },
+    {
+      "id": "/DevicesPage/Badges/Devices/Error",
+      "translation": "Błąd"
+    },
+    {
+      "id": "/DevicesPage/ToolTips/Overrides/Overlapping",
+      "translation": "Ten joint jest obecnie nadpisywany przez {0}"
+    },
+    {
+      "id": "/DevicesPage/Devices/Reload/Title",
+      "translation": "Konfiguracja wtyczek uległa zmianie!"
+    },
+    {
+      "id": "/DevicesPage/Devices/Reload/Content",
+      "translation": "Dodano lub usunięto nowy plugin. Aby zmiany weszły w życie, musisz ponownie uruchomić Amethyst."
+    },
+    {
+      "id": "/DevicesPage/Devices/Reload/Restart",
+      "translation": "Uruchom ponownie Amethyst"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Open",
+      "translation": "Zarządzaj pluginami"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Title",
+      "translation": "Zarządzaj pluginami"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Blocked",
+      "translation": "Podczas ładowania tego pluginu wystąpił błąd - pozostanie zablokowany, dopóki błąd będzie występować. Zobacz przyczynę poniżej i sprawdź logi, aby uzyskać więcej informacji."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Reason",
+      "translation": "Przyczyna:"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/GUID",
+      "translation": "GUID:"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Location",
+      "translation": "Lokalizacja:"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Publisher",
+      "translation": "autorstwa"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Website",
+      "translation": "Strona internetowa:"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Unknown",
+      "translation": "Wystąpił inny nieoczekiwany błąd, skontaktuj się z nami na naszym serwerze Discord."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/NoError",
+      "translation": "Wszystko w porządku, czas świętować!"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/LoadingSkipped",
+      "translation": "Wyłączono przez użytkownika w ustawieniach aplikacji."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/NoPluginFolder",
+      "translation": "Nie znaleziono wskazanego folderu pluginu, sprawdź czy nadal istnieje."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/NoPluginDll",
+      "translation": "Brakuje pliku biblioteki klas pluginu (plugin*.dll). Sprawdź, czy plik jest na miejscu."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/NoPluginDependencyDll",
+      "translation": "Nie znaleziono jednego z plików wymaganych przez ten plugin. Sprawdź, czy wszystkie zależności są obecne."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/PluginDllLinkError",
+      "translation": "Nie udało się połączyć z biblioteką klas pluginu (.dll)."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/InvalidFactory",
+      "translation": "Wywołanie metody fabryki pluginu (leniwego ładowania) nie powiodło się."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/BadOrDuplicateGuid",
+      "translation": "GUID tego pluginu jest pusty, nieprawidłowy lub już używany przez inny plugin."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Other",
+      "translation": "Ten plugin z jakiegoś powodu wydaje się nieprawidłowy..."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/Contract",
+      "translation": "Ten plugin używa zbyt starej wersji kontraktu - poproś jego autora o aktualizację..."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Messages/MissingLibrary",
+      "translation": "Skanowanie zależności dla {0} wykazało, że nie można jej załadować z powodu brakujących zależności: {1}."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Buttons/Update",
+      "translation": "Zaktualizuj i uruchom ponownie"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/UpdateAvailable",
+      "translation": "Zaplanowano aktualizację!"
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Labels/UpdateMessage",
+      "translation": "Uruchom ponownie Amethyst, aby zaktualizować {0} do wersji {1}"
+    },
+    {
+      "id": "/InfoPage/AppCaption",
+      "translation": "autorstwa K2VR Team"
+    },
+    {
+      "id": "/InfoPage/AppTitle",
+      "translation": "Amethyst"
+    },
+    {
+      "id": "/InfoPage/Credits/Community",
+      "translation": "Oraz wszystkim pozostałym, którzy pomogli po drodze."
+    },
+    {
+      "id": "/InfoPage/Credits/Header",
+      "translation": "Twórcy"
+    },
+    {
+      "id": "/InfoPage/Credits/Helpers/Title",
+      "translation": "Pomocnicy:"
+    },
+    {
+      "id": "/InfoPage/Credits/Donators/Title",
+      "translation": "Darczyńcy:"
+    },
+    {
+      "id": "/InfoPage/Credits/MainTeam/Roles/Akaya",
+      "translation": "Główny programista:"
+    },
+    {
+      "id": "/InfoPage/Credits/MainTeam/Roles/Aria",
+      "translation": "Wsparcie (nieaktywna):"
+    },
+    {
+      "id": "/InfoPage/Credits/MainTeam/Roles/Artemis",
+      "translation": "Wsparcie:"
+    },
+    {
+      "id": "/InfoPage/Credits/MainTeam/Roles/Noelle",
+      "translation": "Zarządzanie projektem:"
+    },
+    {
+      "id": "/InfoPage/Credits/MainTeam/Roles/Hekky",
+      "translation": "Rozwój instalatora:"
+    },
+    {
+      "id": "/InfoPage/Credits/MainTeam/Roles/Himbeer",
+      "translation": "Rozwój instalatora:"
+    },
+    {
+      "id": "/InfoPage/Credits/MainTeam/Title",
+      "translation": "Główny zespół:"
+    },
+    {
+      "id": "/InfoPage/Credits/Translators/Title",
+      "translation": "Tłumacze:"
+    },
+    {
+      "id": "/InfoPage/Credits/Special/Title",
+      "translation": "Specjalne podziękowania:"
+    },
+    {
+      "id": "/InfoPage/Telemetry/Header",
+      "translation": "Zbierane dane i polityka prywatności"
+    },
+    {
+      "id": "/InfoPage/Telemetry/Notice",
+      "translation": "Świetna wiadomość! Amethyst nie używa już Microsoft App Center do zbierania danych telemetrycznych. Nie zbieramy żadnych Twoich danych!"
+    },
+    {
+      "id": "/InfoPage/Telemetry/Switch",
+      "translation": "Przełączenie poniższego przełącznika nic nie zrobi - jest tu po to, aby podkreślić naszą wieczną wyższość i sprawić, że pokochasz nas jeszcze bardziej. 💖"
+    },
+    {
+      "id": "/InfoPage/Telemetry/Toggle/On",
+      "translation": "Zbieranie danych jest włączone"
+    },
+    {
+      "id": "/InfoPage/Telemetry/Toggle/Off",
+      "translation": "Zbieranie danych jest wyłączone"
+    },
+    {
+      "id": "/BlockedPage/Buttons/Kill",
+      "translation": "Zakończ zadanie"
+    },
+    {
+      "id": "/BlockedPage/Buttons/Skip",
+      "translation": "Pomiń aktualizację {0}"
+    },
+    {
+      "id": "/BlockedPage/Headers/Blocked",
+      "translation": "Nie udało się zaktualizować {0}!"
+    },
+    {
+      "id": "/BlockedPage/Contents/Blocked",
+      "translation": "Niektóre procesy blokują automatyczną aktualizację {0}. Zamknij je ręcznie, zakończ każdy proces przyciskiem obok niego lub pomiń na razie aktualizację {0}."
+    },
+    {
+      "id": "/BlockedPage/Flyouts/Elevated/Notice",
+      "translation": "Ten proces działa obecnie z uprawnieniami administratora,\nAmethyst będzie musiał poprosić o dodatkowe uprawnienia, aby go zakończyć."
+    },
+    {
+      "id": "/ReportPage/Titles/Captured",
+      "translation": "Pliki zebrane do zgłoszenia błędu"
+    },
+    {
+      "id": "/ReportPage/Contents/Captured",
+      "translation": "Możliwe, że wsparcie poprosiło Cię o pliki logów i konfigurację Amethyst. Amethyst już przygotował te pliki dla Ciebie. Po prostu przeciągnij i upuść zaznaczony poniżej element, aby je udostępnić, lub skopiuj je ręcznie."
+    },
+    {
+      "id": "/ReportPage/Contents/Clipboard",
+      "translation": "Kopiuj do schowka"
+    },
+    {
+      "id": "/ReportPage/Captions/Clipboard",
+      "translation": "Możesz też ręcznie skopiować wszystko do schowka za pomocą poniższego przycisku i wkleić jak każdy inny skopiowany plik, tekst lub obraz."
+    },
+    {
+      "id": "/ReportPage/Captions/Drop",
+      "translation": "Przeciągnij i upuść zaznaczone pole, aby udostępnić ostatnie pliki logów i ustawienia Amethyst. Działa to tak samo jak przeciągnięcie pliku z folderu."
+    },
+    {
+      "id": "/ReportPage/Captions/Elevated",
+      "translation": "Funkcja przeciągania i upuszczania jest wyłączona dla aplikacji działających z podwyższonymi uprawnieniami. Skopiuj wszystkie potrzebne pliki ręcznie."
+    },
+    {
+      "id": "/SharedStrings/Buttons/Devices",
+      "translation": "Urządzenia"
+    },
+    {
+      "id": "/SharedStrings/Buttons/General",
+      "translation": "Ogólne"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Developers",
+      "translation": "Dla programistów"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Discord",
+      "translation": "Społeczność K2VR"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/DevicesPage/Overrides",
+      "translation": "Dokumentacja nadpisań"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/DevicesPage/Overview",
+      "translation": "Dokumentacja strony Urządzenia"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/GeneralPage/Calibration/Automatic",
+      "translation": "Kalibracja automatyczna"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/GeneralPage/Calibration/Main",
+      "translation": "Dokumentacja kalibracji"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/GeneralPage/Calibration/Manual",
+      "translation": "Kalibracja ręczna"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/GeneralPage/Offsets",
+      "translation": "Dokumentacja offsetów"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/GeneralPage/Overview",
+      "translation": "Dokumentacja strony Ogólne"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/InfoPage/OpenCollective",
+      "translation": "Nasze OpenCollective"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Docs/SettingsPage/Overview",
+      "translation": "Dokumentacja strony Ustawienia"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Header",
+      "translation": "Pomoc"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Help/Licenses",
+      "translation": "Licencje Open-Source"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Info",
+      "translation": "Informacje"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Plugins",
+      "translation": "Pluginy"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Settings",
+      "translation": "Ustawienia"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Updates/Header",
+      "translation": "Aktualizacje"
+    },
+    {
+      "id": "/SharedStrings/Buttons/Updates/Install",
+      "translation": "Zaktualizuj i uruchom ponownie"
+    },
+    {
+      "id": "/SharedStrings/Buttons/PluginUpdates/Inspect",
+      "translation": "Zaktualizuj i uruchom ponownie"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/0",
+      "translation": "Ręczny"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/1",
+      "translation": "Lewa stopa"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/2",
+      "translation": "Prawa stopa"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/3",
+      "translation": "Lewe ramię"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/4",
+      "translation": "Prawe ramię"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/5",
+      "translation": "Lewy łokieć"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/6",
+      "translation": "Prawy łokieć"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/7",
+      "translation": "Lewe kolano"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/8",
+      "translation": "Prawe kolano"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/9",
+      "translation": "Pas"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/10",
+      "translation": "Klatka piersiowa"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/11",
+      "translation": "Kamera"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/12",
+      "translation": "Klawiatura"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/13",
+      "translation": "Głowa"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/14",
+      "translation": "Lewa dłoń"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/15",
+      "translation": "Prawa dłoń"
+    },
+    {
+      "id": "/SharedStrings/Joints/Pairs/1",
+      "translation": "Trackery stóp"
+    },
+    {
+      "id": "/SharedStrings/Joints/Pairs/3",
+      "translation": "Trackery ramion"
+    },
+    {
+      "id": "/SharedStrings/Joints/Pairs/5",
+      "translation": "Trackery łokci"
+    },
+    {
+      "id": "/SharedStrings/Joints/Pairs/7",
+      "translation": "Trackery kolan"
+    },
+    {
+      "id": "/SharedStrings/Joints/NotSupported/Flag",
+      "translation": "(Nieobsługiwane)"
+    },
+    {
+      "id": "/SharedStrings/Joints/NotSupported/Tooltip",
+      "translation": "Trackery z tą rolą nie są obsługiwane przez {0}"
+    },
+    {
+      "id": "/SharedStrings/Source/Auto",
+      "translation": "Automatycznie ({0})"
+    },
+    {
+      "id": "/SharedStrings/Source/PositionOnly",
+      "translation": "{0} (pozycja)"
+    },
+    {
+      "id": "/SharedStrings/Source/OrientationOnly",
+      "translation": "{0} (orientacja)"
+    },
+    {
+      "id": "/SharedStrings/Source/Both",
+      "translation": "{0} (pozycja), {1} (orientacja)"
+    },
+    {
+      "id": "/SharedStrings/Toasts/AutoSpawnFailed",
+      "translation": "Wystąpił błąd serwera i nie udało się utworzyć trackerów ciała"
+    },
+    {
+      "id": "/SharedStrings/Toasts/AutoSpawnFailed/Title",
+      "translation": "Nie udało się automatycznie utworzyć trackerów!"
+    },
+    {
+      "id": "/SharedStrings/Toasts/RestartFailed",
+      "translation": "Spróbuj uruchomić go ponownie ręcznie"
+    },
+    {
+      "id": "/SharedStrings/Toasts/RestartFailed/Title",
+      "translation": "Nie udało się ponownie uruchomić Amethyst!"
+    },
+    {
+      "id": "/SharedStrings/Toasts/TrackersAutoDisabled",
+      "translation": "Znaleziono dodatkowe trackery o nadpisujących rolach, więc odpowiadające im trackery Amethyst zostały wyłączone"
+    },
+    {
+      "id": "/SharedStrings/Toasts/TrackersAutoDisabled/Title",
+      "translation": "Wyłączono jeden lub więcej trackerów"
+    },
+    {
+      "id": "/SharedStrings/Toasts/TrackersConfigChanged",
+      "translation": "Uruchom ponownie {0}, aby zmiany weszły w życie"
+    },
+    {
+      "id": "/SharedStrings/Toasts/TrackersConfigChanged/Title",
+      "translation": "Konfiguracja trackerów uległa zmianie"
+    },
+    {
+      "id": "/SharedStrings/Updates/NewUpdateFound",
+      "translation": "Dostępna nowa aktualizacja!"
+    },
+    {
+      "id": "/SharedStrings/Updates/NewUpdateMessage",
+      "translation": "Uruchom ponownie Amethyst, aby zaktualizować do wersji v{0}"
+    },
+    {
+      "id": "/SharedStrings/Updates/Suggestions",
+      "translation": "Daj nam znać, jeśli masz jakieś pomysły\nna kolejną aktualizację Amethyst."
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginUpdates/Title",
+      "translation": "Dostępne nowe aktualizacje wtyczek!"
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginUpdates/Message",
+      "translation": "Uruchom ponownie Amethyst, aby zastosować wszystkie oczekujące aktualizacje wtyczek."
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginInstall/Title",
+      "translation": "Oczekujące instalacje wtyczek!"
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginInstall/Message",
+      "translation": "Uruchom ponownie Amethyst, aby wykonać wszystkie zaplanowane instalacje wtyczek."
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginInstall/Action",
+      "translation": "Uruchom ponownie teraz"
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginUninstall/Title",
+      "translation": "Oczekujące odinstalowania wtyczek!"
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginUninstall/Message",
+      "translation": "Uruchom ponownie Amethyst, aby wykonać wszystkie zaplanowane odinstalowania wtyczek."
+    },
+    {
+      "id": "/SharedStrings/Updates/PluginUninstall/Action",
+      "translation": "Uruchom ponownie teraz"
+    },
+    {
+      "id": "/SharedStrings/Updates/UpToDate",
+      "translation": "Masz najnowszą wersję"
+    },
+    {
+      "id": "/SharedStrings/Updates/Headers/Downloading",
+      "translation": "Aktualizowanie do Amethyst v{0}"
+    },
+    {
+      "id": "/SharedStrings/Updates/Headers/Preparing",
+      "translation": "Przygotowywanie aktualizacji, może to potrwać chwilę..."
+    },
+    {
+      "id": "/SharedStrings/Updates/Headers/Status",
+      "translation": "Status:"
+    },
+    {
+      "id": "/SharedStrings/Updates/Statuses/Downloading",
+      "translation": "Pobieranie - 0%"
+    },
+    {
+      "id": "/SharedStrings/Updates/Statuses/DownloadingNoProgress",
+      "translation": "Pobieranie..."
+    },
+    {
+      "id": "/SharedStrings/Updates/Statuses/Error",
+      "translation": "Błąd podczas aktualizacji Amethyst!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Updates/Headers/Downloading",
+      "translation": "Aktualizowanie {0} do v{1}"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Updates/Headers/Preparing",
+      "translation": "Przygotowywanie aktualizacji..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Updates/Headers/Restart",
+      "translation": "{0} zostanie zaktualizowane przy następnym uruchomieniu Amethyst!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Updates/Headers/Status",
+      "translation": "Status:"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Updates/Statuses/Downloading",
+      "translation": "Pobieranie {0} v{1}..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Updates/Statuses/Error",
+      "translation": "Błąd podczas aktualizacji {0}!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/Downloading",
+      "translation": "Instalowanie {0} {1}"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/Preparing",
+      "translation": "Przygotowywanie pakietu pluginu..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/Restart",
+      "translation": "{0} zostanie zainstalowane przy następnym uruchomieniu Amethyst!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/Status",
+      "translation": "Status:"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Statuses/Downloading",
+      "translation": "Pobieranie {0} {1}..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Statuses/Error",
+      "translation": "Błąd podczas instalacji {0}!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/Search",
+      "translation": "Wyszukaj lub wklej link:"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Contents/Search",
+      "translation": "Szukaj pluginów lub wklej link do repozytorium pluginu"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/SearchTip/Search",
+      "translation": "Szukaj pluginów za pomocą słów kluczowych z ich nazw lub opisów,\nlub po prostu wklej link do repozytorium pluginu na GitHub."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/SearchTip/Drag",
+      "translation": "Możesz też przeciągnąć i upuścić tutaj link/folder/plik zip pluginu, aby go zainstalować."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/ErrorTip/Content",
+      "translation": "Wystąpił krytyczny wyjątek podczas wyszukiwania wtyczek,\nlub przekroczono limit zapytań GitHub API."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/ErrorTip/Drag",
+      "translation": "Nadal możesz instalować pluginy przez przeciągnięcie i upuszczenie lub za pomocą linku/folderu/pliku zip."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/RateTip/Start",
+      "translation": "Przekroczono limit GitHub API. Poczekaj chwilę lub"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/RateTip/Link",
+      "translation": "zaloguj się do GitHub"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/RateTip/End",
+      "translation": "aby szukać kolejnych pluginów Amethyst. Nadal możesz instalować pluginy przez przeciągnięcie i upuszczenie."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/NoResults",
+      "translation": "Twoje wyszukiwanie nie zwróciło żadnych wyników.\n...a może to tylko wiatr, kto wie?"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/Login/Instructions",
+      "translation": "Wklej ten kod w oknie, które właśnie otworzyła Twoja przeglądarka."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Headers/Login/Message",
+      "translation": "Zaloguje Cię to do GitHub API, zwiększając limit zapytań."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Tips/Official",
+      "translation": "Opublikowane przez K2VR Team"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Tips/AlreadyInstalled",
+      "translation": "Ten plugin jest już zainstalowany, czy chcesz go odinstalować?"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Labels/Description",
+      "translation": "Opis pluginu:"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Labels/NoReleases",
+      "translation": "Ten plugin nie ma żadnych wydań i nie można go zainstalować przez sklep.\nSkontaktuj się z autorem w sprawie wersji testowych lub przedpremierowych."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Labels/Title",
+      "translation": "Tytuł wydania:"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Labels/Date",
+      "translation": "Opublikowano:"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Labels/Changelog",
+      "translation": "Lista zmian:"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Store/Buttons/Install",
+      "translation": "Zainstaluj"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Headers/Error/Validating",
+      "translation": "Błąd weryfikacji {0}!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Headers/Error/Installing",
+      "translation": "Błąd instalacji {0}!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Headers/Error/Exception",
+      "translation": "Błąd podczas instalacji pakietu!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Headers/Downloading",
+      "translation": "Pobieranie {0}..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Headers/Validating",
+      "translation": "Weryfikowanie {0}..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Headers/Installing",
+      "translation": "Instalowanie {0}..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Headers/Installed",
+      "translation": "Zainstalowano {0}!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Statuses/Error/NotFound",
+      "translation": "{0} nie zawiera pliku biblioteki klas pluginu (plugin*.dll) i nie może zostać zainstalowany. Zweryfikuj pakiet ręcznie."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Statuses/Error/NotFound/Plural",
+      "translation": "{0} nie zawierają pliku biblioteki klas pluginu (plugin*.dll) i nie mogą zostać zainstalowane. Zweryfikuj pakiet ręcznie."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Statuses/Error/Invalid",
+      "translation": "{0} nie jest prawidłowym pakietem pluginu (musi być plikiem .zip) i nie może zostać zainstalowany. Zweryfikuj pakiet ręcznie."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Statuses/Error/Exception",
+      "translation": "Nie udało się przetworzyć pakietu z powodu wyjątku: {0}. Zainstaluj pakiet ręcznie."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Statuses/Installed",
+      "translation": "Pomyślnie przetworzono pakiet pluginu! {0} zostanie zainstalowane przy następnym uruchomieniu Amethyst!"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Resources/Files",
+      "translation": "pliki"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Resources/Folder",
+      "translation": "folder"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Drop/Resources/Package",
+      "translation": "pakiet"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/DependencyNotFound",
+      "translation": "Amethyst nie mógł załadować tego pluginu z powodu brakujących zależności."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/DependencyInstaller",
+      "translation": "Ten plugin zawiera zintegrowany instalator zależności, który powinien (miejmy nadzieję) rozwiązać ten problem."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/InstallingPlaceholder",
+      "translation": "Instalowanie {0}..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Fix/Contents/FixingPlaceholder",
+      "translation": "Stosowanie poprawki {0}..."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/ProgressPlaceholder",
+      "translation": "{0}%"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/InternalException",
+      "translation": "Wystąpił wyjątek i proces instalacji nie mógł być kontynuowany. Komunikat: {0}"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Fix/Contents/InternalException",
+      "translation": "Wystąpił wyjątek i proces stosowania poprawki nie mógł być kontynuowany. Komunikat: {0}"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/Success",
+      "translation": "Zainstalowano {0}! Uruchom ponownie Amethyst, aby załadować ten plugin."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/SuccessReload",
+      "translation": "Zainstalowano {0}! Uruchom ponownie Amethyst, aby przeładować ten plugin."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/Failure",
+      "translation": "Instalacja {0} nie powiodła się! Spróbuj ponownie później."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Fix/Contents/Failure",
+      "translation": "Zastosowanie poprawki {0} nie powiodło się! Spróbuj ponownie później."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Fix/Uri/NotFound",
+      "translation": "W żadnym z katalogów wtyczek Amethyst nie znaleziono wtyczek możliwych do załadowania. \n\nSprawdź, czy Amethyst jest aktualny, a jego pliki nie są uszkodzone."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Fix/Uri/FixName",
+      "translation": "W żadnym z katalogów pluginów Amethyst nie znaleziono pluginów z guid {0}. \n\nSprawdź zapytanie oraz dostępne pluginy."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Fix/Uri/Error",
+      "translation": "Nie znaleziono widocznych poprawek o nazwie \"{0}\" w pluginie z guid {1}. \n\nSprawdź zapytanie oraz dostępne pluginy."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/Cancelled",
+      "translation": "Anulowano przez użytkownika."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/AdditionalLinks",
+      "translation": "Ten plugin udostępnia dodatkowe linki, dzięki którym możesz"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/PluginDocs",
+      "translation": "otworzyć dokumentację rozwiązywania problemów"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/Separator",
+      "translation": "lub"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/Download",
+      "translation": "pobrać jej zależności"
+    },
+    {
+      "id": "/PluginStore/Titles/Install",
+      "translation": "Zainstaluj {0} {1}"
+    },
+    {
+      "id": "/PluginStore/Titles/Installing/Setup",
+      "translation": "Dodano instalację {0} do kolejki!"
+    },
+    {
+      "id": "/PluginStore/Titles/Uninstalling/Notice",
+      "translation": "Dodano usunięcie {0} do kolejki!"
+    },
+    {
+      "id": "/PluginStore/Captions/Uninstalling/Notice",
+      "translation": "Amethyst usunie ją przy następnym uruchomieniu."
+    },
+    {
+      "id": "/PluginStore/Captions/Installing/Setup",
+      "translation": "Uruchom ponownie Amethyst, aby ją zainstalować."
+    },
+    {
+      "id": "/CrashHandler/Content/AlreadyRunning",
+      "translation": "Wygląda na to, że aplikacja jest już uruchomiona,\na Ty próbujesz uruchomić drugą instancję -\nta akcja nie jest obecnie obsługiwana.\n\nSprawdź, czy aplikacja nie jest już otwarta.\nJeśli problem nadal występuje, naciśnij przycisk „Wymuś zamknięcie”."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/NoPlugins",
+      "translation": "Nie znaleziono odpowiednich pluginów do załadowania i użycia w Amethyst.\n\nSprawdź, czy masz zainstalowane wszystkie zależności, takie jak odpowiedni Service lub Framework Runtime oraz inne biblioteki wymagane przez Twoje pluginy."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/NoDevices",
+      "translation": "Nie znaleziono odpowiednich urządzeń (wtyczek) do załadowania i użycia do śledzenia ciała.\n\nSprawdź, czy masz zainstalowane wszystkie zależności, takie jak odpowiedni Kinect SDK / Runtime oraz inne biblioteki wymagane przez Twoje urządzenia."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/NoServices",
+      "translation": "Nie znaleziono odpowiednich wtyczek usług do załadowania i użycia jako punkty końcowe.\n\nSprawdź, czy masz zainstalowane wszystkie zależności, takie jak odpowiedni Service Runtime oraz inne biblioteki wymagane przez Twoje usługi."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/NoJoints",
+      "translation": "Nie znaleziono żadnych poprawnie załadowanych pluginów urządzeń do obsługi śledzenia ciała.\n\nSprawdź, czy wszystkie pluginy urządzeń są poprawne i sprawne. Ten błąd występuje, gdy żadne z załadowanych urządzeń nie dostarcza poprawnych śledzonych jointów podczas inicjalizacji."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/OpenVR",
+      "translation": "Aplikacja nie mogła poprawnie zainicjalizować OpenVR (SteamVR) i zakończyła działanie.\n\nSprawdź, czy SteamVR jest uruchomiony, a headset VR jest poprawnie podłączony. Możesz też spróbować ponownego uruchomienia i sprawdzenia logów."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/Panic",
+      "translation": "Główna pętla programu uległa awarii ponad 7 razy z rzędu, więc Amethyst został zamknięty.\n\nSprawdź, czy wszystkie urządzenia i pluginy działają poprawnie, oraz zajrzyj do logów. Opcjonalnie możesz wyczyścić konfigurację aplikacji i spróbować uruchomić ją ponownie."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/Unknown",
+      "translation": "Wygląda na to, że w aplikacji wydarzyło się coś dziwnego.\n\nNie panikuj - to (prawdopodobnie) nawet nie Twoja wina.\n\nSpróbuj uruchomić aplikację ponownie.\nJeśli problem nadal występuje, zbierz logi i skontaktuj się z nami na Discordzie."
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/UnknownStack",
+      "translation": "Wygląda na to, że w aplikacji wydarzyło się coś dziwnego.\n\nNie panikuj - to (prawdopodobnie) nawet nie Twoja wina.\n\nSpróbuj uruchomić aplikację ponownie.\nJeśli problem nadal występuje, zbierz logi i skontaktuj się z nami na Discordzie.\n\nDostępne informacje o awarii:\n{0}"
+    },
+    {
+      "id": "/CrashHandler/Content/Crash/Elevated",
+      "translation": "Proces SteamVR działa obecnie z podwyższonymi uprawnieniami i Amethyst nie może się z nim komunikować.\n\nKtoś zmodyfikował ustawienia Steam lub SteamVR, co spowodowało ten problem. Cofnij te zmiany i spróbuj ponownie."
+    },
+    {
+      "id": "/CrashHandler/Content/Recovery",
+      "translation": "Wygląda na to, że ręcznie uruchomiłeś narzędzie Crash Handler. Co chcesz zrobić?\n\nSkoro już tu jesteś, rozważ wsparcie naszego OpenCollective, abyśmy mogli dalej rozwijać ten projekt. Aha, i dzięki za korzystanie z Amethyst!"
+    },
+    {
+      "id": "/CrashHandler/PrimaryButton/AlreadyRunning",
+      "translation": "Wymuś zamknięcie"
+    },
+    {
+      "id": "/CrashHandler/PrimaryButton/Crash/Default",
+      "translation": "Otwórz dokumentację"
+    },
+    {
+      "id": "/CrashHandler/PrimaryButton/Crash/Panic",
+      "translation": "Resetuj konfigurację"
+    },
+    {
+      "id": "/CrashHandler/PrimaryButton/Crash/Unknown",
+      "translation": "Dołącz na Discorda"
+    },
+    {
+      "id": "/CrashHandler/PrimaryButton/Recovery",
+      "translation": "OpenCollective"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/DriverNotFound",
+      "translation": "Nie znaleziono folderu Amethyst Driver.\nCzy znajduje się gdzieś obok Crash Handlera?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/Content",
+      "translation": "Jeden lub więcej sterowników o nazwie „Amethyst”\njuż istnieje. Czy usunąć je teraz?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/Content_K2EX",
+      "translation": "Znaleziono kopię sterownika K2EX dla SteamVR.\nJest ona niezgodna z Amethyst i musi zostać usunięta.\nZrobić to teraz?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/PrimaryButton",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/PrimaryButton_K2EX",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/SecondaryButton",
+      "translation": "Przerwij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/ExistingDrivers/SecondaryButton_K2EX",
+      "translation": "Przerwij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRegisterException",
+      "translation": "Nie udało się zarejestrować Amethyst Driver,\nwystąpił krytyczny wyjątek."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRemoveException",
+      "translation": "Nie udało się usunąć Amethyst Driver,\nwystąpił krytyczny wyjątek."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/FatalRemoveException_K2EX",
+      "translation": "Nie udało się usunąć sterownika K2EX dla SteamVR,\nwystąpił krytyczny wyjątek."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/Finished",
+      "translation": "Wszystko gotowe!"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/Content",
+      "translation": "SteamVR musi zostać zamknięty,\naby poprawnie zarejestrować sterownik. Zamknąć go teraz?"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/PrimaryButton",
+      "translation": "Zamknij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/KillSteamVR/SecondaryButton",
+      "translation": "Przerwij"
+    },
+    {
+      "id": "/CrashHandler/ReRegister/OpenVRPathsError",
+      "translation": "Nie udało się odczytać OpenVRPaths!\nUpewnij się, że plik nie jest uszkodzony\ni uruchom SteamVR przynajmniej raz."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/OpenVRPathsWriteError",
+      "translation": "Nie udało się zarejestrować Amethyst Driver,\nbłąd zapisu openvrpaths."
+    },
+    {
+      "id": "/CrashHandler/ReRegister/SteamVRNotFound",
+      "translation": "Nie znaleziono SteamVR,\nupewnij się, że jest zainstalowany."
+    },
+    {
+      "id": "/CrashHandler/SecondaryButton/Recovery",
+      "translation": "Zamknij"
+    },
+    {
+      "id": "/CrashHandler/Title/AlreadyRunning",
+      "translation": "Amethyst jest już uruchomiony!"
+    },
+    {
+      "id": "/CrashHandler/Title/Crash",
+      "translation": "Amethyst się poddał!"
+    },
+    {
+      "id": "/CrashHandler/Title/Recovery",
+      "translation": "Odzyskiwanie Amethyst"
+    },
+    {
+      "id": "/CrashHandler/Title/Elevated",
+      "translation": "SteamVR działa jako administrator!"
+    },
+    {
+      "id": "/NUX/Replay",
+      "translation": "Odtwórz ponownie przewodnik powitalny"
+    },
+    {
+      "id": "/NUX/Prev",
+      "translation": "Wstecz"
+    },
+    {
+      "id": "/NUX/Next",
+      "translation": "Dalej"
+    },
+    {
+      "id": "/NUX/Skip",
+      "translation": "Pomiń samouczek"
+    },
+    {
+      "id": "/NUX/Finish",
+      "translation": "Zakończ"
+    },
+    {
+      "id": "/NUX/Tip0/Title",
+      "translation": "Czy na pewno?"
+    },
+    {
+      "id": "/NUX/Tip0/Content",
+      "translation": "Amethyst musi działać, aby śledzenie było aktywne. Kliknij ponownie, aby wyjść.\n\nTa wiadomość pojawi się tylko raz."
+    },
+    {
+      "id": "/NUX/Tip1/Title",
+      "translation": "Witaj w Amethyst"
+    },
+    {
+      "id": "/NUX/Tip1/Content",
+      "translation": "Poznajmy krótko aplikację i sposób jej obsługi.\n\nMożesz odtworzyć ten samouczek w dowolnym momencie w zakładce Ustawienia.\n\n1 z 14"
+    },
+    {
+      "id": "/NUX/Tip2/Title",
+      "translation": "Łączenie trackerów"
+    },
+    {
+      "id": "/NUX/Tip2/Content",
+      "translation": "Kliknij tutaj, aby połączyć trackery Amethyst z {0}. (Jeśli Twoje kontrolery VR nie reagują, rozłącz i ponownie połącz trackery)\n\n2 z 14"
+    },
+    {
+      "id": "/NUX/Tip3/Title",
+      "translation": "Kalibracja i wyrównanie"
+    },
+    {
+      "id": "/NUX/Tip3/Content",
+      "translation": "Przed użyciem trackerów musisz przejść kalibrację, aby wyrównać je z Twoją przestrzenią gry VR.\n\n3 z 14"
+    },
+    {
+      "id": "/NUX/Tip4/Title",
+      "translation": "Przegląd urządzeń"
+    },
+    {
+      "id": "/NUX/Tip4/Content",
+      "translation": "Tutaj zobaczysz, jakie urządzenia są obecnie aktywne do śledzenia.\nPojawią się tu również wszelkie problemy i błędy.\n\n4 z 14"
+    },
+    {
+      "id": "/NUX/Tip5/Title",
+      "translation": "Konfiguracja trackerów"
+    },
+    {
+      "id": "/NUX/Tip5/Content",
+      "translation": "Możesz tutaj włączać i wyłączać trackery oraz ustawiać ich obrót i filtrowanie, rozwijając każdą kategorię.\nZobacz link po prawej, aby uzyskać więcej informacji.\n\n5 z 14"
+    },
+    {
+      "id": "/NUX/Tip6/Title",
+      "translation": "Włącz więcej trackerów"
+    },
+    {
+      "id": "/NUX/Tip6/Content",
+      "translation": "Kliknij ikonę koła zębatego, aby włączyć lub wyłączyć więcej trackerów niż domyślnie wyświetlane. (Nie wszystkie trackery są obsługiwane przez każdą aplikację)\n\n6 z 14"
+    },
+    {
+      "id": "/NUX/Tip7/Title",
+      "translation": "Uruchamiaj Amethyst razem z {0}"
+    },
+    {
+      "id": "/NUX/Tip7/Content",
+      "translation": "Zamiast za każdym razem szukać aplikacji na komputerze, możesz kliknąć listę rozwijaną, aby włączyć uruchamianie Amethyst razem z {0}.\n\n7 z 14"
+    },
+    {
+      "id": "/NUX/Tip8/Title",
+      "translation": "Dostępne urządzenia"
+    },
+    {
+      "id": "/NUX/Tip8/Content",
+      "translation": "Tutaj widzisz listę urządzeń dostępnych dla Amethyst. Jeśli czegoś brakuje, najprawdopodobniej nie masz zainstalowanych sterowników.\n\n8 z 14"
+    },
+    {
+      "id": "/NUX/Tip9/Title",
+      "translation": "Konfiguruj i sprawdzaj urządzenia"
+    },
+    {
+      "id": "/NUX/Tip9/Content",
+      "translation": "Sprawdzaj stan urządzeń i zmieniaj ustawienia dla każdego z nich.\nBłędy pojawią się właśnie tutaj.\n\n9 z 14"
+    },
+    {
+      "id": "/NUX/Tip10/Title",
+      "translation": "Nadpisania i rozwiązywanie problemów"
+    },
+    {
+      "id": "/NUX/Tip10/Content",
+      "translation": "Przyciski po prawej pozwalają ustawić urządzenie jako bazowe lub nadpisujące, odświeżyć je oraz uzyskać pomoc w razie błędu.\n\n10 z 14"
+    },
+    {
+      "id": "/NUX/Tip11/Title",
+      "translation": "Pomoc i wsparcie"
+    },
+    {
+      "id": "/NUX/Tip11/Content",
+      "translation": "Kliknij przycisk Pomoc na dowolnej stronie, aby uzyskać linki do dokumentacji tej strony. Dołącz do nas na Discordzie, jeśli masz pytania.\n\n11 z 14"
+    },
+    {
+      "id": "/NUX/Tip12/Title",
+      "translation": "Zarządzanie pluginami"
+    },
+    {
+      "id": "/NUX/Tip12/Content",
+      "translation": "To są pluginy obecnie zainstalowane w Amethyst. Na tej liście możesz je włączać i wyłączać, aktualizować oraz sprawdzać ewentualne błędy.\n\n12 z 14"
+    },
+    {
+      "id": "/NUX/Tip13/Title",
+      "translation": "Pobieranie nowych wtyczek"
+    },
+    {
+      "id": "/NUX/Tip13/Content",
+      "translation": "Amethyst pozwala wyszukiwać nowe pluginy i instalować je bezpośrednio w aplikacji. Możesz też wklejać bezpośrednie linki lub przeciągać pliki ZIP.\n\n13 z 14"
+    },
+    {
+      "id": "/NUX/Tip14/Title",
+      "translation": "Dziękujemy!"
+    },
+    {
+      "id": "/NUX/Tip14/Content",
+      "translation": "Stworzenie Amethyst i doprowadzenie go do obecnego stanu zajęło sporo czasu.\nWięc baw się dobrze!\n\n14 z 14"
+    },
+    {
+      "id": "/NUX/CaptureTip/Title",
+      "translation": "Masz dość czekania?"
+    },
+    {
+      "id": "/NUX/CaptureTip/Content",
+      "translation": "Amethyst może teraz automatycznie rejestrować pozycje, gdy stoisz nieruchomo, i sam przechodzić dalej. Wypróbuj to!"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Continue",
+      "translation": "Kontynuuj z ograniczoną konfiguracją"
+    },
+    {
+      "id": "/Installer/Views/SetupError/MissingDeps",
+      "translation": "Niektóre zależności wtyczek nie zostaną zainstalowane z powodu ograniczonej konfiguracji."
+    },
+    {
+      "id": "/Installer/Views/SetupError/Admin/Title",
+      "translation": "Uruchomić ponownie jako administrator?"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Admin/Message",
+      "translation": "Uruchomienie Amethyst jako administrator ułatwi pierwszą konfigurację urządzeń i ustawień. Dzięki temu cały proces będzie mniej skomplikowany."
+    },
+    {
+      "id": "/Installer/Views/SetupError/Admin/Tip/Title",
+      "translation": "Czy na pewno?"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Admin/Tip/Message",
+      "translation": "Pamiętaj, że bez podwyższonych uprawnień Amethyst może nie być w stanie poprawnie skonfigurować części Twoich urządzeń."
+    },
+    {
+      "id": "/Installer/Views/SetupError/Admin/Action",
+      "translation": "Uruchom ponownie"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Internet/Title",
+      "translation": "Brak internetu"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Internet/Message",
+      "translation": "Połączenie z internetem ułatwi pierwszą konfigurację urządzeń i ustawień. Dzięki temu cały proces będzie mniej skomplikowany i mniej podatny na błędy."
+    },
+    {
+      "id": "/Installer/Views/SetupError/Internet/Tip/Title",
+      "translation": "Czy na pewno?"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Internet/Tip/Message",
+      "translation": "Bez działającego połączenia z internetem Amethyst może nie być w stanie poprawnie skonfigurować ustawień oraz części Twoich urządzeń."
+    },
+    {
+      "id": "/Installer/Views/SetupError/Internet/Action",
+      "translation": "Uruchom ponownie"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Plugins/Title",
+      "translation": "Brakuje wtyczek!"
+    },
+    {
+      "id": "/Installer/Views/SetupError/Plugins/Message",
+      "translation": "Amethyst szukał ich już wszędzie, ale niczego nie znalazł. Bez pluginów nie da się ani dokończyć konfiguracji, ani korzystać z Amethyst. Część plików aplikacji jest prawdopodobnie uszkodzona - spróbuj wykonać czystą reinstalację przez Microsoft Store."
+    },
+    {
+      "id": "/Installer/Dep/Contents/Success",
+      "translation": "Zainstalowano {0}!"
+    },
+    {
+      "id": "/Installer/Fix/Contents/Success",
+      "translation": "Zastosowano poprawkę {0}!"
+    },
+    {
+      "id": "/Installer/Views/Setup/Dep/Select",
+      "translation": "Wybierz, co chcesz zainstalować, i kliknij „Dalej”"
+    },
+    {
+      "id": "/Installer/Views/Setup/Dep/Eula",
+      "translation": "Zaakceptuj umowę EULA, aby kontynuować."
+    },
+    {
+      "id": "/Installer/Views/Setup/Dep/Success",
+      "translation": "Skonfigurowano {0}!"
+    },
+    {
+      "id": "/Installer/Views/Setup/Captions/Select",
+      "translation": "Zależności i narzędzia do zainstalowania:"
+    },
+    {
+      "id": "/Installer/Views/Setup/Captions/Selection",
+      "translation": "Którą opcję wybrać?"
+    },
+    {
+      "id": "/Installer/Views/Setup/Captions/AlreadyInstalled",
+      "translation": "Już zainstalowano"
+    },
+    {
+      "id": "/Installer/Views/Setup/Titles/Device",
+      "translation": "Czego będziesz używać do śledzenia?"
+    },
+    {
+      "id": "/Installer/Views/Setup/Titles/Service",
+      "translation": "Dokąd wysyłać dane trackerów?"
+    },
+    {
+      "id": "/Installer/Views/Setup/TeachingTips/Device/Title",
+      "translation": "Wybór odpowiedniego urządzenia śledzącego"
+    },
+    {
+      "id": "/Installer/Views/Setup/TeachingTips/Device/Text",
+      "translation": "Wybrane tutaj urządzenie zostanie skonfigurowane przez Amethyst i użyte do śledzenia ciała lub jako urządzenie dodatkowe (nadpisujące), które skonfigurujesz ręcznie. Te ustawienia można zmienić później w dowolnym momencie."
+    },
+    {
+      "id": "/Installer/Views/Setup/TeachingTips/Service/Title",
+      "translation": "Wybór odpowiedniej usługi docelowej"
+    },
+    {
+      "id": "/Installer/Views/Setup/TeachingTips/Service/Text",
+      "translation": "Wybrana tutaj usługa zostanie skonfigurowana przez Amethyst i użyta do śledzenia ciała jako odbiorca danych z Amethyst. Te ustawienia można zmienić później w dowolnym momencie."
+    },
+    {
+      "id": "/Installer/Top/Setup",
+      "translation": "KONFIGURACJA"
+    },
+    {
+      "id": "/Installer/Splashes/Welcome/Header",
+      "translation": "Witaj w"
+    },
+    {
+      "id": "/Installer/Splashes/Welcome/ActionMessage",
+      "translation": "Kontynuuj"
+    },
+    {
+      "id": "/Installer/Splashes/Ending/Header",
+      "translation": "Amethyst jest już skonfigurowany."
+    },
+    {
+      "id": "/Installer/Splashes/Ending/Message",
+      "translation": "Miłej zabawy!"
+    },
+    {
+      "id": "/Installer/Splashes/Ending/ActionMessage",
+      "translation": "Uruchom Amethyst"
+    },
+    {
+      "id": "/GeneralPage/Titles/Relay",
+      "translation": "Tracking Relay"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "Kliknij obsługiwane urządzenia i jointy, aby rozwinąć ich listy akcji,\ni wybierz akcję, aby zobaczyć jej opis, przetestować ją lub jej użyć."
+    },
+    {
+      "id": "/InputActions/Picker/NoImage",
+      "translation": "Wybrana akcja nie udostępnia obrazu ani dodatkowych ustawień -\nupewnij się, że rozumiesz jej opis i sposób działania."
+    },
+    {
+      "id": "/InputActions/Picker/Use",
+      "translation": "Użyj"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelectionHeader",
+      "translation": "Brak wyboru"
+    },
+    {
+      "id": "/InputActions/Picker/Testing/NoData",
+      "translation": "Brak danych"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Hidden",
+      "translation": "Ukryte"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Disabled",
+      "translation": "Wyłączone"
+    },
+    {
+      "id": "/JointSourcePicker/TrackerTitle",
+      "translation": "Tracker: {0}"
+    },
+    {
+      "id": "/JointSourcePicker/NoSelection",
+      "translation": "Wybierz urządzenie i joint, aby podejrzeć jego pozycję i obrót\ni użyć go do nadpisania automatycznego źródła trackera."
+    },
+    {
+      "id": "/JointSourcePicker/Devices",
+      "translation": "Urządzenia"
+    },
+    {
+      "id": "/JointSourcePicker/Joints",
+      "translation": "Jointy"
+    },
+    {
+      "id": "/JointSourcePicker/NoDevices",
+      "translation": "Nie skonfigurowano jeszcze żadnych urządzeń.\nNajpierw dodaj urządzenie na stronie Urządzenia."
+    },
+    {
+      "id": "/JointSourcePicker/StateTracked",
+      "translation": "Śledzony"
+    },
+    {
+      "id": "/JointSourcePicker/StateNotTracked",
+      "translation": "Nieśledzony"
+    },
+    {
+      "id": "/JointSourcePicker/Clear",
+      "translation": "Wyczyść"
+    },
+    {
+      "id": "/JointSourcePicker/Channel",
+      "translation": "Przypisz do:"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Both",
+      "translation": "Pozycja i orientacja"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Position",
+      "translation": "Tylko pozycja"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Orientation",
+      "translation": "Tylko orientacja"
+    },
+    {
+      "id": "/JointSourcePicker/LivePosition",
+      "translation": "Pozycja"
+    },
+    {
+      "id": "/JointSourcePicker/LiveOrientation",
+      "translation": "Orientacja"
+    },
+    {
+      "id": "/JointSourcePicker/TrackingState",
+      "translation": "Stan śledzenia"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor",
+      "translation": "Relative anchor:"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/None",
+      "translation": "Brak"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Hmd",
+      "translation": "HMD"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/LeftController",
+      "translation": "Lewy kontroler"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/RightController",
+      "translation": "Prawy kontroler"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/TrackerRole",
+      "translation": "Inny tracker"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/DeviceJoint",
+      "translation": "Joint urządzenia"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Position",
+      "translation": "Pozycja anchora"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Yaw",
+      "translation": "Obrót Y (yaw) anchora"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Full",
+      "translation": "Pełna transformacja anchora"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Replace",
+      "translation": "Zastąp pozycję trackera"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Relative",
+      "translation": "Zachowaj offset względem anchora"
+    },
+    {
+      "id": "/PresetConfigurator/Title",
+      "translation": "Konfiguruj presety"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Presets",
+      "translation": "Pakiety presetów"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Silhouette",
+      "translation": "Podgląd ciała"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Legend",
+      "translation": "Białe punkty są włączone i aktywne; punkty z obwódką koloru wiodącego są objęte wybranym pakietem. Kliknij dowolny obsługiwany punkt, aby zmienić jego źródło jointa."
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Automatic",
+      "translation": "Automatycznie z {0}"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/AssignedTo",
+      "translation": "Przypisane do {0}"
+    },
+    {
+      "id": "/PresetConfigurator/Badge/Recommended",
+      "translation": "Zalecane"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Apply",
+      "translation": "Zastosuj preset"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/KeepExisting",
+      "translation": "Zachowaj istniejące"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Replace",
+      "translation": "Zastąp"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Fuse",
+      "translation": "Połącz (fuzja)..."
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Title",
+      "translation": "Niektóre jointy są już przypisane"
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Caption",
+      "translation": "Wybrany preset obejmuje jointy, które są obecnie używane przez inne urządzenie:"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Name",
+      "translation": "3-punktowy"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Description",
+      "translation": "Pas i obie stopy: podstawowy układ FBT"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Name",
+      "translation": "5-punktowy"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Description",
+      "translation": "3-punktowy plus oba kolana"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Name",
+      "translation": "7-punktowy"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Description",
+      "translation": "5-punktowy plus oba łokcie"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Name",
+      "translation": "Górna część ciała"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Description",
+      "translation": "Pas, klatka piersiowa i oba łokcie"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Name",
+      "translation": "Wszystkie obsługiwane"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Description",
+      "translation": "Każdy joint obsługiwany przez to urządzenie ({0} trackerów)"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Name",
+      "translation": "Tylko pas"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Description",
+      "translation": "Pojedynczy tracker pasa z anchorem na obrocie Y (yaw) HMD"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Name",
+      "translation": "Własny"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Description",
+      "translation": "Przypisz jointy ręcznie na podglądzie ciała; obecny układ pozostanie bez zmian"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Title",
+      "translation": "Emulacja HMD aktywna"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Message",
+      "translation": "W razie potrzeby użyj kalibracji, aby ustawić korektę transformacji pose"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Title",
+      "translation": "Odtwarzanie: {0}"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Message",
+      "translation": "Amethyst korzysta z danych śledzenia z nagrania"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Stop",
+      "translation": "Zatrzymaj"
+    },
+    {
+      "id": "/Recordings/Picker/Options/New",
+      "translation": "Nowe nagranie"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewRecording",
+      "translation": "Nowa powtórka śledzenia"
+    },
+    {
+      "id": "/Recordings/Buttons/Play",
+      "translation": "Odtwórz"
+    },
+    {
+      "id": "/Recordings/Buttons/Export",
+      "translation": "Eksportuj"
+    },
+    {
+      "id": "/Recordings/Buttons/Remove",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/Recordings/Buttons/Record",
+      "translation": "Nagrywaj"
+    },
+    {
+      "id": "/Recordings/Picker/NoSelection",
+      "translation": "Kliknij jedno z zapisanych nagrań, aby je podejrzeć.\nBędziesz mógł je dostosować, odtworzyć lub trwale usunąć."
+    },
+    {
+      "id": "/Recordings/Title/NoSelection",
+      "translation": "Brak wyboru"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReplayManager",
+      "translation": "Zarządzaj nagraniami śledzenia"
+    },
+    {
+      "id": "/Recordings/Buttons/SettingUp",
+      "translation": "Przygotowywanie..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Subs/RotationOnly",
+      "translation": "Tylko obrót"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Top",
+      "translation": "Kalibracja działa w trybie tylko obrotu, ponieważ Amethyst nie otrzymuje danych pozycyjnych HMD."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Bottom",
+      "translation": "Jeśli to pomyłka, sprawdź swoją konfigurację i spróbuj ponownie."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/Stand",
+      "translation": "Stój nieruchomo!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Kinect",
+      "translation": "Spójrz na Kinecta!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Other",
+      "translation": "Stań przodem w kierunku\nswojej przestrzeni gry!"
+    },
+    {
+      "id": "/PluginManager/Install",
+      "translation": "Zainstaluj "
+    },
+    {
+      "id": "/PluginManager/Fix",
+      "translation": "Napraw "
+    },
+    {
+      "id": "/DeviceConfigurator/Empty",
+      "translation": "Wybierz urządzenie, aby rozpocząć"
+    },
+    {
+      "id": "/DeviceConfigurator/ChangeSelection",
+      "translation": "Zmień wybór"
+    },
+    {
+      "id": "/DeviceConfigurator/Requirements",
+      "translation": "Wymagania"
+    },
+    {
+      "id": "/DeviceConfigurator/Instructions",
+      "translation": "Instrukcja konfiguracji"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported",
+      "translation": "To urządzenie nie jest dostępne w tej kompilacji"
+    },
+    {
+      "id": "/DeviceConfigurator/Dependency",
+      "translation": "Wymaga dodatkowego oprogramowania do działania"
+    },
+    {
+      "id": "/DeviceConfigurator/ShowAlternativeVariants",
+      "translation": "Pokaż alternatywne warianty (NiTE / niestandardowe)"
+    },
+    {
+      "id": "/FusionConfigurator/Title",
+      "translation": "Połącz urządzenia z {0}"
+    },
+    {
+      "id": "/FusionConfigurator/Badge/Recommended",
+      "translation": "Zalecane"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Sources",
+      "translation": "Urządzenia źródłowe"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Scope",
+      "translation": "Zakres"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Trackers",
+      "translation": "Trackery"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/DeviceFullSkeleton",
+      "translation": "Cały szkielet - moduł fuzji samodzielnie zarządza każdym jointem."
+    },
+    {
+      "id": "/FusionConfigurator/Scope/AllSharedTrackers",
+      "translation": "Wszystkie współdzielone trackery"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/SpecificJoints",
+      "translation": "Wybrane trackery"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/Native/Description",
+      "translation": "Łącz źródła bezpośrednio wewnątrz {0}"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Name",
+      "translation": "Zapas priorytetowy"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Description",
+      "translation": "Używaj urządzenia źródłowego tylko wtedy, gdy główne straci śledzenie"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Name",
+      "translation": "Mieszanie ważone"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Description",
+      "translation": "Łącz źródła wagami, aby uzyskać stabilną pozycję i obrót"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Name",
+      "translation": "Uzupełnianie"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Description",
+      "translation": "Uzupełniaj brakujące jointy z innego urządzenia dla każdego trackera"
+    },
+    {
+      "id": "/FusionConfigurator/Buttons/Apply",
+      "translation": "Zastosuj"
+    },
+    {
+      "id": "/HandoffManager/Title",
+      "translation": "Tracking Handoff"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Title",
+      "translation": "Driver z hookami nie jest aktywny"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Caption",
+      "translation": "Handoff trackingu do kontrolerów wymaga drivera SteamVR 00Amethyst. Obecnie używany jest driver Amethyst bez hooków."
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Button",
+      "translation": "Włącz driver z hookami (00Amethyst) i uruchom ponownie SteamVR"
+    },
+    {
+      "id": "/HandoffManager/Titles/Devices",
+      "translation": "Urządzenia"
+    },
+    {
+      "id": "/HandoffManager/Titles/Rules",
+      "translation": "Reguły handoffu"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBind",
+      "translation": "Handoff WMR / kontrolerów"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBindHint",
+      "translation": "Powiąż oba kontrolery ze śledzeniem dłoni jednym kliknięciem. Każda reguła może być później doprecyzowana poniżej."
+    },
+    {
+      "id": "/HandoffManager/Devices/NoneDiscovered",
+      "translation": "Nie wykryto jeszcze żadnych urządzeń obsługujących hooki"
+    },
+    {
+      "id": "/HandoffManager/States/ActiveHandoff",
+      "translation": "Handoff aktywny"
+    },
+    {
+      "id": "/HandoffManager/States/Recovering",
+      "translation": "Odzyskiwanie"
+    },
+    {
+      "id": "/HandoffManager/Rules/None",
+      "translation": "Brak reguł handoffu"
+    },
+    {
+      "id": "/HandoffManager/Rules/Channels",
+      "translation": "Nadpisywane kanały"
+    },
+    {
+      "id": "/HandoffManager/Rules/NoAuxiliarySource",
+      "translation": "Brak źródła pomocniczego"
+    },
+    {
+      "id": "/HandoffManager/Rules/AuxiliarySourceFormat",
+      "translation": "Używa {0} / {1}"
+    },
+    {
+      "id": "/HandoffManager/Channels/Position",
+      "translation": "Pozycja"
+    },
+    {
+      "id": "/HandoffManager/Channels/Orientation",
+      "translation": "Orientacja"
+    },
+    {
+      "id": "/HandoffManager/Channels/Velocity",
+      "translation": "Prędkość"
+    },
+    {
+      "id": "/HandoffManager/Channels/Validity",
+      "translation": "Poprawność"
+    },
+    {
+      "id": "/HandoffManager/Timing/Title",
+      "translation": "Czasy i wygładzanie"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeIn",
+      "translation": "Przejście wejścia (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeOut",
+      "translation": "Przejście wyjścia (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/RecoveryHold",
+      "translation": "Podtrzymanie odzyskiwania (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/OpticalLossGrace",
+      "translation": "Tolerancja utraty optycznej (s)"
+    },
+    {
+      "id": "/HandoffManager/Timing/HandOffsetEmaTau",
+      "translation": "Wygładzanie offsetu dłoni (s)"
+    },
+    {
+      "id": "/GuidedSetup/Title",
+      "translation": "Skonfiguruj Amethyst"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Back",
+      "translation": "Wstecz"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Next",
+      "translation": "Dalej"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Finish",
+      "translation": "Zakończ"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Cancel",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Profile",
+      "translation": "Profil"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Device",
+      "translation": "Urządzenia śledzące"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Service",
+      "translation": "Usługa śledzenia"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Review",
+      "translation": "Podsumowanie"
+    },
+    {
+      "id": "/GuidedSetup/StepProgressSubtitle",
+      "translation": "Krok {0} z {1} · {2}"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Title",
+      "translation": "Nazwij swój profil"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Subtitle",
+      "translation": "Nadaj tej konfiguracji nazwę profilu, aby później łatwo przełączać się między różnymi zestawami śledzenia."
+    },
+    {
+      "id": "/GuidedSetup/Profile/InfoBar",
+      "translation": "Profile przechowują osobne urządzenia śledzące i aktywne trackery, współdzieląc zapisane kalibracje."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationEmpty",
+      "translation": "Wpisz nazwę profilu, aby kontynuować."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationDuplicate",
+      "translation": "Profil o tej nazwie już istnieje."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationInvalidChars",
+      "translation": "Nazwa profilu zawiera niedozwolone znaki."
+    },
+    {
+      "id": "/GuidedSetup/Device/Title",
+      "translation": "Urządzenia śledzące"
+    },
+    {
+      "id": "/GuidedSetup/Device/Subtitle",
+      "translation": "Dodaj jedno lub więcej urządzeń śledzących dla tego profilu. Możesz łączyć wiele urządzeń razem."
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptyTitle",
+      "translation": "Nie dodano jeszcze żadnych urządzeń śledzących"
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptySubtitle",
+      "translation": "Dodaj przynajmniej jedno urządzenie śledzące, aby kontynuować.\nW każdej chwili możesz dodać więcej urządzeń."
+    },
+    {
+      "id": "/GuidedSetup/Device/AddDevice",
+      "translation": "Dodaj urządzenie"
+    },
+    {
+      "id": "/GuidedSetup/Device/AddAnotherDevice",
+      "translation": "Dodaj kolejne urządzenie"
+    },
+    {
+      "id": "/GuidedSetup/Device/ModalTitle",
+      "translation": "Dodaj urządzenie"
+    },
+    {
+      "id": "/GuidedSetup/Device/Remove",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/GuidedSetup/Device/Retry",
+      "translation": "Ponów"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusReady",
+      "translation": "Gotowe"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesInstalled",
+      "translation": "Zależności zainstalowane"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesRequired",
+      "translation": "Wymagane zależności"
+    },
+    {
+      "id": "/GuidedSetup/Device/Installing",
+      "translation": "Instalowanie {0}..."
+    },
+    {
+      "id": "/GuidedSetup/Device/InstallFailed",
+      "translation": "Instalacja {0} nie powiodła się. Możesz spróbować ponownie lub wybrać inne urządzenie."
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaTitle",
+      "translation": "Umowa licencyjna użytkownika końcowego (EULA)"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaAccept",
+      "translation": "Akceptuję"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaDecline",
+      "translation": "Odrzuć"
+    },
+    {
+      "id": "/GuidedSetup/Service/Title",
+      "translation": "Wybierz usługę śledzenia"
+    },
+    {
+      "id": "/GuidedSetup/Service/Subtitle",
+      "translation": "Wybierz, dokąd Amethyst ma wysyłać dane śledzenia."
+    },
+    {
+      "id": "/GuidedSetup/Service/Selected",
+      "translation": "Wybrano"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogOk",
+      "translation": "OK"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogCancel",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/GuidedSetup/Review/Title",
+      "translation": "Sprawdź konfigurację"
+    },
+    {
+      "id": "/GuidedSetup/Review/Summary",
+      "translation": "Sprawdź swoje wybory przed zakończeniem: Amethyst uruchomi się ponownie, aby je załadować."
+    },
+    {
+      "id": "/GuidedSetup/Review/DeviceLabel",
+      "translation": "Urządzenie śledzące"
+    },
+    {
+      "id": "/GuidedSetup/Review/DevicesLabel",
+      "translation": "Urządzenia śledzące"
+    },
+    {
+      "id": "/GuidedSetup/Review/ServiceLabel",
+      "translation": "Usługa śledzenia"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileLabel",
+      "translation": "Profil"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileHint",
+      "translation": "Zarządzaj profilami w dowolnym momencie na stronie Urządzenia."
+    },
+    {
+      "id": "/GuidedSetup/ProfileLabel",
+      "translation": "Nazwa profilu"
+    },
+    {
+      "id": "/GuidedSetup/ProfileWatermark",
+      "translation": "Wpisz nazwę profilu"
+    },
+    {
+      "id": "/GuidedSetup/ProfileSubtitle",
+      "translation": "Konfigurowanie profilu: {0}"
+    },
+    {
+      "id": "/GuidedSetup/Review/FinishHint",
+      "translation": "Zakończenie zapisze wybrany zestaw urządzeń i usługę. Twoje pozostałe ustawienia, kalibracje i profile pozostaną nietknięte."
+    },
+    {
+      "id": "/SetupWizard/Title",
+      "translation": "Kreator konfiguracji"
+    },
+    {
+      "id": "/SetupWizard/StepLabel",
+      "translation": "Krok {0} z {1}"
+    },
+    {
+      "id": "/SetupWizard/LogTitle",
+      "translation": "Dane wyjściowe"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Back",
+      "translation": "Wstecz"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Next",
+      "translation": "Dalej"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Finish",
+      "translation": "Zakończ"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Close",
+      "translation": "Zamknij"
+    },
+    {
+      "id": "/SetupWizard/FinishedToast",
+      "translation": "Kreator konfiguracji zakończył działanie pomyślnie."
+    },
+    {
+      "id": "/Profiles/Title",
+      "translation": "Profile"
+    },
+    {
+      "id": "/Profiles/Summary/Description",
+      "translation": "Profile zapamiętują włączone urządzenia, trackery, fuzje oraz reguły handoffu. Przełączenie profilu nigdy nie usuwa zapisanych kalibracji."
+    },
+    {
+      "id": "/Profiles/Active",
+      "translation": "Aktywny"
+    },
+    {
+      "id": "/Profiles/Default",
+      "translation": "Domyślny"
+    },
+    {
+      "id": "/Profiles/Summary",
+      "translation": "{0} urządzeń · {1} trackerów · {2} fuzji · {3} reguł handoffu"
+    },
+    {
+      "id": "/Profiles/Switch",
+      "translation": "Przełącz"
+    },
+    {
+      "id": "/Profiles/Delete",
+      "translation": "Usuń"
+    },
+    {
+      "id": "/Profiles/NewNameWatermark",
+      "translation": "Nazwa nowego profilu"
+    },
+    {
+      "id": "/Profiles/Create",
+      "translation": "Utwórz z bieżącej konfiguracji"
+    },
+    {
+      "id": "/Profiles/NameEmpty",
+      "translation": "Najpierw wpisz nazwę nowego profilu."
+    },
+    {
+      "id": "/Profiles/NameDuplicate",
+      "translation": "Profil o tej nazwie już istnieje."
+    },
+    {
+      "id": "/Profiles/NameInvalidChars",
+      "translation": "Nazwa profilu zawiera niedozwolone znaki."
+    },
+    {
+      "id": "/Profiles/ReRunSetup",
+      "translation": "Uruchom ponownie pierwszą konfigurację"
+    },
+    {
+      "id": "/Profiles/ReRunHint",
+      "translation": "Ponownie otwiera kreator konfiguracji bez usuwania Twoich ustawień."
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Title",
+      "translation": "Uruchomić ponownie pierwszą konfigurację?"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Body",
+      "translation": "Amethyst uruchomi się ponownie w trybie kreatora konfiguracji. Twoje ustawienia, kalibracje i profile pozostaną nietknięte."
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Confirm",
+      "translation": "Uruchom ponownie i skonfiguruj"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Cancel",
+      "translation": "Anuluj"
+    },
+    {
+      "id": "/Profiles/SwitchedToast",
+      "translation": "Wybrany profil jest teraz aktywny."
+    },
+    {
+      "id": "/Profiles/NewProfile",
+      "translation": "Nowy profil"
+    },
+    {
+      "id": "/Profiles/DuplicateCurrent",
+      "translation": "Duplikuj bieżącą konfigurację jako nowy profil"
+    },
+    {
+      "id": "/Profiles/NoSelection",
+      "translation": "Wybierz profil po lewej, aby go podejrzeć lub na niego przełączyć."
+    },
+    {
+      "id": "/Profiles/RenameWatermark",
+      "translation": "Nazwa profilu"
+    },
+    {
+      "id": "/Profiles/DevicesLabel",
+      "translation": "Urządzenia"
+    },
+    {
+      "id": "/Profiles/TrackersLabel",
+      "translation": "Trackery"
+    },
+    {
+      "id": "/Profiles/FusionsLabel",
+      "translation": "Fuzje"
+    },
+    {
+      "id": "/Profiles/HandoffRulesLabel",
+      "translation": "Reguły handoffu"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Title",
+      "translation": "Utworzyć nowy profil?"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Body",
+      "translation": "Amethyst otworzy kreator konfiguracji, aby skonfigurować nowy profil. Twoje istniejące profile i kalibracje pozostaną nietknięte."
+    },
+    {
+      "id": "/Diagnostics/Title",
+      "translation": "Diagnostyka"
+    },
+    {
+      "id": "/Diagnostics/Refresh",
+      "translation": "Odśwież teraz"
+    },
+    {
+      "id": "/Diagnostics/NoData",
+      "translation": "Brak klatek - włącz śledzenie, aby zobaczyć diagnostykę trackingu na żywo."
+    },
+    {
+      "id": "/Diagnostics/Age",
+      "translation": "Wiek próbki:"
+    },
+    {
+      "id": "/Diagnostics/Fps",
+      "translation": "Pipeline:"
+    },
+    {
+      "id": "/Diagnostics/Flipped",
+      "translation": "Odwrócone"
+    },
+    {
+      "id": "/Diagnostics/Titles/Devices",
+      "translation": "Urządzenia"
+    },
+    {
+      "id": "/Diagnostics/Titles/Trackers",
+      "translation": "Trackery"
+    },
+    {
+      "id": "/Diagnostics/Titles/Handoffs",
+      "translation": "Nadpisania handoffu"
+    },
+    {
+      "id": "/Diagnostics/Devices/None",
+      "translation": "Żadne urządzenie nie raportuje danych."
+    },
+    {
+      "id": "/Diagnostics/Devices/Preview",
+      "translation": "Podgląd w szkielecie"
+    },
+    {
+      "id": "/Diagnostics/Trackers/None",
+      "translation": "Nie skonfigurowano żadnych trackerów."
+    },
+    {
+      "id": "/Diagnostics/Handoffs/None",
+      "translation": "Brak aktywnych nadpisań handoffu."
+    },
+    {
+      "id": "/Diagnostics/StateTracked",
+      "translation": "Śledzony"
+    },
+    {
+      "id": "/Diagnostics/StateInferred",
+      "translation": "Szacowany"
+    },
+    {
+      "id": "/Diagnostics/StateNotTracked",
+      "translation": "Nieśledzony"
+    },
+    {
+      "id": "/Diagnostics/StateNative",
+      "translation": "Natywny"
+    },
+    {
+      "id": "/Diagnostics/StateActiveHandoff",
+      "translation": "Handoff aktywny"
+    },
+    {
+      "id": "/Diagnostics/StateRecovering",
+      "translation": "Odzyskiwanie"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Plugin",
+      "translation": "Własna procedura urządzenia"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin",
+      "translation": "Uruchom sekwencję kalibracji dostarczoną przez plugin tego urządzenia"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Headers/Plugin",
+      "translation": "Własna kalibracja urządzenia"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Start",
+      "translation": "Naciśnij Start, aby rozpocząć własną procedurę kalibracji urządzenia"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Step",
+      "translation": "Krok {0} z {1}"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Rejected",
+      "translation": "Urządzenie odrzuciło tę próbkę, ponowne przechwytywanie..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Failed",
+      "translation": "Kalibracja nie powiodła się: {0}"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Calibration/Capture",
+      "translation": "Przechwyć"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/StandingHeight",
+      "translation": "Wzrost stojąc"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight",
+      "translation": "Stań prosto przodem do czujnika. Wyśrodkuje to przestrzeń gry i ustawi podłogę na Y = 0 na podstawie Twojego wzrostu."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Osc",
+      "translation": "Stań prosto przodem do czujnika. Twój wzrost wyznaczy poziom podłogi. Następnie wykonaj kalibrację FBT w VRChat."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Stand",
+      "translation": "Stój nieruchomo przodem do czujnika"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/AlreadyConfigured",
+      "translation": "Można skonfigurować tylko jedną instancję tego urządzenia, a jedna już istnieje. Usuń istniejącą instancję, aby dodać nową."
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/NotDiscovered",
+      "translation": "Nie wykryto żadnego urządzenia tego typu. Podłącz je lub włącz, a następnie otwórz to okno ponownie."
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/Dependencies",
+      "translation": "To urządzenie wymaga dodatkowego oprogramowania, które nie jest zainstalowane i nie można go zainstalować w tej konfiguracji. Uruchom ponownie Amethyst z uprawnieniami administratora, aby je zainstalować."
+    },
+    {
+      "id": "/GuidedSetup/DefaultProfileLabel",
+      "translation": "Profil domyślny"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/Link",
+      "translation": "Użyj tego PC jako nadawcy Tracking Relay"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/NeedDevice",
+      "translation": "Dodaj przynajmniej jedno lokalne urządzenie do trackingu przed przełączeniem w tryb nadawcy Tracking Relay."
+    },
+    {
+      "id": "/Relay/Title",
+      "translation": "Tracking Relay"
+    },
+    {
+      "id": "/Relay/Profile/SidebarSubtitle",
+      "translation": "Wysyłaj lokalne urządzenia przez LAN"
+    },
+    {
+      "id": "/Relay/Profile/Description",
+      "translation": "Udostępniaj urządzenia do trackingu podłączone do tego PC innej instancji Amethyst w sieci lokalnej. SteamVR nie jest wymagany na komputerze nadawcy."
+    },
+    {
+      "id": "/Relay/Profile/SetupTitle",
+      "translation": "Jak podłączyć komputer odbiorcy"
+    },
+    {
+      "id": "/Relay/Profile/SetupSteps",
+      "translation": "1. Przełącz ten PC na profil Tracking Relay.\n2. Na głównym PC VR otwórz Urządzenia -> Dodaj urządzenie -> Tracking Relay.\n3. Wybierz ten PC z podpowiedzi IP lub wpisz jego IP:port."
+    },
+    {
+      "id": "/Relay/Sender/Title",
+      "translation": "Tracking Relay (Nadawca)"
+    },
+    {
+      "id": "/Relay/Sender/DisplayName",
+      "translation": "Nazwa hosta w sieci"
+    },
+    {
+      "id": "/Relay/Sender/Port",
+      "translation": "Port (TCP/UDP)"
+    },
+    {
+      "id": "/Relay/Sender/BoundPortFallback",
+      "translation": "Port {0} jest już zajęty. Nasłuchiwanie na porcie {1}."
+    },
+    {
+      "id": "/Relay/Sender/ListeningOn",
+      "translation": "Nasłuchiwanie na 0.0.0.0:{0}"
+    },
+    {
+      "id": "/Relay/Sender/LocalAddresses",
+      "translation": "Lokalne adresy sieciowe"
+    },
+    {
+      "id": "/Relay/Sender/Copy",
+      "translation": "Kopiuj"
+    },
+    {
+      "id": "/Relay/Sender/Copied",
+      "translation": "Skopiowano"
+    },
+    {
+      "id": "/Relay/Sender/Discoverable",
+      "translation": "Widoczny w sieci LAN"
+    },
+    {
+      "id": "/Relay/Sender/ForceTcp",
+      "translation": "Wymuś transport TCP"
+    },
+    {
+      "id": "/Relay/Sender/ClientsTitle",
+      "translation": "Podłączeni odbiorcy"
+    },
+    {
+      "id": "/Relay/Sender/NoClients",
+      "translation": "Oczekiwanie na połączenie odbiorcy..."
+    },
+    {
+      "id": "/Relay/Sender/Kick",
+      "translation": "Rozłącz"
+    },
+    {
+      "id": "/Relay/Sender/SwitchBack",
+      "translation": "Wróć do profilu Domyślnego"
+    },
+    {
+      "id": "/Relay/Sender/ForwardedDevices",
+      "translation": "Przesyłane urządzenia"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointLabel",
+      "translation": "Adres nadawcy (IP lub IP:port)"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointWatermark",
+      "translation": "Na przykład 192.168.1.42 lub 192.168.1.42:41769"
+    },
+    {
+      "id": "/Relay/Receiver/Connect",
+      "translation": "Połącz i dodaj"
+    },
+    {
+      "id": "/Relay/Receiver/AddAnyway",
+      "translation": "Dodaj mimo to"
+    },
+    {
+      "id": "/Relay/Receiver/Connecting",
+      "translation": "Łączenie z nadawcą..."
+    },
+    {
+      "id": "/Relay/Receiver/InvalidAddress",
+      "translation": "Wpisz poprawny adres IP lub nazwę hosta (opcjonalnie z :port)."
+    },
+    {
+      "id": "/Relay/Receiver/ConnectionSettings",
+      "translation": "Połączenie Relay"
+    },
+    {
+      "id": "/Relay/Receiver/ApplyReconnect",
+      "translation": "Zastosuj i połącz ponownie"
+    },
+    {
+      "id": "/Relay/Receiver/RemoveHost",
+      "translation": "Usuń hosta Relay"
+    },
+    {
+      "id": "/Relay/Receiver/StatusConnected",
+      "translation": "Połączono"
+    },
+    {
+      "id": "/Relay/Receiver/StatusDisconnected",
+      "translation": "Rozłączono"
+    },
+    {
+      "id": "/Relay/Receiver/HostDevices",
+      "translation": "Urządzenia na tym hoście"
+    }
+  ]
+}

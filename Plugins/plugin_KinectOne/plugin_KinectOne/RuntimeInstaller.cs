@@ -33,6 +33,20 @@ internal class SetupData : ICoreSetupData
     {
         get => typeof(ITrackingDevice);
     }
+
+    public IDeviceVariantMetadata Variant => new KinectOneSdkVariantMetadata();
+}
+
+internal sealed class KinectOneSdkVariantMetadata : IDeviceVariantMetadata
+{
+    public string DeviceFamilyId => "k2vr.kinectone";
+    public string DeviceFamilyName => "Xbox One Kinect";
+    public string VariantId => "sdk";
+    public string VariantName => "Microsoft Kinect SDK 2.0";
+    public string VariantSummary => "Best choice on Windows. Uses Microsoft's official Kinect v2 runtime for accurate full-body tracking.";
+    public IReadOnlyList<string> VariantTags => ["Windows", "Official SDK"];
+    public int VariantPriority => OperatingSystem.IsWindows() ? 100 : 0;
+    public string ExclusiveHardwareFamily => "usb.kinectone";
 }
 
 internal class RuntimeInstaller : IDependencyInstaller

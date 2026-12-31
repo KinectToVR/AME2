@@ -2,6 +2,7 @@ using System.Numerics;
 using Amethyst.Classes;
 using Amethyst.Contract;
 using Amethyst.Controls;
+using Amethyst.Models;
 using Amethyst.Utils;
 using Amethyst.ViewModels;
 using Avalonia;
@@ -18,15 +19,63 @@ public partial class CalibrationView : UserControl
 {
     private int _captureModeClicksCount;
     private bool _showSkeletonPrevious = true;
+    private bool _isFixedHeightCalibration;
     private static string _calibratingDeviceGuid = "";
     private VlcBitmapPlayer _previewPlayer;
 
     private GeneralViewModel Context => DataContext as GeneralViewModel;
 
+    // Read the calibrating device's cached joint pose: a lock-free snapshot
+    // written by the update loop each frame. Preserves the legacy "or the
+    // first joint, or default" fallback of the old hook/rto pose caches.
+    private static (Vector3 Position, Quaternion Orientation) GetCachedJointPose(
+        string deviceGuid, TrackedJointType role)
+    {
+        var deviceKey = AppPlugins.GetDeviceByKeyOrGuid(deviceGuid)?.DeviceKey ?? deviceGuid;
+        if (!Interfacing.DeviceJointPoses.TryGetValue(deviceKey, out var joints))
+            return default;
+
+        return joints.TryGetValue(role, out var pose)
+            ? pose
+            : joints.Values.FirstOrDefault();
+    }
+
+    // Get (or create) the calibration record of the currently calibrated device
+    private CalibrationRecord GetOrCreateCalibration()
+    {
+        var wrapper = AppPlugins.GetDeviceByKeyOrGuid(_calibratingDeviceGuid);
+        var deviceKey = wrapper?.DeviceKey ?? _calibratingDeviceGuid;
+        var calibration = AppData.Settings.Calibrations.GetValueOrDefault(deviceKey);
+
+        if (calibration is not null)
+        {
+            if (wrapper is not null)
+            {
+                calibration.DeviceFamilyId ??= wrapper.Identity.DeviceFamilyId;
+                calibration.HardwareSerial ??= wrapper.Device.HardwareSerial;
+            }
+            CalibrationInheritanceManager.MarkExplicitlyCalibrated(AppData.Settings, deviceKey);
+            return calibration;
+        }
+
+        calibration = new CalibrationRecord
+        {
+            DeviceFamilyId = wrapper?.Identity.DeviceFamilyId,
+            HardwareSerial = wrapper?.Device.HardwareSerial,
+            LastCalibratedUtc = DateTimeOffset.UtcNow
+        };
+        AppData.Settings.Calibrations[deviceKey] = calibration;
+        return calibration;
+    }
+
     public CalibrationView()
     {
         InitializeComponent();
-        Unloaded += (_, _) => StopAndDisposePreviewVideo();
+        Unloaded += (_, _) =>
+        {
+            StopAndDisposePreviewVideo();
+            StopAndDisposePluginPreviewVideo();
+        };
     }
 
     private void EnsurePreviewPlayer(bool autoPlay)
@@ -68,8 +117,10 @@ public partial class CalibrationView : UserControl
         var selectedContainer = TrackingDeviceTreeView.ContainerFromItem(selectedItem);
         TrackingDeviceTreeView.SelectedItem = null; // Allow re-selecting the same item next time
 
+        var node = selectedItem as TrackingDevice ?? (selectedItem as CalibrationDeviceItem)?.Device;
+
         // Block erred device selects
-        if (selectedItem is not TrackingDevice node || node.StatusError)
+        if (node is null || node.StatusError)
         {
             // Set the correct target
             NoCalibrationTeachingTip.Target = selectedContainer;
@@ -85,10 +136,17 @@ public partial class CalibrationView : UserControl
             return; // Give up
         }
 
-        // If no actual calibration is supported
+        // Offer the device's own routine when its plugin provides one
+        var pluginCalibration = PluginCalibrationOf(node.Guid);
+        var hasHeadOrWaist = node.TrackedJoints.Any(x =>
+            x.Role is TrackedJointType.JointHead or TrackedJointType.JointSpineWaist);
+
+        // If no actual calibration is supported:
+        // Allow calibration when HeadsetPose == null if the device provides
+        // JointHead / JointSpineWaist (1-point fixed-height) or has an ICalibrationProvider.
         if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions == null &&
-            (node.TrackedJoints.All(x => x.Role != TrackedJointType.JointHead) ||
-             AppPlugins.CurrentServiceEndpoint.HeadsetPose == null))
+            !hasHeadOrWaist &&
+            pluginCalibration is null)
         {
             // Set the correct target
             NoCalibrationTeachingTip.Target = selectedContainer;
@@ -107,6 +165,7 @@ public partial class CalibrationView : UserControl
         // Show the calibration choose pane / calibration
         AutoCalibrationPane.IsVisible = false;
         ManualCalibrationPane.IsVisible = false;
+        PluginCalibrationPane.IsVisible = false;
 
         CalibrationModeSelectView.DisplayMode = SplitViewDisplayMode.Inline;
         CalibrationModeSelectView.IsPaneOpen = true;
@@ -122,6 +181,8 @@ public partial class CalibrationView : UserControl
         // Set the calibration device
         _calibratingDeviceGuid = node.Guid;
 
+        PluginCalibrationButton.IsVisible = pluginCalibration is not null;
+
         _showSkeletonPrevious = AppData.Settings.SkeletonPreviewEnabled; // Back up
         Context.IsSkeletonPreviewEnabled = true; // Change to show
 
@@ -129,21 +190,29 @@ public partial class CalibrationView : UserControl
         AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
 
         // Used as head position override -> calibrate
-        var headOverride = AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive &&
-                                                                    ((x.IsOverridden && x.IsPositionOverridden && x.ManagingDeviceGuid == node.Guid) ||
-                                                                     (!x.IsPositionOverridden && AppData.Settings.TrackingDeviceGuid == node.Guid)));
+        var headOverride = AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive &&
+                                                              x.PositionManagingDeviceGuid == node.Guid);
 
-        // If auto-calibration is not supported, proceed straight to manual
-        // Test: supports if the device provides a head joint / otherwise not
-        if (node.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) || headOverride)
+        // If auto-calibration is supported:
+        // - HeadsetPose == null (Null HMD / OSC): 1-point fixed-height supports JointHead or JointSpineWaist
+        // - HeadsetPose != null: standard 3-point requires JointHead or headOverride
+        var supportsAutoCalibration = AppPlugins.CurrentServiceEndpoint.HeadsetPose == null
+            ? hasHeadOrWaist
+            : node.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) || headOverride;
+
+        if (supportsAutoCalibration)
         {
-            // If manual calibration is not supported, proceed straight to automatic
-            if ((AppPlugins.CurrentServiceEndpoint.HeadsetPose != null &&
-                 AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null) ||
-                headOverride) ExecuteAutomaticCalibration();
+            // If manual calibration is not supported, proceed straight to
+            // automatic; with a plugin routine available, let the user choose
+            if (pluginCalibration is null &&
+                (AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null || headOverride))
+                ExecuteAutomaticCalibration();
 
             return; // Else open the selection pane
         }
+
+        // A plugin routine also beats the manual fallback: open the selection pane
+        if (pluginCalibration is not null) return;
 
         // Still here? the test must have failed then
         Logger.Info($"Device ({node.Name}, {node.Guid}) does not provide a {TrackedJointType.JointHead} " +
@@ -191,11 +260,15 @@ public partial class CalibrationView : UserControl
 
         // Disable the start button and change [cancel]'s text
         CalibrationPointsNumberBox.IsEnabled = false;
+        StandingHeightNumberBox.IsEnabled = false;
 
         DiscardAutoCalibrationButton.Content =
             Interfacing.LocalizedJsonString("/GeneralPage/Buttons/Abort");
 
-        if (Context.CalibrationRotationOnly)
+        if (_isFixedHeightCalibration)
+            // 1-point center & fixed-height calibration (Null HMD / VRChat OSC)
+            await _CalibrateFixedHeight();
+        else if (Context.CalibrationRotationOnly)
             // Rotation-only calibration
             await _CalibrateAutomaticRotation();
         else
@@ -252,7 +325,7 @@ public partial class CalibrationView : UserControl
         (Vector3 Position, Quaternion Orientation) headHmdPose = (Vector3.Zero, Quaternion.Identity);
 
         // Reset the origin
-        AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
+        GetOrCreateCalibration().Origin = Vector3.Zero;
 
         // Setup helper variables
         await Task.Delay(1000);
@@ -269,8 +342,8 @@ public partial class CalibrationView : UserControl
 
             while (Context.IsCalibrating)
             {
-                var stability = moveController.Update(Interfacing
-                    .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
+                var stability = moveController.Update(GetCachedJointPose(
+                    _calibratingDeviceGuid, TrackedJointType.JointHead).Position);
 
                 PointCaptureStabilityBorder.BorderThickness = new Thickness(
                     stability.Map(0.0, 0.9, 4.0, 20.0));
@@ -350,7 +423,7 @@ public partial class CalibrationView : UserControl
                 if (stability > 0.95)
                 {
                     // Add the position and break the loop
-                    headHmdPose = (AppData.Settings.TrackersVector.FirstOrDefault(
+                    headHmdPose = (AppData.Settings.Trackers.FirstOrDefault(
                                        x => x.Role is TrackerType.TrackerHead && x.IsActive, null)?.Position ??
                                    Vector3.Zero, Interfacing.Plugins.GetHmdPose.Orientation);
 
@@ -382,7 +455,7 @@ public partial class CalibrationView : UserControl
 
                     // Capture user's position at t_end-1, update the label text
                     case 0:
-                        headHmdPose = (AppData.Settings.TrackersVector.FirstOrDefault(
+                        headHmdPose = (AppData.Settings.Trackers.FirstOrDefault(
                                            x => x.Role is TrackerType.TrackerHead && x.IsActive, null)?.Position ??
                                        Vector3.Zero, Interfacing.Plugins.GetHmdPose.Orientation);
 
@@ -425,16 +498,17 @@ public partial class CalibrationView : UserControl
                         $"Recovered t: {translation}\n" +
                         $"Recovered R: {rotation}");
 
-            AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
-            AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
-            AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
+            var calibration = GetOrCreateCalibration();
+            calibration.Rotation = rotation;
+            calibration.Translation = translation;
+            calibration.Origin = Vector3.Zero;
         }
     }
 
     private async Task _CalibrateAutomatic()
     {
         // Reset the origin
-        AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
+        GetOrCreateCalibration().Origin = Vector3.Zero;
 
         // Setup helper variables
         List<Vector3> hmdPositions = [], headPositions = [];
@@ -452,12 +526,12 @@ public partial class CalibrationView : UserControl
             {
                 // Stability capture mode - wait until moved at least 0.5m
                 var signaledStabilityOnce = false;
-                var moveController = new JointStabilityDetector { Target = Interfacing.DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position };
+                var moveController = new JointStabilityDetector { Target = GetCachedJointPose(_calibratingDeviceGuid, TrackedJointType.JointHead).Position };
 
                 while (Context.IsCalibrating)
                 {
-                    var stability = moveController.Update(Interfacing
-                        .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
+                    var stability = moveController.Update(GetCachedJointPose(
+                        _calibratingDeviceGuid, TrackedJointType.JointHead).Position);
 
                     PointCaptureStabilityBorder.BorderThickness = new Thickness(
                         stability.Map(0.0, 0.9, 4.0, 20.0));
@@ -515,8 +589,8 @@ public partial class CalibrationView : UserControl
 
                 while (Context.IsCalibrating)
                 {
-                    var stability = moveController.Update(Interfacing
-                        .DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
+                    var stability = moveController.Update(GetCachedJointPose(
+                        _calibratingDeviceGuid, TrackedJointType.JointHead).Position);
 
                     PointCaptureStabilityBorder.BorderThickness = new Thickness(
                         stability.Map(0.0, 0.9, 4.0, 20.0));
@@ -538,7 +612,7 @@ public partial class CalibrationView : UserControl
                     {
                         // Add the position and break the loop
                         hmdPositions.Add(Interfacing.Plugins.GetHmdPose.Position);
-                        headPositions.Add(Interfacing.DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
+                        headPositions.Add(GetCachedJointPose(_calibratingDeviceGuid, TrackedJointType.JointHead).Position);
 
                         CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
                             "/GeneralPage/Calibration/Captions/Captured");
@@ -569,7 +643,7 @@ public partial class CalibrationView : UserControl
                         // Capture user's position at t_end-1, update the label text
                         case 0:
                             hmdPositions.Add(Interfacing.Plugins.GetHmdPose.Position);
-                            headPositions.Add(Interfacing.DeviceHookJointPosition.ValueOr(_calibratingDeviceGuid).Position);
+                            headPositions.Add(GetCachedJointPose(_calibratingDeviceGuid, TrackedJointType.JointHead).Position);
 
                             CalibrationInstructionsLabel.Text = Interfacing.LocalizedJsonString(
                                 "/GeneralPage/Calibration/Captions/Captured");
@@ -610,9 +684,172 @@ public partial class CalibrationView : UserControl
                         $"Recovered t: {translation}\n" +
                         $"Recovered R: {rotation}");
 
-            AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotation;
-            AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = translation;
-            AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] = Vector3.Zero;
+            var calibration = GetOrCreateCalibration();
+            calibration.Rotation = rotation;
+            calibration.Translation = translation;
+            calibration.Origin = Vector3.Zero;
+        }
+    }
+
+    /// <summary>
+    ///     Computes a 1-point center &amp; fixed-height calibration transform
+    ///     aligning the user's horizontal forward direction to -Z (OpenVR/VRChat
+    ///     forward), centering XZ on the user's standing position, and placing
+    ///     <paramref name="sensorHeadPos" /> at Y = <paramref name="standingHeightMeters" />
+    ///     (putting the floor at Y = 0).
+    /// </summary>
+    internal static (Vector3 Origin, Quaternion Rotation) ComputeFixedHeightCalibration(
+        Vector3 sensorHeadPos,
+        Vector3? leftShoulderPos,
+        Vector3? rightShoulderPos,
+        float standingHeightMeters)
+    {
+        if (!float.IsFinite(standingHeightMeters) || standingHeightMeters <= 0f)
+            standingHeightMeters = 1.70f;
+
+        var rotation = Quaternion.Identity;
+        if (leftShoulderPos.HasValue && rightShoulderPos.HasValue)
+        {
+            var shoulderRight = rightShoulderPos.Value - leftShoulderPos.Value;
+            shoulderRight.Y = 0f;
+            if (shoulderRight.LengthSquared() > 1e-6f)
+            {
+                // Right-handed Y-up: up (+Y) x right = forward; target forward = -Z
+                var forward = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, shoulderRight));
+                var yaw = MathF.Atan2(forward.X, -forward.Z);
+                rotation = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw));
+            }
+        }
+
+        var rotatedHead = Vector3.Transform(sensorHeadPos, rotation);
+        var origin = new Vector3(-rotatedHead.X, standingHeightMeters - rotatedHead.Y, -rotatedHead.Z);
+        return (origin, rotation);
+    }
+
+    private async Task _CalibrateFixedHeight()
+    {
+        // Reset the origin pivot
+        GetOrCreateCalibration().Origin = Vector3.Zero;
+
+        var device = AppPlugins.GetDeviceByKeyOrGuid(_calibratingDeviceGuid);
+        var hasHead = device?.TrackedJoints.Any(j => j.Role == TrackedJointType.JointHead) ?? true;
+        var hasShoulders = device is not null &&
+                           device.TrackedJoints.Any(j => j.Role == TrackedJointType.JointShoulderLeft) &&
+                           device.TrackedJoints.Any(j => j.Role == TrackedJointType.JointShoulderRight);
+        var anchorJointRole = hasHead ? TrackedJointType.JointHead : TrackedJointType.JointSpineWaist;
+
+        await Task.Delay(1000);
+        if (!Context.IsCalibrating) return;
+
+        CalibrationInstructionsLabel.Text =
+            Interfacing.LocalizedJsonString("/GeneralPage/Calibration/Captions/FixedHeight/Stand");
+
+        Vector3 capturedPos = Vector3.Zero;
+        Vector3? capturedLeftShoulder = null;
+        Vector3? capturedRightShoulder = null;
+
+        void CaptureStandingPose()
+        {
+            capturedPos = GetCachedJointPose(_calibratingDeviceGuid, anchorJointRole).Position;
+            if (hasShoulders)
+            {
+                capturedLeftShoulder = GetCachedJointPose(_calibratingDeviceGuid, TrackedJointType.JointShoulderLeft).Position;
+                capturedRightShoulder = GetCachedJointPose(_calibratingDeviceGuid, TrackedJointType.JointShoulderRight).Position;
+            }
+        }
+
+        if (AppData.Settings.PoseCaptureAutomatic)
+        {
+            var signaledStabilityOnce = false;
+            var moveController = new JointStabilityDetector();
+
+            while (Context.IsCalibrating)
+            {
+                var stability = moveController.Update(
+                    GetCachedJointPose(_calibratingDeviceGuid, anchorJointRole).Position);
+
+                PointCaptureStabilityBorder.BorderThickness = new Thickness(
+                    stability.Map(0.0, 0.9, 4.0, 20.0));
+                PointCaptureStabilityBorder.BorderBrush = Shared.Main.NeutralBrush
+                    .Blend(Shared.Main.AttentionBrush, stability);
+
+                switch (stability)
+                {
+                    case > 0.9 when !signaledStabilityOnce:
+                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
+                        signaledStabilityOnce = true;
+                        break;
+                    case < 0.3 when signaledStabilityOnce:
+                        signaledStabilityOnce = false;
+                        break;
+                }
+
+                if (stability > 0.95)
+                {
+                    CaptureStandingPose();
+                    CalibrationInstructionsLabel.Text =
+                        Interfacing.LocalizedJsonString("/GeneralPage/Calibration/Captions/Captured");
+                    break;
+                }
+
+                await Task.Delay(100);
+            }
+        }
+        else
+        {
+            for (var i = 3; i >= 0; i--)
+            {
+                if (!Context.IsCalibrating) break;
+
+                CalibrationCountdownLabel.Text = i.ToString();
+
+                switch (i)
+                {
+                    case > 0:
+                        AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationTick);
+                        break;
+                    case 0:
+                        CaptureStandingPose();
+                        CalibrationInstructionsLabel.Text =
+                            Interfacing.LocalizedJsonString("/GeneralPage/Calibration/Captions/Captured");
+                        break;
+                }
+
+                await Task.Delay(1000);
+                if (!Context.IsCalibrating) break;
+            }
+        }
+
+        if (Context.IsCalibrating)
+        {
+            AppSounds.PlayAppSound(AppSounds.AppSoundType.CalibrationPointCaptured);
+            await Task.Delay(1000);
+        }
+
+        PointCaptureStabilityBorder.BorderThickness = new Thickness(Context.IsCalibrating ? 20 : 4);
+        PointCaptureStabilityBorder.BorderBrush = Context.IsCalibrating
+            ? Shared.Main.AttentionBrush
+            : Shared.Main.CriticalBrush;
+
+        if (Context.IsCalibrating)
+        {
+            var standingHeightMeters = (float)(StandingHeightNumberBox.Value ?? 1.70m);
+            var targetHeight = hasHead ? standingHeightMeters : standingHeightMeters * 0.53f;
+
+            var (translation, rotation) = ComputeFixedHeightCalibration(
+                capturedPos, capturedLeftShoulder, capturedRightShoulder, targetHeight);
+
+            Logger.Info("1-point fixed-height calibration concluded!\n" +
+                        $"Anchor joint: {anchorJointRole} at {capturedPos}\n" +
+                        $"Standing height: {standingHeightMeters:F2} m (target joint height: {targetHeight:F2} m)\n" +
+                        $"Recovered t: {translation}\n" +
+                        $"Recovered R: {rotation}");
+
+            var calibration = GetOrCreateCalibration();
+            calibration.Rotation = rotation;
+            calibration.Translation = translation;
+            calibration.Origin = Vector3.Zero;
+            calibration.LastCalibratedUtc = DateTimeOffset.UtcNow;
         }
     }
 
@@ -666,11 +903,13 @@ public partial class CalibrationView : UserControl
 
     private async void CalibrationButton_Click(object sender, RoutedEventArgs e)
     {
-        // If no overrides
-        if (AppData.Settings.OverrideDevicesGuidMap.Count < 1)
+        var activeDevices = AppPlugins.ActiveDevices();
+
+        // With a single active device: calibrate it directly
+        if (activeDevices.Count < 2)
         {
             // Get our current device
-            var trackingDevice = AppPlugins.BaseTrackingDevice;
+            var trackingDevice = activeDevices.FirstOrDefault() ?? AppPlugins.PrimaryDevice;
 
             // If the status isn't OK, cry about it
             if (trackingDevice.StatusError)
@@ -690,6 +929,7 @@ public partial class CalibrationView : UserControl
             // Show the calibration choose pane / calibration
             AutoCalibrationPane.IsVisible = false;
             ManualCalibrationPane.IsVisible = false;
+            PluginCalibrationPane.IsVisible = false;
 
             CalibrationDeviceSelectView.DisplayMode = SplitViewDisplayMode.Overlay;
             CalibrationDeviceSelectView.IsPaneOpen = false;
@@ -706,7 +946,11 @@ public partial class CalibrationView : UserControl
             Interfacing.CurrentAppState = "calibration";
 
             // Set the calibration device
-            _calibratingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
+            _calibratingDeviceGuid = trackingDevice.Guid;
+
+            // Offer the device's own routine when its plugin provides one
+            var pluginCalibration = PluginCalibrationOf(_calibratingDeviceGuid);
+            PluginCalibrationButton.IsVisible = pluginCalibration is not null;
 
             _showSkeletonPrevious = AppData.Settings.SkeletonPreviewEnabled; // Back up
             Context.IsSkeletonPreviewEnabled = true; // Change to show
@@ -714,20 +958,31 @@ public partial class CalibrationView : UserControl
             // Play a sound
             AppSounds.PlayAppSound(AppSounds.AppSoundType.Show);
 
-            // If auto-calibration is not supported, proceed straight to manual
-            // Test: supports if the device provides a head joint / otherwise not
-            if (trackingDevice.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) &&
-                AppPlugins.CurrentServiceEndpoint.HeadsetPose != null)
+            // If auto-calibration is supported:
+            // - HeadsetPose == null (Null HMD / OSC): 1-point fixed-height supports JointHead or JointSpineWaist
+            // - HeadsetPose != null: standard 3-point requires JointHead
+            var hasHeadOrWaist = trackingDevice.TrackedJoints.Any(
+                x => x.Role is TrackedJointType.JointHead or TrackedJointType.JointSpineWaist);
+            var supportsAutoCalibration = AppPlugins.CurrentServiceEndpoint.HeadsetPose == null
+                ? hasHeadOrWaist
+                : trackingDevice.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead);
+
+            if (supportsAutoCalibration)
             {
-                // If manual calibration is not supported, proceed straight to automatic
-                if (AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null ||
-                    AppData.Settings.TrackersVector.Any( // The device is managing JointHead -> calibrate
-                        x => x.Role is TrackerType.TrackerHead && x.IsActive && !x.IsOverridden &&
-                             x.ManagingDeviceGuid == _calibratingDeviceGuid))
+                // If manual calibration is not supported, proceed straight to
+                // automatic; with a plugin routine available, let the user choose
+                if (pluginCalibration is null &&
+                    (AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null ||
+                     AppData.Settings.Trackers.Any( // The device is managing JointHead -> calibrate
+                         x => x.Role is TrackerType.TrackerHead && x.IsActive &&
+                              x.PositionManagingDeviceGuid == _calibratingDeviceGuid)))
                     ExecuteAutomaticCalibration();
 
                 return; // Else open the selection pane
             }
+
+            // A plugin routine also beats the manual fallback: open the selection pane
+            if (pluginCalibration is not null) return;
 
             // Still here? the test must have failed then
             Logger.Info($"Device ({trackingDevice.Name}, {trackingDevice.Guid}) " +
@@ -742,12 +997,11 @@ public partial class CalibrationView : UserControl
             // Show the device selector pane
             AutoCalibrationPane.IsVisible = false;
             ManualCalibrationPane.IsVisible = false;
+            PluginCalibrationPane.IsVisible = false;
 
 
-            // If all used devices are erred: cry about it
-            if (AppPlugins.TrackingDevicesList.Values
-                .Where(plugin => plugin.IsBase || plugin.IsOverride)
-                .All(device => device.StatusError))
+            // If all active devices are erred: cry about it
+            if (activeDevices.All(device => device.StatusError))
             {
                 // Reset target and open the tip
                 NoCalibrationTeachingTip.Target = null;
@@ -788,20 +1042,44 @@ public partial class CalibrationView : UserControl
 
     private void ExecuteAutomaticCalibration()
     {
+        _isFixedHeightCalibration = AppPlugins.CurrentServiceEndpoint.HeadsetPose is null;
+
         Context.CalibrationRotationOnly = // Set up automatic calibration mode
+            !_isFixedHeightCalibration &&
             AppPlugins.CurrentServiceEndpoint.HeadsetPose is not null &&
             AppPlugins.CurrentServiceEndpoint.HeadsetPose.Value.Position == Vector3.Zero &&
             AppPlugins.CurrentServiceEndpoint.HeadsetPose.Value.Orientation != Quaternion.Zero &&
-            AppData.Settings.TrackersVector.Any(x =>
+            AppData.Settings.Trackers.Any(x =>
                 x.Role is TrackerType.TrackerHead && x.IsActive &&
-                ((x.IsOverridden && x.IsPositionOverridden && x.ManagingDeviceGuid == _calibratingDeviceGuid) ||
-                 (!x.IsPositionOverridden && AppData.Settings.TrackingDeviceGuid == _calibratingDeviceGuid)));
+                x.PositionManagingDeviceGuid == _calibratingDeviceGuid);
+
+        // Configure 1-point fixed-height vs multi-point controls
+        CalibrationPointsRow.IsVisible = !_isFixedHeightCalibration && !Context.CalibrationRotationOnly;
+        CalibrationPointsCaptionRow.IsVisible = !_isFixedHeightCalibration && !Context.CalibrationRotationOnly;
+        FixedHeightRow.IsVisible = _isFixedHeightCalibration;
+        FixedHeightCaptionRow.IsVisible = _isFixedHeightCalibration;
+
+        if (_isFixedHeightCalibration)
+        {
+            StandingHeightNumberBox.IsEnabled = true;
+            var isOsc = string.Equals(
+                            AppPlugins.CurrentServiceEndpoint?.TrackingSystemName,
+                            "OSC", StringComparison.OrdinalIgnoreCase) ||
+                        (AppPlugins.CurrentServiceEndpoint?.Name?.Contains(
+                            "OSC", StringComparison.OrdinalIgnoreCase) ?? false);
+            FixedHeightCaptionLabel.Text = Interfacing.LocalizedJsonString(
+                isOsc
+                    ? "/GeneralPage/Calibration/Captions/FixedHeight/Osc"
+                    : "/GeneralPage/Calibration/Captions/FixedHeight");
+        }
 
         // Set up the calibration image : reset and stop
-        EnsurePreviewPlayer(autoPlay: false);
+        // Start the preview video immediately when entering Automatic Calibration
+        EnsurePreviewPlayer(autoPlay: true);
 
         AutoCalibrationPane.IsVisible = true;
         ManualCalibrationPane.IsVisible = false;
+        PluginCalibrationPane.IsVisible = false;
 
         CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Inline;
         CalibrationRunningView.IsPaneOpen = true;
@@ -865,6 +1143,7 @@ public partial class CalibrationView : UserControl
         // Set up panels
         AutoCalibrationPane.IsVisible = false;
         ManualCalibrationPane.IsVisible = true;
+        PluginCalibrationPane.IsVisible = false;
 
         CalibrationRunningView.DisplayMode = SplitViewDisplayMode.Inline;
         CalibrationRunningView.IsPaneOpen = true;
@@ -887,8 +1166,9 @@ public partial class CalibrationView : UserControl
             anglesVector3.Y, anglesVector3.X, anglesVector3.Z);
 
         // Copy the empty matrices to settings
-        AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotationQuaternion;
-        AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] = Vector3.Zero;
+        var calibration = GetOrCreateCalibration();
+        calibration.Rotation = rotationQuaternion;
+        calibration.Translation = Vector3.Zero;
 
         bool calibrationConfirm = false, calibrationModeSwap = false;
 
@@ -916,7 +1196,7 @@ public partial class CalibrationView : UserControl
             while (!calibrationModeSwap && !calibrationConfirm)
             {
                 // Apply to the global base
-                AppData.Settings.DeviceCalibrationTranslationVectors[_calibratingDeviceGuid] +=
+                GetOrCreateCalibration().Translation +=
                     AppPlugins.CurrentServiceEndpoint.ControllerInputActions?.MovePositionValues ?? Vector3.Zero;
 
                 await Task.Delay(7);
@@ -931,8 +1211,8 @@ public partial class CalibrationView : UserControl
 
             // Set up the calibration origin
             if (calibrationFirstTime)
-                AppData.Settings.DeviceCalibrationOrigins[_calibratingDeviceGuid] =
-                    Interfacing.DeviceRelativeTransformOrigin.ValueOr(_calibratingDeviceGuid).Position;
+                GetOrCreateCalibration().Origin =
+                    GetCachedJointPose(_calibratingDeviceGuid, TrackedJointType.JointSpineWaist).Position;
 
             // Cache the calibration first_time
             calibrationFirstTime = false;
@@ -954,7 +1234,7 @@ public partial class CalibrationView : UserControl
                     anglesVector3.Y, anglesVector3.X, anglesVector3.Z);
 
                 // Copy the empty matrices to settings
-                AppData.Settings.DeviceCalibrationRotationMatrices[_calibratingDeviceGuid] = rotationQuaternion;
+                GetOrCreateCalibration().Rotation = rotationQuaternion;
 
                 await Task.Delay(7);
 

@@ -25,6 +25,19 @@ internal class SetupData : ICoreSetupData
 
     public string GroupName => string.Empty;
     public Type PluginType => typeof(ITrackingDevice);
+    public IDeviceVariantMetadata Variant => new PsMoveVariantMetadata();
+}
+
+internal sealed class PsMoveVariantMetadata : IDeviceVariantMetadata
+{
+    public string DeviceFamilyId => "k2vr.psmoveservice";
+    public string DeviceFamilyName => "PSMove Service";
+    public string VariantId => "psmoveserviceex";
+    public string VariantName => "PSMoveServiceEx";
+    public string VariantSummary => "Use PlayStation Move controllers and PS Eye cameras for full-body or controller tracking via PSMoveServiceEx (Windows).";
+    public IReadOnlyList<string> VariantTags => ["Windows", "6DoF Controllers"];
+    public int VariantPriority => 100;
+    public string ExclusiveHardwareFamily => null;
 }
 
 internal class CoreInstaller : IDependencyInstaller

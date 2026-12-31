@@ -72,6 +72,10 @@
     {
       "id": "/Plugins/OWO/Settings/Buttons/Calibration/Down",
       "translation": "Calibrer vers le bas"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/ApplyPort",
+      "translation": "Appliquer et réassocier"
     }
   ]
 }

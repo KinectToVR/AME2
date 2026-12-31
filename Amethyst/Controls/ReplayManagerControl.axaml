@@ -6,22 +6,27 @@
       xmlns:controls="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
       xmlns:avalonia="clr-namespace:FluentIcons.Avalonia;assembly=FluentIcons.Avalonia"
       VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
-      MaxWidth="790" MinWidth="790" MaxHeight="475" MinHeight="475"
+      Width="940" MaxWidth="960" Height="600" MaxHeight="620"
       Loaded="ReplayManagerControl_OnLoaded"
-      x:Name="Root" Margin="20">
+      x:Name="Root">
 
     <!--Inner grid-->
-    <Grid VerticalAlignment="Stretch" MaxWidth="790" MinWidth="790"
-          MaxHeight="475" MinHeight="475"
-          ColumnDefinitions="170,40,*" x:Name="OuterGrid">
+    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+          ColumnDefinitions="225,*" x:Name="OuterGrid">
 
-        <!--The selector part-->
-        <Border Grid.Column="0" Margin="-20" Classes="cardSingle">
+        <!--The selector part (gray macOS sidebar + full-height vertical separator)-->
+        <Border Grid.Column="0" Padding="0"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderThickness="0,0,1,0"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
             <Grid RowDefinitions="*,Auto">
                 <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                              VerticalScrollBarVisibility="Visible" Grid.Row="0"
-                              Padding="20,0, 13, 0" Margin="-20,0, -15, 0">
-                    <ListBox x:Name="RecordingsListView"
+                              VerticalScrollBarVisibility="Auto" Grid.Row="0"
+                              AllowAutoHide="True"
+                              Padding="10,0,10,0" Margin="0">
+                    <ListBox x:Name="RecordingsListView" Classes="vr"
+                             Margin="0,14,0,0"
+                             Background="Transparent" BorderThickness="0"
                              SelectionChanged="RecordingsListView_OnSelectionChanged"
                              IsEnabled="{Binding #Root.AllowInteractions}"
                              ItemsSource="{Binding #Root.Recordings}">
@@ -33,25 +38,29 @@
                     </ListBox>
                 </ScrollViewer>
 
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                    <Button Content="{utils:Translate '/Recordings/Picker/Options/New'}"
-                            Click="NewRecordingItem_OnClick" BorderThickness="0"
-                            Background="Transparent"
-                            IsEnabled="{Binding #Root.AllowInteractions}" />
-                    <Button Grid.Column="1" Click="ImportRecordingItem_OnClick" Height="36"
-                            IsEnabled="{Binding #Root.AllowInteractions}"
-                            BorderThickness="0" Background="Transparent">
-                        <Viewbox MaxHeight="16" MaxWidth="16">
-                            <avalonia:SymbolIcon Symbol="ArrowDownload" />
-                        </Viewbox>
-                    </Button>
-                </Grid>
+                <StackPanel Grid.Row="1" Orientation="Vertical" Spacing="4" Margin="10,8,10,12">
+                    <Separator Margin="2,2,2,4" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Button Classes="vr" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                Content="{utils:Translate '/Recordings/Picker/Options/New'}"
+                                Click="NewRecordingItem_OnClick" BorderThickness="0"
+                                Background="Transparent"
+                                IsEnabled="{Binding #Root.AllowInteractions}" />
+                        <Button Grid.Column="1" Classes="vrIcon" Click="ImportRecordingItem_OnClick"
+                                IsEnabled="{Binding #Root.AllowInteractions}"
+                                BorderThickness="0" Background="Transparent">
+                            <Viewbox MaxHeight="16" MaxWidth="16">
+                                <avalonia:SymbolIcon Symbol="ArrowDownload" />
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+                </StackPanel>
             </Grid>
         </Border>
 
         <!--The preview part-->
-        <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*"
-              Margin="-8,0,0,-2" x:Name="PreviewGrid">
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*"
+              Margin="22,18,22,18" x:Name="PreviewGrid">
             <TextBlock FontWeight="SemiBold" Text="{Binding #Root.SelectedRecordingName}"
                        IsVisible="{Binding #Root.IsAddingNewRecordingInverse}"
                        VerticalAlignment="Top" HorizontalAlignment="Left" MaxWidth="370"
@@ -71,7 +80,8 @@
                          HorizontalAlignment="Right" VerticalAlignment="Top"
                          Grid.Row="0" Margin="0,-2,0,0">
                 <SplitButton.Flyout>
-                    <Flyout Placement="Bottom">
+                    <Flyout Placement="Bottom"
+                            FlyoutPresenterTheme="{StaticResource AmethystFlyoutPresenterTheme}">
                         <StackPanel Orientation="Vertical" Spacing="8">
                             <Button Click="ExportRecording_OnClick" IsEnabled="{Binding #Root.RecordingValid}"
                                     HorizontalAlignment="Stretch"

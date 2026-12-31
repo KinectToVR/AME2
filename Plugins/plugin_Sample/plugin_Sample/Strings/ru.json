@@ -1,0 +1,297 @@
+{
+    "language": "ru",
+    "messages": [
+        {
+            "id": "DeviceName",
+            "translation": "Демо-устройство"
+        },
+        {
+            "id": "DeviceStatusStopped",
+            "translation": "S_STOPPED\nОСТАНОВЛЕНО\nИнициализируйте устройство, чтобы запустить симуляцию скелета."
+        },
+        {
+            "id": "DeviceStatusLost",
+            "translation": "E_TRACKING_LOST\nОТСЛЕЖИВАНИЕ ПОТЕРЯНО\nСимуляция отслеживания установлена в режим «Не отслеживается»."
+        },
+        {
+            "id": "DeviceStatusReady",
+            "translation": "S_OK\nОТСЛЕЖИВАНИЕ\nДоступно 25 детерминированных суставов; оборудование не требуется."
+        },
+        {
+            "id": "DeviceSettingsTitle",
+            "translation": "Симулируемое устройство полного тела"
+        },
+        {
+            "id": "DeviceSettingsDescription",
+            "translation": "Генерирует все 25 неручных суставов с детерминированным движением, ориентациями, достоверностью, физикой и монотонными метками времени. Отражение применяется Amethyst с использованием калибровочного преобразования этого устройства."
+        },
+        {
+            "id": "MotionMode",
+            "translation": "Режим движения"
+        },
+        {
+            "id": "MotionGuidedRoute",
+            "translation": "Управляемый маршрут калибровки"
+        },
+        {
+            "id": "MotionIdle",
+            "translation": "Покачивание на месте и дыхание"
+        },
+        {
+            "id": "MotionWalk",
+            "translation": "Ходьба на месте"
+        },
+        {
+            "id": "MotionStationary",
+            "translation": "Неподвижно"
+        },
+        {
+            "id": "GuidedRouteDescription",
+            "translation": "Управляемый маршрут делает паузу на трёх неколлинеарных точках, а затем перемещается между ними. Используйте его для автоматической калибровки; переключитесь на «Неподвижно» для тестов с фиксированной позой."
+        },
+        {
+            "id": "MotionSpeed",
+            "translation": "Скорость движения"
+        },
+        {
+            "id": "TrackingMode",
+            "translation": "Симуляция состояния отслеживания"
+        },
+        {
+            "id": "TrackingTracked",
+            "translation": "Полностью отслеживается"
+        },
+        {
+            "id": "TrackingOcclusions",
+            "translation": "Периодические перекрытия рук и ног"
+        },
+        {
+            "id": "TrackingNotTracked",
+            "translation": "Отслеживание потеряно"
+        },
+        {
+            "id": "CalibrationCaptureStatus",
+            "translation": "Зафиксируйте стабильную позу головы и гарнитуры"
+        },
+        {
+            "id": "CalibrationStationLeft",
+            "translation": "Первая точка: стойте неподвижно, затем выполните захват. Используйте три неколлинеарные позиции."
+        },
+        {
+            "id": "CalibrationStationForward",
+            "translation": "Вторая точка: стойте неподвижно, затем выполните захват. Используйте три неколлинеарные позиции."
+        },
+        {
+            "id": "CalibrationStationRight",
+            "translation": "Третья точка: стойте неподвижно, затем выполните захват. Используйте три неколлинеарные позиции."
+        },
+        {
+            "id": "CalibrationNeedSamples",
+            "translation": "Требуются три корректные выборки головы/HMD."
+        },
+        {
+            "id": "CalibrationCollinear",
+            "translation": "Три точки не должны лежать на одной прямой."
+        },
+        {
+            "id": "CalibrationInvalid",
+            "translation": "Восстановленное преобразование недопустимо."
+        },
+        {
+            "id": "CalibrationMismatch",
+            "translation": "Выборки не описывают одно стабильное жёсткое преобразование. Держите обе симуляции синхронизированными и попробуйте снова."
+        },
+        {
+            "id": "ServiceStatusReady",
+            "translation": "S_OK\nПОДКЛЮЧЕНО\nХранилище HMD, контроллеров и трекеров в памяти готово."
+        },
+        {
+            "id": "ServiceStatusStopped",
+            "translation": "S_STOPPED\nОСТАНОВЛЕНО\nИнициализируйте локальную конечную точку для приёма данных трекеров."
+        },
+        {
+            "id": "FreezeActionTitle",
+            "translation": "Переключить заморозку из Демо-службы"
+        },
+        {
+            "id": "FreezeActionContent",
+            "translation": "Нажмите симулируемую левую кнопку Y."
+        },
+        {
+            "id": "FlipActionTitle",
+            "translation": "Переключить отражение из Демо-службы"
+        },
+        {
+            "id": "FlipActionContent",
+            "translation": "Нажмите симулируемую правую кнопку B."
+        },
+        {
+            "id": "ActionLeftX",
+            "translation": "Левая X: режим калибровки"
+        },
+        {
+            "id": "ActionLeftXDescription",
+            "translation": "Переключение между настройкой позиции и вращения."
+        },
+        {
+            "id": "ActionLeftY",
+            "translation": "Левая Y: заморозка"
+        },
+        {
+            "id": "ActionLeftYDescription",
+            "translation": "Переключить заморозку отслеживания."
+        },
+        {
+            "id": "ActionRightA",
+            "translation": "Правая A: подтвердить калибровку"
+        },
+        {
+            "id": "ActionRightADescription",
+            "translation": "Подтвердить и сохранить ручную калибровку."
+        },
+        {
+            "id": "ActionRightB",
+            "translation": "Правая B: отражение"
+        },
+        {
+            "id": "ActionRightBDescription",
+            "translation": "Переключить отражение скелета."
+        },
+        {
+            "id": "ServiceSettingsTitle",
+            "translation": "VR-конечная точка в памяти"
+        },
+        {
+            "id": "ServiceSettingsDescription",
+            "translation": "Хранит трекеры Amethyst локально и предоставляет HMD, а также левый и правый контроллеры. Сокеты, VR-рантаймы и оборудование не используются."
+        },
+        {
+            "id": "HeadsetEnabled",
+            "translation": "Симулировать гарнитуру"
+        },
+        {
+            "id": "ControllersEnabled",
+            "translation": "Симулировать контроллеры"
+        },
+        {
+            "id": "SynchronizeReference",
+            "translation": "Следовать за движением устройства и маршрутом калибровки"
+        },
+        {
+            "id": "AnimateControllers",
+            "translation": "Анимировать позы контроллеров"
+        },
+        {
+            "id": "HeadsetYaw",
+            "translation": "Рыскание гарнитуры (градусы)"
+        },
+        {
+            "id": "ControllerInputTitle",
+            "translation": "Ввод виртуального контроллера"
+        },
+        {
+            "id": "ControllerInputDescription",
+            "translation": "Используйте эти элементы управления для проверки привязок и калибровки: левая X меняет режим, левая Y замораживает, правая A подтверждает, правая B отражает. Триггеры и кнопки захвата остаются доступными для пользовательских привязок."
+        },
+        {
+            "id": "CalibrationModeButton",
+            "translation": "Левая X: переключить режим калибровки"
+        },
+        {
+            "id": "ConfirmCalibrationButton",
+            "translation": "Правая A: подтвердить калибровку"
+        },
+        {
+            "id": "FreezeButton",
+            "translation": "Левая Y: переключить заморозку"
+        },
+        {
+            "id": "FlipButton",
+            "translation": "Правая B: переключить отражение"
+        },
+        {
+            "id": "LeftTrigger",
+            "translation": "Левый триггер"
+        },
+        {
+            "id": "RightTrigger",
+            "translation": "Правый триггер"
+        },
+        {
+            "id": "LeftGrip",
+            "translation": "Левый захват"
+        },
+        {
+            "id": "RightGrip",
+            "translation": "Правый захват"
+        },
+        {
+            "id": "FineAdjustment",
+            "translation": "Точная настройка ручной калибровки"
+        },
+        {
+            "id": "LeftStickX",
+            "translation": "Левый стик X"
+        },
+        {
+            "id": "LeftStickY",
+            "translation": "Левый стик Y"
+        },
+        {
+            "id": "RightStickY",
+            "translation": "Правый стик Y"
+        },
+        {
+            "id": "CenterSticks",
+            "translation": "Центрировать оба джойстика"
+        },
+        {
+            "id": "RestartEndpoint",
+            "translation": "Перезапустить локальную конечную точку и очистить сохранённые трекеры"
+        },
+        {
+            "id": "SetupDeviceTitle",
+            "translation": "Демо-устройство (Симулятор)"
+        },
+        {
+            "id": "SetupDeviceBody",
+            "translation": "Выберите этот вариант, чтобы протестировать Amethyst без подключения реального оборудования отслеживания. Включает симуляцию предварительного просмотра установки Kinect SDK."
+        },
+        {
+            "id": "SetupDeviceJoints",
+            "translation": "Симулирует скелет всего тела с анимированной ходьбой, покоем и маршрутами калибровки."
+        },
+        {
+            "id": "SetupDeviceMotion",
+            "translation": "Позволяет добавить несколько симулируемых устройств для тестирования смешивания, объединения и профилей."
+        },
+        {
+            "id": "SetupDeviceFlip",
+            "translation": "Показывает лицензию и ход установки Kinect SDK без изменения вашей системы."
+        },
+        {
+            "id": "SetupServiceTitle",
+            "translation": "Демо-служба (Симулятор)"
+        },
+        {
+            "id": "SetupServiceBody",
+            "translation": "Выберите этот вариант, чтобы протестировать трекеры, калибровку и горячие клавиши без запуска SteamVR или VRChat. Включает симуляцию предварительного просмотра регистрации драйвера SteamVR."
+        },
+        {
+            "id": "SetupServiceReferences",
+            "translation": "Предоставляет виртуальную гарнитуру и левый/правый контроллеры для тестирования калибровки и передачи управления."
+        },
+        {
+            "id": "SetupServiceStorage",
+            "translation": "Хранит все симулируемые трекеры в памяти без необходимости в VR-рантайме."
+        },
+        {
+            "id": "SetupServiceInput",
+            "translation": "Показывает ход регистрации драйвера SteamVR без изменения SteamVR."
+        },
+        {
+            "id": "SetupDebugOnly",
+            "translation": "Этот пример загружается Amethyst только в сборках Debug."
+        }
+    ]
+}

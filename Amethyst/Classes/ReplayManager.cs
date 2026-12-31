@@ -549,7 +549,7 @@ public static partial class VmdExtensions
                 result = new Dictionary<string, List<TrackedJoint>>
                 {
                     {
-                        AppPlugins.BaseTrackingDevice.Guid, vmd.BoneKeyFrames
+                        AppPlugins.PrimaryDevice.Guid, vmd.BoneKeyFrames
                             .Where(x => x.FrameIndex == frame)
                             .Where(x => TypeUtils.MmdJointTypeDictionary.ContainsKey(x.Name))
                             .Select(x => new TrackedJoint
@@ -611,7 +611,7 @@ public static partial class VmdExtensions
                 Name = TypeUtils.TrackerTypeMmdDictionaryInternal[tracker.Role]
             });
 
-            if (AppPlugins.BaseTrackingDevice.Guid.Contains("KINECT")) continue;
+            if (AppPlugins.PrimaryDevice.Guid.Contains("KINECT")) continue;
             vmd.BoneKeyFrames.Add(new VmdBoneKeyFrame
             {
                 FrameIndex = vmd.TrackersFrameIndex,
@@ -640,8 +640,8 @@ public static partial class VmdExtensions
                        $"{TypeUtils.JointTypeMmdDictionaryInternal[joint.Role]}"
             });
 
-            if (!AppPlugins.BaseTrackingDevice.Guid.Contains("KINECT") ||
-                guid != AppPlugins.BaseTrackingDevice.Guid) continue;
+            if (!AppPlugins.PrimaryDevice.Guid.Contains("KINECT") ||
+                guid != AppPlugins.PrimaryDevice.Guid) continue;
             vmd.BoneKeyFrames.Add(new VmdBoneKeyFrame
             {
                 FrameIndex = vmd.FrameIndex,

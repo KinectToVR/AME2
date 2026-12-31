@@ -1,5 +1,5 @@
 {
-  "language": "de",
+    "language": "de",
     "messages": [
         {
             "id": "/Plugins/Kinect360/Statuses/Success",
@@ -92,6 +92,14 @@
         {
             "id": "/Plugins/Kinect360/Dependencies/Toolkit/Name",
             "translation": "Kinect for Xbox 360 Toolkit"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotPowered/Name",
+            "translation": "Keine Stromversorgung"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Name",
+            "translation": "Nicht bereit"
         },
         {
             "id": "/JointsEnum/JointHead",
@@ -228,6 +236,82 @@
         {
             "id": "/InputActions/Descriptions/PointRight",
             "translation": "Rechte Hand-Zeigegeste"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingMemoryIntegrity",
+            "translation": "Es wird geprüft, ob die Speicher-Integrität aktiviert ist..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/MemoryIntegrityEnabled",
+            "translation": "Speicher-Integrität erkannt! Bitte deaktiviere sie, starte Windows neu und versuche es erneut."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingKinectMicrophone",
+            "translation": "Es wird geprüft, ob das Kinect-Mikrofon eingeschaltet ist..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectV1MicrophoneFound",
+            "translation": "Xbox 360 Kinect-Mikrofon gefunden!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectMicrophoneDisabled",
+            "translation": "Das Kinect-Mikrofon ist deaktiviert! Das Kinect for Windows SDK funktioniert sonst nicht ordnungsgemäß. Bitte aktiviere das Mikrofon..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallingDrivers",
+            "translation": "Kinect for Windows-Treiber werden installiert..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriver",
+            "translation": "Kinect for Windows Device wird installiert..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriverSuccess",
+            "translation": "Kinect for Windows Device erfolgreich installiert!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriver",
+            "translation": "Kinect for Windows Audio Control wird installiert..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriverSuccess",
+            "translation": "Kinect for Windows Audio Control erfolgreich installiert!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriver",
+            "translation": "Kinect for Windows Audio Array Control wird installiert..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriverSuccess",
+            "translation": "Kinect for Windows Audio Array Control erfolgreich installiert!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriver",
+            "translation": "Kinect for Windows Camera wird installiert..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriverSuccess",
+            "translation": "Kinect for Windows Camera erfolgreich installiert!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriver",
+            "translation": "Kinect for Windows Security Controller wird installiert..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriverSuccess",
+            "translation": "Kinect for Windows Security Controller erfolgreich installiert!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriver",
+            "translation": "Treiber \"(Generic USB Audio)\" wird Kinect USB Audio zugewiesen!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriverSuccess",
+            "translation": "Treiber \"(Generic USB Audio)\" erfolgreich Kinect USB Audio zugewiesen!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Prompt/MustDisableMemoryIntegrity",
+            "translation": "Speicher-Integrität erkannt!\n\nDie Kinect for Windows-Treiber unterstützen keine Speicher-Integrität. Bitte deaktiviere die Speicher-Integrität, um deine Kinect verwenden zu können."
         }
     ]
 }

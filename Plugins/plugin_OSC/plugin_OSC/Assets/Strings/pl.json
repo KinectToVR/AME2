@@ -1,0 +1,65 @@
+{
+  "language": "pl",
+  "messages": [
+    {
+      "id": "/Settings/Labels/IPAddress",
+      "translation": "Adres IP:"
+    },
+    {
+      "id": "/Settings/Labels/UDPPort",
+      "translation": "Port UDP:"
+    },
+    {
+      "id": "/Settings/Labels/TCPPort",
+      "translation": "Port TCP:"
+    },
+    {
+      "id": "/Statuses/Success",
+      "translation": "Sukces!\nS_OK\nWszystko działa!"
+    },
+    {
+      "id": "/Statuses/ManualOverride",
+      "translation": "Sukces! (Nadpisanie ręczne)\nS_OK\nWszystko działa!"
+    },
+    {
+      "id": "/Statuses/InitException",
+      "translation": "Krytyczny wyjątek!\nE_EXCEPTION\nCoś poszło nie tak! Komunikat: {0}"
+    },
+    {
+      "id": "/Statuses/Unknown",
+      "translation": "Błąd połączenia!\nE_NOT_STARTED\nNaciśnij przycisk „Odśwież”, aby uruchomić serwer."
+    },
+    {
+      "id": "/Settings/Labels/IPAddressInvalid",
+      "translation": "Nieprawidłowy adres IP!"
+    },
+    {
+      "id": "/Settings/Labels/PortInvalid",
+      "translation": "Nieprawidłowy port OSC!"
+    },
+    {
+      "id": "/Setup/InfoDialog/Title",
+      "translation": "VRChat OSC (Standalone)"
+    },
+    {
+      "id": "/Setup/InfoDialog/Body",
+      "translation": "Wybierz tę opcję tylko wtedy, gdy grasz w VRChat bezpośrednio na samodzielnym headsecie (np. Oculus Quest). Wysyła trackery przez OSC w lokalnej sieci Wi-Fi."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Calibration",
+      "translation": "Kalibracja odbywa się poprzez stanięcie na środku przestrzeni gry w Amethyst, a następnie użycie wbudowanej kalibracji FBT w VRChat."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/InputBindings",
+      "translation": "Skróty kontrolera w VR (np. szybkie zamrożenie lub flip) nie są dostępne bez SteamVR."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Standable",
+      "translation": "Nie można używać razem z dodatkami SteamVR, takimi jak Standable."
+    },
+    {
+      "id": "/Setup/InfoDialog/Warning",
+      "translation": "Jeśli grasz w PCVR przez SteamVR, wybierz zamiast tego SteamVR, aby uzyskać łatwiejszą kalibrację i szersze wsparcie gier."
+    }
+  ]
+}

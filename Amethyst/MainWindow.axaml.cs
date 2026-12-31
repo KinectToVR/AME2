@@ -11,6 +11,7 @@ using Amethyst.Contract;
 using Amethyst.Models;
 using Amethyst.Pages;
 using Amethyst.Schedulers;
+using Amethyst.Services.Relay;
 using Amethyst.Utils;
 using Amethyst.ViewModels;
 using Amethyst.Views;
@@ -84,6 +85,15 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // Set up the shutdown handler
         Logger.Info("Setting up the close handler...");
         Owner.Closing += Window_Closed;
+
+        // Disable mouse back/forward (XButton1/XButton2) Frame navigation so
+        // NavigationView selection never desyncs from ContentFrame.
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
+            if (kind is PointerUpdateKind.XButton1Pressed or PointerUpdateKind.XButton2Pressed)
+                e.Handled = true;
+        }, RoutingStrategies.Tunnel);
 
         // Cache needed UI elements
         Logger.Info("Making shared elements available for children views...");
@@ -191,7 +201,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                 Debug.WriteLine("No plugin directories found, Amethyst will use bult-in stub plugins!");
                 AppPlugins.ServiceEndpointsList.Add(AppPlugins.CurrentServiceEndpoint.Guid,
                     AppPlugins.CurrentServiceEndpoint);
-                AppPlugins.TrackingDevicesList.Add(AppPlugins.BaseTrackingDevice.Guid, AppPlugins.BaseTrackingDevice);
+                AppPlugins.RegisterDeviceWrapper(AppPlugins.PrimaryDevice.Guid, AppPlugins.PrimaryDevice);
                 goto post_load;
             }
 
@@ -212,7 +222,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     CompositionOptions.DisableSilentRejection);
 
                 Logger.Info($"Searching for tracking devices (providers) plugins within {pluginCatalog}...");
-                var devicePlugins = container.GetExports<ITrackingDevice, IPluginMetadata>().ToList();
+                var devicePlugins = container.GetExports<ITrackingDeviceProvider, IPluginMetadata>().ToList();
 
                 Logger.Info($"Found {devicePlugins.Count} potentially valid exported plugin parts...");
                 if (devicePlugins.Count <= 0)
@@ -230,6 +240,14 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     container.ComposeParts(this);
 
                     Logger.Info($"Parsing ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
+
+                    // Skip debug-only plugins (the sample) in release builds
+                    if (AppPlugins.IsPluginBlockedInThisBuild(plugin.Metadata.Guid))
+                    {
+                        Logger.Warn($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is a debug-only " +
+                                    "sample plugin, and this is a release build: discarding it!");
+                        continue;
+                    }
 
                     // Check the plugin GUID against others loaded, INVALID and null
                     if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
@@ -256,7 +274,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     }
 
                     // Check the plugin GUID against the ones we need to skip
-                    if (AppData.Settings.DisabledPluginsGuidSet.Contains(plugin.Metadata.Guid))
+                    if (AppData.Settings.DisabledPluginIds.Contains(plugin.Metadata.Guid))
                     {
                         // Add the device to the 'attempted' list, mark as duplicate
                         AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
@@ -383,9 +401,9 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                         DependencyInstaller = installerContext
                     });
 
-                    // Add the device to the global device list, add the plugin folder path
+                    // Add the provider to the global device providers list
                     Logger.Info($"Adding ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                "to the global tracking device plugins list (AppPlugins)...");
+                                "to the global device providers list (AppPlugins)...");
 
                     if (AppPlugins.TrackingDevicesList.TryGetValue(plugin.Metadata.Guid, out var existingDevice) &&
                         existingDevice.Version < new Version(plugin.Metadata.Version))
@@ -395,16 +413,47 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                                     "already in the tracking device plugins list (AppPlugins)! " +
                                     "However, its version is lower - replacing it with the newer one...");
 
-                        AppPlugins.TrackingDevicesList.Remove(plugin.Metadata.Guid); // Remove
+                        AppPlugins.UnregisterDeviceWrappers(plugin.Metadata.Guid); // Remove
                     }
 
-                    AppPlugins.TrackingDevicesList.Add(plugin.Metadata.Guid, new TrackingDevice(
-                        plugin.Metadata.Name, plugin.Metadata.Guid, pluginLocation,
-                        new Version(plugin.Metadata.Version), plugin.Value)
+                    AppPlugins.DeviceProvidersList[plugin.Metadata.Guid] = plugin.Value;
+
+                    // Capture the plugin's optional setup data (variant /
+                    // family metadata, icon) and wizard availability now:
+                    // the devices page and the configurator read both from
+                    // the shared registries instead of the raw metadata
+                    try
                     {
-                        LocalizationResourcesRoot = (new LocalisationFileJson(),
-                            Path.Join(pluginFolder, "Strings"))
-                    });
+                        if (plugin.Metadata.CoreSetupData is not null &&
+                            Activator.CreateInstance(plugin.Metadata.CoreSetupData) is ICoreSetupData setupData)
+                            AppPlugins.DeviceSetupDataList[plugin.Metadata.Guid] = setupData;
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error($"Could not create the core setup data of " +
+                                     $"({plugin.Metadata.Name}, {plugin.Metadata.Guid})! Message: {ex.Message}");
+                    }
+
+                    if (plugin.Metadata.SetupWizardProvider is not null)
+                    {
+                        AppPlugins.DeviceWizardProviders.Add(plugin.Metadata.Guid);
+
+                        // Instantiate the wizard now: the modal host reads it
+                        // from the registry when the user requests the wizard
+                        try
+                        {
+                            if (Activator.CreateInstance(plugin.Metadata.SetupWizardProvider)
+                                is ISetupWizardProvider wizardProvider)
+                                AppPlugins.DeviceWizardProviderInstances[plugin.Metadata.Guid] =
+                                    wizardProvider;
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Error($"Could not create the setup wizard provider of " +
+                                         $"({plugin.Metadata.Name}, {plugin.Metadata.Guid})! " +
+                                         $"Message: {ex.Message}");
+                        }
+                    }
 
                     if (installerContext is not null)
                         try
@@ -436,25 +485,39 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     Logger.Info($"Telling ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
                                 "this it's just been loaded into the core app domain...");
-                    await plugin.Value.OnLoad(); // Call the OnLoad handler for the first time
+                    await plugin.Value.OnLoad(); // The provider creates its device(s) now
 
-                    Logger.Info($"Device ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
-                                $"with the device class library dll at: {pluginLocation}\n" +
-                                $"provides discoverable properties:\nStatus: {plugin.Value.DeviceStatus}\n" +
-                                $"- Status String: {plugin.Value.DeviceStatusString}\n" +
-                                $"- Supports Flip: {plugin.Value.IsFlipSupported}\n" +
-                                $"- Initialized: {plugin.Value.IsInitialized}\n" +
-                                $"- Overrides Physics: {plugin.Value.IsPhysicsOverrideEnabled}\n" +
-                                $"- Blocks Filtering: {plugin.Value.IsPositionFilterBlockingEnabled}\n" +
-                                $"- Updates By Itself: {plugin.Value.IsSelfUpdateEnabled}\n" +
-                                $"- Provides Prepended Joints: {plugin.Value.TrackedJoints.Count}");
+                    // Wrap every device exposed by this provider into the app registries,
+                    // restore saved StaticOrManual serials via CreateDeviceAsync, and
+                    // subscribe to DynamicHub CollectionChanged for runtime hot-plug.
+                    await AppPlugins.AttachDeviceProviderAsync(
+                        plugin.Metadata.Guid, plugin.Metadata.Name, pluginLocation,
+                        new Version(plugin.Metadata.Version), pluginFolder, plugin.Value);
+
+                    foreach (var deviceWrapper in AppPlugins.TrackingDevicesByKeys.Values
+                                 .Where(d => string.Equals(d.Guid, plugin.Metadata.Guid, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        var providerDevice = deviceWrapper.Device;
+                        Logger.Info($"Device ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) \n" +
+                                    $"with the device class library dll at: {pluginLocation}\n" +
+                                    $"provides discoverable properties:\nStatus: {providerDevice.DeviceStatus}\n" +
+                                    $"- Status String: {providerDevice.DeviceStatusString}\n" +
+                                    $"- Supports Flip: {providerDevice.IsFlipSupported}\n" +
+                                    $"- Initialized: {providerDevice.IsInitialized}\n" +
+                                    $"- Overrides Physics: {providerDevice.IsPhysicsOverrideEnabled}\n" +
+                                    $"- Blocks Filtering: {providerDevice.IsPositionFilterBlockingEnabled}\n" +
+                                    $"- Updates By Itself: {providerDevice.IsSelfUpdateEnabled}\n" +
+                                    $"- Provides Prepended Joints: {providerDevice.TrackedJoints.Count}\n" +
+                                    $"- Serial: {deviceWrapper.Serial}\n" +
+                                    $"- DeviceKey: {deviceWrapper.DeviceKey}");
+                    }
 
                     // Check if the loaded device is used as anything (AppData.Settings)
                     Logger.Info($"Checking if ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) has any roles set...");
-                    if (AppPlugins.IsBase(plugin.Metadata.Guid))
-                        Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is a Base device!");
-                    else if (AppPlugins.IsOverride(plugin.Metadata.Guid))
-                        Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is an Override device!");
+                    if (AppData.Settings.ConfiguredDevices.Any(record =>
+                            string.Equals(record.PluginId, plugin.Metadata.Guid,
+                                StringComparison.OrdinalIgnoreCase)))
+                        Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is used by a configured device instance!");
                     else
                         Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) does not serve any purpose :/");
                 }
@@ -480,22 +543,13 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                 }
             }
 
-#if DEBUG
-            if (!AppPlugins.TrackingDevicesList.ContainsKey(DeviceStub.StubGuid))
-            {
-                var stubDevice = DeviceStub.Get("Stub Device", DeviceStub.StubGuid);
-                await stubDevice.OnLoad();
-                AppPlugins.TrackingDevicesList.Add(stubDevice.Guid, stubDevice);
-            }
-#endif
-
             // Check if we have enough plugins to run the app
-            if (!AppPlugins.TrackingDevicesList.Any(x => x.Key is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY"))
+            if (!AppPlugins.TrackingDevicesList.Any())
             {
                 if (Debugger.IsAttached)
                 {
                     Debug.WriteLine("No importable plugins found, Amethyst will use bult-in stub device plugins!");
-                    AppPlugins.TrackingDevicesList.Add(AppPlugins.BaseTrackingDevice.Guid, AppPlugins.BaseTrackingDevice);
+                    AppPlugins.RegisterDeviceWrapper(AppPlugins.PrimaryDevice.Guid, AppPlugins.PrimaryDevice);
                 }
                 else
                 {
@@ -509,6 +563,10 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
             AppPlugins.TrackingDevicesList.ToList().ForEach(x => Logger.Info(
                 $"Loaded a valid tracking provider ({{{x.Key}}}, \"{x.Value.Name}\")"));
+
+            // Device instances now have their real serials: migrate the old
+            // base/override GUID selection before any runtime config is built.
+            AppData.Settings.MigrateLegacyDeviceConfiguration();
 
             // Loop over service catalog parts and compose
             foreach (var pluginCatalog in catalog.Catalogs)
@@ -539,6 +597,14 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
                     Logger.Info($"Parsing ({plugin.Metadata.Name}, {plugin.Metadata.Guid})...");
 
+                    // Skip debug-only plugins (the sample) in release builds
+                    if (AppPlugins.IsPluginBlockedInThisBuild(plugin.Metadata.Guid))
+                    {
+                        Logger.Warn($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) is a debug-only " +
+                                    "sample plugin, and this is a release build: discarding it!");
+                        continue;
+                    }
+
                     // Check the plugin GUID against others loaded, INVALID and null
                     if (string.IsNullOrEmpty(plugin.Metadata.Guid) || plugin.Metadata.Guid == "INVALID" ||
                         (AppPlugins.ServiceEndpointsList.TryGetValue(plugin.Metadata.Guid,
@@ -564,7 +630,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     }
 
                     // Check the plugin GUID against the ones we need to skip
-                    if (AppData.Settings.DisabledPluginsGuidSet.Contains(plugin.Metadata.Guid))
+                    if (AppData.Settings.DisabledPluginIds.Contains(plugin.Metadata.Guid))
                     {
                         // Add the device to the 'attempted' list, mark as duplicate
                         AppPlugins.LoadAttemptedPluginsList.Add(new LoadAttemptedPlugin
@@ -763,15 +829,15 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     // Check if the loaded device is used as anything (AppData.Settings)
                     Logger.Info($"Checking if ({plugin.Metadata.Name}, {plugin.Metadata.Guid}) has any roles set...");
                     Logger.Info($"({plugin.Metadata.Name}, {plugin.Metadata.Guid}) " +
-                                $"{(AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid ? "is the selected service!" : "does not serve any purpose :/")}");
+                                $"{(AppData.Settings.ServiceEndpointPluginId == plugin.Metadata.Guid ? "is the selected service!" : "does not serve any purpose :/")}");
 
                     // Check and use service's provided [freeze] action handlers
-                    if (AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid &&
+                    if (AppData.Settings.ServiceEndpointPluginId == plugin.Metadata.Guid &&
                         plugin.Value.ControllerInputActions?.TrackingFreezeToggled is not null)
                         plugin.Value.ControllerInputActions.TrackingFreezeToggled += Main.FreezeActionToggled;
 
                     // Check and use service's provided [flip] action handlers
-                    if (AppData.Settings.ServiceEndpointGuid == plugin.Metadata.Guid &&
+                    if (AppData.Settings.ServiceEndpointPluginId == plugin.Metadata.Guid &&
                         plugin.Value.ControllerInputActions?.SkeletonFlipToggled is not null)
                         plugin.Value.ControllerInputActions.SkeletonFlipToggled += Main.FlipActionToggled;
                 }
@@ -796,15 +862,6 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                     });
                 }
             }
-
-#if DEBUG
-            if (!AppPlugins.ServiceEndpointsList.ContainsKey(ServiceStub.StubGuid))
-            {
-                var stubService = ServiceStub.Get("Stub Service", ServiceStub.StubGuid);
-                await stubService.OnLoad();
-                AppPlugins.ServiceEndpointsList.Add(stubService.Guid, stubService);
-            }
-#endif
 
             // Check if we have enough plugins to run the app
             if (AppPlugins.ServiceEndpointsList.Count < 1)
@@ -837,126 +894,134 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
 
         post_load:
 
-        // Load remote devices now
-        AppPlugins.ReloadRemoteDevices();
+        // Ensure built-in Tracking Relay defaults, profiles, and provider are registered
+        AppData.Settings.EnsureRelayDefaults();
+        TrackingProfileManager.EnsureBuiltInProfiles();
+
+        RelayManager.Instance.IsSenderMode = () => Interfacing.IsRelaySenderMode;
+        RelayManager.Instance.GetSenderSettings = () => AppData.Settings.RelaySender;
+        RelayManager.Instance.GetConnections = () => AppData.Settings.RelayConnections;
+        RelayManager.Instance.SaveSettings = () => AppData.Settings.SaveSettings();
+        RelayManager.Instance.ReceiverProvider.OnRemoteDeviceDiscovered = remote =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (Interfacing.IsRelaySenderMode || remote is null)
+                    return;
+
+                var deviceKey = $"{RelayReceiverProvider.PluginGuid}::{remote.Serial}";
+                var wrapper = AppPlugins.GetDeviceByKeyOrGuid(deviceKey);
+                if (wrapper is null)
+                    return;
+
+                AppData.Settings.ConfigureDevice(wrapper, activate: true);
+                AppData.Settings.SaveSettings();
+                DevicesPageViewModel.NotifyExternalChange();
+            });
+        };
+        RelayRemoteDevice.SettingsViewFactory = device => new Amethyst.Controls.Relay.RelayRemoteDeviceSettingsControl(device);
+        await RelayManager.Instance.RegisterBuiltInProviderAsync();
 
         // Try reading the default config
         Logger.Info("Checking out the default configuration settings...");
 
         // Validate the saved service plugin guid
         Logger.Info("Checking if the saved service endpoint exists in loaded plugins...");
-        if (!AppPlugins.ServiceEndpointsList.ContainsKey(AppData.Settings.ServiceEndpointGuid))
+        if (!AppPlugins.ServiceEndpointsList.ContainsKey(AppData.Settings.ServiceEndpointPluginId))
         {
             if (!string.IsNullOrEmpty(DefaultSettings.ServiceEndpoint) && // Check the guid first
                 AppPlugins.ServiceEndpointsList.ContainsKey(DefaultSettings.ServiceEndpoint))
             {
-                Logger.Info($"The selected service endpoint ({AppData.Settings.ServiceEndpointGuid}) is invalid! " +
+                Logger.Info($"The selected service endpoint ({AppData.Settings.ServiceEndpointPluginId}) is invalid! " +
                             $"Resetting it to the default one selected in defaults: ({DefaultSettings.ServiceEndpoint})!");
-                AppData.Settings.ServiceEndpointGuid = DefaultSettings.ServiceEndpoint;
+                AppData.Settings.ServiceEndpointPluginId = DefaultSettings.ServiceEndpoint;
             }
             else
             {
-                Logger.Info($"The default service endpoint ({AppData.Settings.ServiceEndpointGuid}) is invalid! " +
+                Logger.Info($"The default service endpoint ({AppData.Settings.ServiceEndpointPluginId}) is invalid! " +
                             $"Resetting it to the first one: ({AppPlugins.ServiceEndpointsList.First().Key})!");
-                AppData.Settings.ServiceEndpointGuid = AppPlugins.ServiceEndpointsList.First().Key;
+                AppData.Settings.ServiceEndpointPluginId = AppPlugins.ServiceEndpointsList.First().Key;
             }
         }
 
-        // Priority: Connect to the tracking service
-        Logger.Info("Initializing the selected service endpoint...");
-        await AppPlugins.CurrentServiceEndpoint.Initialize();
-
-        Logger.Info("Checking the selected service endpoint...");
-        Interfacing.ServiceEndpointSetup();
-
-        // Validate the saved base plugin guid
-        Logger.Info("Checking if the saved base device exists in loaded plugins...");
-        if (!AppPlugins.TrackingDevicesList.ContainsKey(AppData.Settings.TrackingDeviceGuid) ||
-            AppData.Settings.TrackingDeviceGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
+        if (Interfacing.IsRelaySenderMode)
         {
-            // Check against the defaults
-            var firstValidDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice) ?
-                null // Default to null for an empty default guid passed
-                :
+            Logger.Info("Starting in Tracking Relay Sender mode; skipping service endpoint initialization...");
+            await RelayManager.Instance.SyncModeAsync();
+        }
+        else
+        {
+            // Priority: Connect to the tracking service
+            Logger.Info("Initializing the selected service endpoint...");
+            await AppPlugins.CurrentServiceEndpoint.Initialize();
+
+            // Attach the endpoint's RawDevicesTap DynamicHub (if IPoseInterceptSink is implemented)
+            AppPlugins.SyncEndpointRawDevicesTap();
+
+            Logger.Info("Checking the selected service endpoint...");
+            Interfacing.ServiceEndpointSetup();
+
+            await RelayManager.Instance.SyncModeAsync();
+        }
+
+        // Validate the saved device configuration: persistent records
+        // survive unavailable plugins (the wrapper resolves once the
+        // device comes back), so only the still-loaded instances enter
+        // the runtime here.
+        Logger.Info("Checking the configured device instances against loaded plugins...");
+        foreach (var record in AppData.Settings.ConfiguredDevices)
+        {
+            var resolved = AppPlugins.GetDeviceByKeyOrGuid(record.DeviceKey);
+            Logger.Info(resolved is null
+                ? $"The configured device ({record.DeviceKey}) is not loaded right now; " +
+                  "its record will be kept and re-resolved once it returns."
+                : $"The configured device ({record.DeviceKey}) resolved to ({resolved.Name}).");
+        }
+
+        // First-run default: with no legacy selection to migrate and no
+        // configured instances yet, fall back to the default tracking
+        // device (or the first joint-providing plugin) exactly like the
+        // old setup did, so a fresh install still lands on a working device
+        if (AppData.Settings.ConfiguredDevices.Count < 1)
+        {
+            Logger.Info("No configured device instances found! Applying the first-run default...");
+            var defaultDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice) ?
+                null :
                 AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
 
-            // Check the device now
-            if (firstValidDevice is null || firstValidDevice.TrackedJoints.Count <= 0)
-            {
-                Logger.Warn($"The requested default tracking device ({DefaultSettings.TrackingDevice}) " +
-                            "was invalid! Searching for any non-disabled suitable device now...");
-
-                // Find the first device that provides any joints
-                firstValidDevice = AppPlugins.TrackingDevicesList.Values
+            if (defaultDevice is null || defaultDevice.TrackedJoints.Count <= 0)
+                defaultDevice = AppPlugins.TrackingDevicesList.Values
                     .FirstOrDefault(device => device.TrackedJoints.Count > 0, null);
-            }
 
-            // Check if we've found such a device
-            if (firstValidDevice is null)
+            if (defaultDevice is not null)
             {
-                Logger.Fatal(new CompositionException("No plugins valid (tracking devices) which provide " +
-                                                      "at lest 1 tracked joint have been found! Shutting down..."));
-                Interfacing.Fail(Interfacing.LocalizedJsonString("/CrashHandler/Content/Crash/NoJoints"));
+                Logger.Info($"Configuring the default tracking device: ({defaultDevice.Name}, {defaultDevice.Guid})!");
+                AppData.Settings.ConfigureDevice(defaultDevice);
             }
-
-            Logger.Info($"The saved base device ({AppData.Settings.TrackingDeviceGuid}) is invalid! " +
-                        $"Resetting it to the first valid tracking device: ({firstValidDevice.Guid})!");
-            AppData.Settings.TrackingDeviceGuid = firstValidDevice.Guid;
+            else
+            {
+                Logger.Warn("No tracking device could be configured automatically; " +
+                            "the devices page (or the setup wizard) will guide the selection instead.");
+            }
         }
 
-        Logger.Info("Updating app settings for the selected base device...");
-
-        // Initialize the loaded base device now
-        Logger.Info("Initializing the selected base device...");
-        await AppPlugins.BaseTrackingDevice.Initialize();
-
-        // Validate and initialize the loaded override devices now
-        Logger.Info("Checking if saved override devices exist in loaded plugins...");
-        AppData.Settings.OverrideDevicesGuidMap.RemoveWhere(overrideGuid =>
+        // Initialize the configured device instances now, through the
+        // shared device lifecycle (Models/DeviceLifecycleManager.cs): the
+        // shell consumer queues the wrapper's Initialize, which also
+        // wires the TrackedJoints.CollectionChanged repair handler.
+        Logger.Info("Initializing the configured device instances...");
+        foreach (var device in AppPlugins.ActiveDevices())
         {
-            if (overrideGuid is "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY") return true;
-            Logger.Info($"Checking if override ({overrideGuid}) exists in loaded plugins...");
-            if (!AppPlugins.TrackingDevicesList.ContainsKey(overrideGuid))
-            {
-                // This override guid is invalid or missing
-                Logger.Info($"The saved override device ({overrideGuid}) is invalid! Resetting it to NONE!");
-                return true; // Remove this invalid override!
-            }
-
-            Logger.Info($"Checking if override ({overrideGuid}) doesn't derive from the base device...");
-            if (AppData.Settings.TrackingDeviceGuid == overrideGuid)
-            {
-                // Already being used as the base device
-                Logger.Info($"({overrideGuid}) is already set as Base! Resetting it to NONE!");
-                return true; // Remove this invalid override!
-            }
-
-            return false; // This override is OK, let's keep it
-        });
-
-        foreach (var overrideGuid in AppData.Settings.OverrideDevicesGuidMap.ToList())
-        {
-            Logger.Info($"Initializing the selected override device ({overrideGuid})...");
-            await AppPlugins.GetDevice(overrideGuid).Device.Initialize();
+            Logger.Info($"Initializing the configured device ({device.Name}, {device.Guid})...");
+            AppTrackingRuntime.App.EnsureDeviceActive(device);
+            if (!await AppTrackingRuntime.App.WaitForDeviceInitializedAsync(
+                    device, TimeSpan.FromSeconds(15)))
+                Logger.Warn($"Device ({device.Name}, {device.Guid}) did not finish initializing in time; " +
+                            "its status will be surfaced on the devices page.");
         }
 
         Logger.Info("Checking application settings config for loaded plugins...");
         AppData.Settings.CheckSettings();
-
-        // Second check and try after 3 seconds
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(3000);
-
-            // The Base device
-            if (!AppPlugins.BaseTrackingDevice.IsInitialized)
-                await AppPlugins.BaseTrackingDevice.Initialize();
-
-            // All valid override devices
-            await AppData.Settings.OverrideDevicesGuidMap
-                .Where(x => AppPlugins.GetDevice(x).Device is { IsInitialized: false }).ToList()
-                .ForEachAsync(async x => await AppPlugins.GetDevice(x).Device.Initialize());
-        });
 
         Logger.Info("Pushing control pages the global collection...");
         Shared.Main.Pages =
@@ -1118,7 +1183,7 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                             Text = "This is a testing build of Amethyst 2.0, currently being dragged through the Avalonia porting process.\n\n" +
                                    "Things will break. Some of them already have. That’s normal.\n\n" +
                                    "If (when) you find something that doesn't work:\n" +
-                                   "• Report it directly to the me (公彦赤屋先/akaya) or\n" +
+                                   "• Report it directly to the me (meruune/akaya) or\n" +
                                    "• Post it on the Discord server, preferably pinging a team member\n\n" +
                                    "Please:\n" +
                                    "• Check and toggle everything you can\n" +
@@ -1159,15 +1224,9 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // Request page reloads
         Shared.Events.RequestInterfaceReload();
 
-        // Reload everything we can
-        Shared.Devices.DevicesJointsValid = false;
-
         // Reload plugins' interfaces
         AppPlugins.TrackingDevicesList.ReloadAll();
         AppPlugins.ServiceEndpointsList.ReloadAll();
-
-        // We're done with our changes now!
-        Shared.Devices.DevicesJointsValid = true;
 
         OnPropertyChanged(); // Reload all
         Context?.Refresh();
@@ -1549,10 +1608,19 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
                 // Mark as handled
                 Interfacing.IsExitPending = true;
 
-                // // Hide the update bar now
-                // UpdateInfoBar.IsOpen = false;
-                // UpdateInfoBar.Opacity = 0.0;
-                // OnPropertyChanged(); // IsVisible
+                // Hide the window immediately so closing feels instant while
+                // device/service shutdown runs cleanly in the background.
+                try
+                {
+                    Owner?.Hide();
+                }
+                catch (Exception)
+                {
+                    // ignored
+                }
+
+                // Stop built-in Tracking Relay services cleanly
+                await RelayManager.Instance.ShutdownAsync();
 
                 // Run shutdown tasks
                 await ShutdownController.ExecuteAllTasks();

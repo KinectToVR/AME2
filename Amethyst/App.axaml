@@ -35,6 +35,41 @@
             <x:Double x:Key="TeachingTipMaxWidth">480</x:Double>
             <Thickness x:Key="TeachingTipRightButtonMargin">6,12,0,0</Thickness>
             <Thickness x:Key="TeachingTipLeftButtonMargin">0,12,6,0</Thickness>
+
+            <!-- Shared Flyout presenter themes (replaces inline duplicates across pages/controls) -->
+            <ControlTheme x:Key="AmethystFlyoutPresenterTheme"
+                          TargetType="FlyoutPresenter"
+                          BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </ControlTheme>
+
+            <ControlTheme x:Key="AmethystPickerFlyoutPresenterTheme"
+                          TargetType="FlyoutPresenter"
+                          BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
+                <Setter Property="MaxHeight" Value="520" />
+                <Setter Property="MinHeight" Value="500" />
+                <Setter Property="MaxWidth" Value="840" />
+                <Setter Property="MinWidth" Value="820" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </ControlTheme>
+
+            <ControlTheme x:Key="AmethystLargeFlyoutPresenterTheme"
+                          TargetType="FlyoutPresenter"
+                          BasedOn="{StaticResource {x:Type FlyoutPresenter}}">
+                <Setter Property="MaxHeight" Value="615" />
+                <Setter Property="MaxWidth" Value="720" />
+                <Setter Property="MinWidth" Value="720" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </ControlTheme>
         </ResourceDictionary>
     </Application.Resources>
 
@@ -99,6 +134,68 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
             <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+        </Style>
+
+        <!-- VR / controller-friendly hit targets: primary controls -->
+        <Style Selector="Button.vr, ToggleButton.vr">
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.vr">
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ComboBox.vr">
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="14,0,12,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- VR / controller-friendly hit targets: icon-only buttons (no horizontal text padding conflict) -->
+        <Style Selector="Button.vrIcon, ToggleButton.vrIcon">
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- VR / controller-friendly hit targets: inline toggles -->
+        <Style Selector="CheckBox.vr, ToggleSwitch.vr, RadioButton.vr">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+
+        <!-- VR / controller-friendly hit targets: sliders (track hit area) -->
+        <Style Selector="Slider.vr">
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+
+        <!-- VR / controller-friendly hit targets: expanders (header hit area) -->
+        <Style Selector="Expander.vr">
+            <Setter Property="MinHeight" Value="46" />
+        </Style>
+
+        <!-- VR / controller-friendly hit targets: lists and rows -->
+        <Style Selector="ListBox.vr">
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+        <Style Selector="ListBox.vr ListBoxItem">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="14,10" />
+        </Style>
+
+        <!-- Prominent focus visuals for controller navigation -->
+        <Style Selector="Button.vr:focus-visible, ToggleButton.vr:focus-visible, Button.vrIcon:focus-visible, ToggleButton.vrIcon:focus-visible, ComboBox.vr:focus-visible, TextBox.vr:focus-visible, CheckBox.vr:focus-visible, ToggleSwitch.vr:focus-visible, ListBox.vr ListBoxItem:focus-visible, Expander.vr:focus-visible">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorAttentionBrush}" />
         </Style>
     </Application.Styles>
 </Application>

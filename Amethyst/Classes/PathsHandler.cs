@@ -79,6 +79,11 @@ public static class PathsHandler
         Directory.CreateDirectory(logsDir);
         return Path.Join(logsDir, relativeFilePath);
     }
+
+    public static string GetPluginStringsDirectory(string pluginFolder)
+    {
+        return string.IsNullOrEmpty(pluginFolder) ? string.Empty : Path.Join(pluginFolder, "Strings");
+    }
 }
 
 public class PluginsPathsHelper : IPathHelper

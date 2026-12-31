@@ -1,90 +1,195 @@
-#if USE_HOOKS
-#include "Logging.h"
-#include "Hooking.h"
 #include "InterfaceHookInjector.h"
+#include "Hooking.h"
+#include "Logging.h"
 #include "ServerProvider.h"
 
-static amethyst::driver::implementation::ServerProvider* Driver = nullptr;
+#include <atomic>
+#include <cstring>
+#include <string_view>
 
-static Hook<void*(*)(vr::IVRDriverContext*, const char*, vr::EVRInitError*)>
-GetGenericInterfaceHook("IVRDriverContext::GetGenericInterface");
-
-static Hook<void(*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t&, uint32_t)>
-TrackedDevicePoseUpdatedHook005("IVRServerDriverHost005::TrackedDevicePoseUpdated");
-
-static Hook<void(*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t&, uint32_t)>
-TrackedDevicePoseUpdatedHook006("IVRServerDriverHost006::TrackedDevicePoseUpdated");
-
-static void DetourTrackedDevicePoseUpdated005(vr::IVRServerDriverHost* _this, uint32_t unWhichDevice,
-                                              const vr::DriverPose_t& newPose, uint32_t unPoseStructSize)
+namespace amethyst::driver::hooking
 {
-    logMessageVerbose("ServerTrackedDeviceProvider::DetourTrackedDevicePoseUpdated(%d)", unWhichDevice);
-    auto pose = newPose;
-    if (Driver->HandleDevicePoseUpdated(unWhichDevice, pose))
+    namespace
     {
-        TrackedDevicePoseUpdatedHook005.originalFunc(_this, unWhichDevice, pose, unPoseStructSize);
-    }
-}
+        using GetGenericInterfaceFn = void*(*)(vr::IVRDriverContext*, const char*, vr::EVRInitError*);
+        using TrackedDevicePoseUpdatedFn = void(*)(vr::IVRServerDriverHost*, uint32_t, const vr::DriverPose_t&, uint32_t);
 
-static void DetourTrackedDevicePoseUpdated006(vr::IVRServerDriverHost* _this, uint32_t unWhichDevice,
-                                              const vr::DriverPose_t& newPose, uint32_t unPoseStructSize)
-{
-    logMessageVerbose("ServerTrackedDeviceProvider::DetourTrackedDevicePoseUpdated(%d)", unWhichDevice);
-    auto pose = newPose;
-    if (Driver->HandleDevicePoseUpdated(unWhichDevice, pose))
-    {
-        TrackedDevicePoseUpdatedHook006.originalFunc(_this, unWhichDevice, pose, unPoseStructSize);
-    }
-}
+        std::atomic<amethyst::driver::implementation::ServerProvider*> g_driver{nullptr};
+        std::atomic<GetGenericInterfaceFn> g_origGetGenericInterface{nullptr};
+        std::atomic<TrackedDevicePoseUpdatedFn> g_origPoseUpdated005{nullptr};
+        std::atomic<TrackedDevicePoseUpdatedFn> g_origPoseUpdated006{nullptr};
 
-static void* DetourGetGenericInterface(vr::IVRDriverContext* _this, const char* pchInterfaceVersion,
-                                       vr::EVRInitError* peError)
-{
-    logMessageVerbose("ServerTrackedDeviceProvider::DetourGetGenericInterface(%s)", pchInterfaceVersion);
-    auto originalInterface = GetGenericInterfaceHook.originalFunc(_this, pchInterfaceVersion, peError);
+        constexpr int kSlotGetGenericInterface = 0;
+        constexpr int kSlotTrackedDevicePoseUpdated = 1;
 
-    std::string iface(pchInterfaceVersion);
-    if (iface == "IVRServerDriverHost_005")
-    {
-        if (!IHook::Exists(TrackedDevicePoseUpdatedHook005.name))
+        void DetourTrackedDevicePoseUpdated005(
+            vr::IVRServerDriverHost* self,
+            uint32_t unWhichDevice,
+            const vr::DriverPose_t& newPose,
+            uint32_t unPoseStructSize)
         {
-            TrackedDevicePoseUpdatedHook005.CreateHookInObjectVTable(originalInterface, 1,
-                                                                     &DetourTrackedDevicePoseUpdated005);
-            IHook::Register(&TrackedDevicePoseUpdatedHook005);
+            InFlightDetourGuard guard;
+
+            auto pose = newPose;
+            auto* driver = g_driver.load(std::memory_order_acquire);
+            bool forward = true;
+            if (driver != nullptr)
+                forward = driver->HandleDevicePoseUpdated(unWhichDevice, pose);
+
+            if (forward)
+            {
+                auto fn = g_origPoseUpdated005.load(std::memory_order_acquire);
+                if (fn == nullptr)
+                    fn = reinterpret_cast<TrackedDevicePoseUpdatedFn>(
+                        VtableHookRegistry::FindOriginalForObject(self, kSlotTrackedDevicePoseUpdated));
+                if (fn != nullptr)
+                    fn(self, unWhichDevice, pose, unPoseStructSize);
+            }
+        }
+
+        void DetourTrackedDevicePoseUpdated006(
+            vr::IVRServerDriverHost* self,
+            uint32_t unWhichDevice,
+            const vr::DriverPose_t& newPose,
+            uint32_t unPoseStructSize)
+        {
+            InFlightDetourGuard guard;
+
+            auto pose = newPose;
+            auto* driver = g_driver.load(std::memory_order_acquire);
+            bool forward = true;
+            if (driver != nullptr)
+                forward = driver->HandleDevicePoseUpdated(unWhichDevice, pose);
+
+            if (forward)
+            {
+                auto fn = g_origPoseUpdated006.load(std::memory_order_acquire);
+                if (fn == nullptr)
+                    fn = reinterpret_cast<TrackedDevicePoseUpdatedFn>(
+                        VtableHookRegistry::FindOriginalForObject(self, kSlotTrackedDevicePoseUpdated));
+                if (fn != nullptr)
+                    fn(self, unWhichDevice, pose, unPoseStructSize);
+            }
+        }
+
+        bool TryHookServerDriverHost(void* hostInterface, std::string_view version)
+        {
+            if (hostInterface == nullptr)
+                return false;
+
+            if (version == "IVRServerDriverHost_005")
+            {
+                void* orig = nullptr;
+                if (VtableHookRegistry::Install(
+                        hostInterface,
+                        kSlotTrackedDevicePoseUpdated,
+                        reinterpret_cast<void*>(&DetourTrackedDevicePoseUpdated005),
+                        "IVRServerDriverHost_005::TrackedDevicePoseUpdated",
+                        &orig))
+                {
+                    if (orig != nullptr)
+                        g_origPoseUpdated005.store(reinterpret_cast<TrackedDevicePoseUpdatedFn>(orig), std::memory_order_release);
+                    return true;
+                }
+            }
+            else if (version == "IVRServerDriverHost_006")
+            {
+                void* orig = nullptr;
+                if (VtableHookRegistry::Install(
+                        hostInterface,
+                        kSlotTrackedDevicePoseUpdated,
+                        reinterpret_cast<void*>(&DetourTrackedDevicePoseUpdated006),
+                        "IVRServerDriverHost_006::TrackedDevicePoseUpdated",
+                        &orig))
+                {
+                    if (orig != nullptr)
+                        g_origPoseUpdated006.store(reinterpret_cast<TrackedDevicePoseUpdatedFn>(orig), std::memory_order_release);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        void* DetourGetGenericInterface(
+            vr::IVRDriverContext* self,
+            const char* pchInterfaceVersion,
+            vr::EVRInitError* peError)
+        {
+            InFlightDetourGuard guard;
+
+            auto origFn = g_origGetGenericInterface.load(std::memory_order_acquire);
+            if (origFn == nullptr)
+                origFn = reinterpret_cast<GetGenericInterfaceFn>(
+                    VtableHookRegistry::FindOriginalForObject(self, kSlotGetGenericInterface));
+            if (origFn == nullptr)
+                return nullptr;
+
+            void* iface = origFn(self, pchInterfaceVersion, peError);
+            if (iface != nullptr && pchInterfaceVersion != nullptr)
+            {
+                const std::string_view ver(pchInterfaceVersion);
+                // Strict allowlist: only IVRServerDriverHost_005 and IVRServerDriverHost_006
+                if (ver == "IVRServerDriverHost_005" || ver == "IVRServerDriverHost_006")
+                    TryHookServerDriverHost(iface, ver);
+            }
+
+            return iface;
         }
     }
-    else if (iface == "IVRServerDriverHost_006")
+
+    bool InjectHooks(amethyst::driver::implementation::ServerProvider* driver, vr::IVRDriverContext* pDriverContext)
     {
-        if (!IHook::Exists(TrackedDevicePoseUpdatedHook006.name))
+        if (driver == nullptr || pDriverContext == nullptr)
+            return false;
+
+        g_driver.store(driver, std::memory_order_release);
+
+        bool anyHostHooked = false;
+
+        // Proactively hook IVRServerDriverHost_005 and _006 immediately so drivers loaded
+        // BEFORE 00Amethyst are also intercepted.
+        constexpr const char* kAllowlistedHostVersions[] = {
+            "IVRServerDriverHost_005",
+            "IVRServerDriverHost_006"
+        };
+
+        for (const char* ver : kAllowlistedHostVersions)
         {
-            TrackedDevicePoseUpdatedHook006.CreateHookInObjectVTable(originalInterface, 1,
-                                                                     &DetourTrackedDevicePoseUpdated006);
-            IHook::Register(&TrackedDevicePoseUpdatedHook006);
+            vr::EVRInitError err = vr::VRInitError_None;
+            void* hostIface = pDriverContext->GetGenericInterface(ver, &err);
+            if (hostIface != nullptr && err == vr::VRInitError_None)
+            {
+                if (TryHookServerDriverHost(hostIface, ver))
+                    anyHostHooked = true;
+            }
         }
+
+        // Also hook IVRDriverContext::GetGenericInterface[0] to catch any distinct host
+        // vtables returned to drivers loaded AFTER 00Amethyst.
+        void* origGetGeneric = nullptr;
+        const bool contextHooked = VtableHookRegistry::Install(
+            pDriverContext,
+            kSlotGetGenericInterface,
+            reinterpret_cast<void*>(&DetourGetGenericInterface),
+            "IVRDriverContext::GetGenericInterface",
+            &origGetGeneric);
+
+        if (contextHooked && origGetGeneric != nullptr)
+            g_origGetGenericInterface.store(reinterpret_cast<GetGenericInterfaceFn>(origGetGeneric), std::memory_order_release);
+
+        logMessage("InjectHooks: contextHooked=%d anyHostHooked=%d totalHooks=%zu",
+                   contextHooked ? 1 : 0, anyHostHooked ? 1 : 0, VtableHookRegistry::InstalledCount());
+
+        return anyHostHooked || contextHooked;
     }
 
-    return originalInterface;
-}
-
-void InjectHooks(amethyst::driver::implementation::ServerProvider* driver, vr::IVRDriverContext* pDriverContext)
-{
-    Driver = driver;
-
-    auto err = MH_Initialize();
-    if (err == MH_OK)
+    void DisableHooks()
     {
-        GetGenericInterfaceHook.CreateHookInObjectVTable(pDriverContext, 0, &DetourGetGenericInterface);
-        IHook::Register(&GetGenericInterfaceHook);
-    }
-    else
-    {
-        logMessage("MH_Initialize error: %s", MH_StatusToString(err));
+        g_driver.store(nullptr, std::memory_order_release);
+        VtableHookRegistry::RestoreAllAndDrain();
+        g_origGetGenericInterface.store(nullptr, std::memory_order_release);
+        g_origPoseUpdated005.store(nullptr, std::memory_order_release);
+        g_origPoseUpdated006.store(nullptr, std::memory_order_release);
     }
 }
-
-void DisableHooks()
-{
-    IHook::DestroyAll();
-    MH_Uninitialize();
-}
-#endif

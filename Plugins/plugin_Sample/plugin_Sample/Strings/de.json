@@ -1,0 +1,297 @@
+{
+    "language": "de",
+    "messages": [
+        {
+            "id": "DeviceName",
+            "translation": "Beispielgerät"
+        },
+        {
+            "id": "DeviceStatusStopped",
+            "translation": "S_STOPPED\nGESTOPPT\nInitialisiere das Gerät, um das simulierte Skelett zu starten."
+        },
+        {
+            "id": "DeviceStatusLost",
+            "translation": "E_TRACKING_LOST\nTRACKING VERLOREN\nDie Tracking-Simulation ist auf „Nicht getrackt“ eingestellt."
+        },
+        {
+            "id": "DeviceStatusReady",
+            "translation": "S_OK\nTRACKING\n25 deterministische Gelenke sind verfügbar; keine Hardware erforderlich."
+        },
+        {
+            "id": "DeviceSettingsTitle",
+            "translation": "Simuliertes Ganzkörpergerät"
+        },
+        {
+            "id": "DeviceSettingsDescription",
+            "translation": "Erzeugt alle 25 nicht-manuellen Gelenke mit deterministischer Bewegung, Ausrichtungen, Konfidenz, Physik und monotonen Zeitstempeln. Das Spiegeln wird von Amethyst mithilfe der Kalibrierungstransformation dieses Geräts angewendet."
+        },
+        {
+            "id": "MotionMode",
+            "translation": "Bewegungsmodus"
+        },
+        {
+            "id": "MotionGuidedRoute",
+            "translation": "Geführte Kalibrierungsroute"
+        },
+        {
+            "id": "MotionIdle",
+            "translation": "Leerlaufschwanken und Atmen"
+        },
+        {
+            "id": "MotionWalk",
+            "translation": "Auf der Stelle gehen"
+        },
+        {
+            "id": "MotionStationary",
+            "translation": "Stationär"
+        },
+        {
+            "id": "GuidedRouteDescription",
+            "translation": "Die geführte Route pausiert an drei nicht kollinearen Stationen und bewegt sich dann zwischen ihnen. Verwende sie für die automatische Kalibrierung; wechsle zu „Stationär“ für Tests mit fester Pose."
+        },
+        {
+            "id": "MotionSpeed",
+            "translation": "Bewegungsgeschwindigkeit"
+        },
+        {
+            "id": "TrackingMode",
+            "translation": "Simulation des Tracking-Status"
+        },
+        {
+            "id": "TrackingTracked",
+            "translation": "Vollständig getrackt"
+        },
+        {
+            "id": "TrackingOcclusions",
+            "translation": "Zeitweilige Hand- und Fußverdeckungen"
+        },
+        {
+            "id": "TrackingNotTracked",
+            "translation": "Tracking verloren"
+        },
+        {
+            "id": "CalibrationCaptureStatus",
+            "translation": "Erfasse eine stabile Kopf- und Headset-Pose"
+        },
+        {
+            "id": "CalibrationStationLeft",
+            "translation": "Erste Station: Stehe still und erfasse dann. Verwende drei nicht kollineare Positionen."
+        },
+        {
+            "id": "CalibrationStationForward",
+            "translation": "Zweite Station: Stehe still und erfasse dann. Verwende drei nicht kollineare Positionen."
+        },
+        {
+            "id": "CalibrationStationRight",
+            "translation": "Dritte Station: Stehe still und erfasse dann. Verwende drei nicht kollineare Positionen."
+        },
+        {
+            "id": "CalibrationNeedSamples",
+            "translation": "Drei gültige Kopf-/HMD-Stichproben sind erforderlich."
+        },
+        {
+            "id": "CalibrationCollinear",
+            "translation": "Die drei Stationen dürfen nicht kollinear sein."
+        },
+        {
+            "id": "CalibrationInvalid",
+            "translation": "Die ermittelte Transformation ist ungültig."
+        },
+        {
+            "id": "CalibrationMismatch",
+            "translation": "Die Stichproben beschreiben keine einzelne stabile starre Transformation. Halte beide Simulationen synchronisiert und versuche es erneut."
+        },
+        {
+            "id": "ServiceStatusReady",
+            "translation": "S_OK\nVERBUNDEN\nIn-Memory-Speicher für HMD, Controller und Tracker ist bereit."
+        },
+        {
+            "id": "ServiceStatusStopped",
+            "translation": "S_STOPPED\nGESTOPPT\nInitialisiere den lokalen Endpunkt, um Tracker-Daten zu empfangen."
+        },
+        {
+            "id": "FreezeActionTitle",
+            "translation": "Einfrieren über den Beispieldienst umschalten"
+        },
+        {
+            "id": "FreezeActionContent",
+            "translation": "Drücke die simulierte linke Y-Taste."
+        },
+        {
+            "id": "FlipActionTitle",
+            "translation": "Spiegeln über den Beispieldienst umschalten"
+        },
+        {
+            "id": "FlipActionContent",
+            "translation": "Drücke die simulierte rechte B-Taste."
+        },
+        {
+            "id": "ActionLeftX",
+            "translation": "Links X: Kalibrierungsmodus"
+        },
+        {
+            "id": "ActionLeftXDescription",
+            "translation": "Zwischen Positions- und Rotationsanpassung wechseln."
+        },
+        {
+            "id": "ActionLeftY",
+            "translation": "Links Y: Einfrieren"
+        },
+        {
+            "id": "ActionLeftYDescription",
+            "translation": "Tracking-Einfrieren umschalten."
+        },
+        {
+            "id": "ActionRightA",
+            "translation": "Rechts A: Kalibrierung bestätigen"
+        },
+        {
+            "id": "ActionRightADescription",
+            "translation": "Manuelle Kalibrierung bestätigen und speichern."
+        },
+        {
+            "id": "ActionRightB",
+            "translation": "Rechts B: Spiegeln"
+        },
+        {
+            "id": "ActionRightBDescription",
+            "translation": "Skelett-Spiegelung umschalten."
+        },
+        {
+            "id": "ServiceSettingsTitle",
+            "translation": "In-Memory-VR-Endpunkt"
+        },
+        {
+            "id": "ServiceSettingsDescription",
+            "translation": "Speichert Amethyst-Tracker lokal und stellt ein HMD sowie linke/rechte Controller bereit. Es werden keine Sockets, VR-Runtimes oder Hardware verwendet."
+        },
+        {
+            "id": "HeadsetEnabled",
+            "translation": "Headset simulieren"
+        },
+        {
+            "id": "ControllersEnabled",
+            "translation": "Controller simulieren"
+        },
+        {
+            "id": "SynchronizeReference",
+            "translation": "Gerätebewegung und Kalibrierungsroute folgen"
+        },
+        {
+            "id": "AnimateControllers",
+            "translation": "Controller-Posen animieren"
+        },
+        {
+            "id": "HeadsetYaw",
+            "translation": "Headset-Gierwinkel (Grad)"
+        },
+        {
+            "id": "ControllerInputTitle",
+            "translation": "Virtuelle Controller-Eingabe"
+        },
+        {
+            "id": "ControllerInputDescription",
+            "translation": "Verwende diese Steuerelemente zum Testen von Belegungen und Kalibrierung: Links X wechselt den Modus, Links Y friert ein, Rechts A bestätigt und Rechts B spiegelt. Trigger- und Griffschalter bleiben für benutzerdefinierte Eingabebelegungen verfügbar."
+        },
+        {
+            "id": "CalibrationModeButton",
+            "translation": "Links X: Kalibrierungsmodus wechseln"
+        },
+        {
+            "id": "ConfirmCalibrationButton",
+            "translation": "Rechts A: Kalibrierung bestätigen"
+        },
+        {
+            "id": "FreezeButton",
+            "translation": "Links Y: Einfrieren umschalten"
+        },
+        {
+            "id": "FlipButton",
+            "translation": "Rechts B: Spiegeln umschalten"
+        },
+        {
+            "id": "LeftTrigger",
+            "translation": "Linker Trigger"
+        },
+        {
+            "id": "RightTrigger",
+            "translation": "Rechter Trigger"
+        },
+        {
+            "id": "LeftGrip",
+            "translation": "Linker Griff"
+        },
+        {
+            "id": "RightGrip",
+            "translation": "Rechter Griff"
+        },
+        {
+            "id": "FineAdjustment",
+            "translation": "Feinanpassung der manuellen Kalibrierung"
+        },
+        {
+            "id": "LeftStickX",
+            "translation": "Linker Stick X"
+        },
+        {
+            "id": "LeftStickY",
+            "translation": "Linker Stick Y"
+        },
+        {
+            "id": "RightStickY",
+            "translation": "Rechter Stick Y"
+        },
+        {
+            "id": "CenterSticks",
+            "translation": "Beide Joysticks zentrieren"
+        },
+        {
+            "id": "RestartEndpoint",
+            "translation": "Lokalen Endpunkt neu starten und gespeicherte Tracker löschen"
+        },
+        {
+            "id": "SetupDeviceTitle",
+            "translation": "Beispielgerät (Simulator)"
+        },
+        {
+            "id": "SetupDeviceBody",
+            "translation": "Wähle dies, um Amethyst ohne echte Tracking-Hardware zu testen. Enthält eine simulierte Vorschau der Kinect SDK-Einrichtung."
+        },
+        {
+            "id": "SetupDeviceJoints",
+            "translation": "Simuliert ein Ganzkörperskelett mit animiertem Gehen, Leerlauf und Kalibrierungsrouten."
+        },
+        {
+            "id": "SetupDeviceMotion",
+            "translation": "Ermöglicht das Hinzufügen mehrerer simulierter Geräte zum Testen von Mischung, Fusion und Profilen."
+        },
+        {
+            "id": "SetupDeviceFlip",
+            "translation": "Zeigt eine Vorschau der Kinect SDK-Lizenz und des Installationsfortschritts, ohne dein System zu verändern."
+        },
+        {
+            "id": "SetupServiceTitle",
+            "translation": "Beispieldienst (Simulator)"
+        },
+        {
+            "id": "SetupServiceBody",
+            "translation": "Wähle dies, um Tracker, Kalibrierung und Tastenkürzel ohne SteamVR oder VRChat zu testen. Enthält eine simulierte Vorschau der SteamVR-Treiberregistrierung."
+        },
+        {
+            "id": "SetupServiceReferences",
+            "translation": "Stellt ein virtuelles Headset sowie linke/rechte Controller zum Testen von Kalibrierung und Übergabe bereit."
+        },
+        {
+            "id": "SetupServiceStorage",
+            "translation": "Hält alle simulierten Tracker im Arbeitsspeicher, ohne dass eine VR-Runtime erforderlich ist."
+        },
+        {
+            "id": "SetupServiceInput",
+            "translation": "Zeigt eine Vorschau des Fortschritts der SteamVR-Treiberregistrierung, ohne SteamVR zu verändern."
+        },
+        {
+            "id": "SetupDebugOnly",
+            "translation": "Dieses Beispiel wird von Amethyst nur in Debug-Builds geladen."
+        }
+    ]
+}

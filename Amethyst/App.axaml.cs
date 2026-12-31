@@ -5,10 +5,12 @@ using System.Runtime.Loader;
 using System.Web;
 using Amethyst.Classes;
 using Amethyst.Contract;
+using Amethyst.DesignTime;
 using Amethyst.Installer.ViewModels;
 using Amethyst.Installer.Views;
 using Amethyst.Popups;
 using Amethyst.Schedulers;
+using Amethyst.Services.Relay;
 using Amethyst.Utils;
 using Amethyst.Views;
 using Avalonia;
@@ -49,8 +51,19 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
 
         // Default logic doesn't auto detect windows theme anymore in designer
-        // to stop light mode, force here
-        if (Design.IsDesignMode) RequestedThemeVariant = ThemeVariant.Dark;
+        // to stop light mode, force here. The previewer also skips the whole
+        // desktop startup, so fill the shared stores with sample data now:
+        // every page and control then has data to render in the designer.
+        if (Design.IsDesignMode)
+        {
+            RequestedThemeVariant = ThemeVariant.Dark;
+            DesignData.Seed();
+        }
+
+#if DEBUG
+        if (Debugger.IsAttached)
+            this.AttachDevTools();
+#endif
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -160,7 +173,7 @@ public partial class App : Application
         AppPlugins.PluginSettings.ReadSettings();
 
         // Run detached to allow for async calls
-        var stringsFolder = Path.Join(Interfacing.AppDirectoryName, "Strings");
+        var stringsFolder = Interfacing.StringsDirectory;
         if (File.Exists(Interfacing.GetAppDataFilePath("Localization.json")))
             try
             {
@@ -273,9 +286,9 @@ public partial class App : Application
 
         // Check if activated via uri
         var activationUri = args.Length > 1 && args[1].StartsWith("amethyst-app:") &&
-                            Uri.TryCreate(args[1], UriKind.RelativeOrAbsolute, out var au) ?
-            au :
-            null;
+                            Uri.TryCreate(args[1], UriKind.RelativeOrAbsolute, out var au)
+            ? au
+            : null;
 
         // Check if there's any launch arguments
         if (activationUri is not null && activationUri.Segments.Length > 0)
@@ -329,10 +342,9 @@ public partial class App : Application
                         {
                             // Modify our parameters
                             sourcePath = Path.Join(Interfacing.ProgramLocation.DirectoryName!, sourcePath);
-                            var targetFolder = string.IsNullOrEmpty(targetFolderPath) ?
-                                Interfacing.LocalFolder // Copy to LocalState if not passed
-                                :
-                                await Interfacing.LocalFolder.CreateFolderAsync(targetFolderPath);
+                            var targetFolder = string.IsNullOrEmpty(targetFolderPath)
+                                ? Interfacing.LocalFolder // Copy to LocalState if not passed
+                                : await Interfacing.LocalFolder.CreateFolderAsync(targetFolderPath);
 
                             if (File.Exists(sourcePath))
                                 await (await Shared.Storage.TryGetFileFromPathAsync(sourcePath)).CopyAsync(targetFolder);
@@ -396,7 +408,7 @@ public partial class App : Application
 
                         try
                         {
-                            if (AppData.Settings.ServiceEndpointGuid is "K2VRTEAM-AME2-APII-SNDP-SENDPTOPENVR")
+                            if (AppData.Settings.ServiceEndpointPluginId is "K2VRTEAM-AME2-APII-SNDP-SENDPTOPENVR")
                             {
                                 Logger.Info("Trying to collect SteamVR server logs...");
                                 var vrServerLog = new FileInfo(Path.Join(
@@ -485,9 +497,9 @@ public partial class App : Application
                         Logger.Info("Searching for local plugins now...");
                         var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
 
-                        var pluginDirectoryList = Directory.Exists(localPluginsFolder) ?
-                            Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList() :
-                            []; // In case the folder doesn't exist, create an empty directory list
+                        var pluginDirectoryList = Directory.Exists(localPluginsFolder)
+                            ? Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList()
+                            : []; // In case the folder doesn't exist, create an empty directory list
 
                         // Search the "Plugins" AppData directory for assemblies that match the imports.
                         // Iterate over all directories in Plugins dir and add all * dirs to catalogs
@@ -508,7 +520,8 @@ public partial class App : Application
                         var corePlugins = pluginDirectoryList
                             .Select(folder => Directory.GetFiles(folder, "plugin*.dll"))
                             .Select(assembly => SetupPlugin.CreateFrom(assembly.First()))
-                            .Where(device => device.CoreSetupData is not null).ToList();
+                            .Where(device => device.CoreSetupData is not null)
+                            .Where(device => !AppPlugins.IsPluginBlockedInThisBuild(device.Guid)).ToList();
 
                         // Validate there are enough plugins
                         Logger.Info($"Found: {corePlugins.Count} of {nameof(SetupPlugin)}");
@@ -852,9 +865,9 @@ public partial class App : Application
             Logger.Info("Searching for local plugins now...");
             var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
 
-            var pluginDirectoryList = Directory.Exists(localPluginsFolder) ?
-                Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList() :
-                []; // In case the folder doesn't exist, create an empty directory list
+            var pluginDirectoryList = Directory.Exists(localPluginsFolder)
+                ? Directory.EnumerateDirectories(localPluginsFolder, "*", SearchOption.TopDirectoryOnly).ToList()
+                : []; // In case the folder doesn't exist, create an empty directory list
 
             // Search the "Plugins" AppData directory for assemblies that match the imports.
             // Iterate over all directories in Plugins dir and add all * dirs to catalogs
@@ -874,22 +887,21 @@ public partial class App : Application
             Logger.Info("Searching for setup-able device plugins...");
             var coreDevicePlugins = pluginDirectoryList
                 .Select(folder => Directory.GetFiles(folder, "plugin*.dll"))
-                .Select(assembly => SetupPlugin.CreateFrom(assembly.First()))
+                .Where(assembly => assembly.Length > 0)
+                .SelectMany(assembly => SetupPlugin.CreateAllFrom(assembly.First()))
                 .Where(plugin => plugin?.PluginType == typeof(ITrackingDevice))
-                .Where(device => device.CoreSetupData is not null).ToList();
+                .Where(device => device.CoreSetupData is not null)
+                .Where(plugin => !AppPlugins.IsPluginBlockedInThisBuild(plugin.Guid)).ToList();
 
             // Compose a list of service endpoint (service) plugins
             Logger.Info("Searching for setup-able service plugins...");
             var coreServicePlugins = pluginDirectoryList
                 .Select(folder => Directory.GetFiles(folder, "plugin*.dll"))
-                .Select(assembly => SetupPlugin.CreateFrom(assembly.First()))
+                .Where(assembly => assembly.Length > 0)
+                .SelectMany(assembly => SetupPlugin.CreateAllFrom(assembly.First()))
                 .Where(plugin => plugin?.PluginType == typeof(IServiceEndpoint))
-                .Where(device => device.CoreSetupData is not null).ToList();
-
-#if DEBUG
-            coreDevicePlugins.Add(DeviceStub.CreateSetupPlugin());
-            coreServicePlugins.Add(ServiceStub.CreateSetupPlugin());
-#endif
+                .Where(device => device.CoreSetupData is not null)
+                .Where(plugin => !AppPlugins.IsPluginBlockedInThisBuild(plugin.Guid)).ToList();
 
             // Validate there are enough plugins
             Logger.Info($"Found: {coreDevicePlugins.Count} of {nameof(ITrackingDevice)}");
@@ -917,82 +929,111 @@ public partial class App : Application
             previousWindow?.Close();
 
             // Still here? Let's begin the setup
+            var isNewProfileSetup = DefaultSettings.PendingSetupIsNewProfile;
+            var pendingProfileName = DefaultSettings.PendingSetupProfileName;
+            var canReturnToAppOnAbort = isNewProfileSetup ||
+                                        AppData.Settings.ConfiguredDevices.Count > 0 ||
+                                        !string.IsNullOrEmpty(DefaultSettings.TrackingDevice);
+            var setupCompletedSuccessfully = false;
+
+            void RestoreIfAborted()
+            {
+                if (setupCompletedSuccessfully || !canReturnToAppOnAbort) return;
+
+                DefaultSettings.SetupFinished = true;
+                DefaultSettings.PendingSetupProfileName = null;
+                DefaultSettings.PendingSetupIsNewProfile = false;
+                PathsHandler.LocalSettings.SaveSettings();
+            }
+
+            _mHostWindow.BeforeSingleClose = RestoreIfAborted;
+
             Logger.Info("Starting the main setup now...");
             var continueEvent = new SemaphoreSlim(0);
-            _mHostWindow.Content = new SetupSplash
+            if (!isNewProfileSetup)
             {
-                ShowWait = TimeSpan.FromMilliseconds(300),
-                Splash = new WelcomeSplash
+                _mHostWindow.Content = new SetupSplash
                 {
-                    Action = () =>
+                    ShowWait = TimeSpan.FromMilliseconds(300),
+                    Splash = new WelcomeSplash
                     {
-                        // Unlock further program execution
-                        continueEvent.Release();
-                        return Task.CompletedTask;
-                    }
-                }
-            };
-            _mHostWindow.Activate();
-
-            Logger.Info("Waiting for user input...");
-            await continueEvent.WaitAsync(); // Wait for the 'continue' event
-
-            // Verify we're running as admin
-            Logger.Info("Verifying the elevation status...");
-            if (!ISystemShell.Instance.IsCurrentProcessElevated() && !SetupData.LimitedSetup)
-            {
-                _mHostWindow.Content = new SetupError
-                {
-                    Error = new PermissionsError
-                    {
-                        Action = async () =>
+                        Action = () =>
                         {
-                            await Interfacing.ExecuteAppRestart(admin: true); // Try restarting ame
+                            // Unlock further program execution
+                            continueEvent.Release();
+                            return Task.CompletedTask;
                         }
                     }
                 };
                 _mHostWindow.Activate();
 
-                (_mHostWindow.Content as SetupError).ContinueEvent += (_, _) =>
-                {
-                    Logger.Info("The user has decided to continue with limited setup!");
-                    SetupData.LimitedSetup = true; // Mark our further setup as limited
-                    continueEvent.Release(); // Unlock further program execution
-                };
+                Logger.Info("Waiting for user input...");
                 await continueEvent.WaitAsync(); // Wait for the 'continue' event
             }
 
-            // Set up device plugins
-            Logger.Info($"Switching the view to {typeof(SetupDevices)}...");
-            _mHostWindow.Content = new SetupDevices { Devices = coreDevicePlugins };
-            _mHostWindow.Activate();
+            // Host the guided setup shell: device selection (the shared
+            // configurator), service selection with Cancel / Ok confirmations,
+            // and a final review, in one Back / Next navigable flow
+            Logger.Info($"Switching the view to {typeof(GuidedSetupView)}...");
+            AppSettings.DoNotSaveSettings = false;
+            RelayManager.Instance.GetConnections = () => AppData.Settings.RelayConnections;
+            RelayManager.Instance.SaveSettings = () => AppData.Settings.SaveSettings();
+            RelayManager.Instance.ReceiverProvider.GetConnections = () => AppData.Settings.RelayConnections;
+            RelayManager.Instance.ReceiverProvider.SaveSettings = () => AppData.Settings.SaveSettings();
+            var setupCompletion = new TaskCompletionSource<bool>();
 
-            (_mHostWindow.Content as SetupDevices).ContinueEvent += (_, _) =>
+            var initialProfileName = isNewProfileSetup && !string.IsNullOrWhiteSpace(pendingProfileName)
+                ? pendingProfileName
+                : Translator.Get.String("/Profiles/Default");
+
+            var guidedSetup = new GuidedSetupViewModel(new GuidedSetupOptions
             {
-                Logger.Info("Devices should have been set up by now!");
-                continueEvent.Release(); // Unlock further program execution
+                DevicePlugins = coreDevicePlugins,
+                ServicePlugins = coreServicePlugins,
+
+                // Re-running the setup preselects the current choice; the
+                // stored configuration is never wiped by re-opening the flow
+                InitialDevicePluginId = isNewProfileSetup ? "" : DefaultSettings.TrackingDevice,
+                InitialServicePluginId = DefaultSettings.ServiceEndpoint,
+                InitialProfileName = initialProfileName,
+                IsNewProfile = isNewProfileSetup
+            });
+
+            guidedSetup.SetupCompleted += (_, _) =>
+            {
+                Logger.Info("The guided setup has been completed!");
+                setupCompletedSuccessfully = true;
+                setupCompletion.TrySetResult(true);
             };
 
-            Logger.Info("Waiting for user input...");
-            await continueEvent.WaitAsync(); // Wait for the 'continue' event
-
-            // Set up service plugins
-            Logger.Info($"Switching the view to {typeof(SetupServices)}...");
-            _mHostWindow.Content = new SetupServices { Services = coreServicePlugins };
-            _mHostWindow.Activate();
-
-            (_mHostWindow.Content as SetupServices).ContinueEvent += (_, _) =>
+            guidedSetup.CancelRequested += (_, _) =>
             {
-                Logger.Info("Services should have been set up by now!");
-                continueEvent.Release(); // Unlock further program execution
+                Logger.Info("The user has cancelled the guided setup, exiting...");
+                RestoreIfAborted();
+                _mHostWindow?.Close(); // The setup host exits the app on close
             };
 
-            Logger.Info("Waiting for user input...");
-            await continueEvent.WaitAsync(); // Wait for the 'continue' event
+            _mHostWindow.Content = new GuidedSetupView { ViewModel = guidedSetup };
+            _mHostWindow.Activate();
+
+            Logger.Info("Waiting for the user to finish the setup...");
+            await setupCompletion.Task; // Wait for the flow to complete
+
+            // DefaultSettings were written by the shell: the setup is finished
             DefaultSettings.SetupFinished = true; // That's all for the setup
+            DefaultSettings.PendingSetupProfileName = null;
+            DefaultSettings.PendingSetupIsNewProfile = false;
+            PathsHandler.LocalSettings.SaveSettings();
 
-            // Show the ending splash
-            Logger.Info($"Switching the view to {typeof(SetupServices)}...");
+            // Additional profiles skip the "Have fun!" splash and launch straight into Amethyst
+            if (isNewProfileSetup)
+            {
+                await Interfacing.ExecuteAppRestart();
+                return;
+            }
+
+            // Show the ending splash for first-time / re-run setup
+            Logger.Info($"Switching the view to {typeof(SetupSplash)}...");
             _mHostWindow.Content = new SetupSplash
             {
                 AnimateEnding = false,
@@ -1069,7 +1110,7 @@ public partial class App : Application
             var pluginStringsFolders = new SortedDictionary<string, string>();
 
             // Copy all app and plugin strings to a shared folder
-            new DirectoryInfo(Path.Join(Interfacing.ProgramLocation.DirectoryName!, "Strings"))
+            new DirectoryInfo(Interfacing.StringsDirectory)
                 .CopyToFolder(appStringsFolder!.GetLocalPath(), overwrite: overwrite);
 
             var localPluginsFolder = Path.Combine(Interfacing.ProgramLocation.DirectoryName!, "Plugins");
@@ -1131,10 +1172,10 @@ public partial class App : Application
                     var hasEnglishResources = (await folder.TryGetFileAsync("en.json")) is not null;
                     if (!hasEnglishResources) Logger.Warn($"{folder.Path} doesn't contain en.json, skipping synchronization!");
 
-                    var englishResources = hasEnglishResources ?
-                        JsonConvert.DeserializeObject<LocalisationFileJson>(
-                            await File.ReadAllTextAsync((await folder.GetFileAsync("en.json"))!.GetLocalPath())) :
-                        null;
+                    var englishResources = hasEnglishResources
+                        ? JsonConvert.DeserializeObject<LocalisationFileJson>(
+                            await File.ReadAllTextAsync((await folder.GetFileAsync("en.json"))!.GetLocalPath()))
+                        : null;
 
                     // Go over all localizable string folders we have
                     await foreach (var itemInner in folder.GetItemsAsync())
@@ -1209,9 +1250,6 @@ public partial class App : Application
                     Interfacing.Plugins.SetLocalizationResourcesRoot(
                         plugin.LocalizationResourcesRoot.Directory, plugin.Guid);
 
-                // Reload everything we can
-                Shared.Devices.DevicesJointsValid = false;
-
                 // Reload plugins' interfaces
                 await AppPlugins.TrackingDevicesList.Values.Reload();
                 await AppPlugins.ServiceEndpointsList.Values.Reload();
@@ -1226,11 +1264,8 @@ public partial class App : Application
 
             // Request manager reloads
             AppData.Settings.OnPropertyChanged();
-            AppData.Settings.TrackersVector.ToList()
+            AppData.Settings.Trackers.ToList()
                 .ForEach(x => x.OnPropertyChanged());
-
-            // We're done with our changes now!
-            Shared.Devices.DevicesJointsValid = true;
         });
     }
 }

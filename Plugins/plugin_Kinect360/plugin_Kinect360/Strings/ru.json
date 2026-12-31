@@ -1,5 +1,5 @@
 {
-  "language": "ru",
+    "language": "ru",
     "messages": [
         {
             "id": "/Plugins/Kinect360/Statuses/Success",
@@ -92,6 +92,14 @@
         {
             "id": "/Plugins/Kinect360/Dependencies/Toolkit/Name",
             "translation": "Kinect for Xbox 360 Toolkit"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotPowered/Name",
+            "translation": "Нет питания"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Name",
+            "translation": "Не готов"
         },
         {
             "id": "/JointsEnum/JointHead",
@@ -228,6 +236,82 @@
         {
             "id": "/InputActions/Descriptions/PointRight",
             "translation": "Жест указания правой рукой"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingMemoryIntegrity",
+            "translation": "Проверка включения целостности памяти..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/MemoryIntegrityEnabled",
+            "translation": "Обнаружена целостность памяти! Пожалуйста, отключите её, перезагрузите Windows и повторите попытку."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/CheckingKinectMicrophone",
+            "translation": "Проверка, включён ли микрофон Kinect..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectV1MicrophoneFound",
+            "translation": "Микрофон Xbox 360 Kinect найден!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/KinectMicrophoneDisabled",
+            "translation": "Микрофон Kinect отключён! Kinect for Windows SDK не будет работать корректно. Пожалуйста, включите микрофон..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallingDrivers",
+            "translation": "Установка драйверов Kinect for Windows..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriver",
+            "translation": "Установка Kinect for Windows Device..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallDeviceDriverSuccess",
+            "translation": "Kinect for Windows Device успешно установлен!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriver",
+            "translation": "Установка Kinect for Windows Audio Control..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioDriverSuccess",
+            "translation": "Kinect for Windows Audio Control успешно установлен!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriver",
+            "translation": "Установка Kinect for Windows Audio Array Control..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallAudioArrayDriverSuccess",
+            "translation": "Kinect for Windows Audio Array Control успешно установлен!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriver",
+            "translation": "Установка Kinect for Windows Camera..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallCameraDriverSuccess",
+            "translation": "Kinect for Windows Camera успешно установлен!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriver",
+            "translation": "Установка Kinect for Windows Security Controller..."
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/InstallSecurityDriverSuccess",
+            "translation": "Kinect for Windows Security Controller успешно установлен!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriver",
+            "translation": "Назначение драйвера «(Generic USB Audio)» для Kinect USB Audio!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Stage/AssignMicrophoneDriverSuccess",
+            "translation": "Драйвер «(Generic USB Audio)» успешно назначен для Kinect USB Audio!"
+        },
+        {
+            "id": "/Plugins/Kinect360/Fixes/NotReady/Prompt/MustDisableMemoryIntegrity",
+            "translation": "Обнаружена целостность памяти!\n\nДрайверы Kinect for Windows не поддерживают целостность памяти. Пожалуйста, отключите целостность памяти, чтобы использовать Kinect."
         }
     ]
 }

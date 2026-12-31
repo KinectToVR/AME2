@@ -1,14 +1,18 @@
 using System.ComponentModel;
 using Amethyst.Classes;
+using Amethyst.Controls.Relay;
+using Amethyst.Services.Relay;
 using Amethyst.Utils;
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia.Interactivity;
 using Amethyst.ViewModels;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using FluentAvalonia.UI.Media.Animation;
+using FluentIcons.Common;
 using static Amethyst.Classes.Shared.TeachingTips;
 
 namespace Amethyst.Pages;
@@ -19,6 +23,8 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     
     private bool _generalPageLoadedOnce;
     private bool _isSpawningBlocked;
+    private DispatcherTimer _relayStatusTimer;
+    private string _primaryRelayEndpoint = string.Empty;
     
     public General()
     {
@@ -56,7 +62,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
                 }
 
                 Logger.Info($"Force refreshing offsets MVVM for page: '{GetType().FullName}'...");
-                AppData.Settings.TrackersVector.ToList().ForEach(x => x.OnPropertyChanged());
+                AppData.Settings.Trackers.ToList().ForEach(x => x.OnPropertyChanged());
 
                 // Play a sound
                 AppSounds.PlayAppSound(AppSounds.AppSoundType.GoBack);
@@ -113,7 +119,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         // Execute the handler
         Page_LoadedHandler();
 
-        AppPlugins.BaseTrackingDevice.IsCameraEnabled =
+        AppPlugins.CameraDevice.IsCameraEnabled =
             AppData.Settings.CameraPreviewEnabled;
 
         // Mark as loaded
@@ -139,7 +145,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         // Reload offset values
         Logger.Info($"Force refreshing offsets MVVM for page: '{GetType().FullName}'...");
-        AppData.Settings.TrackersVector.ToList().ForEach(x => x.OnPropertyChanged());
+        AppData.Settings.Trackers.ToList().ForEach(x => x.OnPropertyChanged());
 
         // Reload tracking devices
         Logger.Info($"Force refreshing devices MVVM for page: '{GetType().FullName}'...");
@@ -148,6 +154,9 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
         // Notify of the setup's end
         OnPropertyChanged(); // Just everything
         Shared.General.GeneralTabSetupFinished = true;
+
+        UpdateRelayStatusCard();
+        SyncRelayStatusTimer();
     }
 
     private void TryAutoSpawnEnabledTrackers(int retries = 0)
@@ -300,6 +309,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
     private void OffsetsButton_Click(object sender, RoutedEventArgs e)
     {
+        MoreActionsButton.Flyout?.Hide();
         // Push saved offsets' by reading them from settings
         lock (Interfacing.UpdateLock)
         {
@@ -310,7 +320,7 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         // Reload offset values
         Logger.Info($"Force refreshing offsets MVVM for page: '{GetType().FullName}'...");
-        AppData.Settings.TrackersVector.ToList().ForEach(x => x.OnPropertyChanged());
+        AppData.Settings.Trackers.ToList().ForEach(x => x.OnPropertyChanged());
         OffsetsViewControl.Refresh();
 
         // Open the pane now
@@ -325,11 +335,12 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
     private void FreezeOnlyLowerToggle_Click(object sender, RoutedEventArgs e)
     {
-        AppData.Settings.FreezeLowerBodyOnly = FreezeOnlyLowerToggle.IsChecked;
+        var isChecked = FreezeOnlyLowerToggle.IsChecked ?? false;
+        AppData.Settings.FreezeLowerBodyOnly = isChecked;
         AppData.Settings.SaveSettings();
 
         // Play a sound
-        AppSounds.PlayAppSound(FreezeOnlyLowerToggle.IsChecked ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
+        AppSounds.PlayAppSound(isChecked ? AppSounds.AppSoundType.ToggleOn : AppSounds.AppSoundType.ToggleOff);
     }
 
     [RelayCommand]
@@ -513,7 +524,10 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
     {
         // Go to the devices page to view device settings
 
-        // Navigate to the settings page
+        // No window to navigate in (tests, headless): nothing to do
+        if (Shared.Main.MainNavigationView is null) return;
+
+        // Navigate to the devices page
         Shared.Main.MainNavigationView.SelectedItem =
             Shared.Main.MainNavigationView.MenuItems[2];
 
@@ -522,23 +536,9 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
         await Task.Delay(500);
 
-        // Should already be init-ed after 500ms, but check anyway
-        if (Shared.Devices.DevicesTreeView is null) return;
-        var devicesListIndex = AppPlugins.TrackingDevicesList.Keys
-            .Where(x => x is not "K2VRTEAM-AME2-APII-DVCE-TRACKINGRELAY")
-            .ToList()
-            .IndexOf(AppData.Settings.TrackingDeviceGuid);
-        if (devicesListIndex < 0 || devicesListIndex >= Shared.Devices.DevicesTreeView.ItemCount) return;
-        var devicesListNode = Shared.Devices.DevicesTreeView.Items[devicesListIndex];
-
-        var skipAnimation = Shared.Devices.DevicesTreeView.SelectedItem == devicesListNode;
-        Shared.Devices.DevicesTreeView.SelectedItem = devicesListNode;
-
-        AppData.Settings.PreviousSelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
-        AppData.Settings.SelectedTrackingDeviceGuid = AppData.Settings.TrackingDeviceGuid;
-
-        await Shared.Devices.ReloadSelectedDevice(skipAnimation);
-        Shared.Events.ReloadDevicesPageEvent?.Set(); // Full reload
+        // Select the primary device; the page renders its settings from
+        // the shared view model state
+        DevicesPageViewModel.Instance.RequestSelectDevice(AppPlugins.PrimaryDevice.Guid);
     }
 
     private void Button_ClickSound(object sender, RoutedEventArgs e)
@@ -583,7 +583,138 @@ public sealed partial class General : UserControl, INotifyPropertyChanged
 
     private void Page_OnUnloaded(object sender, RoutedEventArgs e)
     {
-        AppPlugins.BaseTrackingDevice.IsCameraEnabled = false;
+        AppPlugins.CameraDevice.IsCameraEnabled = false;
+        StopRelayStatusTimer();
+    }
+
+    private void SyncRelayStatusTimer()
+    {
+        if (Interfacing.IsRelaySenderMode)
+        {
+            if (_relayStatusTimer is null)
+            {
+                _relayStatusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+                _relayStatusTimer.Tick += OnRelayStatusTimerTick;
+            }
+
+            if (!_relayStatusTimer.IsEnabled)
+                _relayStatusTimer.Start();
+        }
+        else
+        {
+            StopRelayStatusTimer();
+        }
+    }
+
+    private void StopRelayStatusTimer()
+    {
+        if (_relayStatusTimer is not null)
+        {
+            _relayStatusTimer.Stop();
+            _relayStatusTimer.Tick -= OnRelayStatusTimerTick;
+            _relayStatusTimer = null;
+        }
+    }
+
+    private void OnRelayStatusTimerTick(object sender, EventArgs e)
+    {
+        if (!Interfacing.IsRelaySenderMode)
+        {
+            StopRelayStatusTimer();
+            return;
+        }
+
+        UpdateRelayStatusCard();
+    }
+
+    private void UpdateRelayStatusCard()
+    {
+        if (!Interfacing.IsRelaySenderMode)
+            return;
+
+        var sender = RelayManager.Instance.Sender;
+        var effectivePort = sender.IsRunning
+            ? sender.BoundPort
+            : Math.Clamp(AppData.Settings.RelaySender?.Port ?? RelayProtocol.DefaultDataPort, 1024, 65535);
+
+        var primaryIp = RelayNetworkUtils.GetLocalIPv4Addresses().FirstOrDefault() ?? "127.0.0.1";
+        _primaryRelayEndpoint = $"{primaryIp}:{effectivePort}";
+        RelayPrimaryEndpointText.Text = _primaryRelayEndpoint;
+
+        if (sender.IsRunning)
+        {
+            var listeningFmt = RelayLocalizationHelper.Get("/Relay/Sender/ListeningOn", "Listening on 0.0.0.0:{0}");
+            RelayStatusTitleText.Text = listeningFmt.Format(sender.BoundPort.ToString());
+
+            var clients = sender.ConnectedClients;
+            if (clients.Count > 0)
+            {
+                var first = clients[0];
+                var rtt = first.RttMs > 0 ? $"{first.RttMs:0.0} ms" : "-- ms";
+                var hz = sender.TxHz > 0.5 ? $"{sender.TxHz:0} Hz" : "0 Hz";
+                var extra = clients.Count > 1 ? $" (+{clients.Count - 1})" : string.Empty;
+                RelayStatusMetricsText.Text = $"{first.ClientName}{extra}  |  {rtt}  |  {hz}";
+            }
+            else
+            {
+                RelayStatusMetricsText.Text = RelayLocalizationHelper.Get(
+                    "/Relay/Sender/NoClients",
+                    "Waiting for a receiver to connect...");
+            }
+
+            RelayStatusDot.Fill = ResolveRelayBrush("SystemFillColorSuccessBrush", Brushes.LimeGreen);
+        }
+        else
+        {
+            RelayStatusTitleText.Text = RelayLocalizationHelper.Get("/Relay/Sender/Title", "Tracking Relay (Sender)");
+            RelayStatusMetricsText.Text = sender.LastError ?? string.Empty;
+            RelayStatusDot.Fill = ResolveRelayBrush("SystemFillColorNeutralBrush", Brushes.Gray);
+        }
+    }
+
+    private IBrush ResolveRelayBrush(string resourceKey, IBrush fallback)
+    {
+        if (this.TryFindResource(resourceKey, ActualThemeVariant, out var res) && res is IBrush brush)
+            return brush;
+        return fallback;
+    }
+
+    private async void CopyRelayEndpointButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_primaryRelayEndpoint))
+            return;
+
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is not null)
+        {
+            try
+            {
+                await clipboard.SetTextAsync(_primaryRelayEndpoint);
+                CopyRelayEndpointIcon.Symbol = FluentIcons.Common.Symbol.Checkmark;
+                CopyRelayEndpointLabel.Text = RelayLocalizationHelper.Get("/Relay/Sender/Copied", "Copied");
+                await Task.Delay(1500);
+                CopyRelayEndpointIcon.Symbol = FluentIcons.Common.Symbol.Copy;
+                CopyRelayEndpointLabel.Text = RelayLocalizationHelper.Get("/Relay/Sender/Copy", "Copy");
+            }
+            catch
+            {
+                // Ignore clipboard errors.
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void OpenRelaySettings()
+    {
+        if (Shared.Main.MainNavigationView is null) return;
+
+        AppSounds.PlayAppSound(AppSounds.AppSoundType.Invoke);
+        Shared.Main.MainNavigationView.SelectedItem =
+            Shared.Main.MainNavigationView.MenuItems[1];
+        Shared.Main.NavigateToPage("settings",
+            new EntranceNavigationTransitionInfo());
     }
 }
 

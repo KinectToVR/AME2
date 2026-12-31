@@ -75,8 +75,7 @@
     },
     {
       "id": "/ServerStatuses/OpenVRError",
-      "translation": "OPENVR INIT ERROR (Code {0})\nE_OVRINIT_ERROR\nCheck if SteamVR is running, and your VR headset is connected properly to it, and click 'Refresh' to check again. Additionally, you can restart SteamVR and check its logs.",
-      "translatorComment": "[Refresh] as in the refresh button, /DevicesPage/Buttons/Reconnect @Amethyst, make sure it's the same string!"
+      "translation": "OPENVR INIT ERROR (Code {0})\nE_OVRINIT_ERROR\nCheck if SteamVR is running, and your VR headset is connected properly to it, and click 'Refresh' to check again. Additionally, you can restart SteamVR and check its logs."
     },
     {
       "id": "/ServerStatuses/OpenVRElevatedError",
@@ -105,6 +104,14 @@
     {
       "id": "/ServerStatuses/ServerFailure",
       "translation": "FATAL SERVER FAILURE (Code {0})\nE_FATAL_SERVER_FAILURE\nPlease restart, check logs and write to us on Discord."
+    },
+    {
+      "id": "/ServerStatuses/NeedsEmulation",
+      "translation": "TREIBER NICHT REGISTRIERT (Code {0})\nE_DRIVER_UNREGISTERED\nDer Amethyst-SteamVR-Treiber ist nicht registriert (oder ein älterer Treiber ist noch aktiv). Bitte registriere den Treiber erneut und starte SteamVR neu."
+    },
+    {
+      "id": "/ServerStatuses/EmulationEnabled",
+      "translation": "EINGESCHRÄNKTE TREIBERFUNKTIONEN (Code {0})\nW_HOOKS_INACTIVE\nFull-Body-Tracker funktionieren weiterhin normal, aber Headset-/Controller-Override und Tracking Handoff sind derzeit nicht verfügbar."
     },
     {
       "id": "/CrashHandler/ReRegister/DriverNotFound",
@@ -181,6 +188,106 @@
     {
       "id": "/Dependencies/Driver",
       "translation": "OpenVR Driver"
+    },
+    {
+      "id": "/Dependencies/Null",
+      "translation": "Null-Treiber"
+    },
+    {
+      "id": "/InputActions/Buttons/View",
+      "translation": "Benutzerdefinierte Eingabeaktionen verwalten"
+    },
+    {
+      "id": "/InputActions/Picker/Options/New",
+      "translation": "Neue Aktion"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewAction",
+      "translation": "Neue Eingabeaktion"
+    },
+    {
+      "id": "/InputActions/Buttons/Test",
+      "translation": "Testen"
+    },
+    {
+      "id": "/InputActions/Buttons/Remove",
+      "translation": "Entfernen"
+    },
+    {
+      "id": "/InputActions/Buttons/Add",
+      "translation": "Hinzufügen"
+    },
+    {
+      "id": "/InputActions/Title/NoSelection",
+      "translation": "Keine Auswahl"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "Klicke auf eine der registrierten Eingabeaktionen, um eine Vorschau anzuzeigen.\nDu kannst ihren Code bearbeiten, testen oder dauerhaft löschen."
+    },
+    {
+      "id": "/InputActions/Code/Input",
+      "translation": "Schreibe deinen eigenen Handler für diese Eingabeaktion in C# und klicke auf „Hinzufügen“, um die Aktion in SteamVR zu registrieren. Gehe dann in die SteamVR-Eingabeeinstellungen und weise deine Tastenkombination einer eigenen Eingabe zu.\n\nDu kannst über die globale Variable 'data' auf die Eingabedaten zugreifen. Außerdem kannst du das Skript im Kontext von Amethyst ausführen, indem du am Anfang \"hosted\" hinzufügst.\n\nBeispiel zum Ausblenden der Tracker:\n{\n    hosted\n    Interfacing.AppTrackersInitialized = false;\n}\n\nWeitere Informationen findest du unter docs.k2vr.tech und learn.microsoft.com"
+    },
+    {
+      "id": "/InputActions/Code/Test",
+      "translation": "Die Ausgabe des Codetests erscheint hier..."
+    },
+    {
+      "id": "/ServerStatuses/-110/Title",
+      "translation": "SteamVR-Treiber ist nicht registriert"
+    },
+    {
+      "id": "/ServerStatuses/-111/Title",
+      "translation": "Headset- & Controller-Override nicht verfügbar"
+    },
+    {
+      "id": "/ServerStatuses/-110/Content",
+      "translation": "Registriere den Amethyst-SteamVR-Treiber und starte SteamVR neu, um Full-Body-Tracker, Emulation und Tracking Handoff zu aktivieren."
+    },
+    {
+      "id": "/ServerStatuses/-111/Content",
+      "translation": "Virtuelle Full-Body-Tracker funktionieren weiterhin normal, aber Headset-/Controller-Override und Tracking Handoff sind derzeit inaktiv."
+    },
+    {
+      "id": "/SettingsPage/Buttons/EnableNullDriver",
+      "translation": "Null-Treiber aktivieren (ohne Headset)"
+    },
+    {
+      "id": "/SettingsPage/Buttons/DisableNullDriver",
+      "translation": "Null-Treiber deaktivieren"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/Content",
+      "translation": "Der integrierte „null“-Treiber von SteamVR erstellt eine virtuelle Anzeige, sodass SteamVR, FBT-Tracker und Emulation ohne physisches Headset laufen können.\n\nDabei werden deine aktuellen Werte aus steamvr.vrsettings gesichert und Folgendes gesetzt:\n• driver_null.enable = true\n• steamvr.activateMultipleDrivers = true\n• steamvr.forcedDriver = \"null\"\n\nDenke daran, den Null-Treiber wieder zu deaktivieren, bevor du ein echtes VR-Headset verwendest."
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/PrimaryButton",
+      "translation": "Null-Treiber aktivieren"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Enable/SecondaryButton",
+      "translation": "Abbrechen"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/Content",
+      "translation": "Gesicherte Werte aus steamvr.vrsettings wiederherstellen und den Null-Treiber von SteamVR deaktivieren?"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/PrimaryButton",
+      "translation": "Deaktivieren & SteamVR neu starten"
+    },
+    {
+      "id": "/SettingsPage/NullDriver/Disable/SecondaryButton",
+      "translation": "Abbrechen"
+    },
+    {
+      "id": "/Settings/Toggles/Standable",
+      "translation": "Standable-Unterstützung aktivieren"
+    },
+    {
+      "id": "/Settings/Toggles/Standable/Comment",
+      "translation": "ー Amethyst markiert abgeleitete Tracker als ungültig"
     }
   ]
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -24,6 +23,19 @@ internal class SetupData : ICoreSetupData
 
     public string GroupName => "kinect";
     public Type PluginType => typeof(ITrackingDevice);
+    public IDeviceVariantMetadata Variant => new Kinect360NiTeVariantMetadata();
+}
+
+internal sealed class Kinect360NiTeVariantMetadata : IDeviceVariantMetadata
+{
+    public string DeviceFamilyId => "k2vr.kinect360";
+    public string DeviceFamilyName => "Xbox 360 Kinect";
+    public string VariantId => "nite";
+    public string VariantName => "OpenNI2 / NiTE2";
+    public string VariantSummary => "Choose this on Linux, or on Windows if you prefer the OpenNI/NiTE tracking backend over Microsoft's SDK.";
+    public IReadOnlyList<string> VariantTags => ["Windows", "Linux", "OpenNI2 / NiTE2"];
+    public int VariantPriority => OperatingSystem.IsLinux() ? 100 : 50;
+    public string ExclusiveHardwareFamily => "usb.kinect360";
 }
 
 internal class UdevInstaller : IDependencyInstaller
@@ -64,6 +76,12 @@ internal class Kinect360UdevRules : IDependency
             return false;
         }
 
+        if (Host is null)
+        {
+            progress.Report(new InstallationProgress { IsIndeterminate = true, StageTitle = "Elevation host unavailable." });
+            return false;
+        }
+
         try
         {
             progress.Report(new InstallationProgress
@@ -72,25 +90,39 @@ internal class Kinect360UdevRules : IDependency
                 StageTitle = $"Installing {RulesFileName}..."
             });
 
-            var escapedSrc = sourcePath.Replace("'", "'\\''");
-            var script = $"install -m 644 '{escapedSrc}' '{TargetRulesPath}' && udevadm control --reload-rules && udevadm trigger --subsystem-match=usb --attr-match=idVendor=045e";
+            var fullSourcePath = Path.GetFullPath(sourcePath);
+            var request = new ElevatedCommandRequest(
+            [
+                new ElevatedCommandStep(
+                    Executable: "install",
+                    Args: ["-m", "644", fullSourcePath, TargetRulesPath],
+                    AbsoluteTargetPaths: [TargetRulesPath]),
+                new ElevatedCommandStep(
+                    Executable: "udevadm",
+                    Args: ["control", "--reload-rules"]),
+                new ElevatedCommandStep(
+                    Executable: "udevadm",
+                    Args: ["trigger", "--subsystem-match=usb", "--attr-match=idVendor=045e"])
+            ]);
 
-            using var proc = Process.Start(new ProcessStartInfo
+            var logProgress = new Progress<string>(line =>
             {
-                FileName = "pkexec",
-                ArgumentList = { "sh", "-c", script },
-                UseShellExecute = false,
-                RedirectStandardError = true,
-                CreateNoWindow = true
+                if (!string.IsNullOrWhiteSpace(line))
+                    Host.Log($"[udev] {line}");
             });
 
-            if (proc is null) return false;
-            await proc.WaitForExitAsync(cancellationToken);
-
-            if (proc.ExitCode != 0)
+            var result = await Host.RunElevatedAsync(request, logProgress, cancellationToken);
+            if (!result.Succeeded)
             {
-                var err = await proc.StandardError.ReadToEndAsync(cancellationToken);
-                Host?.Log($"Failed to install {RulesFileName} (exit {proc.ExitCode}): {err}", LogSeverity.Error);
+                var detail = !string.IsNullOrWhiteSpace(result.FallbackShellCommand)
+                    ? $"Manual command: {result.FallbackShellCommand}"
+                    : result.ErrorMessage ?? $"Exit code {result.ExitCode}";
+                Host.Log($"Failed to install {RulesFileName} (exit {result.ExitCode}): {detail}", LogSeverity.Error);
+                progress.Report(new InstallationProgress
+                {
+                    IsIndeterminate = true,
+                    StageTitle = $"Failed to install {RulesFileName}: {detail}"
+                });
                 return false;
             }
 

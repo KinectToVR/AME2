@@ -4,19 +4,41 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Amethyst.Views.LargeDialog" x:Name="Root"
-             Opacity="0" Focusable="True" KeyDown="InputElement_OnKeyDown" Loaded="Control_OnLoaded">
+             Focusable="True" KeyDown="InputElement_OnKeyDown" Loaded="Control_OnLoaded">
     <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-              Background="#10000000" IsHitTestVisible="True" Tapped="InputElement_OnTapped" />
-        <Border Classes="cardSingle" x:Name="ContentBorder" Padding="0" Margin="160, 80"
-                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}" ZIndex="1"
-                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="True" />
-    </Grid>
+        <!-- Full-window dimmed modal backdrop (includes titlebar visually, never blocks titlebar drag/caption hit-testing) -->
+        <Border x:Name="Backdrop"
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                Background="{DynamicResource SmokeFillColorDefaultBrush}"
+                Opacity="0" IsHitTestVisible="False">
+            <Border.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                </Transitions>
+            </Border.Transitions>
+        </Border>
 
-    <UserControl.Transitions>
-        <Transitions>
-            <DoubleTransition Property="Opacity" Duration="0:0:0.2"
-                              Easing="CircularEaseInOut" />
-        </Transitions>
-    </UserControl.Transitions>
+        <!-- Light-dismiss hit area below the 36px titlebar so DragMove and window controls stay interactive -->
+        <Grid x:Name="BackdropHitArea"
+              Margin="0,36,0,0"
+              HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+              Background="Transparent"
+              IsHitTestVisible="True"
+              Tapped="InputElement_OnTapped" />
+
+        <!-- Elevated modal card -->
+        <Border x:Name="ContentBorder"
+                ZIndex="1"
+                Padding="0" Margin="48,56,48,36"
+                CornerRadius="8"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
+                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                BoxShadow="0 18 44 0 #70000000"
+                ClipToBounds="True"
+                Opacity="0"
+                RenderTransformOrigin="0.5,0.5"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                IsHitTestVisible="True" />
+    </Grid>
 </UserControl>

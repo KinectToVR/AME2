@@ -66,15 +66,18 @@
             </Grid>
 
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                        Orientation="Horizontal" Margin="10" Spacing="10">
+                        Orientation="Horizontal" Margin="28,20" Spacing="10">
 
-                <Button Classes="accent" VerticalAlignment="Center"
+                <Button Classes="accent vr" VerticalAlignment="Center"
+                        MinWidth="160" MinHeight="46" Padding="24,10"
+                        FontSize="15" FontWeight="SemiBold" CornerRadius="4"
                         Content="{Binding #Root.Splash.ActionMessage}"
                         IsVisible="{Binding #Root.Splash.HasAction}" Click="ActionButton_Click" />
 
-                <Button VerticalAlignment="Center" Height="32"
+                <Button Classes="vr" VerticalAlignment="Center"
+                        Height="46" MinHeight="46" Width="48" MinWidth="48" CornerRadius="4"
                         x:Name="LanguageComboButton">
-                    <ic:SymbolIcon Symbol="LocalLanguage" FontSize="16" Width="16" Height="16" />
+                    <ic:SymbolIcon Symbol="LocalLanguage" FontSize="20" Width="20" Height="20" />
 
                     <Button.Flyout>
                         <Flyout

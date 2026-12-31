@@ -28,93 +28,58 @@
                             Margin="0,15,0,0" HorizontalAlignment="Center"
                             FontSize="26" VerticalAlignment="Center" />
 
-                        <Grid Grid.Row="1" Margin="40,10,30,20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="50" />
-                            </Grid.RowDefinitions>
+                        <Grid Grid.Row="1" Margin="24,14,24,20" RowDefinitions="*,Auto" RowSpacing="14">
+                            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                                          Padding="0,0,14,0" Margin="0,0,-14,0">
+                                <ListBox x:Name="TrackingDeviceTreeView"
+                                         Background="Transparent" BorderThickness="0"
+                                         SelectionMode="Single"
+                                         ItemsSource="{Binding CalibrationDevices}"
+                                         SelectionChanged="TrackingDeviceTreeView_ItemInvoked">
+                                    <ListBox.Styles>
+                                        <Style Selector="ListBoxItem">
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="Margin" Value="0,0,0,8" />
+                                            <Setter Property="Background" Value="Transparent" />
+                                        </Style>
+                                    </ListBox.Styles>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="viewModels:CalibrationDeviceItem">
+                                            <Border MinHeight="60" Padding="16,10,14,10" CornerRadius="6"
+                                                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                                    BorderThickness="1"
+                                                    Opacity="{Binding StatusOk, Converter={StaticResource BoolToOpacityHalfConverter}, FallbackValue=0.5}">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center">
+                                                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}"
+                                                               FontSize="16" FontWeight="SemiBold"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
 
-                            <TreeView x:Name="TrackingDeviceTreeView" CornerRadius="5"
-                                      VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                                      Grid.Row="0" FontSize="16" FontWeight="Bold"
-                                      SelectionMode="Single" ItemsSource="{Binding TrackingDevices}"
-                                      SelectionChanged="TrackingDeviceTreeView_ItemInvoked">
+                                                    <Border Grid.Column="1" Height="22" CornerRadius="3" Padding="6,0"
+                                                            IsVisible="{Binding StatusError}"
+                                                            Background="{DynamicResource SystemFillColorCriticalBrush}"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
+                                                                   FontSize="12" FontWeight="Medium"
+                                                                   VerticalAlignment="Center"
+                                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                                    </Border>
 
-                                <TreeView.ItemTemplate>
-                                    <DataTemplate x:DataType="models:TrackingDevice">
-
-                                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                              Opacity="{Binding StatusOk, Converter={StaticResource BoolToOpacityHalfConverter}, FallbackValue=0.5}">
-
-                                            <Border Height="20" CornerRadius="3" Padding="5,0"
-                                                    Margin="0,-15,15,0"
-                                                    Opacity="{Binding IsBase, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    VerticalAlignment="Top" HorizontalAlignment="Right">
-                                                <Border.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </Border.Transitions>
-
-                                                <TextBlock
-                                                    Text="{utils:Translate '/DevicesPage/Badges/Devices/Base'}"
-                                                    FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                                    <avalonia:SymbolIcon Grid.Column="2" Symbol="ChevronRight"
+                                                                         FontSize="15" Opacity="0.65"
+                                                                         VerticalAlignment="Center" />
+                                                </Grid>
                                             </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </ScrollViewer>
 
-                                            <Border Height="20" CornerRadius="3" Padding="5,0"
-                                                    Margin="0,-15,15,0"
-                                                    Opacity="{Binding IsOverride, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    Background="{DynamicResource SystemFillColorAttentionBrush}"
-                                                    VerticalAlignment="Top" HorizontalAlignment="Right">
-                                                <Border.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </Border.Transitions>
-
-                                                <TextBlock
-                                                    Text="{utils:Translate '/DevicesPage/Badges/Devices/Override'}"
-                                                    FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                            </Border>
-
-                                            <Border Height="20" CornerRadius="3" Padding="5,0"
-                                                    Margin="0,0,15,-18"
-                                                    Opacity="{Binding StatusError, Converter={StaticResource BoolToOpacityConverter}, FallbackValue=0.0}"
-                                                    BorderBrush="{DynamicResource SystemFillColorCriticalBrush}"
-                                                    Background="{DynamicResource SystemFillColorCriticalBrush}"
-                                                    VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                                <Border.Transitions>
-                                                    <Transitions>
-                                                        <DoubleTransition Property="Opacity" Duration="0:0:0.3"
-                                                                          Easing="CircularEaseInOut" />
-                                                    </Transitions>
-                                                </Border.Transitions>
-
-                                                <TextBlock
-                                                    Text="{utils:Translate '/DevicesPage/Badges/Devices/Error'}"
-                                                    FontWeight="Medium" Margin="0,-2,0,0"
-                                                    Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                            </Border>
-
-                                            <TextBlock Text="{Binding Name}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </TreeView.ItemTemplate>
-                            </TreeView>
-
-                            <Button Grid.Row="1" Click="DiscardCalibrationButton_Click" CornerRadius="4"
-                                    FontSize="14"
-                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" HorizontalAlignment="Right" />
+                            <Button Grid.Row="1" Classes="vr" Click="DiscardCalibrationButton_Click"
+                                    CornerRadius="4" MinWidth="130" FontWeight="SemiBold"
+                                    HorizontalAlignment="Left"
+                                    Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}" />
                         </Grid>
                     </Grid>
                 </Grid>
@@ -137,17 +102,19 @@
                             Margin="0,15,0,0" HorizontalAlignment="Center"
                             FontSize="26" VerticalAlignment="Center" />
 
-                        <Grid Grid.Row="1" Margin="0,0,0,20">
+                        <Grid Grid.Row="1" Margin="24,14,24,20" RowSpacing="12">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="50" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <Button Grid.Row="0" Margin="20,20,20,10" Width="460"
+                            <Button Grid.Row="0" CornerRadius="6"
                                     Click="AutoCalibrationButton_Click" VerticalContentAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="435"
+                                <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                       Opacity="1.0">
                                     <Border Height="20" CornerRadius="3" Padding="5,0"
                                             BorderBrush="{DynamicResource SystemFillColorAttentionBrush}"
@@ -203,8 +170,9 @@
                                     </Grid>
                                 </Grid>
                             </Button>
-                            <Button Grid.Row="1" Margin="20,10,20,20" Width="460"
+                            <Button Grid.Row="1" CornerRadius="6"
                                     VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
                                     Click="ManualCalibrationButton_Click" HorizontalAlignment="Stretch">
                                 <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
@@ -235,11 +203,34 @@
                                                HorizontalAlignment="Center" FontSize="16" FontWeight="Medium" />
                                 </Grid>
                             </Button>
-                            <Button Grid.Row="2"
+                            <!-- The device's own (plugin-provided) routine, only
+                                 offered when its plugin exposes one -->
+                            <Button x:Name="PluginCalibrationButton" Grid.Row="2"
+                                    MinHeight="72" CornerRadius="6"
+                                    Click="PluginCalibrationButton_Click" IsVisible="False"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Center">
+                                <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center" Margin="6,4">
+                                    <avalonia:SymbolIcon Grid.Column="0" Symbol="Settings"
+                                                         FontSize="24" VerticalAlignment="Center" />
+
+                                    <StackPanel Grid.Column="1" Margin="14,4,8,4">
+                                        <TextBlock FontSize="17" FontWeight="SemiBold"
+                                                   Text="{utils:Translate '/GeneralPage/Calibration/Titles/Plugin'}" />
+                                        <TextBlock FontSize="13" Opacity="0.7" TextWrapping="Wrap"
+                                                   Text="{utils:Translate '/GeneralPage/Calibration/Captions/Plugin'}" />
+                                    </StackPanel>
+
+                                    <avalonia:SymbolIcon Grid.Column="2" Symbol="ChevronRight"
+                                                         FontSize="15" Opacity="0.65" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+
+                            <Button Grid.Row="3" Classes="vr"
                                     Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Click="DiscardCalibrationButton_Click" CornerRadius="4" FontSize="14"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" Margin="0,0,30,0" HorizontalAlignment="Right" />
+                                    Click="DiscardCalibrationButton_Click" CornerRadius="4"
+                                    MinWidth="130" FontWeight="SemiBold"
+                                    Margin="0,4,0,0" HorizontalAlignment="Left" />
                         </Grid>
                     </Grid>
                 </Grid>
@@ -388,9 +379,8 @@
                                 </ToggleButton>
                             </Grid>
 
-                            <Grid Margin="20,0,20,0" Width="460"
-                                  HorizontalAlignment="Stretch" Grid.Row="3"
-                                  IsVisible="{Binding CalibrationRotationOnly, Converter={StaticResource InverseBoolConverter}}">
+                            <Grid x:Name="CalibrationPointsRow" Margin="20,0,20,0" Width="460"
+                                  HorizontalAlignment="Stretch" Grid.Row="3">
 
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -412,12 +402,44 @@
 
                             </Grid>
 
-                            <Grid Margin="20,0,20,0" Width="460"
-                                  HorizontalAlignment="Stretch" Grid.Row="5"
-                                  IsVisible="{Binding CalibrationRotationOnly, Converter={StaticResource InverseBoolConverter}}">
+                            <Grid x:Name="CalibrationPointsCaptionRow" Margin="20,0,20,0" Width="460"
+                                  HorizontalAlignment="Stretch" Grid.Row="5">
                                 <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center"
                                            FontWeight="SemiBold"
                                            Text="{utils:Translate '/GeneralPage/Calibration/Captions/Points'}"
+                                           Margin="0,0,0,0"
+                                           Foreground="{DynamicResource SystemFillColorNeutralBrush}"
+                                           TextWrapping="Wrap" />
+                            </Grid>
+
+                            <Grid x:Name="FixedHeightRow" Margin="20,0,20,0" Width="460"
+                                  HorizontalAlignment="Stretch" Grid.Row="3"
+                                  IsVisible="False">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="270" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" IsTabStop="True"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,3" Grid.Column="0" TextAlignment="Center"
+                                           Text="{utils:Translate '/GeneralPage/Calibration/Titles/StandingHeight'}" />
+
+                                <NumericUpDown x:Name="StandingHeightNumberBox" Grid.Column="1"
+                                               Minimum="0.80" Maximum="2.40" Increment="0.05" Value="1.70"
+                                               FormatString="0.00 m"
+                                               FontSize="22" FontWeight="Normal"
+                                               HorizontalContentAlignment="Center"
+                                               VerticalContentAlignment="Center" />
+                            </Grid>
+
+                            <Grid x:Name="FixedHeightCaptionRow" Margin="20,0,20,0" Width="460"
+                                  HorizontalAlignment="Stretch" Grid.Row="5"
+                                  IsVisible="False">
+                                <TextBlock x:Name="FixedHeightCaptionLabel"
+                                           HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           FontWeight="SemiBold"
+                                           Text="{utils:Translate '/GeneralPage/Calibration/Captions/FixedHeight'}"
                                            Margin="0,0,0,0"
                                            Foreground="{DynamicResource SystemFillColorNeutralBrush}"
                                            TextWrapping="Wrap" />
@@ -444,12 +466,87 @@
                                            TextWrapping="Wrap" />
                             </Grid>
 
-                            <Button x:Name="DiscardAutoCalibrationButton" Grid.Row="7"
-                                    Click="DiscardCalibrationButton_Click" CornerRadius="4" FontSize="14"
+                            <Button x:Name="DiscardAutoCalibrationButton" Grid.Row="7" Classes="vr"
+                                    Click="DiscardCalibrationButton_Click" CornerRadius="4"
                                     Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" Margin="0,0,30,0" HorizontalAlignment="Right" />
+                                    MinWidth="130" FontWeight="SemiBold"
+                                    Margin="24,0,0,0" HorizontalAlignment="Left" />
                         </Grid>
+                    </Grid>
+
+                    <!-- The device's own (plugin-provided) calibration routine -->
+                    <Grid x:Name="PluginCalibrationPane" IsVisible="False"
+                          RowDefinitions="60,Auto,*,Auto">
+                        <TextBlock Grid.Row="0"
+                                   Text="{utils:Translate '/GeneralPage/Calibration/Headers/Plugin'}"
+                                   Margin="0,15,0,0" HorizontalAlignment="Center"
+                                   FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+                        <TextBlock x:Name="PluginStepCounterLabel" Grid.Row="1"
+                                   Margin="0,2,0,0" HorizontalAlignment="Center"
+                                   FontSize="14" FontWeight="SemiBold" Text="" IsVisible="False"
+                                   Opacity="0.65" />
+
+                        <Grid Grid.Row="2" Margin="24,12,24,0" MinHeight="200"
+                              RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                            <TextBlock x:Name="PluginInstructionsLabel" Grid.Row="0"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" TextWrapping="Wrap"
+                                       FontSize="20" FontWeight="SemiBold" Text="" />
+
+                            <!-- Step status, with the countdown / stability ring (hidden until active) -->
+                            <Border x:Name="PluginStatusCard" Grid.Row="1" Padding="14,12"
+                                    CornerRadius="6" HorizontalAlignment="Stretch" IsVisible="False"
+                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Panel Grid.Column="0" MinWidth="56">
+                                        <TextBlock x:Name="PluginCountdownLabel"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   TextAlignment="Center" Text="" IsVisible="False"
+                                                   FontSize="42" FontWeight="Bold"
+                                                   Foreground="{DynamicResource SystemFillColorAttentionBrush}" />
+                                        <Border x:Name="PluginStabilityBorder" Width="38" Height="38"
+                                                CornerRadius="100" BorderThickness="4" IsVisible="False"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                BorderBrush="{DynamicResource FocusStrokeColorOuterBrush}" />
+                                    </Panel>
+
+                                    <TextBlock x:Name="PluginStatusLabel" Grid.Column="1"
+                                               VerticalAlignment="Center" TextWrapping="Wrap"
+                                               FontSize="15" Text="" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Optional step content: plugin control or packaged media -->
+                            <ScrollViewer Grid.Row="2" Padding="0,0,14,0" Margin="0,0,-14,8">
+                                <Panel MinHeight="80">
+                                    <Image x:Name="PluginPreviewMediaElement" Stretch="Uniform"
+                                           HorizontalAlignment="Center" IsVisible="False" />
+                                    <ContentControl x:Name="PluginCustomContentHost" IsVisible="False" />
+                                </Panel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <StackPanel Grid.Row="3" Margin="24,10,24,20" Spacing="10">
+                            <Button x:Name="PluginCaptureButton" Classes="accent vr" CornerRadius="4"
+                                    HorizontalAlignment="Stretch" IsVisible="False"
+                                    Click="PluginCaptureButton_Click"
+                                    Content="{utils:Translate '/GeneralPage/Buttons/Calibration/Capture'}" />
+
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Button x:Name="PluginDiscardCalibrationButton" Grid.Column="0"
+                                        Classes="vr" CornerRadius="4" MinWidth="130" FontWeight="SemiBold"
+                                        Click="DiscardCalibrationButton_Click"
+                                        Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}" />
+
+                                <Button x:Name="PluginStartCalibrationButton" Grid.Column="2"
+                                        Classes="accent vr" CornerRadius="4" MinWidth="160" FontWeight="SemiBold"
+                                        Click="PluginStartCalibrationButton_Click"
+                                        Content="{utils:Translate '/GeneralPage/Buttons/Calibration/Begin'}" />
+                            </Grid>
+                        </StackPanel>
                     </Grid>
 
                     <Grid x:Name="ManualCalibrationPane">
@@ -678,11 +775,10 @@
                                            TextWrapping="Wrap" />
                             </Grid>
 
-                            <Button Grid.Row="8" Click="DiscardCalibrationButton_Click" CornerRadius="4"
-                                    FontSize="14"
+                            <Button Grid.Row="8" Classes="vr" Click="DiscardCalibrationButton_Click"
+                                    CornerRadius="4" MinWidth="130" FontWeight="SemiBold"
                                     Content="{utils:Translate '/GeneralPage/Buttons/Cancel'}"
-                                    Height="50" Grid.Column="0" Width="170"
-                                    FontWeight="Medium" Margin="0,0,30,0" HorizontalAlignment="Right" />
+                                    Margin="24,0,0,0" HorizontalAlignment="Left" />
                         </Grid>
                     </Grid>
                 </Grid>

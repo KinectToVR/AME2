@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.Serialization;
@@ -10,6 +11,16 @@ public class TrackedJoint()
 {
     private Quaternion _orientation = Quaternion.Identity;
     private Vector3 _position = Vector3.Zero;
+
+    private float _positionConfidence = 1.0f;
+    private float _orientationConfidence = 1.0f;
+
+    /// <summary> Stopwatch tick to microsecond conversion factor </summary>
+    private static readonly double StopwatchTicksToMicroseconds = 1_000_000.0 / Stopwatch.Frequency;
+
+    /// <summary> Current monotonic timestamp, in microseconds </summary>
+    private static long MonotonicTimestampUs =>
+        (long)(Stopwatch.GetTimestamp() * StopwatchTicksToMicroseconds);
 
     /// <summary>
     ///     The joint display name
@@ -32,8 +43,8 @@ public class TrackedJoint()
             PreviousPosition = _position;
             _position = value;
 
-            PreviousPoseTimestamp = PoseTimestamp;
-            PoseTimestamp = DateTime.Now.Ticks;
+            PreviousPoseTimestampUs = PoseTimestampUs;
+            PoseTimestampUs = MonotonicTimestampUs;
         }
     }
 
@@ -88,16 +99,40 @@ public class TrackedJoint()
     public TrackedJointState TrackingState { get; set; } = TrackedJointState.StateTracked;
 
     /// <summary>
-    ///     Pose (position) timestamp in Ticks
-    ///     Auto-computed on each pose [position] change
+    ///     Position confidence, clamped to [0, 1]
+    ///     Suggested per-state defaults when a plugin does not provide
+    ///     granular values: 0.0 (NotTracked), 0.4 (Inferred), 1.0 (Tracked)
+    ///     Orientation-only IMU sources should set this to 0.0
     /// </summary>
-    public long PoseTimestamp { get; private set; }
+    public float PositionConfidence
+    {
+        get => _positionConfidence;
+        set => _positionConfidence = Math.Clamp(value, 0.0f, 1.0f);
+    }
 
     /// <summary>
-    ///     Pose [position] previous frame timestamp in Ticks
+    ///     Orientation confidence, clamped to [0, 1]
+    ///     Orientation-only IMU sources should set this to 1.0
+    /// </summary>
+    public float OrientationConfidence
+    {
+        get => _orientationConfidence;
+        set => _orientationConfidence = Math.Clamp(value, 0.0f, 1.0f);
+    }
+
+    /// <summary>
+    ///     Pose (position) timestamp, in monotonic microseconds
+    ///     Auto-computed on each pose [position] change
+    ///     Note: based on Stopwatch.GetTimestamp(), so it never jumps on
+    ///     wall-clock (NTP) adjustments, unlike DateTime.Now.Ticks
+    /// </summary>
+    public long PoseTimestampUs { get; private set; }
+
+    /// <summary>
+    ///     Pose [position] previous frame timestamp, in monotonic microseconds
     ///     Auto-computed on each pose [position] change
     /// </summary>
-    public long PreviousPoseTimestamp { get; private set; }
+    public long PreviousPoseTimestampUs { get; private set; }
 
     /// <summary>
     ///     Supported key input actions that can be used by Amethyst
@@ -197,24 +232,24 @@ public class InputActions
     /// <summary>
     ///     Fire this event to change the calibration mode pos/rot
     /// </summary>
-    public EventHandler? CalibrationModeChanged { get; set; }
+    public EventHandler CalibrationModeChanged { get; set; }
 
     /// <summary>
     ///     Fire this event to confirm manual calibration
     /// </summary>
-    public EventHandler? CalibrationConfirmed { get; set; }
+    public EventHandler CalibrationConfirmed { get; set; }
 
     /// <summary>
     ///     Used to toggle freeze from another source,
     ///     like input bindings/controllers/whatever else
     /// </summary>
-    public EventHandler? TrackingFreezeToggled { get; set; }
+    public EventHandler TrackingFreezeToggled { get; set; }
 
     /// <summary>
     ///     Used to toggle skeleton flip from another source,
     ///     like input bindings/controllers/whatever else
     /// </summary>
-    public EventHandler? SkeletonFlipToggled { get; set; }
+    public EventHandler SkeletonFlipToggled { get; set; }
 
     /// <summary>
     ///     [Title]
@@ -222,7 +257,7 @@ public class InputActions
     ///     explains what to press to toggle it from here
     ///     Leave null or empty to skip showing anything
     /// </summary>
-    public string? TrackingFreezeActionTitleString { get; set; }
+    public string TrackingFreezeActionTitleString { get; set; }
 
     /// <summary>
     ///     [Title]
@@ -230,7 +265,7 @@ public class InputActions
     ///     explains what to press to toggle it from here
     ///     Leave null or empty to skip showing anything
     /// </summary>
-    public string? TrackingFreezeActionContentString { get; set; }
+    public string TrackingFreezeActionContentString { get; set; }
 
     /// <summary>
     ///     [Title]
@@ -238,7 +273,7 @@ public class InputActions
     ///     explains what to press to toggle it from here
     ///     Leave null or empty to skip showing anything
     /// </summary>
-    public string? SkeletonFlipActionTitleString { get; set; }
+    public string SkeletonFlipActionTitleString { get; set; }
 
     /// <summary>
     ///     [Title]
@@ -246,7 +281,7 @@ public class InputActions
     ///     explains what to press to toggle it from here
     ///     Leave null or empty to skip showing anything
     /// </summary>
-    public string? SkeletonFlipActionContentString { get; set; }
+    public string SkeletonFlipActionContentString { get; set; }
 }
 
 // Dependency installer progress helper class
@@ -349,17 +384,17 @@ public interface IFix
     /// <returns>
     ///     Success?
     /// </returns>
-    public Task<bool> Apply(IProgress<InstallationProgress> progress, CancellationToken cancellationToken, object? arg = null);
+    public Task<bool> Apply(IProgress<InstallationProgress> progress, CancellationToken cancellationToken, object arg = null);
 }
 
 // Plugin settings helper class
 public interface IPluginSettings
 {
     // Get a serialized object from the plugin settings
-    public T? GetSetting<T>(object key, T? fallback = default);
+    public T GetSetting<T>(object key, T fallback = default);
 
     // Write a serialized object to the plugin settings
-    public void SetSetting<T>(object key, T? value);
+    public void SetSetting<T>(object key, T value);
 }
 
 // Path helper class

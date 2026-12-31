@@ -16,7 +16,7 @@ using Size = System.Drawing.Size;
 
 namespace plugin_KinectOne;
 
-[Export(typeof(ITrackingDevice))]
+[Export(typeof(ITrackingDeviceProvider))]
 [ExportMetadata("Name", "Xbox One Kinect")]
 [ExportMetadata("Guid", "K2VRTEAM-AME2-APII-DVCE-DVCEKINECTV2")]
 [ExportMetadata("Publisher", "K2VR Team")]
@@ -27,9 +27,35 @@ namespace plugin_KinectOne;
     "https://download.microsoft.com/download/A/7/4/A74239EB-22C2-45A1-996C-2F8E564B28ED/KinectRuntime-v2.0_1409-Setup.exe")]
 [ExportMetadata("DependencyInstaller", typeof(RuntimeInstaller))]
 [ExportMetadata("CoreSetupData", typeof(SetupData))]
+public class KinectOneProvider : SingleDeviceProvider<KinectOne>
+{
+    // The app host, imported from the app's composition container
+    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+
+    protected override KinectOne CreateInstance() => new(Host);
+}
+
 public class KinectOne : KinectHandler.KinectHandler, ITrackingDevice
 {
-    [Import(typeof(IAmethystHost))] private IAmethystHost Host { get; set; }
+    // The app host, injected by this plugin's device provider
+    private IAmethystHost Host { get; set; }
+
+    public KinectOne(IAmethystHost host = null)
+    {
+        // Save the app host, injected by this plugin's device provider
+        Host = host;
+    }
+
+    // Device identity: stable serial and display name of this single device
+    public string Serial => "kinectone";
+    public string HardwareSerial => null;
+    public string DisplayName => "Xbox One Kinect";
+
+    // Full-body skeleton tracking supports the seven-point preset
+    public TrackerPresetId DefaultRecommendedPreset => TrackerPresetId.FivePoint;
+
+    // This device is a full FBT source, not a diagnostic tap
+    public bool IsReadOnlySource => false;
 
     private bool PluginLoaded { get; set; }
 
@@ -216,14 +242,24 @@ public class KinectOne : KinectHandler.KinectHandler, ITrackingDevice
     public void Update()
     {
         var trackedJoints = GetTrackedKinectJoints();
-        trackedJoints.ForEach(x =>
+        for (var i = 0; i < trackedJoints.Count && i < TrackedJoints.Count; i++)
         {
-            TrackedJoints[trackedJoints.IndexOf(x)].TrackingState =
-                (TrackedJointState)x.TrackingState;
+            var src = trackedJoints[i];
+            var dst = TrackedJoints[i];
+            var state = (TrackedJointState)src.TrackingState;
+            var confidence = state switch
+            {
+                TrackedJointState.StateTracked => 1.0f,
+                TrackedJointState.StateInferred => 0.4f,
+                _ => 0.0f
+            };
 
-            TrackedJoints[trackedJoints.IndexOf(x)].Position = x.Position.Safe();
-            TrackedJoints[trackedJoints.IndexOf(x)].Orientation = x.Orientation.Safe();
-        });
+            dst.TrackingState = state;
+            dst.PositionConfidence = confidence;
+            dst.OrientationConfidence = confidence;
+            dst.Position = src.Position.Safe();
+            dst.Orientation = src.Orientation.Safe();
+        }
 
         // Update camera feed
         if (IsCameraEnabled)
@@ -334,25 +370,8 @@ public class KinectOne : KinectHandler.KinectHandler, ITrackingDevice
         Host?.RefreshStatusInterface();
     }
 
-    public Func<SKBitmap> GetCameraImage
-    {
-        get => () => CameraImage;
-    }
-
-    public Func<bool> GetIsCameraEnabled
-    {
-        get => () => IsCameraEnabled;
-    }
-
-    public Action<bool> SetIsCameraEnabled
-    {
-        get => value => IsCameraEnabled = value;
-    }
-
-    public Func<Vector3, Size> MapCoordinateDelegate
-    {
-        get => MapCoordinate;
-    }
+    // The camera preview reflection contract was removed
+    // from the app; no replacement members are needed here.
 }
 
 internal static class Utils

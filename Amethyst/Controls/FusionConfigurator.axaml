@@ -1,0 +1,158 @@
+<UserControl x:Class="Amethyst.Controls.FusionConfigurator"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Amethyst.ViewModels"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:controls="using:Amethyst.Controls"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             Width="940" MaxWidth="960" Height="600" MaxHeight="620"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="ConfiguratorRoot">
+        <controls:ManagerDialogShell
+            PrimaryWidth="275"
+            IsSecondaryOpen="False"
+            DetailTitle="{Binding #Root.ViewModel.SelectedCard.Title}"
+            DetailSubtitle="{Binding #Root.ViewModel.SelectedCard.Description}"
+            HasSelection="{Binding #Root.ViewModel.SelectedCard, Converter={x:Static ObjectConverters.IsNotNull}}">
+
+            <!-- Left gray sidebar: Fusion models -->
+            <controls:ManagerDialogShell.PrimaryHeaderContent>
+                <TextBlock FontWeight="SemiBold" FontSize="12" Opacity="0.6" Margin="14,2,6,4"
+                           Text="Fusion mode" />
+            </controls:ManagerDialogShell.PrimaryHeaderContent>
+
+            <controls:ManagerDialogShell.PrimaryListContent>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              AllowAutoHide="True"
+                              Padding="10,0,10,0" Margin="0">
+                    <ListBox Classes="vr" Background="Transparent" BorderThickness="0"
+                             ItemsSource="{Binding #Root.ViewModel.Cards}"
+                             SelectedItem="{Binding #Root.ViewModel.SelectedCard, Mode=TwoWay}"
+                             SelectionChanged="FusionList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FusionCardItem">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                                    <TextBlock Grid.Column="0" FontWeight="SemiBold" FontSize="15"
+                                               TextWrapping="Wrap" MaxLines="2"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Title}" />
+                                    <Border Grid.Column="1" Classes.badge="True"
+                                            IsVisible="{Binding IsRecommended}">
+                                        <TextBlock FontSize="11" FontWeight="Medium"
+                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                                                   Text="{utils:Translate '/FusionConfigurator/Badge/Recommended'}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+            </controls:ManagerDialogShell.PrimaryListContent>
+
+            <!-- Left footer: Cancel under separator, frameless -->
+            <controls:ManagerDialogShell.PrimaryFooterContent>
+                <StackPanel Orientation="Vertical" Spacing="4">
+                    <Separator Margin="2,2,2,4" />
+                    <Button Classes="vr" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0"
+                            Click="CancelButton_Click"
+                            Content="{utils:Translate '/DevicesPage/Buttons/Cancel'}" />
+                </StackPanel>
+            </controls:ManagerDialogShell.PrimaryFooterContent>
+
+            <!-- Right header action: Apply fusion -->
+            <controls:ManagerDialogShell.DetailHeaderAction>
+                <Button Classes="accent vr" CornerRadius="4"
+                        FontWeight="SemiBold" MinWidth="130"
+                        Command="{Binding #Root.ViewModel.ApplyCommand}"
+                        IsEnabled="{Binding #Root.ViewModel.CanApply}"
+                        Content="{utils:Translate '/FusionConfigurator/Buttons/Apply'}" />
+            </controls:ManagerDialogShell.DetailHeaderAction>
+
+            <!-- Right body: Source devices + Coverage + Trackers (matching JointSourcePicker style) -->
+            <controls:ManagerDialogShell.DetailContent>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              AllowAutoHide="True"
+                              Padding="0,0,22,0" Margin="0,0,-22,0">
+                    <StackPanel Orientation="Vertical" Spacing="26" Margin="0,4,0,22">
+
+                        <!-- Source devices -->
+                        <StackPanel Orientation="Vertical" Spacing="2">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Opacity="0.8"
+                                       Text="{utils:Translate '/FusionConfigurator/Titles/Sources'}" />
+                            <ItemsControl ItemsSource="{Binding #Root.ViewModel.SourceDevices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FusionSourceItem">
+                                        <CheckBox Classes="vr" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                  Content="{Binding DisplayName}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock FontSize="14" Opacity="0.65" TextWrapping="Wrap" Margin="0,-2,0,0"
+                                       Text="Choose which additional devices are combined with the selected device." />
+                        </StackPanel>
+
+                        <!-- Coverage & Trackers -->
+                        <StackPanel Orientation="Vertical" Spacing="2">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Opacity="0.8"
+                                       Text="{utils:Translate '/FusionConfigurator/Titles/Scope'}" />
+
+                            <!-- Native whole-skeleton handlers define their own scope -->
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0"
+                                        IsVisible="{Binding #Root.ViewModel.IsScopeFixed}">
+                                <ic:SymbolIcon Symbol="Accessibility" FontSize="16"
+                                               VerticalAlignment="Center" />
+                                <TextBlock FontSize="14" Opacity="0.8" VerticalAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Text="{utils:Translate '/FusionConfigurator/Scope/DeviceFullSkeleton'}" />
+                            </StackPanel>
+
+                            <!-- Host models / per-joint handlers choose the coverage -->
+                            <StackPanel Orientation="Horizontal" Spacing="20"
+                                        IsVisible="{Binding #Root.ViewModel.ShowScopeChooser}">
+                                <RadioButton GroupName="FusionScope" Classes="vr" FontSize="14"
+                                             IsChecked="{Binding #Root.ViewModel.IsScopeAllShared, Mode=TwoWay}"
+                                             Content="{utils:Translate '/FusionConfigurator/Scope/AllSharedTrackers'}" />
+                                <RadioButton GroupName="FusionScope" Classes="vr" FontSize="14"
+                                             IsChecked="{Binding #Root.ViewModel.IsScopeSpecificJoints, Mode=TwoWay}"
+                                             Content="{utils:Translate '/FusionConfigurator/Scope/SpecificJoints'}" />
+                            </StackPanel>
+
+                            <!-- Tracker checklist grouped in its own card -->
+                            <Border Classes="cardSingle" Padding="14,10" Margin="0,0,0,0"
+                                    IsVisible="{Binding #Root.ViewModel.ShowTrackerList}"
+                                    IsEnabled="{Binding !#Root.ViewModel.IsTrackerListReadOnly}">
+                                <ItemsControl ItemsSource="{Binding #Root.ViewModel.TrackerItems}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FusionTrackerItem">
+                                            <CheckBox Classes="vr" MinWidth="170" Margin="0,0,12,2"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      Content="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </controls:ManagerDialogShell.DetailContent>
+        </controls:ManagerDialogShell>
+    </Grid>
+</UserControl>

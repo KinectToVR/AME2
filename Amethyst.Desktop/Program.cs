@@ -18,8 +18,29 @@ internal class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        // Dispatch the out-of-process elevation worker before anything else:
+        // it is headless and must never touch the UI, plugins, or settings.
+        if (ElevationWorker.IsWorkerMode(args))
+        {
+            Environment.ExitCode = ElevationWorker.RunWorkerMode(args);
+            return;
+        }
+
+        // The normal app must never run elevated: device fixes
+        // and installer steps go through the elevation worker instead.
+        if (ElevationWorker.ShouldBlockNormalStartup(
+                ElevationWorker.IsProcessElevatedOs(), args))
+        {
+            ElevationWorker.ShowElevationRefusalMessage();
+            Environment.ExitCode = 1;
+            return;
+        }
+
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
+    }
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()

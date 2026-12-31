@@ -97,6 +97,15 @@ public sealed partial class Host : AppWindow
 
         try
         {
+            BeforeSingleClose?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn($"BeforeSingleClose callback failed: {ex.Message}");
+        }
+
+        try
+        {
             Shared.Main.NotificationManager?.Dispose();
         }
         catch (Exception)
@@ -107,6 +116,9 @@ public sealed partial class Host : AppWindow
         eventArgs.Cancel = false;
         Environment.Exit(0);
     }
+
+    /// <summary> Optional cleanup invoked before Single-host window termination </summary>
+    public Action BeforeSingleClose { get; set; }
 
     public bool Result { get; set; } = false;
 

@@ -262,6 +262,10 @@
       "translation": "强制预览"
     },
     {
+      "id": "/GeneralPage/Captions/Preview/FusedOutput",
+      "translation": "Amethyst（输出）"
+    },
+    {
       "id": "/GeneralPage/Captions/Preview/NoDashboard",
       "translation": "仪表板已关闭"
     },
@@ -392,6 +396,10 @@
     {
       "id": "/SettingsPage/Captions/Filters/Position",
       "translation": "位置跟踪过滤器："
+    },
+    {
+      "id": "/SettingsPage/Captions/JointSource",
+      "translation": "关节来源："
     },
     {
       "id": "/SettingsPage/Captions/SkeletonFlip",
@@ -646,6 +654,26 @@
       "translation": "关于跟踪器配置"
     },
     {
+      "id": "/DevicesPage/Buttons/AddDevice",
+      "translation": "添加设备"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Cancel",
+      "translation": "取消"
+    },
+    {
+      "id": "/DevicesPage/Buttons/CombineDevices",
+      "translation": "合并 / 融合设备"
+    },
+    {
+      "id": "/DevicesPage/Buttons/ConfigurePresets",
+      "translation": "配置预设"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Confirm",
+      "translation": "确认"
+    },
+    {
       "id": "/DevicesPage/Buttons/Deselect/ToolTip",
       "translation": "取消选择该设备将\n将其从覆盖角色中取消设置。"
     },
@@ -656,6 +684,34 @@
     {
       "id": "/DevicesPage/Buttons/Disconnect",
       "translation": "断开"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove",
+      "translation": "移除设备"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove/ToolTip",
+      "translation": "再次点击以移除此设备"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Title",
+      "translation": "移除 {0}？"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Body",
+      "translation": "移除此设备将会关闭并断开其连接。所有使用该设备的追踪器、融合配置或交接规则都将切换回自动模式。"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Confirm",
+      "translation": "移除"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Cancel",
+      "translation": "取消"
+    },
+    {
+      "id": "/DevicesPage/Warnings/NoJoints",
+      "translation": "此设备当前未提供任何已追踪的关节。在它上报关节或添加其他设备之前，设为自动模式的追踪器将不会收到姿态数据。"
     },
     {
       "id": "/DevicesPage/Buttons/JoinDiscord",
@@ -694,8 +750,32 @@
       "translation": "设置为覆盖"
     },
     {
+      "id": "/DevicesPage/Buttons/SetupWizard",
+      "translation": "设置 / 固件向导"
+    },
+    {
+      "id": "/DevicesPage/Buttons/SwitchVariant",
+      "translation": "切换变体"
+    },
+    {
+      "id": "/DevicesPage/Buttons/TrackerSettings",
+      "translation": "追踪器设置"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Unbind",
+      "translation": "解绑"
+    },
+    {
       "id": "/DevicesPage/Buttons/ViewDocs",
       "translation": "查看文档"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoBindings",
+      "translation": "尚无追踪器使用此设备"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoDevices",
+      "translation": "添加设备以开始追踪"
     },
     {
       "id": "/DevicesPage/Placeholders/Joints/Disabled/PlaceholderText",
@@ -704,6 +784,14 @@
     {
       "id": "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText",
       "translation": "无覆盖"
+    },
+    {
+      "id": "/DevicesPage/Titles/ActiveBindings",
+      "translation": "当前绑定"
+    },
+    {
+      "id": "/DevicesPage/Titles/AddDevice",
+      "translation": "添加设备"
     },
     {
       "id": "/DevicesPage/Titles/Check/Orientation",
@@ -758,6 +846,10 @@
       "translation": "腰部和脚部追踪器"
     },
     {
+      "id": "/DevicesPage/Titles/NoDevices",
+      "translation": "尚未配置设备"
+    },
+    {
       "id": "/DevicesPage/Titles/NoOverrides",
       "translation": "无覆盖"
     },
@@ -786,12 +878,16 @@
       "translation": "设置为跟踪设备："
     },
     {
-      "id": "/DevicesPage/Badges/Devices/Base",
-      "translation": "根据"
+      "id": "/DevicesPage/Titles/SwitchVariant",
+      "translation": "切换变体"
     },
     {
-      "id": "/DevicesPage/Badges/Devices/Override",
-      "translation": "覆盖"
+      "id": "/DevicesPage/Badges/Devices/Disabled",
+      "translation": "已禁用"
+    },
+    {
+      "id": "/DevicesPage/Badges/Devices/Explicit",
+      "translation": "显式"
     },
     {
       "id": "/DevicesPage/Badges/Devices/Error",
@@ -886,6 +982,14 @@
       "translation": "由于某种原因，该插件似乎无效......"
     },
     {
+      "id": "/DevicesPage/Devices/Manager/Labels/Contract",
+      "translation": "此插件使用的契约版本过旧，请联系开发者更新..."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Messages/MissingLibrary",
+      "translation": "对 {0} 的依赖扫描显示，由于缺少一个或多个依赖项而无法加载：{1}。"
+    },
+    {
       "id": "/DevicesPage/Devices/Manager/Buttons/Update",
       "translation": "更新并重新启动"
     },
@@ -952,6 +1056,10 @@
     {
       "id": "/InfoPage/Credits/Translators/Title",
       "translation": "译者："
+    },
+    {
+      "id": "/InfoPage/Credits/Special/Title",
+      "translation": "特别鸣谢："
     },
     {
       "id": "/InfoPage/Telemetry/Header",
@@ -1110,18 +1218,6 @@
       "translation": "左脚"
     },
     {
-      "id": "/SharedStrings/Joints/Enum/10",
-      "translation": "胸部"
-    },
-    {
-      "id": "/SharedStrings/Joints/Enum/11",
-      "translation": "相机"
-    },
-    {
-      "id": "/SharedStrings/Joints/Enum/12",
-      "translation": "键盘"
-    },
-    {
       "id": "/SharedStrings/Joints/Enum/2",
       "translation": "右脚"
     },
@@ -1154,6 +1250,30 @@
       "translation": "腰部"
     },
     {
+      "id": "/SharedStrings/Joints/Enum/10",
+      "translation": "胸部"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/11",
+      "translation": "相机"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/12",
+      "translation": "键盘"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/13",
+      "translation": "头部"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/14",
+      "translation": "左手"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/15",
+      "translation": "右手"
+    },
+    {
       "id": "/SharedStrings/Joints/Pairs/1",
       "translation": "足部追踪器"
     },
@@ -1176,6 +1296,22 @@
     {
       "id": "/SharedStrings/Joints/NotSupported/Tooltip",
       "translation": "{0} 不支持具有此角色的跟踪器"
+    },
+    {
+      "id": "/SharedStrings/Source/Auto",
+      "translation": "自动（{0}）"
+    },
+    {
+      "id": "/SharedStrings/Source/PositionOnly",
+      "translation": "{0}（位置）"
+    },
+    {
+      "id": "/SharedStrings/Source/OrientationOnly",
+      "translation": "{0}（方向）"
+    },
+    {
+      "id": "/SharedStrings/Source/Both",
+      "translation": "{0}（位置），{1}（方向）"
     },
     {
       "id": "/SharedStrings/Toasts/AutoSpawnFailed",
@@ -1482,6 +1618,10 @@
       "translation": "正在安装{0}..."
     },
     {
+      "id": "/SharedStrings/Plugins/Fix/Contents/FixingPlaceholder",
+      "translation": "正在应用 {0} 修复..."
+    },
+    {
       "id": "/SharedStrings/Plugins/Dep/Contents/ProgressPlaceholder",
       "translation": "{0}%"
     },
@@ -1496,6 +1636,10 @@
     {
       "id": "/SharedStrings/Plugins/Dep/Contents/Success",
       "translation": "{0}安装成功！重新启动 Amethyst 以加载此插件。"
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/SuccessReload",
+      "translation": "{0} 安装成功！请重启 Amethyst 以重新加载此插件。"
     },
     {
       "id": "/SharedStrings/Plugins/Dep/Contents/Failure",
@@ -1850,6 +1994,14 @@
       "translation": "Amethyst花了一段时间才制作并达到现在的状态。\n所以，你最好去玩玩。\n\n14 共 14"
     },
     {
+      "id": "/NUX/CaptureTip/Title",
+      "translation": "不想干等？"
+    },
+    {
+      "id": "/NUX/CaptureTip/Content",
+      "translation": "现在当你保持静止时，Amethyst 可以自动捕获位置并自行进入下一步。快来试试吧！"
+    },
+    {
       "id": "/Installer/Views/SetupError/Continue",
       "translation": "继续进行有限设置"
     },
@@ -1988,6 +2140,1154 @@
     {
       "id": "/GeneralPage/Titles/Relay",
       "translation": "跟踪中继"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "点击支持的设备和关节以展开其操作列表，\n然后选择一项操作以预览说明、测试或使用它。"
+    },
+    {
+      "id": "/InputActions/Picker/NoImage",
+      "translation": "所选操作未提供图片或其他自定义设置，\n请确保你已了解其说明及使用方法。"
+    },
+    {
+      "id": "/InputActions/Picker/Use",
+      "translation": "使用"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelectionHeader",
+      "translation": "未选择"
+    },
+    {
+      "id": "/InputActions/Picker/Testing/NoData",
+      "translation": "无数据"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Hidden",
+      "translation": "隐藏"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Disabled",
+      "translation": "已禁用"
+    },
+    {
+      "id": "/JointSourcePicker/TrackerTitle",
+      "translation": "{0} 追踪器"
+    },
+    {
+      "id": "/JointSourcePicker/NoSelection",
+      "translation": "选择设备和关节以预览其姿态，\n并使用它覆盖追踪器的自动来源。"
+    },
+    {
+      "id": "/JointSourcePicker/Devices",
+      "translation": "设备"
+    },
+    {
+      "id": "/JointSourcePicker/Joints",
+      "translation": "关节"
+    },
+    {
+      "id": "/JointSourcePicker/NoDevices",
+      "translation": "尚未配置任何设备。\n请先在“设备”页面添加一个设备。"
+    },
+    {
+      "id": "/JointSourcePicker/StateTracked",
+      "translation": "已追踪"
+    },
+    {
+      "id": "/JointSourcePicker/StateNotTracked",
+      "translation": "未追踪"
+    },
+    {
+      "id": "/JointSourcePicker/Clear",
+      "translation": "清除"
+    },
+    {
+      "id": "/JointSourcePicker/Channel",
+      "translation": "分配至："
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Both",
+      "translation": "位置与方向"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Position",
+      "translation": "仅位置"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Orientation",
+      "translation": "仅方向"
+    },
+    {
+      "id": "/JointSourcePicker/LivePosition",
+      "translation": "位置"
+    },
+    {
+      "id": "/JointSourcePicker/LiveOrientation",
+      "translation": "方向"
+    },
+    {
+      "id": "/JointSourcePicker/TrackingState",
+      "translation": "追踪状态"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor",
+      "translation": "相对锚点："
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/None",
+      "translation": "无"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Hmd",
+      "translation": "头显（HMD）"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/LeftController",
+      "translation": "左手控制器"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/RightController",
+      "translation": "右手控制器"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/TrackerRole",
+      "translation": "其他追踪器"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/DeviceJoint",
+      "translation": "设备关节"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Position",
+      "translation": "锚点位置"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Yaw",
+      "translation": "锚点偏航角"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Full",
+      "translation": "锚点完整变换"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Replace",
+      "translation": "替换追踪器位置"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Relative",
+      "translation": "保持相对锚点偏移"
+    },
+    {
+      "id": "/PresetConfigurator/Title",
+      "translation": "配置预设"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Presets",
+      "translation": "预设方案"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Silhouette",
+      "translation": "身体预览"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Legend",
+      "translation": "白色节点表示已启用并有数据输入；带强调色圆环的节点表示由所选方案覆盖。点击任意支持的节点可更改其关节来源。"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Automatic",
+      "translation": "由 {0} 自动提供"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/AssignedTo",
+      "translation": "已分配给 {0}"
+    },
+    {
+      "id": "/PresetConfigurator/Badge/Recommended",
+      "translation": "推荐"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Apply",
+      "translation": "应用预设"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/KeepExisting",
+      "translation": "保留现有"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Replace",
+      "translation": "替换"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Fuse",
+      "translation": "融合..."
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Title",
+      "translation": "部分关节已被分配"
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Caption",
+      "translation": "所选预设包含当前由其他设备提供数据的关节："
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Name",
+      "translation": "3 点"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Description",
+      "translation": "腰部和双脚：基础全身追踪布局"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Name",
+      "translation": "5 点"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Description",
+      "translation": "3 点加上双膝"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Name",
+      "translation": "7 点"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Description",
+      "translation": "5 点加上双肘"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Name",
+      "translation": "上半身"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Description",
+      "translation": "腰部、胸部和双肘"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Name",
+      "translation": "全部支持"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Description",
+      "translation": "此设备可提供的所有关节（{0} 个追踪器）"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Name",
+      "translation": "仅腰部"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Description",
+      "translation": "单个腰部追踪器，锚定到头显的偏航角"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Name",
+      "translation": "自定义"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Description",
+      "translation": "在身体预览中手动分配关节；当前布局保持不变"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Title",
+      "translation": "头显模拟已激活"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Message",
+      "translation": "如有需要，请使用校准来设置姿态变换校正"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Title",
+      "translation": "正在播放 {0}"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Message",
+      "translation": "Amethyst 正在使用录制文件中的追踪数据"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Stop",
+      "translation": "停止"
+    },
+    {
+      "id": "/Recordings/Picker/Options/New",
+      "translation": "新建录制"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewRecording",
+      "translation": "新建追踪回放"
+    },
+    {
+      "id": "/Recordings/Buttons/Play",
+      "translation": "播放"
+    },
+    {
+      "id": "/Recordings/Buttons/Export",
+      "translation": "导出"
+    },
+    {
+      "id": "/Recordings/Buttons/Remove",
+      "translation": "移除"
+    },
+    {
+      "id": "/Recordings/Buttons/Record",
+      "translation": "录制"
+    },
+    {
+      "id": "/Recordings/Picker/NoSelection",
+      "translation": "点击已保存的录制文件之一以预览。\n你可以对其进行调整、播放或永久删除。"
+    },
+    {
+      "id": "/Recordings/Title/NoSelection",
+      "translation": "未选择"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReplayManager",
+      "translation": "管理追踪录制"
+    },
+    {
+      "id": "/Recordings/Buttons/SettingUp",
+      "translation": "正在准备..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Subs/RotationOnly",
+      "translation": "仅旋转"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Top",
+      "translation": "由于 Amethyst 未收到头显的位置追踪数据，校准正在仅旋转模式下运行。"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Bottom",
+      "translation": "如果这不符合预期，请检查你的设置并重试。"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/Stand",
+      "translation": "请保持静止！"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Kinect",
+      "translation": "请面向 Kinect！"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Other",
+      "translation": "请面向你的\n游玩空间方向！"
+    },
+    {
+      "id": "/PluginManager/Install",
+      "translation": "安装 "
+    },
+    {
+      "id": "/PluginManager/Fix",
+      "translation": "修复 "
+    },
+    {
+      "id": "/DeviceConfigurator/Empty",
+      "translation": "选择一个设备以开始"
+    },
+    {
+      "id": "/DeviceConfigurator/ChangeSelection",
+      "translation": "更改选择"
+    },
+    {
+      "id": "/DeviceConfigurator/Requirements",
+      "translation": "要求"
+    },
+    {
+      "id": "/DeviceConfigurator/Instructions",
+      "translation": "设置说明"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported",
+      "translation": "此设备在当前构建版本中不可用"
+    },
+    {
+      "id": "/DeviceConfigurator/Dependency",
+      "translation": "需要额外软件才能运行"
+    },
+    {
+      "id": "/DeviceConfigurator/ShowAlternativeVariants",
+      "translation": "显示替代变体（NiTE / 自定义）"
+    },
+    {
+      "id": "/FusionConfigurator/Title",
+      "translation": "将设备与 {0} 融合"
+    },
+    {
+      "id": "/FusionConfigurator/Badge/Recommended",
+      "translation": "推荐"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Sources",
+      "translation": "源设备"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Scope",
+      "translation": "覆盖范围"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Trackers",
+      "translation": "追踪器"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/DeviceFullSkeleton",
+      "translation": "整个骨骼 — 融合处理器将自行管理每个关节。"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/AllSharedTrackers",
+      "translation": "所有共享追踪器"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/SpecificJoints",
+      "translation": "指定追踪器"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/Native/Description",
+      "translation": "直接在 {0} 内部融合来源"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Name",
+      "translation": "优先级回退"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Description",
+      "translation": "仅在主设备停止追踪时使用源设备"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Name",
+      "translation": "加权混合"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Description",
+      "translation": "按权重混合多个来源以获得单一稳定姿态"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Name",
+      "translation": "互补模式"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Description",
+      "translation": "按追踪器从另一台设备补全缺失的关节"
+    },
+    {
+      "id": "/FusionConfigurator/Buttons/Apply",
+      "translation": "应用"
+    },
+    {
+      "id": "/HandoffManager/Title",
+      "translation": "追踪交接"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Title",
+      "translation": "Hook 驱动未激活"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Caption",
+      "translation": "将追踪交接给控制器需要 00Amethyst SteamVR 驱动。当前使用的是无 Hook 的 Amethyst 驱动。"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Button",
+      "translation": "启用 Hook 驱动（00Amethyst）并重启 SteamVR"
+    },
+    {
+      "id": "/HandoffManager/Titles/Devices",
+      "translation": "设备"
+    },
+    {
+      "id": "/HandoffManager/Titles/Rules",
+      "translation": "交接规则"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBind",
+      "translation": "WMR / 控制器交接"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBindHint",
+      "translation": "一键将两个控制器绑定到手部追踪。你可以在下方微调每条规则。"
+    },
+    {
+      "id": "/HandoffManager/Devices/NoneDiscovered",
+      "translation": "尚未发现可 Hook 的设备"
+    },
+    {
+      "id": "/HandoffManager/States/ActiveHandoff",
+      "translation": "交接中"
+    },
+    {
+      "id": "/HandoffManager/States/Recovering",
+      "translation": "恢复中"
+    },
+    {
+      "id": "/HandoffManager/Rules/None",
+      "translation": "暂无交接规则"
+    },
+    {
+      "id": "/HandoffManager/Rules/Channels",
+      "translation": "已覆盖通道"
+    },
+    {
+      "id": "/HandoffManager/Rules/NoAuxiliarySource",
+      "translation": "无辅助来源"
+    },
+    {
+      "id": "/HandoffManager/Rules/AuxiliarySourceFormat",
+      "translation": "正在使用 {0} / {1}"
+    },
+    {
+      "id": "/HandoffManager/Channels/Position",
+      "translation": "位置"
+    },
+    {
+      "id": "/HandoffManager/Channels/Orientation",
+      "translation": "方向"
+    },
+    {
+      "id": "/HandoffManager/Channels/Velocity",
+      "translation": "速度"
+    },
+    {
+      "id": "/HandoffManager/Channels/Validity",
+      "translation": "有效性"
+    },
+    {
+      "id": "/HandoffManager/Timing/Title",
+      "translation": "时序与平滑"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeIn",
+      "translation": "淡入时间（秒）"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeOut",
+      "translation": "淡出时间（秒）"
+    },
+    {
+      "id": "/HandoffManager/Timing/RecoveryHold",
+      "translation": "恢复保持时间（秒）"
+    },
+    {
+      "id": "/HandoffManager/Timing/OpticalLossGrace",
+      "translation": "光学丢失宽限时间（秒）"
+    },
+    {
+      "id": "/HandoffManager/Timing/HandOffsetEmaTau",
+      "translation": "手部偏移平滑（秒）"
+    },
+    {
+      "id": "/GuidedSetup/Title",
+      "translation": "设置 Amethyst"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Back",
+      "translation": "上一步"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Next",
+      "translation": "下一步"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Finish",
+      "translation": "完成"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Cancel",
+      "translation": "取消"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Profile",
+      "translation": "配置文件"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Device",
+      "translation": "追踪设备"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Service",
+      "translation": "追踪服务"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Review",
+      "translation": "预览"
+    },
+    {
+      "id": "/GuidedSetup/StepProgressSubtitle",
+      "translation": "第 {0} 步，共 {1} 步 · {2}"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Title",
+      "translation": "为配置文件命名"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Subtitle",
+      "translation": "为此配置取一个名称，方便你日后在不同追踪方案之间轻松切换。"
+    },
+    {
+      "id": "/GuidedSetup/Profile/InfoBar",
+      "translation": "配置文件会分别保存各自的追踪设备和已启用追踪器，同时共享已保存的校准数据。"
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationEmpty",
+      "translation": "请输入配置文件名称以继续。"
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationDuplicate",
+      "translation": "已存在同名配置文件。"
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationInvalidChars",
+      "translation": "配置文件名称包含无效字符。"
+    },
+    {
+      "id": "/GuidedSetup/Device/Title",
+      "translation": "追踪设备"
+    },
+    {
+      "id": "/GuidedSetup/Device/Subtitle",
+      "translation": "为此配置文件添加一个或多个追踪设备。你可以混合使用多个设备。"
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptyTitle",
+      "translation": "尚未添加追踪设备"
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptySubtitle",
+      "translation": "请至少添加一个追踪设备以继续。\n你可以随时添加更多设备。"
+    },
+    {
+      "id": "/GuidedSetup/Device/AddDevice",
+      "translation": "添加设备"
+    },
+    {
+      "id": "/GuidedSetup/Device/AddAnotherDevice",
+      "translation": "添加其他设备"
+    },
+    {
+      "id": "/GuidedSetup/Device/ModalTitle",
+      "translation": "添加设备"
+    },
+    {
+      "id": "/GuidedSetup/Device/Remove",
+      "translation": "移除"
+    },
+    {
+      "id": "/GuidedSetup/Device/Retry",
+      "translation": "重试"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusReady",
+      "translation": "就绪"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesInstalled",
+      "translation": "依赖已安装"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesRequired",
+      "translation": "需要安装依赖"
+    },
+    {
+      "id": "/GuidedSetup/Device/Installing",
+      "translation": "正在安装 {0}..."
+    },
+    {
+      "id": "/GuidedSetup/Device/InstallFailed",
+      "translation": "安装 {0} 失败。你可以重试，或选择其他设备。"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaTitle",
+      "translation": "最终用户许可协议"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaAccept",
+      "translation": "我接受"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaDecline",
+      "translation": "拒绝"
+    },
+    {
+      "id": "/GuidedSetup/Service/Title",
+      "translation": "选择追踪服务"
+    },
+    {
+      "id": "/GuidedSetup/Service/Subtitle",
+      "translation": "选择 Amethyst 应将追踪数据发送至何处。"
+    },
+    {
+      "id": "/GuidedSetup/Service/Selected",
+      "translation": "已选择"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogOk",
+      "translation": "确定"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogCancel",
+      "translation": "取消"
+    },
+    {
+      "id": "/GuidedSetup/Review/Title",
+      "translation": "检查你的设置"
+    },
+    {
+      "id": "/GuidedSetup/Review/Summary",
+      "translation": "完成前请核对你的选择：Amethyst 将重启以加载配置。"
+    },
+    {
+      "id": "/GuidedSetup/Review/DeviceLabel",
+      "translation": "追踪设备"
+    },
+    {
+      "id": "/GuidedSetup/Review/DevicesLabel",
+      "translation": "追踪设备"
+    },
+    {
+      "id": "/GuidedSetup/Review/ServiceLabel",
+      "translation": "追踪服务"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileLabel",
+      "translation": "配置文件"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileHint",
+      "translation": "可随时在“设备”页面管理配置文件。"
+    },
+    {
+      "id": "/GuidedSetup/ProfileLabel",
+      "translation": "配置文件名称"
+    },
+    {
+      "id": "/GuidedSetup/ProfileWatermark",
+      "translation": "输入配置文件名称"
+    },
+    {
+      "id": "/GuidedSetup/ProfileSubtitle",
+      "translation": "正在配置配置文件：{0}"
+    },
+    {
+      "id": "/GuidedSetup/Review/FinishHint",
+      "translation": "完成后将保存你的设备和服务选择。其他设置、校准数据和配置文件将保持不变。"
+    },
+    {
+      "id": "/SetupWizard/Title",
+      "translation": "设置向导"
+    },
+    {
+      "id": "/SetupWizard/StepLabel",
+      "translation": "第 {0} 步，共 {1} 步"
+    },
+    {
+      "id": "/SetupWizard/LogTitle",
+      "translation": "输出"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Back",
+      "translation": "上一步"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Next",
+      "translation": "下一步"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Finish",
+      "translation": "完成"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Close",
+      "translation": "关闭"
+    },
+    {
+      "id": "/SetupWizard/FinishedToast",
+      "translation": "设置向导已成功完成。"
+    },
+    {
+      "id": "/Profiles/Title",
+      "translation": "配置文件"
+    },
+    {
+      "id": "/Profiles/Summary/Description",
+      "translation": "配置文件会记住已启用的设备、追踪器、融合配置和交接规则。切换配置文件绝不会删除已保存的校准数据。"
+    },
+    {
+      "id": "/Profiles/Active",
+      "translation": "当前使用"
+    },
+    {
+      "id": "/Profiles/Default",
+      "translation": "默认"
+    },
+    {
+      "id": "/Profiles/Summary",
+      "translation": "{0} 台设备 · {1} 个追踪器 · {2} 个融合 · {3} 条交接规则"
+    },
+    {
+      "id": "/Profiles/Switch",
+      "translation": "切换"
+    },
+    {
+      "id": "/Profiles/Delete",
+      "translation": "删除"
+    },
+    {
+      "id": "/Profiles/NewNameWatermark",
+      "translation": "新配置文件名称"
+    },
+    {
+      "id": "/Profiles/Create",
+      "translation": "从当前配置创建"
+    },
+    {
+      "id": "/Profiles/NameEmpty",
+      "translation": "请先输入新配置文件的名称。"
+    },
+    {
+      "id": "/Profiles/NameDuplicate",
+      "translation": "已存在同名配置文件。"
+    },
+    {
+      "id": "/Profiles/NameInvalidChars",
+      "translation": "配置文件名称包含无效字符。"
+    },
+    {
+      "id": "/Profiles/ReRunSetup",
+      "translation": "重新运行首次设置"
+    },
+    {
+      "id": "/Profiles/ReRunHint",
+      "translation": "重新打开引导设置，不会删除你的现有设置。"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Title",
+      "translation": "重新运行首次设置？"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Body",
+      "translation": "Amethyst 将重启并进入引导设置。你的设置、校准数据和配置文件将保持不变。"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Confirm",
+      "translation": "重启并设置"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Cancel",
+      "translation": "取消"
+    },
+    {
+      "id": "/Profiles/SwitchedToast",
+      "translation": "所选配置文件现已激活。"
+    },
+    {
+      "id": "/Profiles/NewProfile",
+      "translation": "新建配置文件"
+    },
+    {
+      "id": "/Profiles/DuplicateCurrent",
+      "translation": "将当前配置复制为新配置文件"
+    },
+    {
+      "id": "/Profiles/NoSelection",
+      "translation": "在左侧选择一个配置文件以查看或切换。"
+    },
+    {
+      "id": "/Profiles/RenameWatermark",
+      "translation": "配置文件名称"
+    },
+    {
+      "id": "/Profiles/DevicesLabel",
+      "translation": "设备"
+    },
+    {
+      "id": "/Profiles/TrackersLabel",
+      "translation": "追踪器"
+    },
+    {
+      "id": "/Profiles/FusionsLabel",
+      "translation": "融合"
+    },
+    {
+      "id": "/Profiles/HandoffRulesLabel",
+      "translation": "交接规则"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Title",
+      "translation": "创建新配置文件？"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Body",
+      "translation": "Amethyst 将打开引导设置来配置你的新配置文件。现有的配置文件和校准数据将保持不变。"
+    },
+    {
+      "id": "/Diagnostics/Title",
+      "translation": "诊断"
+    },
+    {
+      "id": "/Diagnostics/Refresh",
+      "translation": "立即刷新"
+    },
+    {
+      "id": "/Diagnostics/NoData",
+      "translation": "尚无帧数据 — 请启用追踪以查看实时管线诊断。"
+    },
+    {
+      "id": "/Diagnostics/Age",
+      "translation": "样本延迟："
+    },
+    {
+      "id": "/Diagnostics/Fps",
+      "translation": "管线："
+    },
+    {
+      "id": "/Diagnostics/Flipped",
+      "translation": "已翻转"
+    },
+    {
+      "id": "/Diagnostics/Titles/Devices",
+      "translation": "设备"
+    },
+    {
+      "id": "/Diagnostics/Titles/Trackers",
+      "translation": "追踪器"
+    },
+    {
+      "id": "/Diagnostics/Titles/Handoffs",
+      "translation": "交接覆盖"
+    },
+    {
+      "id": "/Diagnostics/Devices/None",
+      "translation": "没有设备正在上报数据。"
+    },
+    {
+      "id": "/Diagnostics/Devices/Preview",
+      "translation": "在骨骼中预览"
+    },
+    {
+      "id": "/Diagnostics/Trackers/None",
+      "translation": "尚未配置追踪器。"
+    },
+    {
+      "id": "/Diagnostics/Handoffs/None",
+      "translation": "没有激活的交接覆盖。"
+    },
+    {
+      "id": "/Diagnostics/StateTracked",
+      "translation": "已追踪"
+    },
+    {
+      "id": "/Diagnostics/StateInferred",
+      "translation": "推断"
+    },
+    {
+      "id": "/Diagnostics/StateNotTracked",
+      "translation": "未追踪"
+    },
+    {
+      "id": "/Diagnostics/StateNative",
+      "translation": "原生"
+    },
+    {
+      "id": "/Diagnostics/StateActiveHandoff",
+      "translation": "交接中"
+    },
+    {
+      "id": "/Diagnostics/StateRecovering",
+      "translation": "恢复中"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Plugin",
+      "translation": "设备自带流程"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin",
+      "translation": "运行此设备插件提供的校准流程"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Headers/Plugin",
+      "translation": "设备自带校准"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Start",
+      "translation": "点击开始以启动设备自带的校准流程"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Step",
+      "translation": "第 {0} 步，共 {1} 步"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Rejected",
+      "translation": "设备拒绝了此样本，正在重新捕获..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Failed",
+      "translation": "校准失败：{0}"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Calibration/Capture",
+      "translation": "捕获"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/StandingHeight",
+      "translation": "站立身高"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight",
+      "translation": "面向传感器直立站好。根据你的站立身高居中游玩空间并将地面设为 Y = 0。"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Osc",
+      "translation": "面向传感器直立站好。你的站立身高将用于设定地面高度。之后请在 VRChat 游戏内运行 FBT 校准。"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Stand",
+      "translation": "面向传感器保持静止站立"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/AlreadyConfigured",
+      "translation": "此设备仅支持配置一个实例，且目前已经配置。请先移除现有实例再添加新实例。"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/NotDiscovered",
+      "translation": "未检测到此类型的设备。请先连接或启用设备，然后重新打开此页面。"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/Dependencies",
+      "translation": "此设备需要尚未安装的额外软件，且当前设置无法完成安装。请以管理员权限重新启动 Amethyst 进行安装。"
+    },
+    {
+      "id": "/GuidedSetup/DefaultProfileLabel",
+      "translation": "默认配置文件"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/Link",
+      "translation": "将此电脑用作 Tracking Relay 发送端"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/NeedDevice",
+      "translation": "在切换到 Tracking Relay 发送端模式之前，请至少添加一个本地追踪设备。"
+    },
+    {
+      "id": "/Relay/Title",
+      "translation": "Tracking Relay"
+    },
+    {
+      "id": "/Relay/Profile/SidebarSubtitle",
+      "translation": "通过局域网发送本地设备"
+    },
+    {
+      "id": "/Relay/Profile/Description",
+      "translation": "将连接到此电脑的追踪设备共享给局域网内的另一台 Amethyst 实例。发送端电脑无需安装 SteamVR。"
+    },
+    {
+      "id": "/Relay/Profile/SetupTitle",
+      "translation": "如何连接接收端电脑"
+    },
+    {
+      "id": "/Relay/Profile/SetupSteps",
+      "translation": "1. 将此电脑切换到 Tracking Relay 配置文件。\n2. 在您的主 VR 电脑上，打开 设备 -> 添加设备 -> Tracking Relay。\n3. 从 IP 自动填充建议中选择此电脑，或手动输入其 IP:端口。"
+    },
+    {
+      "id": "/Relay/Sender/Title",
+      "translation": "Tracking Relay (发送端)"
+    },
+    {
+      "id": "/Relay/Sender/DisplayName",
+      "translation": "主机显示名称"
+    },
+    {
+      "id": "/Relay/Sender/Port",
+      "translation": "端口 (TCP/UDP)"
+    },
+    {
+      "id": "/Relay/Sender/BoundPortFallback",
+      "translation": "端口 {0} 已被占用。改为监听端口 {1}。"
+    },
+    {
+      "id": "/Relay/Sender/ListeningOn",
+      "translation": "正在监听 0.0.0.0:{0}"
+    },
+    {
+      "id": "/Relay/Sender/LocalAddresses",
+      "translation": "本地网络地址"
+    },
+    {
+      "id": "/Relay/Sender/Copy",
+      "translation": "复制"
+    },
+    {
+      "id": "/Relay/Sender/Copied",
+      "translation": "已复制"
+    },
+    {
+      "id": "/Relay/Sender/Discoverable",
+      "translation": "在局域网中可被发现"
+    },
+    {
+      "id": "/Relay/Sender/ForceTcp",
+      "translation": "强制使用 TCP 传输"
+    },
+    {
+      "id": "/Relay/Sender/ClientsTitle",
+      "translation": "已连接的接收端"
+    },
+    {
+      "id": "/Relay/Sender/NoClients",
+      "translation": "正在等待接收端连接..."
+    },
+    {
+      "id": "/Relay/Sender/Kick",
+      "translation": "断开连接"
+    },
+    {
+      "id": "/Relay/Sender/SwitchBack",
+      "translation": "切换回默认配置文件"
+    },
+    {
+      "id": "/Relay/Sender/ForwardedDevices",
+      "translation": "已转发的设备"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointLabel",
+      "translation": "发送端地址 (IP 或 IP:端口)"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointWatermark",
+      "translation": "例如 192.168.1.42 或 192.168.1.42:41769"
+    },
+    {
+      "id": "/Relay/Receiver/Connect",
+      "translation": "连接并添加"
+    },
+    {
+      "id": "/Relay/Receiver/AddAnyway",
+      "translation": "仍然添加"
+    },
+    {
+      "id": "/Relay/Receiver/Connecting",
+      "translation": "正在连接到发送端..."
+    },
+    {
+      "id": "/Relay/Receiver/InvalidAddress",
+      "translation": "请输入有效的 IP 地址或主机名（可选带 :端口）。"
+    },
+    {
+      "id": "/Relay/Receiver/ConnectionSettings",
+      "translation": "Relay 连接"
+    },
+    {
+      "id": "/Relay/Receiver/ApplyReconnect",
+      "translation": "应用并重新连接"
+    },
+    {
+      "id": "/Relay/Receiver/RemoveHost",
+      "translation": "移除 Relay 主机"
+    },
+    {
+      "id": "/Relay/Receiver/StatusConnected",
+      "translation": "已连接"
+    },
+    {
+      "id": "/Relay/Receiver/StatusDisconnected",
+      "translation": "已断开"
+    },
+    {
+      "id": "/Relay/Receiver/HostDevices",
+      "translation": "此主机上的设备"
     }
   ]
 }

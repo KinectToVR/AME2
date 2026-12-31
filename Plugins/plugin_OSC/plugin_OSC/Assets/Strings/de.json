@@ -28,6 +28,38 @@
     {
       "id": "/Statuses/Unknown",
       "translation": "Connection error!\nE_NOT_STARTED\nPress the 'Refresh' button to start the server up."
+    },
+    {
+      "id": "/Settings/Labels/IPAddressInvalid",
+      "translation": "IP-Adresse ungültig!"
+    },
+    {
+      "id": "/Settings/Labels/PortInvalid",
+      "translation": "OSC-Port ungültig!"
+    },
+    {
+      "id": "/Setup/InfoDialog/Title",
+      "translation": "VRChat OSC (Standalone)"
+    },
+    {
+      "id": "/Setup/InfoDialog/Body",
+      "translation": "Wähle dies nur, wenn du VRChat direkt auf einem Standalone-Headset (z. B. Oculus Quest) spielst. Sendet Tracker per OSC über dein lokales Wi-Fi."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Calibration",
+      "translation": "Zur Kalibrierung stellst du dich in Amethyst in die Mitte deines Spielbereichs und verwendest anschließend die integrierte FBT-Kalibrierung von VRChat."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/InputBindings",
+      "translation": "Controller-Kurzbefehle in VR (wie schnelles Einfrieren oder Spiegeln) sind ohne SteamVR nicht verfügbar."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Standable",
+      "translation": "Kann nicht zusammen mit SteamVR-Add-ons wie Standable verwendet werden."
+    },
+    {
+      "id": "/Setup/InfoDialog/Warning",
+      "translation": "Wenn du PCVR über SteamVR spielst, wähle stattdessen SteamVR für eine einfachere Kalibrierung und breitere Spielunterstützung."
     }
   ]
 }

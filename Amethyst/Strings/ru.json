@@ -262,6 +262,10 @@
       "translation": "Принудительный предпросмотр"
     },
     {
+      "id": "/GeneralPage/Captions/Preview/FusedOutput",
+      "translation": "Amethyst (выход)"
+    },
+    {
       "id": "/GeneralPage/Captions/Preview/NoDashboard",
       "translation": "Панель закрыта"
     },
@@ -392,6 +396,10 @@
     {
       "id": "/SettingsPage/Captions/Filters/Position",
       "translation": "Фильтрация трекинга положения:"
+    },
+    {
+      "id": "/SettingsPage/Captions/JointSource",
+      "translation": "Источник сустава:"
     },
     {
       "id": "/SettingsPage/Captions/SkeletonFlip",
@@ -646,6 +654,26 @@
       "translation": "О конфигурации трекеров"
     },
     {
+      "id": "/DevicesPage/Buttons/AddDevice",
+      "translation": "Добавить устройство"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Cancel",
+      "translation": "Отмена"
+    },
+    {
+      "id": "/DevicesPage/Buttons/CombineDevices",
+      "translation": "Объединить / слить устройства"
+    },
+    {
+      "id": "/DevicesPage/Buttons/ConfigurePresets",
+      "translation": "Настроить пресеты"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Confirm",
+      "translation": "Подтвердить"
+    },
+    {
       "id": "/DevicesPage/Buttons/Deselect/ToolTip",
       "translation": "Снятие выделения приведет\nк сбросу настроек переназначения."
     },
@@ -656,6 +684,34 @@
     {
       "id": "/DevicesPage/Buttons/Disconnect",
       "translation": "Отключиться"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove",
+      "translation": "Удалить устройство"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Remove/ToolTip",
+      "translation": "Нажмите ещё раз, чтобы удалить это устройство"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Title",
+      "translation": "Удалить {0}?"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Body",
+      "translation": "Удаление этого устройства выключит и отключит его. Все трекеры, слияния и правила передачи, использующие его, будут переведены обратно в автоматический режим."
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Confirm",
+      "translation": "Удалить"
+    },
+    {
+      "id": "/DevicesPage/RemoveConfirm/Cancel",
+      "translation": "Отмена"
+    },
+    {
+      "id": "/DevicesPage/Warnings/NoJoints",
+      "translation": "Это устройство сейчас не передаёт отслеживаемые суставы. Трекеры в автоматическом режиме не будут получать позы, пока устройство не начнёт передавать суставы или не будет добавлено другое устройство."
     },
     {
       "id": "/DevicesPage/Buttons/JoinDiscord",
@@ -694,8 +750,32 @@
       "translation": "Установить как переназначенное"
     },
     {
+      "id": "/DevicesPage/Buttons/SetupWizard",
+      "translation": "Мастер настройки / прошивки"
+    },
+    {
+      "id": "/DevicesPage/Buttons/SwitchVariant",
+      "translation": "Сменить вариант"
+    },
+    {
+      "id": "/DevicesPage/Buttons/TrackerSettings",
+      "translation": "Настройки трекера"
+    },
+    {
+      "id": "/DevicesPage/Buttons/Unbind",
+      "translation": "Отвязать"
+    },
+    {
       "id": "/DevicesPage/Buttons/ViewDocs",
       "translation": "Открыть документацию"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoBindings",
+      "translation": "Ни один трекер ещё не использует это устройство"
+    },
+    {
+      "id": "/DevicesPage/Captions/NoDevices",
+      "translation": "Добавьте устройство, чтобы начать отслеживание"
     },
     {
       "id": "/DevicesPage/Placeholders/Joints/Disabled/PlaceholderText",
@@ -704,6 +784,14 @@
     {
       "id": "/DevicesPage/Placeholders/Overrides/NoOverride/PlaceholderText",
       "translation": "Переназначение не задано"
+    },
+    {
+      "id": "/DevicesPage/Titles/ActiveBindings",
+      "translation": "Активные привязки"
+    },
+    {
+      "id": "/DevicesPage/Titles/AddDevice",
+      "translation": "Добавить устройство"
     },
     {
       "id": "/DevicesPage/Titles/Check/Orientation",
@@ -758,6 +846,10 @@
       "translation": "Трекеры пояса и ног"
     },
     {
+      "id": "/DevicesPage/Titles/NoDevices",
+      "translation": "Устройства не настроены"
+    },
+    {
       "id": "/DevicesPage/Titles/NoOverrides",
       "translation": "Переназначения отсутствуют"
     },
@@ -786,12 +878,16 @@
       "translation": "Установить как устройство трекинга:"
     },
     {
-      "id": "/DevicesPage/Badges/Devices/Base",
-      "translation": "Base"
+      "id": "/DevicesPage/Titles/SwitchVariant",
+      "translation": "Сменить вариант"
     },
     {
-      "id": "/DevicesPage/Badges/Devices/Override",
-      "translation": "Override"
+      "id": "/DevicesPage/Badges/Devices/Disabled",
+      "translation": "Отключено"
+    },
+    {
+      "id": "/DevicesPage/Badges/Devices/Explicit",
+      "translation": "Явная"
     },
     {
       "id": "/DevicesPage/Badges/Devices/Error",
@@ -886,6 +982,14 @@
       "translation": "This plugin doesn't seem to be valid for some reason...."
     },
     {
+      "id": "/DevicesPage/Devices/Manager/Labels/Contract",
+      "translation": "Этот плагин использует устаревшую версию контракта, попросите его разработчика обновить его..."
+    },
+    {
+      "id": "/DevicesPage/Devices/Manager/Messages/MissingLibrary",
+      "translation": "Проверка зависимостей для {0} показала, что его невозможно загрузить из-за отсутствия одной или нескольких зависимостей: {1}."
+    },
+    {
       "id": "/DevicesPage/Devices/Manager/Buttons/Update",
       "translation": "Update and relaunch"
     },
@@ -952,6 +1056,10 @@
     {
       "id": "/InfoPage/Credits/Translators/Title",
       "translation": "Переводчики:"
+    },
+    {
+      "id": "/InfoPage/Credits/Special/Title",
+      "translation": "Особая благодарность:"
     },
     {
       "id": "/InfoPage/Telemetry/Header",
@@ -1110,18 +1218,6 @@
       "translation": "Левая нога"
     },
     {
-      "id": "/SharedStrings/Joints/Enum/10",
-      "translation": "Грудная клетка"
-    },
-    {
-      "id": "/SharedStrings/Joints/Enum/11",
-      "translation": "Камера"
-    },
-    {
-      "id": "/SharedStrings/Joints/Enum/12",
-      "translation": "Клавиатура"
-    },
-    {
       "id": "/SharedStrings/Joints/Enum/2",
       "translation": "Правая нога"
     },
@@ -1154,6 +1250,30 @@
       "translation": "Талия"
     },
     {
+      "id": "/SharedStrings/Joints/Enum/10",
+      "translation": "Грудная клетка"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/11",
+      "translation": "Камера"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/12",
+      "translation": "Клавиатура"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/13",
+      "translation": "Голова"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/14",
+      "translation": "Левая рука"
+    },
+    {
+      "id": "/SharedStrings/Joints/Enum/15",
+      "translation": "Правая рука"
+    },
+    {
       "id": "/SharedStrings/Joints/Pairs/1",
       "translation": "Feet Trackers"
     },
@@ -1176,6 +1296,22 @@
     {
       "id": "/SharedStrings/Joints/NotSupported/Tooltip",
       "translation": "Trackers with this role aren't supported by {0}"
+    },
+    {
+      "id": "/SharedStrings/Source/Auto",
+      "translation": "Автоматически ({0})"
+    },
+    {
+      "id": "/SharedStrings/Source/PositionOnly",
+      "translation": "{0} (позиция)"
+    },
+    {
+      "id": "/SharedStrings/Source/OrientationOnly",
+      "translation": "{0} (ориентация)"
+    },
+    {
+      "id": "/SharedStrings/Source/Both",
+      "translation": "{0} (позиция), {1} (ориентация)"
     },
     {
       "id": "/SharedStrings/Toasts/AutoSpawnFailed",
@@ -1482,6 +1618,10 @@
       "translation": "Installing {0}..."
     },
     {
+      "id": "/SharedStrings/Plugins/Fix/Contents/FixingPlaceholder",
+      "translation": "Применение исправления {0}..."
+    },
+    {
       "id": "/SharedStrings/Plugins/Dep/Contents/ProgressPlaceholder",
       "translation": "{0}%"
     },
@@ -1496,6 +1636,10 @@
     {
       "id": "/SharedStrings/Plugins/Dep/Contents/Success",
       "translation": "{0} installed successfully! Restart Amethyst to load this plugin."
+    },
+    {
+      "id": "/SharedStrings/Plugins/Dep/Contents/SuccessReload",
+      "translation": "{0} успешно установлено! Перезапустите Amethyst, чтобы перезагрузить этот плагин."
     },
     {
       "id": "/SharedStrings/Plugins/Dep/Contents/Failure",
@@ -1850,6 +1994,14 @@
       "translation": "Amethyst took a while to make and get it to where it's at now.\nSo, you better go have fun.\n\n14 of 14"
     },
     {
+      "id": "/NUX/CaptureTip/Title",
+      "translation": "Устали ждать?"
+    },
+    {
+      "id": "/NUX/CaptureTip/Content",
+      "translation": "Теперь Amethyst может автоматически фиксировать позиции, когда вы стоите неподвижно, и сам переходить к следующему шагу. Попробуйте!"
+    },
+    {
       "id": "/Installer/Views/SetupError/Continue",
       "translation": "Continue with limited setup"
     },
@@ -1984,6 +2136,1158 @@
     {
       "id": "/Installer/Splashes/Ending/ActionMessage",
       "translation": "Start Amethyst"
+    },
+    {
+      "id": "/GeneralPage/Titles/Relay",
+      "translation": "Ретранслятор трекинга"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelection",
+      "translation": "Нажмите на поддерживаемые устройства и суставы, чтобы раскрыть списки их действий,\nи выберите действие, чтобы посмотреть описание, проверить или использовать его."
+    },
+    {
+      "id": "/InputActions/Picker/NoImage",
+      "translation": "Выбранное действие не имеет изображения или других настроек,\nубедитесь, что вы поняли его описание и способ использования."
+    },
+    {
+      "id": "/InputActions/Picker/Use",
+      "translation": "Использовать"
+    },
+    {
+      "id": "/InputActions/Picker/NoSelectionHeader",
+      "translation": "Ничего не выбрано"
+    },
+    {
+      "id": "/InputActions/Picker/Testing/NoData",
+      "translation": "Нет данных"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Hidden",
+      "translation": "Скрыто"
+    },
+    {
+      "id": "/InputActions/Picker/Options/Disabled",
+      "translation": "Отключено"
+    },
+    {
+      "id": "/JointSourcePicker/TrackerTitle",
+      "translation": "Трекер: {0}"
+    },
+    {
+      "id": "/JointSourcePicker/NoSelection",
+      "translation": "Выберите устройство и сустав, чтобы увидеть его позу,\nи используйте его для переопределения автоматического источника трекера."
+    },
+    {
+      "id": "/JointSourcePicker/Devices",
+      "translation": "Устройства"
+    },
+    {
+      "id": "/JointSourcePicker/Joints",
+      "translation": "Суставы"
+    },
+    {
+      "id": "/JointSourcePicker/NoDevices",
+      "translation": "Устройства ещё не настроены.\nСначала добавьте устройство на странице «Устройства»."
+    },
+    {
+      "id": "/JointSourcePicker/StateTracked",
+      "translation": "Отслеживается"
+    },
+    {
+      "id": "/JointSourcePicker/StateNotTracked",
+      "translation": "Не отслеживается"
+    },
+    {
+      "id": "/JointSourcePicker/Clear",
+      "translation": "Очистить"
+    },
+    {
+      "id": "/JointSourcePicker/Channel",
+      "translation": "Назначить для:"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Both",
+      "translation": "Позиция и ориентация"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Position",
+      "translation": "Только позиция"
+    },
+    {
+      "id": "/JointSourcePicker/Channel/Orientation",
+      "translation": "Только ориентация"
+    },
+    {
+      "id": "/JointSourcePicker/LivePosition",
+      "translation": "Позиция"
+    },
+    {
+      "id": "/JointSourcePicker/LiveOrientation",
+      "translation": "Ориентация"
+    },
+    {
+      "id": "/JointSourcePicker/TrackingState",
+      "translation": "Состояние отслеживания"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor",
+      "translation": "Относительная привязка:"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/None",
+      "translation": "Нет"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Hmd",
+      "translation": "Шлем (HMD)"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/LeftController",
+      "translation": "Левый контроллер"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/RightController",
+      "translation": "Правый контроллер"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/TrackerRole",
+      "translation": "Другой трекер"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/DeviceJoint",
+      "translation": "Сустав устройства"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Position",
+      "translation": "Позиция привязки"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Yaw",
+      "translation": "Поворот (yaw) привязки"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Frame/Full",
+      "translation": "Полная трансформация привязки"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Replace",
+      "translation": "Заменить позицию трекера"
+    },
+    {
+      "id": "/JointSourcePicker/Anchor/Behavior/Relative",
+      "translation": "Сохранить смещение от привязки"
+    },
+    {
+      "id": "/PresetConfigurator/Title",
+      "translation": "Настройка пресетов"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Presets",
+      "translation": "Наборы пресетов"
+    },
+    {
+      "id": "/PresetConfigurator/Titles/Silhouette",
+      "translation": "Предпросмотр тела"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Legend",
+      "translation": "Белые узлы включены и получают данные; узлы с акцентным кольцом охватываются выбранным набором. Нажмите на любой поддерживаемый узел, чтобы изменить его источник сустава."
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/Automatic",
+      "translation": "Автоматически от {0}"
+    },
+    {
+      "id": "/PresetConfigurator/Silhouette/AssignedTo",
+      "translation": "Назначено: {0}"
+    },
+    {
+      "id": "/PresetConfigurator/Badge/Recommended",
+      "translation": "Рекомендуется"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Apply",
+      "translation": "Применить пресет"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/KeepExisting",
+      "translation": "Оставить текущие"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Replace",
+      "translation": "Заменить"
+    },
+    {
+      "id": "/PresetConfigurator/Buttons/Fuse",
+      "translation": "Объединить..."
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Title",
+      "translation": "Некоторые суставы уже назначены"
+    },
+    {
+      "id": "/PresetConfigurator/Conflicts/Caption",
+      "translation": "Выбранный пресет включает суставы, которые сейчас получают данные от другого устройства:"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Name",
+      "translation": "3 точки"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/ThreePoint/Description",
+      "translation": "Пояс и обе стопы: базовая схема отслеживания всего тела"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Name",
+      "translation": "5 точек"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/FivePoint/Description",
+      "translation": "3 точки плюс оба колена"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Name",
+      "translation": "7 точек"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/SevenPoint/Description",
+      "translation": "5 точек плюс оба локтя"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Name",
+      "translation": "Верхняя часть тела"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/UpperBody/Description",
+      "translation": "Пояс, грудь и оба локтя"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Name",
+      "translation": "Все поддерживаемые"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/AllSupported/Description",
+      "translation": "Все суставы, которые может передавать это устройство ({0} трекеров)"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Name",
+      "translation": "Только пояс"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/WaistOnly/Description",
+      "translation": "Один трекер пояса, привязанный к повороту шлема"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Name",
+      "translation": "Пользовательский"
+    },
+    {
+      "id": "/PresetConfigurator/Presets/Custom/Description",
+      "translation": "Назначьте суставы вручную на предпросмотре тела; текущая схема останется без изменений"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Title",
+      "translation": "Активна эмуляция шлема"
+    },
+    {
+      "id": "/Main/InfoBars/Emulation/Message",
+      "translation": "При необходимости используйте калибровку для настройки коррекции трансформации позы"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Title",
+      "translation": "Воспроизведение: {0}"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Message",
+      "translation": "Amethyst использует данные отслеживания из записи"
+    },
+    {
+      "id": "/Main/InfoBars/Playback/Stop",
+      "translation": "Остановить"
+    },
+    {
+      "id": "/Recordings/Picker/Options/New",
+      "translation": "Новая запись"
+    },
+    {
+      "id": "/SettingsPage/Placeholders/NewRecording",
+      "translation": "Новый повтор трекинга"
+    },
+    {
+      "id": "/Recordings/Buttons/Play",
+      "translation": "Воспроизвести"
+    },
+    {
+      "id": "/Recordings/Buttons/Export",
+      "translation": "Экспорт"
+    },
+    {
+      "id": "/Recordings/Buttons/Remove",
+      "translation": "Удалить"
+    },
+    {
+      "id": "/Recordings/Buttons/Record",
+      "translation": "Записать"
+    },
+    {
+      "id": "/Recordings/Picker/NoSelection",
+      "translation": "Нажмите на одну из сохранённых записей для предпросмотра.\nВы сможете настроить, воспроизвести или навсегда удалить её."
+    },
+    {
+      "id": "/Recordings/Title/NoSelection",
+      "translation": "Ничего не выбрано"
+    },
+    {
+      "id": "/SettingsPage/Buttons/ReplayManager",
+      "translation": "Управление записями трекинга"
+    },
+    {
+      "id": "/Recordings/Buttons/SettingUp",
+      "translation": "Подготовка..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Subs/RotationOnly",
+      "translation": "Только вращение"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Top",
+      "translation": "Калибровка выполняется в режиме только вращения, так как Amethyst не получает данные о позиционном отслеживании шлема."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/RotationOnly/Bottom",
+      "translation": "Если это ошибка, проверьте свою настройку и попробуйте снова."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/Stand",
+      "translation": "Пожалуйста, стойте неподвижно!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Kinect",
+      "translation": "Посмотрите на Kinect!"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Orientation/LookAt/Other",
+      "translation": "Встаньте лицом в направлении\nвашей игровой зоны!"
+    },
+    {
+      "id": "/PluginManager/Install",
+      "translation": "Установить "
+    },
+    {
+      "id": "/PluginManager/Fix",
+      "translation": "Исправить "
+    },
+    {
+      "id": "/DeviceConfigurator/Empty",
+      "translation": "Выберите устройство, чтобы начать"
+    },
+    {
+      "id": "/DeviceConfigurator/ChangeSelection",
+      "translation": "Изменить выбор"
+    },
+    {
+      "id": "/DeviceConfigurator/Requirements",
+      "translation": "Требования"
+    },
+    {
+      "id": "/DeviceConfigurator/Instructions",
+      "translation": "Инструкция по настройке"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported",
+      "translation": "Это устройство недоступно в данной сборке"
+    },
+    {
+      "id": "/DeviceConfigurator/Dependency",
+      "translation": "Для работы требуется дополнительное ПО"
+    },
+    {
+      "id": "/DeviceConfigurator/ShowAlternativeVariants",
+      "translation": "Показать альтернативные варианты (NiTE / пользовательские)"
+    },
+    {
+      "id": "/FusionConfigurator/Title",
+      "translation": "Объединить устройства с {0}"
+    },
+    {
+      "id": "/FusionConfigurator/Badge/Recommended",
+      "translation": "Рекомендуется"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Sources",
+      "translation": "Исходные устройства"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Scope",
+      "translation": "Охват"
+    },
+    {
+      "id": "/FusionConfigurator/Titles/Trackers",
+      "translation": "Трекеры"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/DeviceFullSkeleton",
+      "translation": "Весь скелет — обработчик слияния сам управляет всеми суставами."
+    },
+    {
+      "id": "/FusionConfigurator/Scope/AllSharedTrackers",
+      "translation": "Все общие трекеры"
+    },
+    {
+      "id": "/FusionConfigurator/Scope/SpecificJoints",
+      "translation": "Конкретные трекеры"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/Native/Description",
+      "translation": "Объединять источники напрямую внутри {0}"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Name",
+      "translation": "Резервирование по приоритету"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostPriorityFallback/Description",
+      "translation": "Использовать исходное устройство только при потере отслеживания основным"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Name",
+      "translation": "Взвешенное смешивание"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostWeightedBlend/Description",
+      "translation": "Смешивать источники по весу для получения одной стабильной позы"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Name",
+      "translation": "Дополняющий режим"
+    },
+    {
+      "id": "/FusionConfigurator/Cards/HostComplementary/Description",
+      "translation": "Восполнять отсутствующие суставы с другого устройства для каждого трекера"
+    },
+    {
+      "id": "/FusionConfigurator/Buttons/Apply",
+      "translation": "Применить"
+    },
+    {
+      "id": "/HandoffManager/Title",
+      "translation": "Передача трекинга"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Title",
+      "translation": "Перехватывающий драйвер не активен"
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Caption",
+      "translation": "Для передачи трекинга контроллерам требуется драйвер SteamVR 00Amethyst. Сейчас используется драйвер Amethyst без перехвата."
+    },
+    {
+      "id": "/HandoffManager/DriverGate/Button",
+      "translation": "Включить перехватывающий драйвер (00Amethyst) и перезапустить SteamVR"
+    },
+    {
+      "id": "/HandoffManager/Titles/Devices",
+      "translation": "Устройства"
+    },
+    {
+      "id": "/HandoffManager/Titles/Rules",
+      "translation": "Правила передачи"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBind",
+      "translation": "Передача WMR / контроллеров"
+    },
+    {
+      "id": "/HandoffManager/Devices/QuickBindHint",
+      "translation": "Привяжите оба контроллера к отслеживанию рук одним нажатием. Ниже можно тонко настроить каждое правило."
+    },
+    {
+      "id": "/HandoffManager/Devices/NoneDiscovered",
+      "translation": "Доступные для перехвата устройства пока не обнаружены"
+    },
+    {
+      "id": "/HandoffManager/States/ActiveHandoff",
+      "translation": "Передача активна"
+    },
+    {
+      "id": "/HandoffManager/States/Recovering",
+      "translation": "Восстановление"
+    },
+    {
+      "id": "/HandoffManager/Rules/None",
+      "translation": "Правил передачи пока нет"
+    },
+    {
+      "id": "/HandoffManager/Rules/Channels",
+      "translation": "Переопределённые каналы"
+    },
+    {
+      "id": "/HandoffManager/Rules/NoAuxiliarySource",
+      "translation": "Нет вспомогательного источника"
+    },
+    {
+      "id": "/HandoffManager/Rules/AuxiliarySourceFormat",
+      "translation": "Используется {0} / {1}"
+    },
+    {
+      "id": "/HandoffManager/Channels/Position",
+      "translation": "Позиция"
+    },
+    {
+      "id": "/HandoffManager/Channels/Orientation",
+      "translation": "Ориентация"
+    },
+    {
+      "id": "/HandoffManager/Channels/Velocity",
+      "translation": "Скорость"
+    },
+    {
+      "id": "/HandoffManager/Channels/Validity",
+      "translation": "Валидность"
+    },
+    {
+      "id": "/HandoffManager/Timing/Title",
+      "translation": "Тайминги и сглаживание"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeIn",
+      "translation": "Плавный вход (с)"
+    },
+    {
+      "id": "/HandoffManager/Timing/CrossfadeOut",
+      "translation": "Плавный выход (с)"
+    },
+    {
+      "id": "/HandoffManager/Timing/RecoveryHold",
+      "translation": "Удержание восстановления (с)"
+    },
+    {
+      "id": "/HandoffManager/Timing/OpticalLossGrace",
+      "translation": "Задержка потери оптического трекинга (с)"
+    },
+    {
+      "id": "/HandoffManager/Timing/HandOffsetEmaTau",
+      "translation": "Сглаживание смещения руки (с)"
+    },
+    {
+      "id": "/GuidedSetup/Title",
+      "translation": "Настройка Amethyst"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Back",
+      "translation": "Назад"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Next",
+      "translation": "Далее"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Finish",
+      "translation": "Готово"
+    },
+    {
+      "id": "/GuidedSetup/Buttons/Cancel",
+      "translation": "Отмена"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Profile",
+      "translation": "Профиль"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Device",
+      "translation": "Устройства трекинга"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Service",
+      "translation": "Служба трекинга"
+    },
+    {
+      "id": "/GuidedSetup/Steps/Review",
+      "translation": "Обзор"
+    },
+    {
+      "id": "/GuidedSetup/StepProgressSubtitle",
+      "translation": "Шаг {0} из {1} · {2}"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Title",
+      "translation": "Назовите ваш профиль"
+    },
+    {
+      "id": "/GuidedSetup/Profile/Subtitle",
+      "translation": "Дайте этой конфигурации имя профиля, чтобы позже легко переключаться между разными настройками трекинга."
+    },
+    {
+      "id": "/GuidedSetup/Profile/InfoBar",
+      "translation": "Профили хранят отдельные устройства трекинга и активные трекеры, но используют общие сохранённые калибровки."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationEmpty",
+      "translation": "Введите имя профиля, чтобы продолжить."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationDuplicate",
+      "translation": "Профиль с таким именем уже существует."
+    },
+    {
+      "id": "/GuidedSetup/Profile/ValidationInvalidChars",
+      "translation": "Имя профиля содержит недопустимые символы."
+    },
+    {
+      "id": "/GuidedSetup/Device/Title",
+      "translation": "Устройства трекинга"
+    },
+    {
+      "id": "/GuidedSetup/Device/Subtitle",
+      "translation": "Добавьте одно или несколько устройств трекинга для этого профиля. Можно комбинировать несколько устройств."
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptyTitle",
+      "translation": "Устройства трекинга ещё не добавлены"
+    },
+    {
+      "id": "/GuidedSetup/Device/EmptySubtitle",
+      "translation": "Добавьте хотя бы одно устройство трекинга, чтобы продолжить.\nВы сможете добавить больше устройств в любое время."
+    },
+    {
+      "id": "/GuidedSetup/Device/AddDevice",
+      "translation": "Добавить устройство"
+    },
+    {
+      "id": "/GuidedSetup/Device/AddAnotherDevice",
+      "translation": "Добавить ещё устройство"
+    },
+    {
+      "id": "/GuidedSetup/Device/ModalTitle",
+      "translation": "Добавить устройство"
+    },
+    {
+      "id": "/GuidedSetup/Device/Remove",
+      "translation": "Удалить"
+    },
+    {
+      "id": "/GuidedSetup/Device/Retry",
+      "translation": "Повторить"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusReady",
+      "translation": "Готово"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesInstalled",
+      "translation": "Зависимости установлены"
+    },
+    {
+      "id": "/GuidedSetup/Device/StatusDependenciesRequired",
+      "translation": "Требуются зависимости"
+    },
+    {
+      "id": "/GuidedSetup/Device/Installing",
+      "translation": "Установка {0}..."
+    },
+    {
+      "id": "/GuidedSetup/Device/InstallFailed",
+      "translation": "Не удалось установить {0}. Вы можете попробовать снова или выбрать другое устройство."
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaTitle",
+      "translation": "Лицензионное соглашение"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaAccept",
+      "translation": "Принимаю"
+    },
+    {
+      "id": "/GuidedSetup/Device/EulaDecline",
+      "translation": "Отклонить"
+    },
+    {
+      "id": "/GuidedSetup/Service/Title",
+      "translation": "Выберите службу трекинга"
+    },
+    {
+      "id": "/GuidedSetup/Service/Subtitle",
+      "translation": "Выберите, куда Amethyst должен отправлять данные отслеживания."
+    },
+    {
+      "id": "/GuidedSetup/Service/Selected",
+      "translation": "Выбрано"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogOk",
+      "translation": "ОК"
+    },
+    {
+      "id": "/GuidedSetup/Service/DialogCancel",
+      "translation": "Отмена"
+    },
+    {
+      "id": "/GuidedSetup/Review/Title",
+      "translation": "Проверьте настройку"
+    },
+    {
+      "id": "/GuidedSetup/Review/Summary",
+      "translation": "Проверьте свой выбор перед завершением: Amethyst перезапустится для загрузки настроек."
+    },
+    {
+      "id": "/GuidedSetup/Review/DeviceLabel",
+      "translation": "Устройство трекинга"
+    },
+    {
+      "id": "/GuidedSetup/Review/DevicesLabel",
+      "translation": "Устройства трекинга"
+    },
+    {
+      "id": "/GuidedSetup/Review/ServiceLabel",
+      "translation": "Служба трекинга"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileLabel",
+      "translation": "Профиль"
+    },
+    {
+      "id": "/GuidedSetup/Review/ProfileHint",
+      "translation": "Управлять профилями можно в любое время на странице «Устройства»."
+    },
+    {
+      "id": "/GuidedSetup/ProfileLabel",
+      "translation": "Имя профиля"
+    },
+    {
+      "id": "/GuidedSetup/ProfileWatermark",
+      "translation": "Введите имя профиля"
+    },
+    {
+      "id": "/GuidedSetup/ProfileSubtitle",
+      "translation": "Настройка профиля: {0}"
+    },
+    {
+      "id": "/GuidedSetup/Review/FinishHint",
+      "translation": "Завершение сохранит выбранные устройства и службу. Остальные настройки, калибровки и профили останутся без изменений."
+    },
+    {
+      "id": "/SetupWizard/Title",
+      "translation": "Мастер настройки"
+    },
+    {
+      "id": "/SetupWizard/StepLabel",
+      "translation": "Шаг {0} из {1}"
+    },
+    {
+      "id": "/SetupWizard/LogTitle",
+      "translation": "Вывод"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Back",
+      "translation": "Назад"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Next",
+      "translation": "Далее"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Finish",
+      "translation": "Готово"
+    },
+    {
+      "id": "/SetupWizard/Buttons/Close",
+      "translation": "Закрыть"
+    },
+    {
+      "id": "/SetupWizard/FinishedToast",
+      "translation": "Мастер настройки успешно завершён."
+    },
+    {
+      "id": "/Profiles/Title",
+      "translation": "Профили"
+    },
+    {
+      "id": "/Profiles/Summary/Description",
+      "translation": "Профили запоминают, какие устройства, трекеры, слияния и правила передачи включены. Переключение профиля никогда не удаляет сохранённые калибровки."
+    },
+    {
+      "id": "/Profiles/Active",
+      "translation": "Активен"
+    },
+    {
+      "id": "/Profiles/Default",
+      "translation": "По умолчанию"
+    },
+    {
+      "id": "/Profiles/Summary",
+      "translation": "{0} устройств · {1} трекеров · {2} слияний · {3} правил передачи"
+    },
+    {
+      "id": "/Profiles/Switch",
+      "translation": "Переключить"
+    },
+    {
+      "id": "/Profiles/Delete",
+      "translation": "Удалить"
+    },
+    {
+      "id": "/Profiles/NewNameWatermark",
+      "translation": "Имя нового профиля"
+    },
+    {
+      "id": "/Profiles/Create",
+      "translation": "Создать из текущей настройки"
+    },
+    {
+      "id": "/Profiles/NameEmpty",
+      "translation": "Сначала введите имя для нового профиля."
+    },
+    {
+      "id": "/Profiles/NameDuplicate",
+      "translation": "Профиль с таким именем уже существует."
+    },
+    {
+      "id": "/Profiles/NameInvalidChars",
+      "translation": "Имя профиля содержит недопустимые символы."
+    },
+    {
+      "id": "/Profiles/ReRunSetup",
+      "translation": "Повторить первичную настройку"
+    },
+    {
+      "id": "/Profiles/ReRunHint",
+      "translation": "Повторно открывает пошаговую настройку без удаления ваших параметров."
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Title",
+      "translation": "Повторить первичную настройку?"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Body",
+      "translation": "Amethyst перезапустится в режиме пошаговой настройки. Ваши параметры, калибровки и профили останутся без изменений."
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Confirm",
+      "translation": "Перезапустить и настроить"
+    },
+    {
+      "id": "/Profiles/ReRunConfirm/Cancel",
+      "translation": "Отмена"
+    },
+    {
+      "id": "/Profiles/SwitchedToast",
+      "translation": "Выбранный профиль теперь активен."
+    },
+    {
+      "id": "/Profiles/NewProfile",
+      "translation": "Новый профиль"
+    },
+    {
+      "id": "/Profiles/DuplicateCurrent",
+      "translation": "Дублировать текущую настройку как новый профиль"
+    },
+    {
+      "id": "/Profiles/NoSelection",
+      "translation": "Выберите профиль слева, чтобы просмотреть его или переключиться на него."
+    },
+    {
+      "id": "/Profiles/RenameWatermark",
+      "translation": "Имя профиля"
+    },
+    {
+      "id": "/Profiles/DevicesLabel",
+      "translation": "Устройства"
+    },
+    {
+      "id": "/Profiles/TrackersLabel",
+      "translation": "Трекеры"
+    },
+    {
+      "id": "/Profiles/FusionsLabel",
+      "translation": "Слияния"
+    },
+    {
+      "id": "/Profiles/HandoffRulesLabel",
+      "translation": "Правила передачи"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Title",
+      "translation": "Создать новый профиль?"
+    },
+    {
+      "id": "/Profiles/NewProfileConfirm/Body",
+      "translation": "Amethyst откроет пошаговую настройку для создания нового профиля. Существующие профили и калибровки останутся без изменений."
+    },
+    {
+      "id": "/Diagnostics/Title",
+      "translation": "Диагностика"
+    },
+    {
+      "id": "/Diagnostics/Refresh",
+      "translation": "Обновить сейчас"
+    },
+    {
+      "id": "/Diagnostics/NoData",
+      "translation": "Кадров пока нет — включите трекинг, чтобы увидеть диагностику конвейера в реальном времени."
+    },
+    {
+      "id": "/Diagnostics/Age",
+      "translation": "Возраст сэмпла:"
+    },
+    {
+      "id": "/Diagnostics/Fps",
+      "translation": "Конвейер:"
+    },
+    {
+      "id": "/Diagnostics/Flipped",
+      "translation": "Отражено"
+    },
+    {
+      "id": "/Diagnostics/Titles/Devices",
+      "translation": "Устройства"
+    },
+    {
+      "id": "/Diagnostics/Titles/Trackers",
+      "translation": "Трекеры"
+    },
+    {
+      "id": "/Diagnostics/Titles/Handoffs",
+      "translation": "Переопределения передачи"
+    },
+    {
+      "id": "/Diagnostics/Devices/None",
+      "translation": "Нет устройств, передающих данные."
+    },
+    {
+      "id": "/Diagnostics/Devices/Preview",
+      "translation": "Предпросмотр в скелете"
+    },
+    {
+      "id": "/Diagnostics/Trackers/None",
+      "translation": "Трекеры не настроены."
+    },
+    {
+      "id": "/Diagnostics/Handoffs/None",
+      "translation": "Активных переопределений передачи нет."
+    },
+    {
+      "id": "/Diagnostics/StateTracked",
+      "translation": "Отслеживается"
+    },
+    {
+      "id": "/Diagnostics/StateInferred",
+      "translation": "Вычисляется"
+    },
+    {
+      "id": "/Diagnostics/StateNotTracked",
+      "translation": "Не отслеживается"
+    },
+    {
+      "id": "/Diagnostics/StateNative",
+      "translation": "Нативный"
+    },
+    {
+      "id": "/Diagnostics/StateActiveHandoff",
+      "translation": "Передача активна"
+    },
+    {
+      "id": "/Diagnostics/StateRecovering",
+      "translation": "Восстановление"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/Plugin",
+      "translation": "Собственная процедура устройства"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin",
+      "translation": "Запустить последовательность калибровки, предоставленную плагином этого устройства"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Headers/Plugin",
+      "translation": "Собственная калибровка устройства"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Start",
+      "translation": "Нажмите «Начать», чтобы запустить собственную процедуру калибровки устройства"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Step",
+      "translation": "Шаг {0} из {1}"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Rejected",
+      "translation": "Устройство отклонило этот сэмпл, повторный захват..."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/Plugin/Failed",
+      "translation": "Ошибка калибровки: {0}"
+    },
+    {
+      "id": "/GeneralPage/Buttons/Calibration/Capture",
+      "translation": "Захватить"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Titles/StandingHeight",
+      "translation": "Рост стоя"
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight",
+      "translation": "Встаньте прямо лицом к сенсору. Центрирует игровую зону и устанавливает пол на Y = 0 по вашему росту стоя."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Osc",
+      "translation": "Встаньте прямо лицом к сенсору. Ваш рост стоя задаёт уровень пола. После этого выполните внутриигровую калибровку FBT в VRChat."
+    },
+    {
+      "id": "/GeneralPage/Calibration/Captions/FixedHeight/Stand",
+      "translation": "Стойте неподвижно лицом к сенсору"
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/AlreadyConfigured",
+      "translation": "Можно настроить только один экземпляр этого устройства, и он уже настроен. Удалите существующий экземпляр, чтобы добавить новый."
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/NotDiscovered",
+      "translation": "Устройства этого типа не обнаружены. Подключите или включите его, затем откройте это окно снова."
+    },
+    {
+      "id": "/DeviceConfigurator/Unsupported/Dependencies",
+      "translation": "Для этого устройства требуется дополнительное ПО, которое не установлено и не может быть установлено в текущей конфигурации. Перезапустите Amethyst от имени администратора для его установки."
+    },
+    {
+      "id": "/GuidedSetup/DefaultProfileLabel",
+      "translation": "Профиль по умолчанию"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/Link",
+      "translation": "Использовать этот ПК как отправитель Tracking Relay"
+    },
+    {
+      "id": "/GuidedSetup/RelaySender/NeedDevice",
+      "translation": "Добавьте хотя бы одно локальное устройство отслеживания перед переключением в режим отправителя Tracking Relay."
+    },
+    {
+      "id": "/Relay/Title",
+      "translation": "Tracking Relay"
+    },
+    {
+      "id": "/Relay/Profile/SidebarSubtitle",
+      "translation": "Отправка локальных устройств по LAN"
+    },
+    {
+      "id": "/Relay/Profile/Description",
+      "translation": "Делитесь устройствами отслеживания, подключёнными к этому ПК, с другим экземпляром Amethyst в локальной сети. SteamVR не требуется на ПК-отправителе."
+    },
+    {
+      "id": "/Relay/Profile/SetupTitle",
+      "translation": "Как подключить ПК-получатель"
+    },
+    {
+      "id": "/Relay/Profile/SetupSteps",
+      "translation": "1. Переключите этот ПК на профиль Tracking Relay.\n2. На основном VR-ПК откройте Устройства -> Добавить устройство -> Tracking Relay.\n3. Выберите этот ПК из подсказок IP или введите его IP:порт."
+    },
+    {
+      "id": "/Relay/Sender/Title",
+      "translation": "Tracking Relay (Отправитель)"
+    },
+    {
+      "id": "/Relay/Sender/DisplayName",
+      "translation": "Отображаемое имя хоста"
+    },
+    {
+      "id": "/Relay/Sender/Port",
+      "translation": "Порт (TCP/UDP)"
+    },
+    {
+      "id": "/Relay/Sender/BoundPortFallback",
+      "translation": "Порт {0} уже занят. Вместо него прослушивается порт {1}."
+    },
+    {
+      "id": "/Relay/Sender/ListeningOn",
+      "translation": "Прослушивание 0.0.0.0:{0}"
+    },
+    {
+      "id": "/Relay/Sender/LocalAddresses",
+      "translation": "Локальные сетевые адреса"
+    },
+    {
+      "id": "/Relay/Sender/Copy",
+      "translation": "Копировать"
+    },
+    {
+      "id": "/Relay/Sender/Copied",
+      "translation": "Скопировано"
+    },
+    {
+      "id": "/Relay/Sender/Discoverable",
+      "translation": "Обнаруживаемый в LAN"
+    },
+    {
+      "id": "/Relay/Sender/ForceTcp",
+      "translation": "Принудительный транспорт TCP"
+    },
+    {
+      "id": "/Relay/Sender/ClientsTitle",
+      "translation": "Подключённые получатели"
+    },
+    {
+      "id": "/Relay/Sender/NoClients",
+      "translation": "Ожидание подключения получателя..."
+    },
+    {
+      "id": "/Relay/Sender/Kick",
+      "translation": "Отключить"
+    },
+    {
+      "id": "/Relay/Sender/SwitchBack",
+      "translation": "Вернуться к профилю по умолчанию"
+    },
+    {
+      "id": "/Relay/Sender/ForwardedDevices",
+      "translation": "Пересылаемые устройства"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointLabel",
+      "translation": "Адрес отправителя (IP или IP:порт)"
+    },
+    {
+      "id": "/Relay/Receiver/EndpointWatermark",
+      "translation": "напр. 192.168.1.42 или 192.168.1.42:41769"
+    },
+    {
+      "id": "/Relay/Receiver/Connect",
+      "translation": "Подключить и добавить"
+    },
+    {
+      "id": "/Relay/Receiver/AddAnyway",
+      "translation": "Добавить всё равно"
+    },
+    {
+      "id": "/Relay/Receiver/Connecting",
+      "translation": "Подключение к отправителю..."
+    },
+    {
+      "id": "/Relay/Receiver/InvalidAddress",
+      "translation": "Введите корректный IP-адрес или имя хоста (опционально с :порт)."
+    },
+    {
+      "id": "/Relay/Receiver/ConnectionSettings",
+      "translation": "Подключение Relay"
+    },
+    {
+      "id": "/Relay/Receiver/ApplyReconnect",
+      "translation": "Применить и переподключить"
+    },
+    {
+      "id": "/Relay/Receiver/RemoveHost",
+      "translation": "Удалить хост Relay"
+    },
+    {
+      "id": "/Relay/Receiver/StatusConnected",
+      "translation": "Подключено"
+    },
+    {
+      "id": "/Relay/Receiver/StatusDisconnected",
+      "translation": "Отключено"
+    },
+    {
+      "id": "/Relay/Receiver/HostDevices",
+      "translation": "Устройства на этом хосте"
     }
   ]
 }

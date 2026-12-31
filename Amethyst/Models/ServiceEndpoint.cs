@@ -11,7 +11,7 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
     : INotifyPropertyChanged
 {
     // Extensions: is this service used atm?
-    public bool IsUsed => AppData.Settings.ServiceEndpointGuid == Guid;
+    public bool IsUsed => AppData.Settings.ServiceEndpointPluginId == Guid;
 
     // Get Docs
     [DefaultValue(null)] public Uri ErrorDocsUri => Service.ErrorDocsUri;
@@ -68,6 +68,11 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
     // Check running system name, this is important for input
     public string TrackingSystemName => Service.TrackingSystemName;
 
+    // Pose interception facet, when the endpoint's driver can hook external
+    // devices (e.g. plugin_OpenVR with the 00Amethyst driver active).
+    // Null for endpoints without interception support.
+    [DefaultValue(null)] public IPoseInterceptSink PoseInterceptSink => Service as IPoseInterceptSink;
+
     // Controller input actions, for calibration and others
     // Also provides support for flip/freeze quick toggling
     // Leaving this null will result in marking the
@@ -101,7 +106,7 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
     // Return null if unknown to the service or unavailable
     // You'll need to provide this to support automatic calibration
     public (Vector3 Position, Quaternion Orientation)? HeadsetPose =>
-        AppData.Settings.TrackersVector.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
+        AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
         Service.HeadsetPose?.Position != Vector3.Zero
             ? null
             : Service.HeadsetPose;
@@ -223,17 +228,13 @@ public class ServiceEndpoint(string name, string guid, string path, Version vers
                 LocalizationResourcesRoot.Directory, Guid);
 
             // Reload everything we can
-            Shared.Devices.DevicesJointsValid = false;
             await Service.OnLoad(); // Reload settings
 
             // Force refresh all the valid pages
             Shared.Events.RequestInterfaceReload(false);
 
-            if (AppData.Settings.ServiceEndpointGuid == Guid)
+            if (AppData.Settings.ServiceEndpointPluginId == Guid)
                 Interfacing.UpdateServerStatus(); // Refresh
-
-            // We're done with our changes now!
-            Shared.Devices.DevicesJointsValid = true;
         });
     }
 }

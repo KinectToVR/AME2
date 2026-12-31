@@ -36,6 +36,30 @@
     {
       "id": "/Settings/Labels/PortInvalid",
       "translation": "Porta OSC non valida!"
+    },
+    {
+      "id": "/Setup/InfoDialog/Title",
+      "translation": "VRChat OSC (Standalone)"
+    },
+    {
+      "id": "/Setup/InfoDialog/Body",
+      "translation": "Scegli questa opzione solo se giochi a VRChat direttamente su un visore standalone (ad esempio Oculus Quest). Invia i tracker tramite OSC sulla tua rete Wi-Fi locale."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Calibration",
+      "translation": "La calibrazione si effettua posizionandosi al centro della propria area di gioco in Amethyst, per poi usare la calibrazione FBT integrata di VRChat."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/InputBindings",
+      "translation": "Le scorciatoie dei controller in VR (come il blocco o il capovolgimento rapido) non sono disponibili senza SteamVR."
+    },
+    {
+      "id": "/Setup/InfoDialog/Bullets/Standable",
+      "translation": "Non può essere utilizzato insieme ad add-on di SteamVR come Standable."
+    },
+    {
+      "id": "/Setup/InfoDialog/Warning",
+      "translation": "Se giochi in PCVR tramite SteamVR, scegli invece SteamVR per una calibrazione più semplice e un supporto più ampio ai giochi."
     }
   ]
 }

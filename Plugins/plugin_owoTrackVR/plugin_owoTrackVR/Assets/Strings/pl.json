@@ -1,0 +1,81 @@
+{
+  "language": "pl",
+  "messages": [
+    {
+      "id": "/Plugins/OWO/Statuses/Success",
+      "translation": "Sukces!\nS_OK\nWszystko działa!"
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/ConnectionDead",
+      "translation": "Błąd połączenia!\nE_CONNECTION_DEAD\nSprawdź, czy aplikacja owoTrackVR jest uruchomiona, działa i jest połączona."
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/NoData",
+      "translation": "Błąd połączenia!\nE_NO_DATA\nSprawdź, czy aplikacja owoTrackVR jest uruchomiona, działa i jest połączona."
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/InitFailure",
+      "translation": "Błąd uruchamiania nasłuchiwania!\nE_INIT_FAILED\nNie udało się uruchomić serwera danych - sprawdź logi i numer portu."
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/NoPorts",
+      "translation": "Błąd konfiguracji portów!\nE_PORTS_TAKEN\nPort jest niedostępny! (Zamknij inne aplikacje powiązane z owoTrack)"
+    },
+    {
+      "id": "/Plugins/OWO/Statuses/NotStarted",
+      "translation": "Błąd połączenia!\nE_NOT_STARTED\nNaciśnij przycisk „Odśwież”, aby uruchomić nasłuchiwanie serwera."
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/LocalIP/One",
+      "translation": "Twój lokalny adres IP:"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/LocalIP/Multiple",
+      "translation": "Twój lokalny adres IP: (jeden z)"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/Port",
+      "translation": "Port połączenia:"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Labels/HipHeight",
+      "translation": "Wysokość talii:"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/NotStarted",
+      "translation": "Najpierw uruchom serwer!"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/NotConnected",
+      "translation": "Podłącz swój telefon!"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/Still",
+      "translation": "Pozostań tak przez chwilę..."
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Notices/Failure",
+      "translation": "Nie udało się uruchomić serwera!"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Instructions/Forward",
+      "translation": "Trzymaj telefon w tym samym kierunku,\nw którym skierowany jest headset VR, ekranem do góry..."
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Instructions/Down",
+      "translation": "Przymocuj teraz telefon w talii,\nstań prosto w naturalnej pozycji przodem..."
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/Calibration/Forward",
+      "translation": "Kalibruj przód"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/Calibration/Down",
+      "translation": "Kalibruj dół"
+    },
+    {
+      "id": "/Plugins/OWO/Settings/Buttons/ApplyPort",
+      "translation": "Zastosuj i przypisz ponownie"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "language": "pl",
+  "messages": [
+    {
+      "id": "/Plugins/PSMS/Statuses/Success",
+      "translation": "Sukces!\nS_OK\nWszystko działa!"
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NotConnected",
+      "translation": "Błąd połączenia klienta!\nE_PSMS_NOT_CONNECTED\nSprawdź, czy PSMoveService jest uruchomiony, działa i jest dostępny dla klientów."
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NotRunning",
+      "translation": "Błąd połączenia API!\nE_PSMS_NOT_INITIALIZED\nSprawdź, czy PSMoveService jest uruchomiony, działa i jest dostępny dla klientów."
+    },
+    {
+      "id": "/Plugins/PSMS/Statuses/NoJoints",
+      "translation": "Nie znaleziono kontrolerów!\nE_PSMS_NO_JOINTS\nSprawdź, czy jakiekolwiek kontrolery są podłączone oraz czy PSMoveService działa prawidłowo."
+    },
+    {
+      "id": "/Plugins/PSMS/Settings/Contents/Dim",
+      "translation": "Jeśli używasz PSMS wyłącznie do śledzenia obrotu, możesz przyciemnić diody LED kontrolerów, aby oszczędzać energię."
+    },
+    {
+      "id": "/Plugins/PSMS/Settings/Labels/Dim",
+      "translation": "Przyciemnij światła PSMS:"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/Eye/Name",
+      "translation": "Sterowniki PSEye"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/PSMS/Name",
+      "translation": "PSMoveService"
+    },
+    {
+      "id": "/Plugins/Kinect360/Dependencies/VDM/Name",
+      "translation": "Virtual Device Manager"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/Service",
+      "translation": "Pobieranie PSMoveService"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Extraction",
+      "translation": "Wypakowywanie PSMoveService nie powiodło się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Installation",
+      "translation": "Instalacja PSMoveService nie powiodła się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/VDM",
+      "translation": "Pobieranie PSMS-VDManager"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/VDM/Extraction",
+      "translation": "Wypakowywanie PSMS-VDM nie powiodło się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/VDM/Installation",
+      "translation": "Instalacja PSMS-VDM nie powiodła się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Downloading/Eye",
+      "translation": "Pobieranie sterowników PSEye"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Eye/Extraction",
+      "translation": "Wypakowywanie archiwum nie powiodło się! Wyjątek: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installing/Eye",
+      "translation": "Konfigurowanie sterowników PSEye"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installation/Eye/Success",
+      "translation": "Sterowniki PSEye zostały pomyślnie zainstalowane!"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Installation/Eye/Fail",
+      "translation": "Instalacja sterowników PSEye nie powiodła się! Kod wyjścia: {0}"
+    },
+    {
+      "id": "/Plugins/PSMS/Stages/Exceptions/Service/Installation",
+      "translation": "Instalacja sterowników PSEye nie powiodła się! Wyjątek: {0}"
+    }
+  ]
+}

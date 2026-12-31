@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using Amethyst.Contract;
 using Amethyst.Utils;
@@ -52,9 +52,8 @@ public class AppPluginSettings : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
     }
 
-#nullable enable
     // Get a serialized object from the plugin settings
-    public T? GetPluginSetting<T>(string guid, object key, T? fallback = default)
+    public T GetPluginSetting<T>(string guid, object key, T fallback = default)
     {
         // Check if the selected plugin has any settings saved
         if (PluginSettingsDictionary.TryGetValue(guid, out var settingsRoot))
@@ -111,7 +110,6 @@ public class AppPluginSettings : INotifyPropertyChanged
         // Still here? We must have failed...
         Logger.Info($"Plugin {guid} settings root is invalid! Giving up...");
     }
-#nullable disable
 }
 
 [method: SetsRequiredMembers]
@@ -119,16 +117,15 @@ public class PluginSettingsHelper(string guid) : IPluginSettings
 {
     private string Guid { get; } = guid;
 
-#nullable enable
     // Get a serialized object from the plugin settings
-    public T? GetSetting<T>(object key, T? fallback = default)
+    public T GetSetting<T>(object key, T fallback = default)
     {
         if (AppPlugins.PluginSettings is null) return fallback ?? default;
         return AppPlugins.PluginSettings.GetPluginSetting(Guid, key, fallback);
     }
 
     // Write a serialized object to the plugin settings
-    public void SetSetting<T>(object key, T? value)
+    public void SetSetting<T>(object key, T value)
     {
         if (value is null)
         {
@@ -139,5 +136,4 @@ public class PluginSettingsHelper(string guid) : IPluginSettings
         AppPlugins.PluginSettings?.SetPluginSetting(Guid, key, value);
         AppPlugins.PluginSettings?.SaveSettings(); // Save it btw!
     }
-#nullable disable
 }

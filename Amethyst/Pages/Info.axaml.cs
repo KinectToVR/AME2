@@ -256,7 +256,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
                     {
                         // Add all create-able trackers
                         Enum.GetValues<TrackerType>().ToList().ForEach(role =>
-                            AppData.Settings.TrackersVector.Add(new AppTracker
+                            AppData.Settings.Trackers.Add(new AppTracker
                             {
                                 Role = role, IsActive = true, Serial = TypeUtils.TrackerTypeRoleSerialDictionary[role]
                             }));
@@ -277,7 +277,7 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
                     lock (Interfacing.UpdateLock)
                     {
                         // Add all create-able trackers
-                        AppData.Settings.TrackersVector.Clear();
+                        AppData.Settings.Trackers.Clear();
                         ConfigCheck(); // Check all
                     }
 
@@ -403,9 +403,6 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
 
     private void ConfigCheck()
     {
-        // Reload everything we can
-        Shared.Devices.DevicesJointsValid = false;
-
         // Check app settings and save
         AppData.Settings.CheckSettings();
         AppData.Settings.SaveSettings();
@@ -416,11 +413,8 @@ public sealed partial class Info : UserControl, INotifyPropertyChanged
 
         // Request manager reloads
         AppData.Settings.OnPropertyChanged();
-        AppData.Settings.TrackersVector.ToList()
+        AppData.Settings.Trackers.ToList()
             .ForEach(x => x.OnPropertyChanged());
-
-        // We're done with our changes now!
-        Shared.Devices.DevicesJointsValid = true;
     }
 
     private void SetCommandText(string text)

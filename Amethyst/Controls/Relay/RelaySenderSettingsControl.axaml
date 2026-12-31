@@ -1,0 +1,203 @@
+<UserControl x:Class="Amethyst.Controls.Relay.RelaySenderSettingsControl"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:relay="using:Amethyst.Controls.Relay"
+             xmlns:utils="clr-namespace:Amethyst.Utils"
+             xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <Style Selector="Border.transportBadge">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.transportBadge TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFamily" Value="Consolas" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Orientation="Vertical" Spacing="10">
+
+        <!-- Fallback port warning -->
+        <fa:InfoBar x:Name="FallbackPortInfoBar"
+                    Severity="Warning"
+                    IsOpen="True"
+                    IsClosable="False"
+                    IsVisible="False" />
+
+        <!-- Effective bound port live indicator (when sender is running) -->
+        <Border x:Name="ListeningStatusCard"
+                Classes="cardSingle"
+                Padding="14,10"
+                IsVisible="False">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Ellipse Grid.Column="0" Width="10" Height="10"
+                         VerticalAlignment="Center"
+                         Fill="{DynamicResource SystemFillColorSuccessBrush}" />
+                <TextBlock x:Name="ListeningStatusText"
+                           Grid.Column="1"
+                           FontSize="14" FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="SenderTxHzText"
+                           Grid.Column="2"
+                           FontSize="13" FontWeight="SemiBold"
+                           FontFamily="Consolas"
+                           Opacity="0.75"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Sender configuration card stack -->
+        <StackPanel Orientation="Vertical" Spacing="0">
+            <!-- Display name -->
+            <Border Classes="cardTop" Padding="14,10">
+                <Grid ColumnDefinitions="*,200" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0"
+                               FontSize="14" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Text="{utils:Translate '/Relay/Sender/DisplayName'}" />
+                    <TextBox x:Name="DisplayNameTextBox"
+                             Grid.Column="1"
+                             FontSize="14"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Center"
+                             LostFocus="DisplayNameTextBox_LostFocus"
+                             KeyDown="DisplayNameTextBox_KeyDown" />
+                </Grid>
+            </Border>
+
+            <!-- Desired port -->
+            <Border Classes="cardMiddle" Padding="14,10">
+                <Grid ColumnDefinitions="*,200" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0"
+                               FontSize="14" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Text="{utils:Translate '/Relay/Sender/Port'}" />
+                    <fa:NumberBox x:Name="PortNumberBox"
+                                  Grid.Column="1"
+                                  Minimum="1024"
+                                  Maximum="65535"
+                                  SmallChange="1"
+                                  SpinButtonPlacementMode="Inline"
+                                  HorizontalAlignment="Stretch"
+                                  VerticalAlignment="Center"
+                                  ValueChanged="PortNumberBox_ValueChanged" />
+                </Grid>
+            </Border>
+
+            <!-- Discoverable on LAN -->
+            <Border Classes="cardMiddle" Padding="14,8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0"
+                               FontSize="14" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Text="{utils:Translate '/Relay/Sender/Discoverable'}" />
+                    <ToggleSwitch x:Name="DiscoverableToggle"
+                                  Grid.Column="1"
+                                  Classes="vr"
+                                  OnContent="" OffContent=""
+                                  VerticalAlignment="Center"
+                                  IsCheckedChanged="DiscoverableToggle_IsCheckedChanged" />
+                </Grid>
+            </Border>
+
+            <!-- Force TCP transport -->
+            <Border Classes="cardBottom" Padding="14,8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0"
+                               FontSize="14" FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Text="{utils:Translate '/Relay/Sender/ForceTcp'}" />
+                    <ToggleSwitch x:Name="ForceTcpToggle"
+                                  Grid.Column="1"
+                                  Classes="vr"
+                                  OnContent="" OffContent=""
+                                  VerticalAlignment="Center"
+                                  IsCheckedChanged="ForceTcpToggle_IsCheckedChanged" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- Local IPv4 addresses card -->
+        <Border Classes="cardSingle" Padding="14,12">
+            <StackPanel Orientation="Vertical" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ic:SymbolIcon Symbol="Globe" FontSize="15" Opacity="0.75" VerticalAlignment="Center" />
+                    <TextBlock FontSize="13" FontWeight="SemiBold" Opacity="0.75"
+                               VerticalAlignment="Center"
+                               Text="{utils:Translate '/Relay/Sender/LocalAddresses'}" />
+                </StackPanel>
+
+                <SelectableTextBlock x:Name="LocalAddressesText"
+                                     FontFamily="Consolas"
+                                     FontSize="13"
+                                     Opacity="0.85"
+                                     TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Live connected clients card (visible when Sender.IsRunning) -->
+        <Border x:Name="ConnectedClientsCard"
+                Classes="cardSingle"
+                Padding="14,12"
+                IsVisible="False">
+            <StackPanel Orientation="Vertical" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ic:SymbolIcon Symbol="Cast" FontSize="15" Opacity="0.75" VerticalAlignment="Center" />
+                    <TextBlock FontSize="13" FontWeight="SemiBold" Opacity="0.75"
+                               VerticalAlignment="Center"
+                               Text="{utils:Translate '/Relay/Sender/ClientsTitle'}" />
+                </StackPanel>
+
+                <TextBlock x:Name="NoClientsText"
+                           FontSize="13"
+                           Opacity="0.65"
+                           Text="{utils:Translate '/Relay/Sender/NoClients'}" />
+
+                <ItemsControl x:Name="ConnectedClientsItemsControl" IsVisible="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="relay:ConnectedClientItem">
+                            <Border Padding="10,8" Margin="0,2" CornerRadius="4"
+                                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                    <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ClientName}"
+                                                   FontSize="14" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding MetricsText}"
+                                                   FontSize="12" Opacity="0.7"
+                                                   FontFamily="Consolas"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+
+                                    <Border Grid.Column="1" Classes="transportBadge">
+                                        <TextBlock Text="{Binding TransportLabel}" />
+                                    </Border>
+
+                                    <Button Grid.Column="2"
+                                            Classes="vrIcon"
+                                            Width="36" Height="36"
+                                            Click="KickClientButton_Click"
+                                            ToolTip.Tip="{utils:Translate '/Relay/Sender/Kick'}">
+                                        <ic:SymbolIcon Symbol="Dismiss" FontSize="15" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

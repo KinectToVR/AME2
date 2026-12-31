@@ -794,7 +794,8 @@ public sealed partial class DevicesPageViewModel : ObservableObject
             .Distinct()
             .ToList();
         var isConfigured = AppData.Settings.GetActiveDevices().Any(record =>
-            string.Equals(record.PluginId, pluginId, StringComparison.OrdinalIgnoreCase));
+            string.Equals(record.PluginId, pluginId, StringComparison.OrdinalIgnoreCase) &&
+            AppPlugins.GetDeviceByKeyOrGuid(record.DeviceKey) is not null);
 
         // A dynamic hub has nothing to add until a device shows up in it
         if (provider.DiscoveryMode != DeviceDiscoveryMode.StaticOrManual &&

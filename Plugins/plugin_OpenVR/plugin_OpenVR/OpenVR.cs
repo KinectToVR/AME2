@@ -666,9 +666,10 @@ public class SteamVR : IServiceEndpoint, IPoseInterceptSink
                 ShmTransport.TryReadRawExternalDevice(OpenVR.k_unTrackedDeviceIndex_Hmd, out var rawHmd) &&
                 (rawHmd.Flags & ShmConstants.RawFlagPresent) != 0u)
             {
-                // Null HMD is permanently static at (0,0,0): return null so CalibrationView
-                // switches automatically to 1-point Center & Fixed-Height Calibration.
-                if ((rawHmd.Flags & ShmConstants.RawFlagIsNullDriver) != 0u)
+                // Null HMD is permanently static at (0,0,0): return null only when headset
+                // emulation is enabled so CalibrationView switches to 1-point Fixed-Height
+                // Calibration, while keeping standard calibration when Head is disabled.
+                if (IsHeadsetEmulationEnabled && (rawHmd.Flags & ShmConstants.RawFlagIsNullDriver) != 0u)
                     return null;
 
                 var pos = new Vector3(rawHmd.PosRawWorld[0], rawHmd.PosRawWorld[1], rawHmd.PosRawWorld[2]);
@@ -678,7 +679,7 @@ public class SteamVR : IServiceEndpoint, IPoseInterceptSink
             }
 
             // Fallback to OpenVR.System when HooksActive == 0
-            if (IsNullHmdActive)
+            if (IsHeadsetEmulationEnabled && IsNullHmdActive)
                 return null;
 
             var devicePose = new TrackedDevicePose_t[1];
@@ -833,6 +834,8 @@ public class SteamVR : IServiceEndpoint, IPoseInterceptSink
         }
     }
 
+    private bool _loggedFirstHeadOverride;
+
     public Task<IEnumerable<(TrackerBase Tracker, bool Success)>> UpdateTrackerPoses(
         IEnumerable<TrackerBase> trackerBases, bool wantReply = true, CancellationToken? token = null)
     {
@@ -864,6 +867,11 @@ public class SteamVR : IServiceEndpoint, IPoseInterceptSink
                             ForceValid = tracker.TrackingState != TrackedJointState.StateNotTracked
                         };
                         ShmClient.WritePoseOverride(headCmd);
+                        if (!_loggedFirstHeadOverride)
+                        {
+                            _loggedFirstHeadOverride = true;
+                            Host?.Log($"First HMD PoseOverride written: pos={tracker.Position}, state={tracker.TrackingState}, conn={tracker.ConnectionState}, nullHmd={IsNullHmdActive}");
+                        }
                     }
                 }
                 else

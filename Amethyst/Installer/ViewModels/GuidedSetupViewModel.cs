@@ -493,9 +493,20 @@ public sealed partial class GuidedSetupViewModel : ObservableObject
         var selectedDeviceKeys = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var device in selectedDevices)
         {
+            // If the plugin is already loaded in AppPlugins (e.g. re-running setup in-app),
+            // prefer the real device Serial over the placeholder InstanceId == PluginId.
+            var effectiveSerial = device.InstanceId;
+            if (string.Equals(effectiveSerial, device.PluginId, StringComparison.OrdinalIgnoreCase))
+            {
+                var loaded = AppPlugins.TrackingDevicesList.Values
+                    .FirstOrDefault(d => string.Equals(d.Guid, device.PluginId, StringComparison.OrdinalIgnoreCase));
+                if (loaded is not null && !string.IsNullOrEmpty(loaded.Serial))
+                    effectiveSerial = loaded.Serial;
+            }
+
             var existingRecord = settings.ConfiguredDevices.FirstOrDefault(r =>
                 string.Equals(r.PluginId, device.PluginId, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(r.Serial, device.InstanceId, StringComparison.OrdinalIgnoreCase));
+                string.Equals(r.Serial, effectiveSerial, StringComparison.OrdinalIgnoreCase));
 
             if (existingRecord is null)
             {
@@ -507,7 +518,7 @@ public sealed partial class GuidedSetupViewModel : ObservableObject
                 existingRecord = new ConfiguredDeviceRecord
                 {
                     PluginId = device.PluginId,
-                    Serial = device.InstanceId,
+                    Serial = effectiveSerial,
                     CustomDisplayName = customName
                 };
                 settings.ConfiguredDevices.Add(existingRecord);

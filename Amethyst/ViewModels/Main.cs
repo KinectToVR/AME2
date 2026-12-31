@@ -230,8 +230,8 @@ public partial class MainViewModel : ObservableObject
                 Severity = InfoBarSeverity.Informational,
                 TitleKey = "/Main/InfoBars/Emulation/Title",
                 MessageKey = "/Main/InfoBars/Emulation/Message",
-                GetShow = () => AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive) &&
-                                AppPlugins.CurrentServiceEndpoint?.HeadsetPoseInternal?.Orientation is not null
+                GetShow = () => AppData.Settings.ActiveProfile?.IsRelaySender != true &&
+                                AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive)
             }
         },
         {

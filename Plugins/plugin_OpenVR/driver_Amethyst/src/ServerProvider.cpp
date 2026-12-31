@@ -467,6 +467,13 @@ namespace amethyst::driver::implementation
                     g_inSyntheticPosePush = true;
                     host->TrackedDevicePoseUpdated(devIdx, synthPose, sizeof(synthPose));
                     g_inSyntheticPosePush = false;
+
+                    if (devIdx == 0u && !loggedHmdSynth_.exchange(true, std::memory_order_acq_rel))
+                    {
+                        logMessage("HMD synthetic pose push active (pos=%.3f,%.3f,%.3f ch=0x%X flags=0x%X alpha=%.2f lastExtUs=%lld)",
+                                   synthPose.vecPosition[0], synthPose.vecPosition[1], synthPose.vecPosition[2],
+                                   ov.channelMask, ov.flags, ov.blendAlpha, static_cast<long long>(lastExtUs));
+                    }
                 }
             }
         }
@@ -496,6 +503,13 @@ namespace amethyst::driver::implementation
         }
 
         lastExternalPoseUs_[openVRID].store(nowUs, std::memory_order_release);
+
+        if (openVRID == 0u && !loggedHmdHook_.exchange(true, std::memory_order_acq_rel))
+        {
+            logMessage("HMD HandleDevicePoseUpdated hook hit (valid=%d conn=%d pos=%.3f,%.3f,%.3f)",
+                       pose.poseIsValid ? 1 : 0, pose.deviceIsConnected ? 1 : 0,
+                       pose.vecPosition[0], pose.vecPosition[1], pose.vecPosition[2]);
+        }
 
         // Trigger lazy metadata lookup on RunFrame() the first time we see this device index
         if ((seenDeviceMask_.fetch_or(devBit, std::memory_order_acq_rel) & devBit) == 0ULL)
@@ -640,6 +654,13 @@ namespace amethyst::driver::implementation
             pose.poseIsValid = true;
             pose.deviceIsConnected = true;
             pose.result = vr::TrackingResult_Running_OK;
+        }
+
+        if (openVRID == 0u && !loggedHmdOverride_.exchange(true, std::memory_order_acq_rel))
+        {
+            logMessage("HMD inline override applied (pos=%.3f,%.3f,%.3f ch=0x%X alpha=%.2f)",
+                       pose.vecPosition[0], pose.vecPosition[1], pose.vecPosition[2],
+                       ov.channelMask, ov.blendAlpha);
         }
 
         return true;

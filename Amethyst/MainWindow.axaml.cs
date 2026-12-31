@@ -968,35 +968,101 @@ public partial class MainWindow : UserControl, INotifyPropertyChanged
         // survive unavailable plugins (the wrapper resolves once the
         // device comes back), so only the still-loaded instances enter
         // the runtime here.
+        // Also reconcile placeholder Guided Setup records where Serial == PluginId
+        // (created before the device plugin was instantiated) to the real loaded Serial.
         Logger.Info("Checking the configured device instances against loaded plugins...");
-        foreach (var record in AppData.Settings.ConfiguredDevices)
+        var reconciledAny = false;
+        var stalePlaceholders = new List<ConfiguredDeviceRecord>();
+        foreach (var record in AppData.Settings.ConfiguredDevices.ToList())
         {
             var resolved = AppPlugins.GetDeviceByKeyOrGuid(record.DeviceKey);
+            var isPlaceholderSerial = string.Equals(record.Serial, record.PluginId, StringComparison.OrdinalIgnoreCase);
+            var isSingleDeviceProvider = AppPlugins.DeviceProvidersList.TryGetValue(record.PluginId, out var recProvider) &&
+                                         !recProvider.SupportsMultipleDevices;
+            if (resolved is null && (isPlaceholderSerial || isSingleDeviceProvider))
+            {
+                var matched = AppPlugins.TrackingDevicesList.Values
+                    .FirstOrDefault(d => string.Equals(d.Guid, record.PluginId, StringComparison.OrdinalIgnoreCase));
+                if (matched is not null)
+                {
+                    var oldKey = record.DeviceKey;
+                    var newKey = matched.DeviceKey;
+                    var existingReal = AppData.Settings.ConfiguredDevices.FirstOrDefault(r =>
+                        !ReferenceEquals(r, record) &&
+                        string.Equals(r.DeviceKey, newKey, StringComparison.OrdinalIgnoreCase));
+
+                    if (existingReal is not null)
+                    {
+                        stalePlaceholders.Add(record);
+                    }
+                    else
+                    {
+                        record.Serial = matched.Serial;
+                        record.HardwareSerial ??= matched.HardwareSerial;
+                    }
+
+                    foreach (var profile in AppData.Settings.Profiles)
+                    {
+                        if (profile.ActiveDeviceKeys.Remove(oldKey))
+                            profile.ActiveDeviceKeys.Add(newKey);
+                    }
+
+                    if (AppData.Settings.Calibrations.Remove(oldKey, out var oldCal) &&
+                        !AppData.Settings.Calibrations.ContainsKey(newKey))
+                    {
+                        AppData.Settings.Calibrations[newKey] = oldCal;
+                    }
+
+                    resolved = matched;
+                    reconciledAny = true;
+                    Logger.Info($"Reconciled Guided Setup placeholder device key ({oldKey}) -> ({newKey}).");
+                }
+            }
+
             Logger.Info(resolved is null
                 ? $"The configured device ({record.DeviceKey}) is not loaded right now; " +
                   "its record will be kept and re-resolved once it returns."
                 : $"The configured device ({record.DeviceKey}) resolved to ({resolved.Name}).");
         }
 
-        // First-run default: with no legacy selection to migrate and no
-        // configured instances yet, fall back to the default tracking
-        // device (or the first joint-providing plugin) exactly like the
-        // old setup did, so a fresh install still lands on a working device
-        if (AppData.Settings.ConfiguredDevices.Count < 1)
+        if (stalePlaceholders.Count > 0)
+            foreach (var stale in stalePlaceholders)
+                AppData.Settings.ConfiguredDevices.Remove(stale);
+
+        if (reconciledAny)
+            AppData.Settings.SaveSettings();
+
+        // First-run / broken-config fallback: if no active configured device
+        // resolved to a loaded plugin (except in Relay Sender mode where an empty
+        // sender list is valid), activate a fallback device WITHOUT deleting the
+        // user's existing unresolved ConfiguredDevices or calibrations.
+        var isRelaySenderProfile = AppData.Settings.ActiveProfile?.IsRelaySender == true;
+        if (!isRelaySenderProfile && AppPlugins.ActiveDevices().Count < 1)
         {
-            Logger.Info("No configured device instances found! Applying the first-run default...");
-            var defaultDevice = string.IsNullOrEmpty(DefaultSettings.TrackingDevice) ?
-                null :
-                AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
+            Logger.Warn(AppData.Settings.ConfiguredDevices.Count < 1
+                ? "No configured device instances found! Applying the first-run default..."
+                : "None of the active configured devices resolved to a loaded plugin! Falling back without deleting saved records...");
 
-            if (defaultDevice is null || defaultDevice.TrackedJoints.Count <= 0)
-                defaultDevice = AppPlugins.TrackingDevicesList.Values
-                    .FirstOrDefault(device => device.TrackedJoints.Count > 0, null);
+            // Prefer any already-configured device that IS loaded right now
+            var fallbackDevice = AppData.Settings.ConfiguredDevices
+                .Select(r => AppPlugins.GetDeviceByKeyOrGuid(r.DeviceKey))
+                .FirstOrDefault(d => d is not null && d.TrackedJoints.Count > 0);
 
-            if (defaultDevice is not null)
+            if (fallbackDevice is null && !string.IsNullOrEmpty(DefaultSettings.TrackingDevice))
             {
-                Logger.Info($"Configuring the default tracking device: ({defaultDevice.Name}, {defaultDevice.Guid})!");
-                AppData.Settings.ConfigureDevice(defaultDevice);
+                var candidate = AppPlugins.GetDevice(DefaultSettings.TrackingDevice).Device;
+                if (candidate is not null && candidate.TrackedJoints.Count > 0)
+                    fallbackDevice = candidate;
+            }
+
+            fallbackDevice ??= AppPlugins.TrackingDevicesList.Values
+                .FirstOrDefault(device => device.TrackedJoints.Count > 0, null);
+
+            if (fallbackDevice is not null)
+            {
+                Logger.Info($"Activating fallback tracking device: ({fallbackDevice.Name}, {fallbackDevice.DeviceKey})!");
+                AppData.Settings.ConfigureDevice(fallbackDevice, activate: true);
+                AppData.Settings.SaveSettings();
             }
             else
             {

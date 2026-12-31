@@ -394,6 +394,7 @@
 
                                 <controls:NumberBox Minimum="3" Maximum="5" Value="3" Grid.Column="1"
                                                     x:Name="CalibrationPointsNumberBox"
+                                                    HorizontalAlignment="Right"
                                                     SpinButtonPlacementMode="Inline"
                                                     Foreground="{DynamicResource FocusStrokeColorOuterBrush}"
                                                     ValueChanged="CalibrationPointsNumberBox_ValueChanged"
@@ -429,7 +430,7 @@
                                                Minimum="0.80" Maximum="2.40" Increment="0.05" Value="1.70"
                                                FormatString="0.00 m"
                                                FontSize="22" FontWeight="Normal"
-                                               HorizontalContentAlignment="Center"
+                                               HorizontalContentAlignment="Left"
                                                VerticalContentAlignment="Center" />
                             </Grid>
 

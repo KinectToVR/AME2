@@ -484,21 +484,32 @@ public static class AppPlugins
                     1.0 :
                     0.5;
 
+            var anyDeviceHasCalibration = activeDevices.Any(d =>
+                d.TrackedJoints.Any(x => x.Role is TrackedJointType.JointHead or TrackedJointType.JointSpineWaist) ||
+                d.Device.CalibrationProvider is not null);
+
+            var primaryCanAutoCalibrate =
+                CurrentServiceEndpoint.HeadsetPose == null
+                    ? primaryDevice.TrackedJoints.Any(x =>
+                          x.Role is TrackedJointType.JointHead or TrackedJointType.JointSpineWaist) ||
+                      primaryDevice.Device.CalibrationProvider is not null
+                    : primaryDevice.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) ||
+                      primaryDevice.Device.CalibrationProvider is not null;
+
             // -- or the single configured device doesn't match the service
             if (activeDevices.Count <= 1 && primaryStatusOk &&
                 CurrentServiceEndpoint.ControllerInputActions == null &&
-                (primaryDevice.TrackedJoints.All(x =>
-                    x.Role != TrackedJointType.JointHead) || CurrentServiceEndpoint.HeadsetPose == null))
+                !primaryCanAutoCalibrate)
                 General.CalibrationButton.Opacity = 0.5;
 
             // Hide the calibration button if no service calibration
             General.CalibrationButton.IsVisible =
                 // Show either if input actions (manual calibration) is available
                 CurrentServiceEndpoint.ControllerInputActions != null ||
-                // Or when automatic calibration *should be* available
+                // Or when automatic / 1-point fixed-height / plugin calibration is available
+                anyDeviceHasCalibration ||
                 (CurrentServiceEndpoint.HeadsetPose != null &&
-                 (primaryDevice.TrackedJoints.Any(x => x.Role == TrackedJointType.JointHead) ||
-                  AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive)));
+                 AppData.Settings.Trackers.Any(x => x.Role is TrackerType.TrackerHead && x.IsActive));
 
             // Show the 'additional errors' button if there are errors
             // Skip if the server driver's not present

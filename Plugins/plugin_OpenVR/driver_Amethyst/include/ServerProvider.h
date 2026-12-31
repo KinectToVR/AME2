@@ -47,6 +47,9 @@ namespace amethyst::driver::implementation
         std::atomic<uint64_t> amethystOwnedMask_{0ULL};
         std::atomic<uint64_t> seenDeviceMask_{0ULL};
         std::atomic<uint64_t> dirtyMetaMask_{0ULL};
+        std::atomic<bool> loggedHmdHook_{false};
+        std::atomic<bool> loggedHmdOverride_{false};
+        std::atomic<bool> loggedHmdSynth_{false};
 
         std::array<CachedDeviceMeta, amethyst::shm::kMaxOpenVrDevices> deviceMeta_{};
         std::array<std::atomic<int64_t>, amethyst::shm::kMaxOpenVrDevices> lastExternalPoseUs_{};

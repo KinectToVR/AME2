@@ -761,10 +761,22 @@ public class AppSettings : INotifyPropertyChanged
         return profile;
     }
 
+    /// <summary> Keep the active standard profile's EnabledTrackerSerials in sync with live Trackers </summary>
+    public void SyncActiveProfileTrackers()
+    {
+        if (ActiveProfile is not { Kind: ProfileKind.Standard } profile) return;
+
+        profile.EnabledTrackerSerials.Clear();
+        profile.EnabledTrackerSerials.UnionWith(Trackers
+            .Where(tracker => tracker.IsActive && !string.IsNullOrEmpty(tracker.Serial))
+            .Select(tracker => tracker.Serial));
+    }
+
     // Save settings
     public void SaveSettings()
     {
         if (CheckingSettings || DoNotSaveSettings) return;
+        AppData.Settings.SyncActiveProfileTrackers();
         Save(AppData.Settings, SettingsFilePath);
     }
 
@@ -777,6 +789,7 @@ public class AppSettings : INotifyPropertyChanged
             var result = LoadOrMigrate(SettingsFilePath);
             AppData.Settings = result.Settings;
             AppData.Settings.EnsureRelayDefaults();
+            AppData.Settings.SyncActiveProfileTrackers();
 
             if (result.Outcome is SettingsLoadOutcome.MigratedFromLegacy or SettingsLoadOutcome.RecoveredFromCorrupt)
                 Logger.Info($"The original settings file was backed up to \"{result.BackupFilePath}\" " +

@@ -202,10 +202,12 @@ public partial class CalibrationView : UserControl
 
         if (supportsAutoCalibration)
         {
-            // If manual calibration is not supported, proceed straight to
-            // automatic; with a plugin routine available, let the user choose
+            // If manual calibration is not supported (or HeadsetPose == null -> 1-point fixed-height),
+            // proceed straight to automatic; with a plugin routine available, let the user choose
             if (pluginCalibration is null &&
-                (AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null || headOverride))
+                (AppPlugins.CurrentServiceEndpoint.HeadsetPose is null ||
+                 AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null ||
+                 headOverride))
                 ExecuteAutomaticCalibration();
 
             return; // Else open the selection pane
@@ -969,10 +971,11 @@ public partial class CalibrationView : UserControl
 
             if (supportsAutoCalibration)
             {
-                // If manual calibration is not supported, proceed straight to
-                // automatic; with a plugin routine available, let the user choose
+                // If manual calibration is not supported (or HeadsetPose == null -> 1-point fixed-height),
+                // proceed straight to automatic; with a plugin routine available, let the user choose
                 if (pluginCalibration is null &&
-                    (AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null ||
+                    (AppPlugins.CurrentServiceEndpoint.HeadsetPose is null ||
+                     AppPlugins.CurrentServiceEndpoint.ControllerInputActions is null ||
                      AppData.Settings.Trackers.Any( // The device is managing JointHead -> calibrate
                          x => x.Role is TrackerType.TrackerHead && x.IsActive &&
                               x.PositionManagingDeviceGuid == _calibratingDeviceGuid)))

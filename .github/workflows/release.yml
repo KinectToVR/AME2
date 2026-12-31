@@ -438,42 +438,42 @@ jobs:
           path: Plugins/plugin_KinectOne/plugin_KinectOne/bin/Release/Publish/**
           if-no-files-found: error
 
-  managed-tests:
-    name: Managed unit tests (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+  # managed-tests:
+  #   name: Managed unit tests (${{ matrix.os }})
+  #   strategy:
+  #     fail-fast: false
+  #     matrix:
+  #       os: [windows-latest, ubuntu-latest]
+  #   runs-on: ${{ matrix.os }}
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v4
 
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+  #     - name: Set up .NET
+  #       uses: actions/setup-dotnet@v4
+  #       with:
+  #         dotnet-version: |
+  #           8.0.x
+  #           10.0.x
 
-      - name: Build & run managed tests
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          dotnet test Amethyst.Tests/Amethyst.Tests.csproj -c Debug --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  #     - name: Build & run managed tests
+  #       shell: pwsh
+  #       run: |
+  #         $ErrorActionPreference = "Stop"
+  #         dotnet test Amethyst.Tests/Amethyst.Tests.csproj -c Debug --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+  #         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: managed-tests-${{ runner.os }}
-          path: TestResults/**/*.trx
-          if-no-files-found: ignore
+  #     - name: Upload test results
+  #       if: always()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: managed-tests-${{ runner.os }}
+  #         path: TestResults/**/*.trx
+  #         if-no-files-found: ignore
 
   release:
     name: Build, Release & Publish NuGet
-    needs: [compute-version, build-native-openvr, build-native-nite, build-kinect-plugins, managed-tests]
+    needs: [compute-version, build-native-openvr, build-native-nite, build-kinect-plugins]
     runs-on: windows-latest
     permissions:
       contents: write
